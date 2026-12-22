@@ -37,12 +37,12 @@ pub(crate) fn phase<T: Float>(m: f64, n: f64, sign: f64) -> Complex<T> {
 }
 
 /// Check the shared arguments and return the scratch items.
-pub(crate) fn prepare<'a, T: Float>(
+pub(crate) fn prepare<T: Float>(
     samples: usize,
     dln: T,
     c: T,
-    scratch: &'a mut [Complex<T>],
-) -> Result<&'a mut [Complex<T>], Error> {
+    scratch: &mut [Complex<T>],
+) -> Result<&mut [Complex<T>], Error> {
     if !(dln.is_finite() && dln > T::ZERO) {
         return Err(invalid("dln", "must be finite and positive"));
     }

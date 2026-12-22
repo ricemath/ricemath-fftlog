@@ -2,6 +2,8 @@
 //!
 //! Run: `cargo run --offline --release --example error_table`.
 
+use std::io::Write;
+
 use ricemath_fftlog::{Complex, fht, fht_scratch_len, hankel_ogata};
 
 /// The Hankel transform of order 0 of `f(x)` is `integral f(x) J_0(k x) x dx`.
@@ -39,21 +41,28 @@ fn ogata_error(f: fn(f64) -> f64, exact: fn(f64) -> f64, h: f64, n: usize) -> f6
     worst
 }
 
+/// A function and its exact transform.
+type Pair = (fn(f64) -> f64, fn(f64) -> f64);
+
 fn main() {
-    let fast: (fn(f64) -> f64, fn(f64) -> f64) =
-        (|x| (-0.5 * x * x).exp(), |k| (-0.5 * k * k).exp());
-    let slow: (fn(f64) -> f64, fn(f64) -> f64) = (|x| (1.0 + x * x).powf(-1.5), |k| (-k).exp());
+    let mut out = std::io::stdout();
+    let fast: Pair = (|x| (-0.5 * x * x).exp(), |k| (-0.5 * k * k).exp());
+    let slow: Pair = (|x| (1.0 + x * x).powf(-1.5), |k| (-k).exp());
     for (name, (f, exact)) in [("fast: exp(-x^2/2)", fast), ("slow: (1+x^2)^(-3/2)", slow)] {
-        println!("{name}");
-        println!(
+        writeln!(out, "{name}").ok();
+        writeln!(
+            out,
             "  fht, n=256, dln=0.1, |ln k|<2: {:.2e}",
             fftlog_error(f, exact)
-        );
+        )
+        .ok();
         for (h, n) in [(0.0125, 700), (0.005, 2000)] {
-            println!(
+            writeln!(
+                out,
                 "  ogata, h={h}, n={n}, k in 0.3,1,3: {:.2e}",
                 ogata_error(f, exact, h, n)
-            );
+            )
+            .ok();
         }
     }
 }

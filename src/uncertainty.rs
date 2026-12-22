@@ -62,28 +62,14 @@ fn deviation<T: Float>(v: T) -> T {
     }
 }
 
-/// One circular convolution of the squared kernel with the squared input uncertainty.
-fn variance<T: Float>(
-    a: &[T],
-    sigma: &[T],
-    parameters: [T; 4],
-    shape: [f64; 2],
-    out_std: &mut [T],
-    scratch: &mut [Complex<T>],
+/// Fill `h` with the transform of the squared circular kernel of the coefficients.
+fn squared_kernel<T: Float>(
+    h: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+    [mu, bias, dln, offset]: [T; 4],
     inverse: bool,
 ) -> Result<(), Error> {
-    let [mu, dln, offset, bias] = parameters;
-    let n = a.len();
-    if n == 0 || a.iter().any(|v| !v.is_finite()) {
-        return Err(invalid("a", "must be nonempty and contain finite values"));
-    }
-    check_sigma(sigma, n)?;
-    length("out_std", out_std.len(), n)?;
-    let needed = fht_u_scratch_len(n).ok_or_else(overflow)?;
-    length("scratch", scratch.len(), needed)?;
-    let scratch = scratch.get_mut(..needed).ok_or_else(overflow)?;
-    let (h, rest) = scratch.split_at_mut_checked(n).ok_or_else(overflow)?;
-    let (v, work) = rest.split_at_mut_checked(n).ok_or_else(overflow)?;
+    let n = h.len();
     let half = n / 2 + 1;
     coefficients(
         mu,
@@ -122,6 +108,32 @@ fn variance<T: Float>(
         *c = Complex::new(c.re * c.re, T::ZERO);
     }
     fft::transform(h, work, false).ok_or_else(overflow)?;
+    Ok(())
+}
+
+/// One circular convolution of the squared kernel with the squared input uncertainty.
+fn variance<T: Float>(
+    a: &[T],
+    sigma: &[T],
+    parameters: [T; 4],
+    shape: [f64; 2],
+    out_std: &mut [T],
+    scratch: &mut [Complex<T>],
+    inverse: bool,
+) -> Result<(), Error> {
+    let [mu, dln, offset, bias] = parameters;
+    let n = a.len();
+    if n == 0 || a.iter().any(|v| !v.is_finite()) {
+        return Err(invalid("a", "must be nonempty and contain finite values"));
+    }
+    check_sigma(sigma, n)?;
+    length("out_std", out_std.len(), n)?;
+    let needed = fht_u_scratch_len(n).ok_or_else(overflow)?;
+    length("scratch", scratch.len(), needed)?;
+    let scratch = scratch.get_mut(..needed).ok_or_else(overflow)?;
+    let (h, rest) = scratch.split_at_mut_checked(n).ok_or_else(overflow)?;
+    let (v, work) = rest.split_at_mut_checked(n).ok_or_else(overflow)?;
+    squared_kernel(h, work, [mu, bias, dln, offset], inverse)?;
     let [tilt, log_scale] = shape;
     let q = bias.to_f64() + tilt;
     let size = fft::size_float(n);

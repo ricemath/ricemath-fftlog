@@ -15,7 +15,7 @@ fn next_zero(nu: i32, start: f64) -> Option<f64> {
         if f_lo * f_hi <= 0.0 {
             let (mut a, mut b, mut fa) = (lo, hi, f_lo);
             for _ in 0..64 {
-                let mid = 0.5 * (a + b);
+                let mid = f64::midpoint(a, b);
                 let fm = libm::jn(nu, mid);
                 if fa * fm <= 0.0 {
                     b = mid;
@@ -24,7 +24,7 @@ fn next_zero(nu: i32, start: f64) -> Option<f64> {
                     fa = fm;
                 }
             }
-            return Some(0.5 * (a + b));
+            return Some(f64::midpoint(a, b));
         }
         lo = hi;
         f_lo = f_hi;
