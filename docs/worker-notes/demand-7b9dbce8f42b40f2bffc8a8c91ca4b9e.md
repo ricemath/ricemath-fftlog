@@ -1,0 +1,2 @@
+- Added release-ci.yml and wheels.yml calling the pinned shared workflows, and .gitattributes.
+- The repository has no publish job yet, no workflow with old macOS runners, and no tests that need Python or git (the gate runs Python tools). Steps 4 to 6 need no change.
