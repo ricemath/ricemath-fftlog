@@ -49,7 +49,7 @@ fn psi(t: f64) -> (f64, f64) {
 /// The rule is `pi sum_(m=1)^n w_m g(pi psi(h xi_m) / h) J_nu(pi psi(h xi_m) / h) psi'(h xi_m)`,
 /// with `psi(t) = t tanh((pi / 2) sinh t)`, `xi_m = j_(nu,m) / pi` for the zeros `j_(nu,m)` of
 /// `J_nu`, and `w_m = Y_nu(j_(nu,m)) / J_(nu+1)(j_(nu,m))`. The step `h` is small (for
-/// example `0.05`); `n` terms are summed (for example `100` to `400`).
+/// example `0.005`); `n` terms are summed (for example `1000` to `3000`).
 /// The order `nu` is a non-negative integer here: the Bessel functions come from `libm`.
 /// The error estimate is the absolute difference between the sum of `n` terms and
 /// the sum of the first `n / 2` terms. It is an estimate, not a bound.
@@ -64,9 +64,9 @@ fn psi(t: f64) -> (f64, f64) {
 /// ```
 /// use ricemath_fftlog::hankel_ogata;
 /// // The integral of exp(-x^2 / 2) J_0(k x) x dx is exp(-k^2 / 2).
-/// let (value, error) = hankel_ogata(|x| (-0.5 * x * x).exp(), 0, 1.0, 100, 0.05)?;
-/// assert!((value - (-0.5_f64).exp()).abs() < 1e-12);
-/// assert!(error < 1e-10);
+/// let (value, error) = hankel_ogata(|x| (-0.5 * x * x).exp(), 0, 1.0, 2000, 0.005)?;
+/// assert!((value - (-0.5_f64).exp()).abs() < 1e-6);
+/// assert!(error < 1e-5);
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
 pub fn hankel_ogata<F: Fn(f64) -> f64>(

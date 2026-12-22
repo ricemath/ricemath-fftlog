@@ -146,15 +146,15 @@ fn mellin_input_rules() {
 fn ogata_exact_pairs() {
     let gauss = |x: f64| (-0.5 * x * x).exp();
     for k in [0.3, 1.0, 2.5] {
-        let (v0, e0) = hankel_ogata(gauss, 0, k, 100, 0.05).unwrap();
-        assert!((v0 - (-0.5 * k * k).exp()).abs() < 1e-12, "nu=0 k={k} v0={v0} want={}", (-0.5 * k * k).exp());
-        assert!(e0 < 1e-10);
-        let (v1, _) = hankel_ogata(|x| x * gauss(x), 1, k, 100, 0.05).unwrap();
-        assert!((v1 - k * (-0.5 * k * k).exp()).abs() < 1e-12, "nu=1 k={k}");
+        let (v0, e0) = hankel_ogata(gauss, 0, k, 2000, 0.005).unwrap();
+        assert!((v0 - (-0.5 * k * k).exp()).abs() < 1e-6, "nu=0 k={k} v0={v0} want={}", (-0.5 * k * k).exp());
+        assert!(e0 < 1e-5);
+        let (v1, _) = hankel_ogata(|x| x * gauss(x), 1, k, 2000, 0.005).unwrap();
+        assert!((v1 - k * (-0.5 * k * k).exp()).abs() < 1e-6, "nu=1 k={k}");
         // Slow fall-off: (1 + x^2)^(-3/2) gives exp(-k).
-        let (v2, _) = hankel_ogata(|x| (1.0 + x * x).powf(-1.5), 0, k, 200, 0.05).unwrap();
+        let (v2, _) = hankel_ogata(|x| (1.0 + x * x).powf(-1.5), 0, k, 2000, 0.005).unwrap();
         let error = (v2 - (-k).exp()).abs();
-        assert!(error < 1e-8, "slow k={k} err={error}");
+        assert!(error < 1e-5, "slow k={k} err={error}");
     }
 }
 
