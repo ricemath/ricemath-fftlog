@@ -147,7 +147,7 @@ fn ogata_exact_pairs() {
     let gauss = |x: f64| (-0.5 * x * x).exp();
     for k in [0.3, 1.0, 2.5] {
         let (v0, e0) = hankel_ogata(gauss, 0, k, 100, 0.05).unwrap();
-        assert!((v0 - (-0.5 * k * k).exp()).abs() < 1e-12, "nu=0 k={k}");
+        assert!((v0 - (-0.5 * k * k).exp()).abs() < 1e-12, "nu=0 k={k} v0={v0} want={}", (-0.5 * k * k).exp());
         assert!(e0 < 1e-10);
         let (v1, _) = hankel_ogata(|x| x * gauss(x), 1, k, 100, 0.05).unwrap();
         assert!((v1 - k * (-0.5 * k * k).exp()).abs() < 1e-12, "nu=1 k={k}");

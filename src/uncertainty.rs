@@ -5,7 +5,7 @@
 //! of the logarithmic transforms depends only on the difference of the grid
 //! positions, so the sum is one circular convolution with the squared kernel.
 
-use crate::mellin::{phase, prepare};
+use crate::mellin::{phase, prepare, signed_index};
 use crate::transform::{invalid, length, overflow, weighted};
 use crate::{
     Complex, Error, Float, coefficients, fft, fht, ifht, ispherical_bessel, mellin,
@@ -357,11 +357,10 @@ pub fn mellin_u<T: Float>(
     fft::transform(v, work, true).ok_or_else(overflow)?;
     let total = v.first().ok_or_else(overflow)?.re.to_f64() * size;
     let half_square = 0.5 * dln.to_f64() * dln.to_f64();
-    let mut position = 0.0;
     for (m, slot) in out_var.iter_mut().take(n).enumerate() {
         let k = (2 * m) % n;
         let raw = *v.get(k).ok_or_else(overflow)?;
-        let rotated = raw * phase(2.0 * position, size, -1.0);
+        let rotated = raw * phase(2.0 * signed_index(m, n), size, -1.0);
         let (re, im) = (rotated.re.to_f64() * size, rotated.im.to_f64() * size);
         let var_re = (half_square * (total + re)).max(0.0);
         let var_im = (half_square * (total - re)).max(0.0);
@@ -370,7 +369,6 @@ pub fn mellin_u<T: Float>(
             T::from_f64(var_im),
             T::from_f64(half_square * im),
         ];
-        position += 1.0;
     }
     Ok(())
 }

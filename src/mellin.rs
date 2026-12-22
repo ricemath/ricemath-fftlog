@@ -20,6 +20,15 @@ pub fn mellin_scratch_len(n: usize) -> Option<usize> {
     n.checked_add(fft::work_len(n)?)
 }
 
+/// The signed index of the frequency of output `m`: `m` up to `n / 2`, then `m - n`.
+pub(crate) fn signed_index(m: usize, n: usize) -> f64 {
+    if m > n / 2 {
+        -fft::size_float(n - m)
+    } else {
+        fft::size_float(m)
+    }
+}
+
 /// `cos` and `sin` of `sign * pi * (m (n - 1) / n)`, reduced modulo `2 pi` first.
 pub(crate) fn phase<T: Float>(m: f64, n: f64, sign: f64) -> Complex<T> {
     let turns = libm::remainder(m * (n - 1.0) / n, 2.0);
@@ -54,8 +63,8 @@ pub(crate) fn prepare<'a, T: Float>(
 /// `integral a(exp u) exp(c u) exp(i t u) du`, as the sum
 /// `dln sum_j a_j exp(c u_j) exp(i t_m u_j)` with `u_j = (j - (n - 1) / 2) dln`
 /// and `t_m = 2 pi m / (n dln)`. The output `out[m]` is in Fourier order:
-/// for `m >= n / 2` the value is that at `t_m - 2 pi / dln`, which for real
-/// `a` is the conjugate of the value at the mirrored index. For a smooth `a` that
+/// for `m > n / 2` the index is `m - n`, so `t_m` is negative, and for real
+/// `a` the value is the conjugate of the value at the mirrored index `n - m`. For a smooth `a` that
 /// decays at both ends the sum is accurate beyond the rule of the trapezoid.
 /// `scratch` needs [`mellin_scratch_len`] items. An error can leave `out` changed.
 ///
@@ -98,16 +107,14 @@ pub fn mellin<T: Float>(
     }
     fft::transform(data, work, true).ok_or_else(overflow)?;
     let scale = size * dln.to_f64();
-    index = 0.0;
-    for v in data.iter_mut() {
-        let rotated = *v * phase(index, size, -1.0);
+    for (m, v) in data.iter_mut().enumerate() {
+        let rotated = *v * phase(signed_index(m, n), size, -1.0);
         let re = T::from_f64(rotated.re.to_f64() * scale);
         let im = T::from_f64(rotated.im.to_f64() * scale);
         if !(re.is_finite() && im.is_finite()) {
             return Err(overflow());
         }
         *v = Complex::new(re, im);
-        index += 1.0;
     }
     Ok(())
 }
@@ -149,14 +156,12 @@ pub fn inverse_mellin<T: Float>(
     let (data, work) = scratch.split_at_mut_checked(n).ok_or_else(overflow)?;
     let size = fft::size_float(n);
     let center = (size - 1.0) / 2.0;
-    let mut index = 0.0;
-    for (v, input) in data.iter_mut().zip(m) {
-        *v = *input * phase(index, size, 1.0);
-        index += 1.0;
+    for (i, (v, input)) in data.iter_mut().zip(m).enumerate() {
+        *v = *input * phase(signed_index(i, n), size, 1.0);
     }
     fft::transform(data, work, false).ok_or_else(overflow)?;
     let scale = 1.0 / (size * dln.to_f64());
-    index = 0.0;
+    let mut index = 0.0;
     for (o, v) in out.iter_mut().zip(data.iter()) {
         let u = (index - center) * dln.to_f64();
         let g = T::from_f64(v.re.to_f64() * scale);
