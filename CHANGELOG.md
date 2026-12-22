@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add `fht_scratch_len`, `fht`, and `ifht` for both float types.
+  Use radix two and Bluestein transforms with caller-owned scratch.
+
 - Add `coefficients` and `low_ringing_offset`. Both support f32 and f64.
 
 - Seed: `ln_gamma`, type `Complex`, the error type, the fixtures and the gate.

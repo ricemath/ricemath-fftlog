@@ -7,11 +7,15 @@
 mod coefficient;
 mod complex;
 mod error;
+mod fft;
 mod float;
 mod gamma;
+mod transform;
 
 pub use coefficient::{coefficients, low_ringing_offset};
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
 pub use gamma::ln_gamma;
+
+pub use transform::{fht, fht_scratch_len, ifht};
