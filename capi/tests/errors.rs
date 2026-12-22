@@ -73,6 +73,7 @@ fn rust_input_errors_return_the_same_detail_and_preserve_results() {
         };
         // SAFETY: out and d are live, exclusive, and disjoint.
         assert_eq!(
+            // SAFETY: out and d are live, exclusive, and disjoint.
             unsafe { rm_fftlog_ln_gamma(z, &raw mut out, &raw mut d) },
             1
         );
