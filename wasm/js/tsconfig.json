@@ -1,0 +1,2 @@
+{"compilerOptions":{"strict":true,"noEmit":true,"target":"es2022","lib":["es2022","dom"],"module":"nodenext","moduleResolution":"nodenext","types":[]},
+"include":["index.d.ts","check_types.ts"]}

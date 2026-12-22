@@ -1,0 +1,17 @@
+{
+  "name": "@ricemath/fftlog",
+  "version": "0.0.0",
+  "description": "Fast Hankel transform on a logarithmic grid (FFTLog) for JavaScript and TypeScript, built from Rust to WebAssembly.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./ricemath_fftlog.wasm": "./ricemath_fftlog.wasm"
+  },
+  "files": ["index.js", "index.d.ts", "ricemath_fftlog.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE"],
+  "repository": "https://github.com/ricemath/ricemath-fftlog",
+  "keywords": ["fftlog", "hankel-transform", "wasm", "cosmology"],
+  "sideEffects": false
+}

@@ -21,3 +21,10 @@ version = "0.0.0"
 dependencies = [
  "ricemath-fftlog",
 ]
+
+[[package]]
+name = "ricemath-fftlog-wasm"
+version = "0.0.0"
+dependencies = [
+ "ricemath-fftlog",
+]
