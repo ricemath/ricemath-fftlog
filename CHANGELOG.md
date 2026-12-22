@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add the Python package `pyrmathfftlog` in `python/`: ctypes over the C library,
+  typed functions, `FftlogError` with kind, name and reason, and tests that replay the fixtures.
+
 - Add the C library in `capi/`, a generated header, and C99 tests.
   Cover both precisions, fixture bits, errors, and concurrent calls.
 

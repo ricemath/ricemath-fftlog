@@ -26,6 +26,10 @@ assert!((y.re - 24.0_f64.ln()).abs() < 1e-14);
 Build `ricemath-fftlog-capi` for static and shared C libraries.
 All functions support `double` and `float`. See [the C API](docs/c-api.md).
 
+## Python package
+
+`python/` holds `pyrmathfftlog`, a ctypes package over the C library. See `python/README.md`.
+
 ## Limits
 
 No quadrature (Ogata), no spherical shortcut and no general FFT library: the internal FFT is private.
