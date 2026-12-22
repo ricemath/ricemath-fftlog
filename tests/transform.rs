@@ -77,7 +77,7 @@ fn replay<T: Float>() {
             "Gaussian mu={mu}, epsilon={}, max error={worst}",
             T::EPSILON
         );
-        assert!(worst <= (2e-5 + 512.0 * T::EPSILON.to_f64()) * scale);
+        assert!(worst <= (1.6e-6 + 8.0 * T::EPSILON.to_f64()) * scale);
     }
 }
 
@@ -133,7 +133,7 @@ fn inverse_recovers_input_at_unlisted_sizes() {
 fn named_error(result: Result<(), Error>, argument: &str) {
     match result {
         Err(Error::InvalidInput { name, .. } | Error::Length { name, .. }) => {
-            assert_eq!(name, argument)
+            assert_eq!(name, argument);
         }
         other => panic!("expected {argument}: {other:?}"),
     }
@@ -186,4 +186,79 @@ fn invalid_arguments_and_short_buffers_do_not_write() {
     }
     assert_eq!(fht_scratch_len(0), None);
     assert_eq!(fht_scratch_len(usize::MAX), None);
+}
+
+#[cfg(test)]
+fn extreme_inputs<T: Float>() {
+    let values = [
+        f64::NAN,
+        f64::NEG_INFINITY,
+        f64::INFINITY,
+        -f64::MAX,
+        f64::MAX,
+        -1e7,
+        1e7,
+        -1.0,
+        0.0,
+        f64::from_bits(1),
+        f64::MIN_POSITIVE,
+        1e-6,
+        0.25,
+        1.0,
+    ];
+    for inverse in [false, true] {
+        let transform = if inverse { ifht } else { fht };
+        for n in [1, 2, 3, 8] {
+            let mut scratch = vec![Complex::ZERO; fht_scratch_len(n).unwrap()];
+            for value in values {
+                for argument in 0..5 {
+                    let mut parameters = [T::ZERO, T::from_f64(0.25), T::ZERO, T::ZERO];
+                    let mut a = vec![T::ONE; n];
+                    if argument == 4 {
+                        a[0] = T::from_f64(value);
+                    } else {
+                        parameters[argument] = T::from_f64(value);
+                    }
+                    let [mu, dln, offset, bias] = parameters;
+                    let mut out = vec![T::from_f64(7.0); n];
+                    match transform(&a, mu, dln, offset, bias, &mut out, &mut scratch) {
+                        Ok(()) => assert!(out.iter().all(|v| v.is_finite())),
+                        Err(_) => assert!(out.iter().all(|v| *v == T::from_f64(7.0))),
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn extreme_inputs_return_without_panics_in_both_precisions() {
+    extreme_inputs::<f64>();
+    extreme_inputs::<f32>();
+}
+
+#[test]
+fn every_short_buffer_is_rejected() {
+    for n in [1, 2, 3, 8, 17] {
+        for inverse in [false, true] {
+            let transform = if inverse { ifht } else { fht };
+            let a = vec![1.0_f64; n];
+            let needed = fht_scratch_len(n).unwrap();
+            let mut scratch = vec![Complex::ZERO; needed];
+            for short in 0..n {
+                named_error(
+                    transform(&a, 0.0, 0.25, 0.0, 0.0, &mut vec![7.0; short], &mut scratch),
+                    "out",
+                );
+            }
+            let mut out = vec![7.0; n];
+            for short in 0..needed {
+                named_error(
+                    transform(&a, 0.0, 0.25, 0.0, 0.0, &mut out, &mut scratch[..short]),
+                    "scratch",
+                );
+                assert!(out.iter().all(|v| *v == 7.0));
+            }
+        }
+    }
 }
