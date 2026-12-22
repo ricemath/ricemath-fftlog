@@ -1,0 +1,27 @@
+# ricemath-fftlog
+
+Fast Hankel transform on a logarithmic grid (FFTLog) for f32 and f64, with the low-ringing offset, a power-law bias and the complex log-gamma function. no_std, no allocation, bit-identical on every platform through libm.
+
+## Status
+
+Started. Nothing is published. `PLAN.md` lists the functions that follow.
+
+## Example
+
+```rust
+use ricemath_fftlog::{Complex, ln_gamma};
+let y = ln_gamma(Complex::new(5.0_f64, 0.0)).unwrap();
+assert!((y.re - 24.0_f64.ln()).abs() < 1e-14);
+```
+
+## Functions
+
+- `ln_gamma`, type `Complex`
+
+## Limits
+
+No quadrature (Ogata), no spherical shortcut and no general FFT library: the internal FFT is private.
+
+## Licence
+
+MIT OR Apache-2.0. See `PROVENANCE.md` for the sources.
