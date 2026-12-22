@@ -40,7 +40,7 @@ def header() -> str:
         "#endif",
         "typedef struct { double re; double im; } rm_fftlog_complex;",
         "typedef struct { float re; float im; } rm_fftlog_complex_f32;",
-        "typedef struct { int32_t kind; uint8_t argument[32]; uint8_t reason[128]; } "
+        "typedef struct { int32_t kind; uint8_t argument[32]; uint8_t reason[80]; } "
         "rm_fftlog_detail;",
         "enum { RM_FFTLOG_OK = 0, RM_FFTLOG_INVALID = 1, RM_FFTLOG_LENGTH = 2,",
         "       RM_FFTLOG_OVERFLOW = 3, RM_FFTLOG_NULL = 4, RM_FFTLOG_INTERNAL = 5 };",

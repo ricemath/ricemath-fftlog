@@ -10,9 +10,10 @@
 //! assert!(n > 8);
 //! ```
 
-use core::{mem, ptr, slice};
+use core::{ptr, slice};
 use ricemath_fftlog::{self as math, Complex, Error, Float};
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use core::panic::AssertUnwindSafe;
+use std::panic::catch_unwind;
 
 /// Fixed-size error text. Each byte array is UTF-8 with a trailing zero.
 #[repr(C)]
@@ -23,7 +24,7 @@ pub struct Detail {
     /// Argument or function name, zero terminated.
     pub argument: [u8; 32],
     /// Input rule, zero terminated.
-    pub reason: [u8; 128],
+    pub reason: [u8; 80],
 }
 
 fn text<const N: usize>(s: &str) -> [u8; N] {
@@ -65,11 +66,11 @@ fn region<T>(p: *const T, len: usize, name: &str) -> Result<Region, Detail> {
         return Err(fault(4, name, "nonempty buffer is null"));
     }
     let start = p.addr();
-    if start % mem::align_of::<T>() != 0 {
+    if start & (align_of::<T>() - 1) != 0 {
         return Err(fault(1, name, "pointer is not aligned"));
     }
     let bytes = len
-        .checked_mul(mem::size_of::<T>())
+        .checked_mul(size_of::<T>())
         .filter(|n| *n <= isize::MAX.unsigned_abs())
         .ok_or_else(|| fault(2, name, "buffer length is not representable"))?;
     let end = start
@@ -149,18 +150,17 @@ pub unsafe extern "C" fn rm_fftlog_ln_gamma(
     out: *mut Complex<f64>,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = math::ln_gamma(z).map_err(error)?;
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = math::ln_gamma(z).map_err(error)?;
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
 /// Return exp(offset) / center.
@@ -186,18 +186,17 @@ pub unsafe extern "C" fn rm_fftlog_reciprocal_center(
     out: *mut f64,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = math::reciprocal_center(center, offset).map_err(error)?;
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = math::reciprocal_center(center, offset).map_err(error)?;
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
 /// Return the nearest low-ringing offset.
@@ -225,18 +224,17 @@ pub unsafe extern "C" fn rm_fftlog_low_ringing_offset(
     out: *mut f64,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = math::low_ringing_offset(mu, bias, dln, initial).map_err(error)?;
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = math::low_ringing_offset(mu, bias, dln, initial).map_err(error)?;
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
 /// Return the required complex work length.
@@ -261,19 +259,18 @@ pub unsafe extern "C" fn rm_fftlog_fht_scratch_len(
     out: *mut usize,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value =
+            math::fht_scratch_len(n).ok_or_else(|| fault(3, "n", "scratch size does not fit"))?;
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = math::fht_scratch_len(n)
-                .ok_or_else(|| fault(3, "n", "scratch size does not fit"))?;
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
 /// Construct a complex number.
@@ -299,21 +296,20 @@ pub unsafe extern "C" fn rm_fftlog_new(
     out: *mut Complex<f64>,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = Complex::new(re, im);
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = Complex::new(re, im);
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
-/// Apply the Float::from_f64 rule, including IEEE nonfinite results.
+/// Apply the `Float::from_f64` rule, including IEEE nonfinite results.
 ///
 /// Returns 0 on success or the status in `Detail`. Errors preserve result buffers.
 /// See the tested crate example for the status and detail calling convention.
@@ -331,21 +327,20 @@ pub unsafe extern "C" fn rm_fftlog_new(
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_from_f64(v: f64, out: *mut f64, detail: *mut Detail) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = <f64 as Float>::from_f64(v);
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = <f64 as Float>::from_f64(v);
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
-/// Apply the Float::to_f64 rule, including IEEE nonfinite results.
+/// Apply the `Float::to_f64` rule, including IEEE nonfinite results.
 ///
 /// Returns 0 on success or the status in `Detail`. Errors preserve result buffers.
 /// See the tested crate example for the status and detail calling convention.
@@ -363,21 +358,20 @@ pub unsafe extern "C" fn rm_fftlog_from_f64(v: f64, out: *mut f64, detail: *mut 
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_to_f64(v: f64, out: *mut f64, detail: *mut Detail) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = Float::to_f64(v);
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = Float::to_f64(v);
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
-/// Apply the Float::is_finite rule, including IEEE nonfinite results.
+/// Apply the `Float::is_finite` rule, including IEEE nonfinite results.
 ///
 /// Returns 0 on success or the status in `Detail`. Errors preserve result buffers.
 /// See the tested crate example for the status and detail calling convention.
@@ -395,21 +389,20 @@ pub unsafe extern "C" fn rm_fftlog_to_f64(v: f64, out: *mut f64, detail: *mut De
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_is_finite(v: f64, out: *mut i32, detail: *mut Detail) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = i32::from(Float::is_finite(v));
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = i32::from(Float::is_finite(v));
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
-/// Apply the Float::ln rule, including IEEE nonfinite results.
+/// Apply the `Float::ln` rule, including IEEE nonfinite results.
 ///
 /// Returns 0 on success or the status in `Detail`. Errors preserve result buffers.
 /// See the tested crate example for the status and detail calling convention.
@@ -427,21 +420,20 @@ pub unsafe extern "C" fn rm_fftlog_is_finite(v: f64, out: *mut i32, detail: *mut
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_ln(v: f64, out: *mut f64, detail: *mut Detail) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = Float::ln(v);
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = Float::ln(v);
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
-/// Apply the Float::atan2 rule, including IEEE nonfinite results.
+/// Apply the `Float::atan2` rule, including IEEE nonfinite results.
 ///
 /// Returns 0 on success or the status in `Detail`. Errors preserve result buffers.
 /// See the tested crate example for the status and detail calling convention.
@@ -464,21 +456,20 @@ pub unsafe extern "C" fn rm_fftlog_atan2(
     out: *mut f64,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = Float::atan2(v, x);
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = Float::atan2(v, x);
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
-/// Apply the Float::hypot rule, including IEEE nonfinite results.
+/// Apply the `Float::hypot` rule, including IEEE nonfinite results.
 ///
 /// Returns 0 on success or the status in `Detail`. Errors preserve result buffers.
 /// See the tested crate example for the status and detail calling convention.
@@ -501,18 +492,17 @@ pub unsafe extern "C" fn rm_fftlog_hypot(
     out: *mut f64,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = Float::hypot(v, y);
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = Float::hypot(v, y);
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
 /// Write center * exp((j - (n - 1) / 2) * dln).
@@ -539,15 +529,14 @@ pub unsafe extern "C" fn rm_fftlog_log_grid(
     out_len: usize,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        region(out, out_len, "out")?;
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        let out = unsafe { output(out, out_len) };
+        math::log_grid(center, dln, out).map_err(error)
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, out_len, "out")?;
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            let out = unsafe { output(out, out_len) };
-            math::log_grid(center, dln, out).map_err(error)
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
 /// Write n / 2 + 1 coefficients. Work needs at least that many complex items.
@@ -579,31 +568,30 @@ pub unsafe extern "C" fn rm_fftlog_coefficients(
     work_len: usize,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(out, out_len, "out")?,
+            region(work, work_len, "work")?,
+        ])?;
+        let needed = n / 2 + 1;
+        if out_len < needed {
+            return Err(fault(2, "out", "buffer is too short"));
+        }
+        if work_len < needed {
+            return Err(fault(2, "work", "buffer is too short"));
+        }
+        // SAFETY: work is live, exclusive, and disjoint from out; its range was checked.
+        let work = unsafe { output(work, work_len) };
+        math::coefficients(mu, bias, n, dln, offset, work).map_err(error)?;
+        // SAFETY: out is live, exclusive, and disjoint from work; its range was checked.
+        let out = unsafe { output(out, out_len) };
+        for (dst, src) in out.iter_mut().zip(work.iter()).take(needed) {
+            *dst = *src;
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            disjoint(&[
-                region(out, out_len, "out")?,
-                region(work, work_len, "work")?,
-            ])?;
-            let needed = n / 2 + 1;
-            if out_len < needed {
-                return Err(fault(2, "out", "buffer is too short"));
-            }
-            if work_len < needed {
-                return Err(fault(2, "work", "buffer is too short"));
-            }
-            // SAFETY: work is live, exclusive, and disjoint from out; its range was checked.
-            let work = unsafe { output(work, work_len) };
-            math::coefficients(mu, bias, n, dln, offset, work).map_err(error)?;
-            // SAFETY: out is live, exclusive, and disjoint from work; its range was checked.
-            let out = unsafe { output(out, out_len) };
-            for (dst, src) in out.iter_mut().zip(work.iter()).take(needed) {
-                *dst = *src;
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
 /// Compute the forward logarithmic Hankel transform.
@@ -636,23 +624,22 @@ pub unsafe extern "C" fn rm_fftlog_fht(
     scratch_len: usize,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(out, out_len, "out")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a is live and disjoint from mutable buffers; its range was checked.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: out is live, exclusive, and disjoint; its range was checked.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: scratch is live, exclusive, and disjoint; its range was checked.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::fht(a, mu, dln, offset, bias, out, scratch).map_err(error)
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            disjoint(&[
-                region(a, a_len, "a")?,
-                region(out, out_len, "out")?,
-                region(scratch, scratch_len, "scratch")?,
-            ])?;
-            // SAFETY: a is live and disjoint from mutable buffers; its range was checked.
-            let a = unsafe { input(a, a_len) };
-            // SAFETY: out is live, exclusive, and disjoint; its range was checked.
-            let out = unsafe { output(out, out_len) };
-            // SAFETY: scratch is live, exclusive, and disjoint; its range was checked.
-            let scratch = unsafe { output(scratch, scratch_len) };
-            math::fht(a, mu, dln, offset, bias, out, scratch).map_err(error)
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
 /// Compute the inverse logarithmic Hankel transform.
@@ -685,23 +672,22 @@ pub unsafe extern "C" fn rm_fftlog_ifht(
     scratch_len: usize,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(out, out_len, "out")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a is live and disjoint from mutable buffers; its range was checked.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: out is live, exclusive, and disjoint; its range was checked.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: scratch is live, exclusive, and disjoint; its range was checked.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::ifht(a, mu, dln, offset, bias, out, scratch).map_err(error)
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            disjoint(&[
-                region(a, a_len, "a")?,
-                region(out, out_len, "out")?,
-                region(scratch, scratch_len, "scratch")?,
-            ])?;
-            // SAFETY: a is live and disjoint from mutable buffers; its range was checked.
-            let a = unsafe { input(a, a_len) };
-            // SAFETY: out is live, exclusive, and disjoint; its range was checked.
-            let out = unsafe { output(out, out_len) };
-            // SAFETY: scratch is live, exclusive, and disjoint; its range was checked.
-            let scratch = unsafe { output(scratch, scratch_len) };
-            math::ifht(a, mu, dln, offset, bias, out, scratch).map_err(error)
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
 /// Compute the complex natural log of gamma.
@@ -726,18 +712,17 @@ pub unsafe extern "C" fn rm_fftlog_ln_gamma_f32(
     out: *mut Complex<f32>,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = math::ln_gamma(z).map_err(error)?;
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = math::ln_gamma(z).map_err(error)?;
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
 /// Return exp(offset) / center.
@@ -763,18 +748,17 @@ pub unsafe extern "C" fn rm_fftlog_reciprocal_center_f32(
     out: *mut f32,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = math::reciprocal_center(center, offset).map_err(error)?;
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = math::reciprocal_center(center, offset).map_err(error)?;
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
 /// Return the nearest low-ringing offset.
@@ -802,18 +786,17 @@ pub unsafe extern "C" fn rm_fftlog_low_ringing_offset_f32(
     out: *mut f32,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = math::low_ringing_offset(mu, bias, dln, initial).map_err(error)?;
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = math::low_ringing_offset(mu, bias, dln, initial).map_err(error)?;
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
 /// Return the required complex work length.
@@ -838,19 +821,18 @@ pub unsafe extern "C" fn rm_fftlog_fht_scratch_len_f32(
     out: *mut usize,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value =
+            math::fht_scratch_len(n).ok_or_else(|| fault(3, "n", "scratch size does not fit"))?;
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = math::fht_scratch_len(n)
-                .ok_or_else(|| fault(3, "n", "scratch size does not fit"))?;
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
 /// Construct a complex number.
@@ -876,21 +858,20 @@ pub unsafe extern "C" fn rm_fftlog_new_f32(
     out: *mut Complex<f32>,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = Complex::new(re, im);
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = Complex::new(re, im);
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
-/// Apply the Float::from_f64 rule, including IEEE nonfinite results.
+/// Apply the `Float::from_f64` rule, including IEEE nonfinite results.
 ///
 /// Returns 0 on success or the status in `Detail`. Errors preserve result buffers.
 /// See the tested crate example for the status and detail calling convention.
@@ -908,21 +889,20 @@ pub unsafe extern "C" fn rm_fftlog_new_f32(
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_from_f64_f32(v: f64, out: *mut f32, detail: *mut Detail) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = <f32 as Float>::from_f64(v);
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = <f32 as Float>::from_f64(v);
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
-/// Apply the Float::to_f64 rule, including IEEE nonfinite results.
+/// Apply the `Float::to_f64` rule, including IEEE nonfinite results.
 ///
 /// Returns 0 on success or the status in `Detail`. Errors preserve result buffers.
 /// See the tested crate example for the status and detail calling convention.
@@ -940,21 +920,20 @@ pub unsafe extern "C" fn rm_fftlog_from_f64_f32(v: f64, out: *mut f32, detail: *
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_to_f64_f32(v: f32, out: *mut f64, detail: *mut Detail) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = Float::to_f64(v);
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = Float::to_f64(v);
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
-/// Apply the Float::is_finite rule, including IEEE nonfinite results.
+/// Apply the `Float::is_finite` rule, including IEEE nonfinite results.
 ///
 /// Returns 0 on success or the status in `Detail`. Errors preserve result buffers.
 /// See the tested crate example for the status and detail calling convention.
@@ -976,21 +955,20 @@ pub unsafe extern "C" fn rm_fftlog_is_finite_f32(
     out: *mut i32,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = i32::from(Float::is_finite(v));
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = i32::from(Float::is_finite(v));
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
-/// Apply the Float::ln rule, including IEEE nonfinite results.
+/// Apply the `Float::ln` rule, including IEEE nonfinite results.
 ///
 /// Returns 0 on success or the status in `Detail`. Errors preserve result buffers.
 /// See the tested crate example for the status and detail calling convention.
@@ -1008,21 +986,20 @@ pub unsafe extern "C" fn rm_fftlog_is_finite_f32(
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_ln_f32(v: f32, out: *mut f32, detail: *mut Detail) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = Float::ln(v);
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = Float::ln(v);
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
-/// Apply the Float::atan2 rule, including IEEE nonfinite results.
+/// Apply the `Float::atan2` rule, including IEEE nonfinite results.
 ///
 /// Returns 0 on success or the status in `Detail`. Errors preserve result buffers.
 /// See the tested crate example for the status and detail calling convention.
@@ -1045,21 +1022,20 @@ pub unsafe extern "C" fn rm_fftlog_atan2_f32(
     out: *mut f32,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = Float::atan2(v, x);
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = Float::atan2(v, x);
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
-/// Apply the Float::hypot rule, including IEEE nonfinite results.
+/// Apply the `Float::hypot` rule, including IEEE nonfinite results.
 ///
 /// Returns 0 on success or the status in `Detail`. Errors preserve result buffers.
 /// See the tested crate example for the status and detail calling convention.
@@ -1082,18 +1058,17 @@ pub unsafe extern "C" fn rm_fftlog_hypot_f32(
     out: *mut f32,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = Float::hypot(v, y);
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, 1, "out")?;
-            let value = Float::hypot(v, y);
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            unsafe {
-                out.write(value);
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
 /// Write center * exp((j - (n - 1) / 2) * dln).
@@ -1120,15 +1095,14 @@ pub unsafe extern "C" fn rm_fftlog_log_grid_f32(
     out_len: usize,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        region(out, out_len, "out")?;
+        // SAFETY: out is live and exclusive by contract; its range was checked.
+        let out = unsafe { output(out, out_len) };
+        math::log_grid(center, dln, out).map_err(error)
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            region(out, out_len, "out")?;
-            // SAFETY: out is live and exclusive by contract; its range was checked.
-            let out = unsafe { output(out, out_len) };
-            math::log_grid(center, dln, out).map_err(error)
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
 /// Write n / 2 + 1 coefficients. Work needs at least that many complex items.
@@ -1160,31 +1134,30 @@ pub unsafe extern "C" fn rm_fftlog_coefficients_f32(
     work_len: usize,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(out, out_len, "out")?,
+            region(work, work_len, "work")?,
+        ])?;
+        let needed = n / 2 + 1;
+        if out_len < needed {
+            return Err(fault(2, "out", "buffer is too short"));
+        }
+        if work_len < needed {
+            return Err(fault(2, "work", "buffer is too short"));
+        }
+        // SAFETY: work is live, exclusive, and disjoint from out; its range was checked.
+        let work = unsafe { output(work, work_len) };
+        math::coefficients(mu, bias, n, dln, offset, work).map_err(error)?;
+        // SAFETY: out is live, exclusive, and disjoint from work; its range was checked.
+        let out = unsafe { output(out, out_len) };
+        for (dst, src) in out.iter_mut().zip(work.iter()).take(needed) {
+            *dst = *src;
+        }
+        Ok(())
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            disjoint(&[
-                region(out, out_len, "out")?,
-                region(work, work_len, "work")?,
-            ])?;
-            let needed = n / 2 + 1;
-            if out_len < needed {
-                return Err(fault(2, "out", "buffer is too short"));
-            }
-            if work_len < needed {
-                return Err(fault(2, "work", "buffer is too short"));
-            }
-            // SAFETY: work is live, exclusive, and disjoint from out; its range was checked.
-            let work = unsafe { output(work, work_len) };
-            math::coefficients(mu, bias, n, dln, offset, work).map_err(error)?;
-            // SAFETY: out is live, exclusive, and disjoint from work; its range was checked.
-            let out = unsafe { output(out, out_len) };
-            for (dst, src) in out.iter_mut().zip(work.iter()).take(needed) {
-                *dst = *src;
-            }
-            Ok(())
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
 /// Compute the forward logarithmic Hankel transform.
@@ -1217,23 +1190,22 @@ pub unsafe extern "C" fn rm_fftlog_fht_f32(
     scratch_len: usize,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(out, out_len, "out")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a is live and disjoint from mutable buffers; its range was checked.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: out is live, exclusive, and disjoint; its range was checked.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: scratch is live, exclusive, and disjoint; its range was checked.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::fht(a, mu, dln, offset, bias, out, scratch).map_err(error)
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            disjoint(&[
-                region(a, a_len, "a")?,
-                region(out, out_len, "out")?,
-                region(scratch, scratch_len, "scratch")?,
-            ])?;
-            // SAFETY: a is live and disjoint from mutable buffers; its range was checked.
-            let a = unsafe { input(a, a_len) };
-            // SAFETY: out is live, exclusive, and disjoint; its range was checked.
-            let out = unsafe { output(out, out_len) };
-            // SAFETY: scratch is live, exclusive, and disjoint; its range was checked.
-            let scratch = unsafe { output(scratch, scratch_len) };
-            math::fht(a, mu, dln, offset, bias, out, scratch).map_err(error)
-        })
-    }
+    unsafe { finish(detail, call) }
 }
 
 /// Compute the inverse logarithmic Hankel transform.
@@ -1266,21 +1238,20 @@ pub unsafe extern "C" fn rm_fftlog_ifht_f32(
     scratch_len: usize,
     detail: *mut Detail,
 ) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(out, out_len, "out")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a is live and disjoint from mutable buffers; its range was checked.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: out is live, exclusive, and disjoint; its range was checked.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: scratch is live, exclusive, and disjoint; its range was checked.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::ifht(a, mu, dln, offset, bias, out, scratch).map_err(error)
+    };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
-    unsafe {
-        finish(detail, || {
-            disjoint(&[
-                region(a, a_len, "a")?,
-                region(out, out_len, "out")?,
-                region(scratch, scratch_len, "scratch")?,
-            ])?;
-            // SAFETY: a is live and disjoint from mutable buffers; its range was checked.
-            let a = unsafe { input(a, a_len) };
-            // SAFETY: out is live, exclusive, and disjoint; its range was checked.
-            let out = unsafe { output(out, out_len) };
-            // SAFETY: scratch is live, exclusive, and disjoint; its range was checked.
-            let scratch = unsafe { output(scratch, scratch_len) };
-            math::ifht(a, mu, dln, offset, bias, out, scratch).map_err(error)
-        })
-    }
+    unsafe { finish(detail, call) }
 }
