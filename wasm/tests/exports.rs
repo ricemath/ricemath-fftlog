@@ -32,10 +32,9 @@ fn fht_fixtures_have_identical_bits() {
         let n = input.len();
         let (pa, po) = (rm_alloc(n), rm_alloc(n));
         // SAFETY: both buffers hold n items from rm_alloc; detail is null.
-        let status = unsafe {
-            core::slice::from_raw_parts_mut(pa, n).copy_from_slice(&input);
-            rm_fht(pa, n, mu, dln, offset, bias, po, core::ptr::null_mut())
-        };
+        unsafe { core::slice::from_raw_parts_mut(pa, n) }.copy_from_slice(&input);
+        // SAFETY: both buffers hold n items from rm_alloc; detail is null.
+        let status = unsafe { rm_fht(pa, n, mu, dln, offset, bias, po, core::ptr::null_mut()) };
         assert_eq!(status, 0);
         // SAFETY: po holds n items.
         let got = unsafe { core::slice::from_raw_parts(po, n) }.to_vec();
@@ -71,7 +70,7 @@ fn error_names_the_argument_and_the_reason() {
         String::from_utf8(part[..end].to_vec()).unwrap()
     };
     assert_eq!(text(8, 40), "center");
-    assert!(!text(40, 120).is_empty());
+    assert_ne!(text(40, 120), "");
     // SAFETY: the pairs come from rm_alloc.
     unsafe {
         rm_free(out, 4);
