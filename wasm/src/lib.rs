@@ -85,8 +85,10 @@ pub unsafe extern "C" fn rm_free(ptr: *mut f64, items: usize) {
     if ptr.is_null() {
         return;
     }
-    // SAFETY: the pair came from `rm_alloc`, which made a boxed slice of `items.max(1)` items.
-    drop(unsafe { Box::from_raw(slice::from_raw_parts_mut(ptr, items.max(1))) });
+    // The pair came from `rm_alloc`, which made a boxed slice of `items.max(1)` items.
+    let raw = core::ptr::slice_from_raw_parts_mut(ptr, items.max(1));
+    // SAFETY: same pair; the box owns the buffer again and drops it.
+    drop(unsafe { Box::from_raw(raw) });
 }
 
 unsafe fn view<'a>(ptr: *const f64, items: usize) -> &'a [f64] {
@@ -233,8 +235,8 @@ pub unsafe extern "C" fn rm_coefficients(
         .map(|()| {
             // SAFETY: out has 2 * needed items.
             let o = unsafe { view_mut(out, 2 * needed) };
-            for (dst, src) in o.chunks_exact_mut(2).zip(&tmp) {
-                dst.copy_from_slice(&[src.re, src.im]);
+            for (dst, src) in o.as_chunks_mut::<2>().0.iter_mut().zip(&tmp) {
+                *dst = [src.re, src.im];
             }
         });
     // SAFETY: detail contract.
@@ -272,8 +274,10 @@ pub unsafe extern "C" fn rm_fht(
     out: *mut f64,
     detail: *mut f64,
 ) -> i32 {
-    // SAFETY: a and out have n items.
-    let (a, out) = unsafe { (view(a, n), view_mut(out, n)) };
+    // SAFETY: a has n items.
+    let a = unsafe { view(a, n) };
+    // SAFETY: out has n items.
+    let out = unsafe { view_mut(out, n) };
     let result = transform(false, a, [mu, dln, offset, bias], out);
     // SAFETY: detail contract.
     unsafe { finish(detail, result) }
@@ -294,8 +298,10 @@ pub unsafe extern "C" fn rm_ifht(
     out: *mut f64,
     detail: *mut f64,
 ) -> i32 {
-    // SAFETY: a and out have n items.
-    let (a, out) = unsafe { (view(a, n), view_mut(out, n)) };
+    // SAFETY: a has n items.
+    let a = unsafe { view(a, n) };
+    // SAFETY: out has n items.
+    let out = unsafe { view_mut(out, n) };
     let result = transform(true, a, [mu, dln, offset, bias], out);
     // SAFETY: detail contract.
     unsafe { finish(detail, result) }
