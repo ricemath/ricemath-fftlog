@@ -8,8 +8,14 @@ fn invalid(name: &'static str, reason: &'static str) -> Error {
 }
 
 /// The grid point at position `x` (in steps from the middle), rounded once to `T`.
-fn point<T: Float>(log_center: f64, step: f64, x: f64) -> Result<T, Error> {
-    let v = T::from_f64(libm::exp(log_center + x * step));
+fn point<T: Float>(center: f64, step: f64, x: f64) -> Result<T, Error> {
+    let v = {
+        // Split x * step into a rounded part and its exact error, so that a large
+        // exponent does not lose digits.
+        let hi = x * step;
+        let lo = libm::fma(x, step, -hi);
+        T::from_f64(center * libm::exp(hi) * (1.0 + lo))
+    };
     if v.is_finite() && v > T::ZERO {
         Ok(v)
     } else {
@@ -56,15 +62,15 @@ pub fn log_grid<T: Float>(center: T, dln: T, out: &mut [T]) -> Result<(), Error>
             found: 0,
         });
     }
-    let log_center = libm::log(center.to_f64());
+    let center = center.to_f64();
     let step = dln.to_f64();
     let half = (fft::size_float(out.len()) - 1.0) / 2.0;
     // The grid is monotone: when both ends fit, all points fit.
-    point::<T>(log_center, step, -half)?;
-    point::<T>(log_center, step, half)?;
+    point::<T>(center, step, -half)?;
+    point::<T>(center, step, half)?;
     let mut x = -half;
     for v in out.iter_mut() {
-        *v = point(log_center, step, x)?;
+        *v = point(center, step, x)?;
         x += 1.0;
     }
     Ok(())

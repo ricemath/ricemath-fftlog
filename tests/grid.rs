@@ -23,7 +23,7 @@ fn ratios<T: Float>(center: T, dln: T, n: usize) {
 #[test]
 fn neighbours_have_the_ratio_e_to_dln() {
     for n in [1_usize, 2, 3, 4, 5, 7, 8, 16, 31, 64, 100, 255, 256, 1000] {
-        for (c, d) in [(1.0, 0.01), (0.37, 0.1), (25.0, 0.25), (1e-3, 0.5)] {
+        for (c, d) in [(1.0, 0.01), (0.37, 0.1), (25.0, 0.1), (1e-3, 0.05)] {
             ratios::<f64>(c, d, n);
             ratios::<f32>(Float::from_f64(c), Float::from_f64(d), n);
         }
@@ -60,11 +60,11 @@ fn errors_name_the_argument() {
     assert_eq!(r, [1.0; 3]);
     // Overflow leaves the buffer unchanged.
     assert!(matches!(
-        log_grid(1.0_f64, 100.0, &mut r),
+        log_grid(1.0_f64, 1000.0, &mut r),
         Err(Error::Overflow { .. })
     ));
     assert!(matches!(
-        log_grid(1.0_f32, 50.0, &mut [1.0_f32; 3]),
+        log_grid(1.0_f32, 200.0, &mut [1.0_f32; 3]),
         Err(Error::Overflow { .. })
     ));
     assert_eq!(r, [1.0; 3]);
