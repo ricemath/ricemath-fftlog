@@ -40,8 +40,8 @@ def header() -> str:
         "#endif",
         "typedef struct { double re; double im; } rm_fftlog_complex;",
         "typedef struct { float re; float im; } rm_fftlog_complex_f32;",
-        "typedef struct { int32_t kind; uint8_t argument[32]; uint8_t reason[80]; } "
-        "rm_fftlog_detail;",
+        ("typedef struct { int32_t kind; uint8_t argument[32]; uint8_t reason[80]; } "
+        "rm_fftlog_detail;"),
         "enum { RM_FFTLOG_OK = 0, RM_FFTLOG_INVALID = 1, RM_FFTLOG_LENGTH = 2,",
         "       RM_FFTLOG_OVERFLOW = 3, RM_FFTLOG_NULL = 4, RM_FFTLOG_INTERNAL = 5 };",
     ]
@@ -63,9 +63,20 @@ def main() -> None:
     """Write the header, or check the committed bytes without writing."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--example-output")
     args = parser.parse_args()
     path = ROOT / "capi/include/ricemath_fftlog.h"
     generated = header()
+    docs = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
+    example = docs.split("```c\n", 1)[1].split("```", 1)[0]
+    if example != (ROOT / "capi/examples/grid.c").read_text(encoding="utf-8"):
+        message = "C example differs from docs/c-api.md"
+        raise SystemExit(message)
+    if args.example_output is not None:
+        expected = docs.split("```text\n", 1)[1].split("```", 1)[0].strip()
+        if args.example_output != expected:
+            message = "C example output differs from docs/c-api.md"
+            raise SystemExit(message)
     if args.check:
         if path.read_text(encoding="utf-8") != generated:
             message = "C header differs: run python3 -I tools/gen_capi.py"
