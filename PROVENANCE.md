@@ -19,3 +19,4 @@ Talman 1978 and Hamilton 2000 (the FFTLog method), as recalled (`read: none`). s
 | Python standard library | PSF-2.0 | the fixture generator and the gate checks |
 | mpmath | BSD-3-Clause | called by the fixture generator |
 | scipy | BSD-3-Clause | called by the fixture generator; its source is not read |
+| https://raw.githubusercontent.com/ricemath/ricemath-beams/6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb/LICENSE-MIT | 2026-12-22 | 0bd5d5f2e4e53871dd4be9c73492530b5d39f1ab32877d38420b9bef0d645527 | docs/sources/ricemath-beams-LICENSE-MIT |
