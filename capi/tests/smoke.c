@@ -84,7 +84,7 @@ static void check_f32(void) {
     assert(rm_fftlog_log_grid_f32(2, 0.25, grid, 3, &detail) == 0);
     assert(grid[1] == 2);
     assert(rm_fftlog_reciprocal_center_f32(2, 0, &value, &detail) == 0);
-    assert(value == 0.5);
+    assert(value == 0.5F);
     assert(rm_fftlog_low_ringing_offset_f32(0, 0, 0.25, 0, &value, &detail) == 0);
     assert(rm_fftlog_coefficients_f32(0, 0, 8, 0.25, value, coefficient, 5, work, 5, &detail) == 0);
     assert(coefficient[0].re == 1 && coefficient[0].im == 0);
