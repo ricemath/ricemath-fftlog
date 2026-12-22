@@ -1,6 +1,22 @@
 //! Public numerical API coverage.
 #[test]
 fn each_public_function_has_both_exports() {
+    let smoke = include_str!("smoke.c");
+    let float_source = include_str!("../../src/float.rs");
+    let trait_part = float_source
+        .split("pub trait Float:")
+        .nth(1)
+        .unwrap()
+        .split("macro_rules!")
+        .next()
+        .unwrap();
+    for line in trait_part.lines() {
+        if let Some(rest) = line.trim().strip_prefix("fn ") {
+            let name = rest.split('(').next().unwrap();
+            assert!(smoke.contains(&format!("rm_fftlog_{name}(")));
+            assert!(smoke.contains(&format!("rm_fftlog_{name}_f32(")));
+        }
+    }
     let header = include_str!("../include/ricemath_fftlog.h");
     for source in [
         include_str!("../../src/gamma.rs"),
@@ -16,6 +32,8 @@ fn each_public_function_has_both_exports() {
                 .or_else(|| line.trim().strip_prefix("pub const fn "))
             {
                 let name = rest.split(['<', '(']).next().unwrap();
+                assert!(smoke.contains(&format!("rm_fftlog_{name}(")));
+                assert!(smoke.contains(&format!("rm_fftlog_{name}_f32(")));
                 assert!(header.contains(&format!("rm_fftlog_{name}(")), "{name}");
                 assert!(
                     header.contains(&format!("rm_fftlog_{name}_f32(")),

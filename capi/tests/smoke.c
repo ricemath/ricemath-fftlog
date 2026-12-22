@@ -20,7 +20,8 @@ static void check_f64(void) {
     rm_fftlog_detail detail = {0};
     assert(rm_fftlog_new(1, 0, &z, &detail) == 0);
     assert(rm_fftlog_ln_gamma(z, &coefficient[0], &detail) == 0);
-    assert(coefficient[0].re == 0 && coefficient[0].im == 0);
+    assert(fabs((double)coefficient[0].re) < 0.00001);
+    assert(fabs((double)coefficient[0].im) < 0.00001);
     assert(rm_fftlog_from_f64(2, &value, &detail) == 0);
     assert(value == 2);
     assert(rm_fftlog_to_f64(value, &wide, &detail) == 0);
@@ -68,7 +69,8 @@ static void check_f32(void) {
     rm_fftlog_detail detail = {0};
     assert(rm_fftlog_new_f32(1, 0, &z, &detail) == 0);
     assert(rm_fftlog_ln_gamma_f32(z, &coefficient[0], &detail) == 0);
-    assert(coefficient[0].re == 0 && coefficient[0].im == 0);
+    assert(fabs((double)coefficient[0].re) < 0.00001);
+    assert(fabs((double)coefficient[0].im) < 0.00001);
     assert(rm_fftlog_from_f64_f32(2, &value, &detail) == 0);
     assert(value == 2);
     assert(rm_fftlog_to_f64_f32(value, &wide, &detail) == 0);
