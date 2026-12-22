@@ -134,15 +134,19 @@ unsafe fn finish(detail: *mut Detail, f: impl FnOnce() -> Result<(), Detail>) ->
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_ln_gamma;
+/// let mut out: [ricemath_fftlog::Complex<f64>; 64] = [ricemath_fftlog::Complex::ZERO; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_ln_gamma(ricemath_fftlog::Complex::new(1.0, 0.0), out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_ln_gamma(
@@ -169,15 +173,19 @@ pub unsafe extern "C" fn rm_fftlog_ln_gamma(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_reciprocal_center;
+/// let mut out: [f64; 64] = [0.0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_reciprocal_center(2.0, 0.0, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_reciprocal_center(
@@ -205,15 +213,19 @@ pub unsafe extern "C" fn rm_fftlog_reciprocal_center(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_low_ringing_offset;
+/// let mut out: [f64; 64] = [0.0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_low_ringing_offset(0.0, 0.0, 0.25, 0.0, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_low_ringing_offset(
@@ -243,15 +255,19 @@ pub unsafe extern "C" fn rm_fftlog_low_ringing_offset(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
+/// let mut out: [usize; 64] = [0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_fht_scratch_len(8, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_fht_scratch_len(
@@ -279,15 +295,19 @@ pub unsafe extern "C" fn rm_fftlog_fht_scratch_len(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_new;
+/// let mut out: [ricemath_fftlog::Complex<f64>; 64] = [ricemath_fftlog::Complex::ZERO; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_new(1.0, 0.0, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_new(
@@ -315,15 +335,19 @@ pub unsafe extern "C" fn rm_fftlog_new(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_from_f64;
+/// let mut out: [f64; 64] = [0.0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_from_f64(1.0, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_from_f64(v: f64, out: *mut f64, detail: *mut Detail) -> i32 {
@@ -346,15 +370,19 @@ pub unsafe extern "C" fn rm_fftlog_from_f64(v: f64, out: *mut f64, detail: *mut 
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_to_f64;
+/// let mut out: [f64; 64] = [0.0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_to_f64(1.0, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_to_f64(v: f64, out: *mut f64, detail: *mut Detail) -> i32 {
@@ -377,15 +405,19 @@ pub unsafe extern "C" fn rm_fftlog_to_f64(v: f64, out: *mut f64, detail: *mut De
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_is_finite;
+/// let mut out: [i32; 64] = [0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_is_finite(1.0, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_is_finite(v: f64, out: *mut i32, detail: *mut Detail) -> i32 {
@@ -408,15 +440,19 @@ pub unsafe extern "C" fn rm_fftlog_is_finite(v: f64, out: *mut i32, detail: *mut
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_ln;
+/// let mut out: [f64; 64] = [0.0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_ln(1.0, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_ln(v: f64, out: *mut f64, detail: *mut Detail) -> i32 {
@@ -439,15 +475,19 @@ pub unsafe extern "C" fn rm_fftlog_ln(v: f64, out: *mut f64, detail: *mut Detail
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_atan2;
+/// let mut out: [f64; 64] = [0.0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_atan2(1.0, 1.0, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_atan2(
@@ -475,15 +515,19 @@ pub unsafe extern "C" fn rm_fftlog_atan2(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_hypot;
+/// let mut out: [f64; 64] = [0.0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_hypot(1.0, 1.0, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_hypot(
@@ -511,15 +555,19 @@ pub unsafe extern "C" fn rm_fftlog_hypot(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_log_grid;
+/// let mut out: [f64; 64] = [0.0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_log_grid(2.0, 0.25, out.as_mut_ptr(), 8, core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_log_grid(
@@ -545,15 +593,20 @@ pub unsafe extern "C" fn rm_fftlog_log_grid(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_coefficients;
+/// let mut out: [ricemath_fftlog::Complex<f64>; 64] = [ricemath_fftlog::Complex::ZERO; 64];
+/// let mut work: [ricemath_fftlog::Complex<f64>; 64] = [ricemath_fftlog::Complex::ZERO; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_coefficients(0.0, 0.0, 8, 0.25, 0.0, out.as_mut_ptr(), 8, work.as_mut_ptr(), 64, core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_coefficients(
@@ -600,15 +653,21 @@ pub unsafe extern "C" fn rm_fftlog_coefficients(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_fht;
+/// let a = [1.0_f64; 8];
+/// let mut out: [f64; 64] = [0.0; 64];
+/// let mut scratch: [ricemath_fftlog::Complex<f64>; 64] = [ricemath_fftlog::Complex::ZERO; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_fht(a.as_ptr(), 8, 0.0, 0.25, 0.0, 0.0, out.as_mut_ptr(), 8, scratch.as_mut_ptr(), 64, core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_fht(
@@ -648,15 +707,21 @@ pub unsafe extern "C" fn rm_fftlog_fht(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_ifht;
+/// let a = [1.0_f64; 8];
+/// let mut out: [f64; 64] = [0.0; 64];
+/// let mut scratch: [ricemath_fftlog::Complex<f64>; 64] = [ricemath_fftlog::Complex::ZERO; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_ifht(a.as_ptr(), 8, 0.0, 0.25, 0.0, 0.0, out.as_mut_ptr(), 8, scratch.as_mut_ptr(), 64, core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_ifht(
@@ -696,15 +761,19 @@ pub unsafe extern "C" fn rm_fftlog_ifht(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_ln_gamma_f32;
+/// let mut out: [ricemath_fftlog::Complex<f32>; 64] = [ricemath_fftlog::Complex::ZERO; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_ln_gamma_f32(ricemath_fftlog::Complex::new(1.0, 0.0), out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_ln_gamma_f32(
@@ -731,15 +800,19 @@ pub unsafe extern "C" fn rm_fftlog_ln_gamma_f32(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_reciprocal_center_f32;
+/// let mut out: [f32; 64] = [0.0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_reciprocal_center_f32(2.0, 0.0, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_reciprocal_center_f32(
@@ -767,15 +840,19 @@ pub unsafe extern "C" fn rm_fftlog_reciprocal_center_f32(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_low_ringing_offset_f32;
+/// let mut out: [f32; 64] = [0.0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_low_ringing_offset_f32(0.0, 0.0, 0.25, 0.0, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_low_ringing_offset_f32(
@@ -805,15 +882,19 @@ pub unsafe extern "C" fn rm_fftlog_low_ringing_offset_f32(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len_f32;
+/// let mut out: [usize; 64] = [0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_fht_scratch_len_f32(8, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_fht_scratch_len_f32(
@@ -841,15 +922,19 @@ pub unsafe extern "C" fn rm_fftlog_fht_scratch_len_f32(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_new_f32;
+/// let mut out: [ricemath_fftlog::Complex<f32>; 64] = [ricemath_fftlog::Complex::ZERO; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_new_f32(1.0, 0.0, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_new_f32(
@@ -877,15 +962,19 @@ pub unsafe extern "C" fn rm_fftlog_new_f32(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_from_f64_f32;
+/// let mut out: [f32; 64] = [0.0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_from_f64_f32(1.0, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_from_f64_f32(v: f64, out: *mut f32, detail: *mut Detail) -> i32 {
@@ -908,15 +997,19 @@ pub unsafe extern "C" fn rm_fftlog_from_f64_f32(v: f64, out: *mut f32, detail: *
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_to_f64_f32;
+/// let mut out: [f64; 64] = [0.0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_to_f64_f32(1.0, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_to_f64_f32(v: f32, out: *mut f64, detail: *mut Detail) -> i32 {
@@ -939,15 +1032,19 @@ pub unsafe extern "C" fn rm_fftlog_to_f64_f32(v: f32, out: *mut f64, detail: *mu
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_is_finite_f32;
+/// let mut out: [i32; 64] = [0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_is_finite_f32(1.0, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_is_finite_f32(
@@ -974,15 +1071,19 @@ pub unsafe extern "C" fn rm_fftlog_is_finite_f32(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_ln_f32;
+/// let mut out: [f32; 64] = [0.0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_ln_f32(1.0, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_ln_f32(v: f32, out: *mut f32, detail: *mut Detail) -> i32 {
@@ -1005,15 +1106,19 @@ pub unsafe extern "C" fn rm_fftlog_ln_f32(v: f32, out: *mut f32, detail: *mut De
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_atan2_f32;
+/// let mut out: [f32; 64] = [0.0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_atan2_f32(1.0, 1.0, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_atan2_f32(
@@ -1041,15 +1146,19 @@ pub unsafe extern "C" fn rm_fftlog_atan2_f32(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_hypot_f32;
+/// let mut out: [f32; 64] = [0.0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_hypot_f32(1.0, 1.0, out.as_mut_ptr(), core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_hypot_f32(
@@ -1077,15 +1186,19 @@ pub unsafe extern "C" fn rm_fftlog_hypot_f32(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_log_grid_f32;
+/// let mut out: [f32; 64] = [0.0; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_log_grid_f32(2.0, 0.25, out.as_mut_ptr(), 8, core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_log_grid_f32(
@@ -1111,15 +1224,20 @@ pub unsafe extern "C" fn rm_fftlog_log_grid_f32(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_coefficients_f32;
+/// let mut out: [ricemath_fftlog::Complex<f32>; 64] = [ricemath_fftlog::Complex::ZERO; 64];
+/// let mut work: [ricemath_fftlog::Complex<f32>; 64] = [ricemath_fftlog::Complex::ZERO; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_coefficients_f32(0.0, 0.0, 8, 0.25, 0.0, out.as_mut_ptr(), 8, work.as_mut_ptr(), 64, core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_coefficients_f32(
@@ -1166,15 +1284,21 @@ pub unsafe extern "C" fn rm_fftlog_coefficients_f32(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_fht_f32;
+/// let a = [1.0_f32; 8];
+/// let mut out: [f32; 64] = [0.0; 64];
+/// let mut scratch: [ricemath_fftlog::Complex<f32>; 64] = [ricemath_fftlog::Complex::ZERO; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_fht_f32(a.as_ptr(), 8, 0.0, 0.25, 0.0, 0.0, out.as_mut_ptr(), 8, scratch.as_mut_ptr(), 64, core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_fht_f32(
@@ -1214,15 +1338,21 @@ pub unsafe extern "C" fn rm_fftlog_fht_f32(
 /// See the tested crate example for the status and detail calling convention.
 ///
 /// # Safety
-/// Nonempty buffers must be live and aligned. All buffers, including `detail`,
-/// must be disjoint. `detail` may be null. Work buffers may change on error.
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
 ///
 /// # Example
 /// ```
-/// # use ricemath_fftlog_capi::rm_fftlog_fht_scratch_len;
-/// let mut size = 0;
-/// // SAFETY: size is live and exclusive; detail is null.
-/// assert_eq!(unsafe { rm_fftlog_fht_scratch_len(2, &mut size, core::ptr::null_mut()) }, 0);
+/// use ricemath_fftlog_capi::rm_fftlog_ifht_f32;
+/// let a = [1.0_f32; 8];
+/// let mut out: [f32; 64] = [0.0; 64];
+/// let mut scratch: [ricemath_fftlog::Complex<f32>; 64] = [ricemath_fftlog::Complex::ZERO; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_ifht_f32(a.as_ptr(), 8, 0.0, 0.25, 0.0, 0.0, out.as_mut_ptr(), 8, scratch.as_mut_ptr(), 64, core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
 /// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_ifht_f32(

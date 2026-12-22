@@ -4,19 +4,12 @@
 #include <math.h>
 #include <pthread.h>
 
-static void check_f64(void) {
+static void check_helpers_f64(void) {
     double value = 0;
     double wide = 0;
     int32_t finite = 0;
-    size_t needed = 0;
     rm_fftlog_complex z = {0};
-    rm_fftlog_complex coefficient[5] = {{0}};
-    rm_fftlog_complex work[5] = {{0}};
-    rm_fftlog_complex scratch[13] = {{0}};
-    double grid[3] = {0};
-    const double input[8] = {1, 1, 1, 1, 1, 1, 1, 1};
-    double out[8] = {0};
-    double back[8] = {0};
+    rm_fftlog_complex coefficient[1] = {{0}};
     rm_fftlog_detail detail = {0};
     assert(rm_fftlog_new(1, 0, &z, &detail) == 0);
     assert(rm_fftlog_ln_gamma(z, &coefficient[0], &detail) == 0);
@@ -34,6 +27,20 @@ static void check_f64(void) {
     assert(value == 0);
     assert(rm_fftlog_hypot(3, 4, &value, &detail) == 0);
     assert(value == 5);
+}
+
+static void check_f64(void) {
+    double value = 0;
+    size_t needed = 0;
+    rm_fftlog_complex coefficient[5] = {{0}};
+    rm_fftlog_complex work[5] = {{0}};
+    rm_fftlog_complex scratch[13] = {{0}};
+    double grid[3] = {0};
+    const double input[8] = {1, 1, 1, 1, 1, 1, 1, 1};
+    double out[8] = {0};
+    double back[8] = {0};
+    rm_fftlog_detail detail = {0};
+    check_helpers_f64();
     assert(rm_fftlog_log_grid(2, 0.25, grid, 3, &detail) == 0);
     assert(grid[1] == 2);
     assert(rm_fftlog_reciprocal_center(2, 0, &value, &detail) == 0);
@@ -53,19 +60,12 @@ static void check_f64(void) {
     assert(detail.kind == RM_FFTLOG_NULL);
 }
 
-static void check_f32(void) {
+static void check_helpers_f32(void) {
     float value = 0;
     double wide = 0;
     int32_t finite = 0;
-    size_t needed = 0;
     rm_fftlog_complex_f32 z = {0};
-    rm_fftlog_complex_f32 coefficient[5] = {{0}};
-    rm_fftlog_complex_f32 work[5] = {{0}};
-    rm_fftlog_complex_f32 scratch[13] = {{0}};
-    float grid[3] = {0};
-    const float input[8] = {1, 1, 1, 1, 1, 1, 1, 1};
-    float out[8] = {0};
-    float back[8] = {0};
+    rm_fftlog_complex_f32 coefficient[1] = {{0}};
     rm_fftlog_detail detail = {0};
     assert(rm_fftlog_new_f32(1, 0, &z, &detail) == 0);
     assert(rm_fftlog_ln_gamma_f32(z, &coefficient[0], &detail) == 0);
@@ -83,6 +83,20 @@ static void check_f32(void) {
     assert(value == 0);
     assert(rm_fftlog_hypot_f32(3, 4, &value, &detail) == 0);
     assert(value == 5);
+}
+
+static void check_f32(void) {
+    float value = 0;
+    size_t needed = 0;
+    rm_fftlog_complex_f32 coefficient[5] = {{0}};
+    rm_fftlog_complex_f32 work[5] = {{0}};
+    rm_fftlog_complex_f32 scratch[13] = {{0}};
+    float grid[3] = {0};
+    const float input[8] = {1, 1, 1, 1, 1, 1, 1, 1};
+    float out[8] = {0};
+    float back[8] = {0};
+    rm_fftlog_detail detail = {0};
+    check_helpers_f32();
     assert(rm_fftlog_log_grid_f32(2, 0.25, grid, 3, &detail) == 0);
     assert(grid[1] == 2);
     assert(rm_fftlog_reciprocal_center_f32(2, 0, &value, &detail) == 0);
