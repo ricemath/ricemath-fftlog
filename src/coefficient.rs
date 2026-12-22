@@ -1,4 +1,4 @@
-//! FFTLog coefficients and the offset that makes the Nyquist coefficient real.
+//! `FFTLog` coefficients and the offset that makes the Nyquist coefficient real.
 
 use core::f64::consts::{LN_2, PI, TAU};
 
@@ -51,7 +51,7 @@ fn log_u(up: f64, down: f64, bias: f64, y: f64) -> Result<Complex<f64>, Error> {
     ))
 }
 
-/// Fill the first `n / 2 + 1` items with the FFTLog coefficients.
+/// Fill the first `n / 2 + 1` items with the `FFTLog` coefficients.
 ///
 /// For `y = 2 pi m / (n dln)`, each item is
 /// `2^(bias + i y) gamma((mu + 1 + bias + i y)/2)` divided by

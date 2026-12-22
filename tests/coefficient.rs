@@ -15,6 +15,7 @@ fn replay<T: Float>() {
         let mut out = vec![Complex::ZERO; n / 2 + 1];
         coefficients(part(0), part(1), n, part(3), part(4), &mut out).unwrap();
         let expected: Vec<f64> = common::list(r.value);
+        assert_eq!(expected.len(), 2 * out.len());
         let scale: f64 = r.scale.parse().unwrap();
         let limit = 128.0 * T::EPSILON.to_f64() * scale;
         for (got, want) in out.iter().flat_map(|z| [z.re, z.im]).zip(expected) {
@@ -123,4 +124,55 @@ fn invalid_arguments_and_short_buffers_do_not_write() {
         "out",
     );
     named_error(coefficients(0.0, 0.0, usize::MAX, 0.2, 0.0, &mut []), "out");
+}
+
+#[cfg(test)]
+fn extreme_inputs<T: Float>() {
+    let values = [
+        f64::NAN,
+        f64::NEG_INFINITY,
+        f64::INFINITY,
+        -f64::MAX,
+        f64::MAX,
+        -1e7,
+        1e7,
+        -1.0,
+        0.0,
+        f64::from_bits(1),
+        f64::MIN_POSITIVE,
+        1e-6,
+        0.25,
+        1.0,
+    ];
+    for value in values {
+        for argument in 0..4 {
+            let mut args = [T::ZERO, T::ZERO, T::from_f64(0.25), T::ZERO];
+            args[argument] = T::from_f64(value);
+            let mut out = [Complex::ZERO; 9];
+            if coefficients(args[0], args[1], 16, args[2], args[3], &mut out).is_ok() {
+                assert!(out.iter().all(|z| z.re.is_finite() && z.im.is_finite()));
+            }
+            if let Ok(offset) = low_ringing_offset(args[0], args[1], args[2], args[3]) {
+                assert!(offset.is_finite());
+            }
+        }
+    }
+}
+
+#[test]
+fn extreme_inputs_return_without_panics_in_both_precisions() {
+    extreme_inputs::<f64>();
+    extreme_inputs::<f32>();
+    assert!(matches!(
+        coefficients(1000.0_f64, 900.0, 1, 0.25, 0.0, &mut [Complex::ZERO; 1]),
+        Err(Error::Overflow {
+            function: "coefficients"
+        })
+    ));
+    assert!(matches!(
+        coefficients(100.0_f32, 50.0, 1, 0.25, 0.0, &mut [Complex::ZERO; 1]),
+        Err(Error::Overflow {
+            function: "coefficients"
+        })
+    ));
 }
