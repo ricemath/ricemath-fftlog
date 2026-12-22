@@ -81,10 +81,10 @@ fn unit_magnitude_and_nearest_real_nyquist() {
 }
 
 #[cfg(test)]
-fn named_error<T>(result: Result<T, Error>, argument: &str) {
+fn named_error<T: Copy>(result: Result<T, Error>, argument: &str) {
     match result {
         Err(Error::InvalidInput { name, .. } | Error::Length { name, .. }) => {
-            assert_eq!(name, argument)
+            assert_eq!(name, argument);
         }
         _ => panic!("expected an argument error for {argument}"),
     }
