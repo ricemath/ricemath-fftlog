@@ -92,14 +92,18 @@ def fht_scratch_len(n: int) -> int:
     return int(out.value)
 
 
+def _convert(name: str, v: float) -> float:
+    out = ctypes.c_double()
+    _n.call(name, _n.real("v", v), ctypes.byref(out))
+    return out.value
+
+
 def from_f64(v: float) -> float:
     """Convert a float to the float type of the library (identity for f64).
 
     Example: `from_f64(1.5)` returns `1.5`.
     """
-    out = ctypes.c_double()
-    _n.call("from_f64", _n.real("v", v), ctypes.byref(out))
-    return out.value
+    return _convert("from_f64", v)
 
 
 def to_f64(v: float) -> float:
@@ -107,9 +111,7 @@ def to_f64(v: float) -> float:
 
     Example: `to_f64(1.5)` returns `1.5`.
     """
-    out = ctypes.c_double()
-    _n.call("to_f64", _n.real("v", v), ctypes.byref(out))
-    return out.value
+    return _convert("to_f64", v)
 
 
 def is_finite(v: float) -> bool:
