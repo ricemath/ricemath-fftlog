@@ -10,6 +10,8 @@ from pathlib import Path
 
 import pyrmathfftlog as api  # pyright: ignore[reportMissingImports]
 
+__all__ = ["Coverage", "Errors", "Replay", "Threads"]
+
 ROOT = Path(__file__).resolve().parents[2]
 EPS = 2.0**-52
 
