@@ -15,7 +15,7 @@ const camel = (s) => s.replace(/_(\w)/g, (_, c) => c.toUpperCase());
 const dts = read('wasm/js/index.d.ts');
 for (const file of ['gamma', 'coefficient', 'transform', 'grid', 'complex']) {
   for (const m of read(`src/${file}.rs`).matchAll(/^\s*pub (?:const )?fn (\w+)/gm)) {
-    const name = camel(m[1]);
+    const name = m[1] === 'new' ? 'complexNew' : camel(m[1]);
     assert.equal(typeof api[name], 'function', `missing function ${name}`);
     assert.ok(dts.includes(`function ${name}(`), `missing type ${name}`);
   }

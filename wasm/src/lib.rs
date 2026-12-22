@@ -244,8 +244,8 @@ pub unsafe extern "C" fn rm_coefficients(
 }
 
 fn transform(inverse: bool, a: &[f64], params: [f64; 4], out: &mut [f64]) -> Result<(), Fault> {
-    let len = math::fht_scratch_len(a.len())
-        .ok_or_else(|| fault(KIND_OVERFLOW, "n", "scratch size does not fit"))?;
+    // An empty scratch for a length without a size: the core function reports the rule.
+    let len = math::fht_scratch_len(a.len()).unwrap_or(0);
     let mut scratch = vec![Complex::ZERO; len];
     let [mu, dln, offset, bias] = params;
     let mut tmp = vec![0.0; a.len()];
