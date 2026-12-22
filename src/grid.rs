@@ -1,0 +1,106 @@
+//! The logarithmic grid and its partner grid.
+
+use crate::{Error, Float, fft};
+
+/// A named input error.
+fn invalid(name: &'static str, reason: &'static str) -> Error {
+    Error::InvalidInput { name, reason }
+}
+
+/// The grid point at position `x` (in steps from the middle), rounded once to `T`.
+fn point<T: Float>(log_center: f64, step: f64, x: f64) -> Result<T, Error> {
+    let v = T::from_f64(libm::exp(log_center + x * step));
+    if v.is_finite() && v > T::ZERO {
+        Ok(v)
+    } else {
+        Err(Error::Overflow {
+            function: "log_grid",
+        })
+    }
+}
+
+/// Write a logarithmic grid of `out.len()` points around `center`.
+///
+/// Point `j` is `center * exp((j - (n - 1) / 2) * dln)` with `n = out.len()`.
+/// The neighbours have the ratio `exp(dln)`. Each point is computed in `f64`
+/// and rounded once to `T`. For an odd `n`, the middle point is `center`.
+/// Use the grid as `r` for [`fht`](crate::fht). Its partner grid has the
+/// center [`reciprocal_center`].
+///
+/// # Errors
+/// [`Error::InvalidInput`] names `center` if it is not finite and positive,
+/// and `dln` if it is not finite and positive. [`Error::Length`] names `out`
+/// if it is empty. [`Error::Overflow`] reports a point that is not finite
+/// and positive in `T`. An error leaves `out` unchanged.
+///
+/// # Examples
+/// ```
+/// use ricemath_fftlog::log_grid;
+/// let mut r = [0.0_f64; 3];
+/// log_grid(2.0, 0.5, &mut r)?;
+/// assert!((r[1] - 2.0).abs() < 1e-15);
+/// assert!((r[2] / r[1] - 0.5_f64.exp()).abs() < 1e-14);
+/// # Ok::<(), ricemath_fftlog::Error>(())
+/// ```
+pub fn log_grid<T: Float>(center: T, dln: T, out: &mut [T]) -> Result<(), Error> {
+    if !(center.is_finite() && center > T::ZERO) {
+        return Err(invalid("center", "must be finite and positive"));
+    }
+    if !(dln.is_finite() && dln > T::ZERO) {
+        return Err(invalid("dln", "must be finite and positive"));
+    }
+    if out.is_empty() {
+        return Err(Error::Length {
+            name: "out",
+            expected: 1,
+            found: 0,
+        });
+    }
+    let log_center = libm::log(center.to_f64());
+    let step = dln.to_f64();
+    let half = (fft::size_float(out.len()) - 1.0) / 2.0;
+    // The grid is monotone: when both ends fit, all points fit.
+    point::<T>(log_center, step, -half)?;
+    point::<T>(log_center, step, half)?;
+    let mut x = -half;
+    for v in out.iter_mut() {
+        *v = point(log_center, step, x)?;
+        x += 1.0;
+    }
+    Ok(())
+}
+
+/// Return the center `exp(offset) / center` of the partner grid.
+///
+/// A grid with the center `center` and the offset `offset` has the partner
+/// grid with this center: the product of the two centers is `exp(offset)`.
+/// The value is computed in `f64` and rounded once to `T`.
+///
+/// # Errors
+/// [`Error::InvalidInput`] names `center` if it is not finite and positive,
+/// and `offset` if it is not finite. [`Error::Overflow`] reports a result
+/// that is not finite and positive in `T`.
+///
+/// # Examples
+/// ```
+/// use ricemath_fftlog::reciprocal_center;
+/// let k = reciprocal_center(2.0_f64, 0.0)?;
+/// assert!((k - 0.5).abs() < 1e-15);
+/// # Ok::<(), ricemath_fftlog::Error>(())
+/// ```
+pub fn reciprocal_center<T: Float>(center: T, offset: T) -> Result<T, Error> {
+    if !(center.is_finite() && center > T::ZERO) {
+        return Err(invalid("center", "must be finite and positive"));
+    }
+    if !offset.is_finite() {
+        return Err(invalid("offset", "must be finite"));
+    }
+    let v = T::from_f64(libm::exp(offset.to_f64() - libm::log(center.to_f64())));
+    if v.is_finite() && v > T::ZERO {
+        Ok(v)
+    } else {
+        Err(Error::Overflow {
+            function: "reciprocal_center",
+        })
+    }
+}
