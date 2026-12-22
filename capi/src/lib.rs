@@ -10,9 +10,9 @@
 //! assert!(n > 8);
 //! ```
 
+use core::panic::AssertUnwindSafe;
 use core::{ptr, slice};
 use ricemath_fftlog::{self as math, Complex, Error, Float};
-use core::panic::AssertUnwindSafe;
 use std::panic::catch_unwind;
 
 /// Fixed-size error text. Each byte array is UTF-8 with a trailing zero.
