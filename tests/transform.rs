@@ -28,7 +28,9 @@ fn replay<T: Float>() {
         )
         .unwrap();
         let scale: f64 = row.scale.parse().unwrap();
-        for (got, want) in out.iter().zip(common::list::<f64>(row.value)) {
+        let expected = common::list::<f64>(row.value);
+        assert_eq!(out.len(), expected.len());
+        for (got, want) in out.iter().zip(expected) {
             assert!(
                 (got.to_f64() - want).abs() <= 512.0 * T::EPSILON.to_f64() * scale,
                 "n={} got={got} want={want}",
@@ -257,7 +259,7 @@ fn every_short_buffer_is_rejected() {
                     transform(&a, 0.0, 0.25, 0.0, 0.0, &mut out, &mut scratch[..short]),
                     "scratch",
                 );
-                assert!(out.iter().all(|v| *v == 7.0));
+                assert_eq!(out, vec![7.0; n]);
             }
         }
     }
