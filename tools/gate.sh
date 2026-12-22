@@ -54,6 +54,13 @@ if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown 
 else
   echo "SKIPPED: the wasm32-unknown-unknown target or node is not installed"
 fi
+step "Python package: tests over the C library, ruff, mypy"
+if have python3; then
+  cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+  RICEMATH_FFTLOG_LIB="$PWD/target/release/libricemath_fftlog_capi.so" python3 python/tests/run.py
+  if have ruff; then ruff check python; fi
+  if have mypy; then MYPYPATH=python/src mypy --strict python/src/pyrmathfftlog; fi
+fi
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
 step "shell lint v1"

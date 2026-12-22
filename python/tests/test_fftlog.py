@@ -147,7 +147,7 @@ class Threads(unittest.TestCase):
             try:
                 for _ in range(20):
                     results.append(api.fht(data, 0.0, 0.1, 0.0, 0.0))
-            except BaseException as exc:  # noqa: BLE001
+            except BaseException as exc:
                 failures.append(exc)
 
         threads = [threading.Thread(target=work) for _ in range(4)]
