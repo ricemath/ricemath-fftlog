@@ -141,13 +141,13 @@ class Threads(unittest.TestCase):
         data = [float(i % 7) for i in range(256)]
         want = api.fht(data, 0.0, 0.1, 0.0, 0.0)
         results: list[list[float]] = []
-        failures: list[BaseException] = []
+        failures: list[Exception] = []
 
         def work() -> None:
             try:
                 for _ in range(20):
                     results.append(api.fht(data, 0.0, 0.1, 0.0, 0.0))
-            except BaseException as exc:
+            except api.FftlogError as exc:
                 failures.append(exc)
 
         threads = [threading.Thread(target=work) for _ in range(4)]
