@@ -1,1 +1,2 @@
 - Plan: new wasm/ crate (f64, raw exports alloc/free + wrappers over core crate), wasm/js ES module + d.ts + package.json + README, node replay test, gate step. Started.
+- Done: wasm crate, JS module, d.ts, README, replay test, gate step; GATE GREEN.
