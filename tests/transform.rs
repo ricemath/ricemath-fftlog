@@ -11,14 +11,29 @@ fn replay<T: Float>() {
     assert_eq!(rows.len(), 18);
     for row in rows {
         let part = |i: usize| T::from_f64(row.args[i].parse().unwrap());
-        let a: Vec<T> = common::list::<f64>(row.args[4]).into_iter().map(T::from_f64).collect();
+        let a: Vec<T> = common::list::<f64>(row.args[4])
+            .into_iter()
+            .map(T::from_f64)
+            .collect();
         let mut out = vec![T::ZERO; a.len()];
         let mut scratch = vec![Complex::ZERO; fht_scratch_len(a.len()).unwrap()];
-        fht(&a, part(0), part(2), part(3), part(1), &mut out, &mut scratch).unwrap();
+        fht(
+            &a,
+            part(0),
+            part(2),
+            part(3),
+            part(1),
+            &mut out,
+            &mut scratch,
+        )
+        .unwrap();
         let scale: f64 = row.scale.parse().unwrap();
         for (got, want) in out.iter().zip(common::list::<f64>(row.value)) {
-            assert!((got.to_f64() - want).abs() <= 512.0 * T::EPSILON.to_f64() * scale,
-                "n={} got={got} want={want}", a.len());
+            assert!(
+                (got.to_f64() - want).abs() <= 512.0 * T::EPSILON.to_f64() * scale,
+                "n={} got={got} want={want}",
+                a.len()
+            );
         }
     }
     let rows = common::rows("gaussian_pair");
@@ -26,16 +41,31 @@ fn replay<T: Float>() {
     for row in rows {
         let mu = T::from_f64(row.args[0].parse().unwrap());
         let dln: f64 = row.args[1].parse().unwrap();
-        let a: Vec<T> = common::list::<f64>(row.args[2]).into_iter().map(T::from_f64).collect();
+        let a: Vec<T> = common::list::<f64>(row.args[2])
+            .into_iter()
+            .map(T::from_f64)
+            .collect();
         let mut out = vec![T::ZERO; a.len()];
         let mut scratch = vec![Complex::ZERO; fht_scratch_len(a.len()).unwrap()];
-        fht(&a, mu, T::from_f64(dln), T::ZERO, T::ZERO, &mut out, &mut scratch).unwrap();
+        fht(
+            &a,
+            mu,
+            T::from_f64(dln),
+            T::ZERO,
+            T::ZERO,
+            &mut out,
+            &mut scratch,
+        )
+        .unwrap();
         let mut x = -127.5 * dln;
-        let selected: Vec<f64> = out.iter().filter_map(|v| {
-            let k = x.exp();
-            x += dln;
-            (k > 0.1 && k < 5.0).then(|| v.to_f64())
-        }).collect();
+        let selected: Vec<f64> = out
+            .iter()
+            .filter_map(|v| {
+                let k = x.exp();
+                x += dln;
+                (k > 0.1 && k < 5.0).then(|| v.to_f64())
+            })
+            .collect();
         let expected = common::list::<f64>(row.value);
         assert_eq!(selected.len(), expected.len());
         let scale: f64 = row.scale.parse().unwrap();
@@ -43,7 +73,10 @@ fn replay<T: Float>() {
         for (got, want) in selected.into_iter().zip(expected) {
             worst = worst.max((got - want).abs());
         }
-        eprintln!("Gaussian mu={mu}, epsilon={}, max error={worst}", T::EPSILON);
+        eprintln!(
+            "Gaussian mu={mu}, epsilon={}, max error={worst}",
+            T::EPSILON
+        );
         assert!(worst <= (2e-5 + 512.0 * T::EPSILON.to_f64()) * scale);
     }
 }
@@ -59,10 +92,12 @@ fn round_trips<T: Float>() {
     for n in [1, 2, 3, 5, 7, 16, 31, 97, 127, 257] {
         for bias in [-0.25, 0.0, 0.25] {
             let mut phase = 0.0_f64;
-            let a: Vec<T> = (0..n).map(|_| {
-                phase += 0.37;
-                T::from_f64(phase.sin())
-            }).collect();
+            let a: Vec<T> = (0..n)
+                .map(|_| {
+                    phase += 0.37;
+                    T::from_f64(phase.sin())
+                })
+                .collect();
             let mu = T::from_f64(0.5);
             let dln = T::from_f64(0.03125);
             let bias = T::from_f64(bias);
@@ -78,8 +113,10 @@ fn round_trips<T: Float>() {
                 assert_eq!(back[n], T::from_f64(17.0));
                 assert_eq!(scratch[len], sentinel);
                 for (got, want) in back.iter().zip(&a) {
-                    assert!((got.to_f64() - want.to_f64()).abs() <= 4096.0 * T::EPSILON.to_f64(),
-                        "n={n} got={got} want={want}");
+                    assert!(
+                        (got.to_f64() - want.to_f64()).abs() <= 4096.0 * T::EPSILON.to_f64(),
+                        "n={n} got={got} want={want}"
+                    );
                 }
             }
         }
@@ -95,7 +132,9 @@ fn inverse_recovers_input_at_unlisted_sizes() {
 #[cfg(test)]
 fn named_error(result: Result<(), Error>, argument: &str) {
     match result {
-        Err(Error::InvalidInput { name, .. } | Error::Length { name, .. }) => assert_eq!(name, argument),
+        Err(Error::InvalidInput { name, .. } | Error::Length { name, .. }) => {
+            assert_eq!(name, argument)
+        }
         other => panic!("expected {argument}: {other:?}"),
     }
 }
@@ -116,14 +155,34 @@ fn invalid_arguments_and_short_buffers_do_not_write() {
             let mut out = [7.0; 3];
             let mut scratch = vec![Complex::ZERO; fht_scratch_len(3).unwrap()];
             let transform = if inverse { ifht } else { fht };
-            named_error(transform(&[1.0; 3], mu, dln, offset, bias, &mut out, &mut scratch), name);
+            named_error(
+                transform(&[1.0; 3], mu, dln, offset, bias, &mut out, &mut scratch),
+                name,
+            );
             assert_eq!(out, [7.0; 3]);
         }
         let transform = if inverse { ifht } else { fht };
         named_error(transform(&[], 0.0, 0.25, 0.0, 0.0, &mut [], &mut []), "a");
-        named_error(transform(&[f64::NAN], 0.0, 0.25, 0.0, 0.0, &mut [7.0], &mut [Complex::ZERO; 2]), "a");
-        named_error(transform(&[1.0; 3], 0.0, 0.25, 0.0, 0.0, &mut [7.0; 2], &mut []), "out");
-        named_error(transform(&[1.0; 3], 0.0, 0.25, 0.0, 0.0, &mut [7.0; 3], &mut []), "scratch");
+        named_error(
+            transform(
+                &[f64::NAN],
+                0.0,
+                0.25,
+                0.0,
+                0.0,
+                &mut [7.0],
+                &mut [Complex::ZERO; 2],
+            ),
+            "a",
+        );
+        named_error(
+            transform(&[1.0; 3], 0.0, 0.25, 0.0, 0.0, &mut [7.0; 2], &mut []),
+            "out",
+        );
+        named_error(
+            transform(&[1.0; 3], 0.0, 0.25, 0.0, 0.0, &mut [7.0; 3], &mut []),
+            "scratch",
+        );
     }
     assert_eq!(fht_scratch_len(0), None);
     assert_eq!(fht_scratch_len(usize::MAX), None);
