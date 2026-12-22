@@ -19,3 +19,5 @@ Talman 1978 and Hamilton 2000 (the FFTLog method), as recalled (`read: none`). s
 | Python standard library | PSF-2.0 | the fixture generator and the gate checks |
 | mpmath | BSD-3-Clause | called by the fixture generator |
 | scipy | BSD-3-Clause | called by the fixture generator; its source is not read |
+
+Ogata 2005 (the Hankel rule at one point): as recalled from the paper (`read: none`); the code is checked against closed-form pairs in `tests/`. The spherical relation `j_l(x) = sqrt(pi / (2 x)) J_(l+1/2)(x)` and the Mellin sum are standard mathematics.
