@@ -137,9 +137,18 @@ fn mellin_input_rules() {
     let a = [1.0; 4];
     assert_eq!(named(mellin(&[], 0.1, 0.0, &mut out, &mut scratch)), "a");
     assert_eq!(named(mellin(&a, 0.0, 0.0, &mut out, &mut scratch)), "dln");
-    assert_eq!(named(mellin(&a, 0.1, f64::NAN, &mut out, &mut scratch)), "c");
-    assert_eq!(named(mellin(&a, 0.1, 0.0, &mut out[..2], &mut scratch)), "out");
-    assert_eq!(named(mellin(&a, 0.1, 0.0, &mut out, &mut scratch[..1])), "scratch");
+    assert_eq!(
+        named(mellin(&a, 0.1, f64::NAN, &mut out, &mut scratch)),
+        "c"
+    );
+    assert_eq!(
+        named(mellin(&a, 0.1, 0.0, &mut out[..2], &mut scratch)),
+        "out"
+    );
+    assert_eq!(
+        named(mellin(&a, 0.1, 0.0, &mut out, &mut scratch[..1])),
+        "scratch"
+    );
 }
 
 #[test]
@@ -147,7 +156,11 @@ fn ogata_exact_pairs() {
     let gauss = |x: f64| (-0.5 * x * x).exp();
     for k in [0.3, 1.0, 2.5] {
         let (v0, e0) = hankel_ogata(gauss, 0, k, 2000, 0.005).unwrap();
-        assert!((v0 - (-0.5 * k * k).exp()).abs() < 1e-6, "nu=0 k={k} v0={v0} want={}", (-0.5 * k * k).exp());
+        assert!(
+            (v0 - (-0.5 * k * k).exp()).abs() < 1e-6,
+            "nu=0 k={k} v0={v0} want={}",
+            (-0.5 * k * k).exp()
+        );
         assert!(e0 < 1e-5);
         let (v1, _) = hankel_ogata(|x| x * gauss(x), 1, k, 2000, 0.005).unwrap();
         assert!((v1 - k * (-0.5 * k * k).exp()).abs() < 1e-6, "nu=1 k={k}");

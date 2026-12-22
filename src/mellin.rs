@@ -33,10 +33,7 @@ pub(crate) fn signed_index(m: usize, n: usize) -> f64 {
 pub(crate) fn phase<T: Float>(m: f64, n: f64, sign: f64) -> Complex<T> {
     let turns = libm::remainder(m * (n - 1.0) / n, 2.0);
     let angle = sign * PI * turns;
-    Complex::new(
-        T::from_f64(libm::cos(angle)),
-        T::from_f64(libm::sin(angle)),
-    )
+    Complex::new(T::from_f64(libm::cos(angle)), T::from_f64(libm::sin(angle)))
 }
 
 /// Check the shared arguments and return the scratch items.

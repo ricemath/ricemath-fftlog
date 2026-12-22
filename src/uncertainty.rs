@@ -401,7 +401,10 @@ pub fn amplitude_phase_std<T: Float>(
 ) -> Result<(T, T), Error> {
     let [x, y, vr, vi, c] = [re, im, var_re, var_im, cov].map(Float::to_f64);
     if ![x, y, vr, vi, c].iter().all(|v| v.is_finite()) || vr < 0.0 || vi < 0.0 {
-        return Err(invalid("y", "needs finite values and nonnegative variances"));
+        return Err(invalid(
+            "y",
+            "needs finite values and nonnegative variances",
+        ));
     }
     let r2 = x * x + y * y;
     if r2 <= vr + vi {

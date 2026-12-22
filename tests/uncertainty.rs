@@ -51,7 +51,9 @@ fn cases() -> [(Plain, WithStd); 4] {
 fn real_variances_match_the_direct_sum() {
     for n in [8_usize, 9, 20] {
         let a: Vec<f64> = (0..n).map(|j| 1.0 + (j as f64 * 0.9).sin()).collect();
-        let sigma: Vec<f64> = (0..n).map(|j| 0.1 + 0.05 * (j as f64 * 1.3).cos()).collect();
+        let sigma: Vec<f64> = (0..n)
+            .map(|j| 0.1 + 0.05 * (j as f64 * 1.3).cos())
+            .collect();
         let mut scratch = vec![Complex::ZERO; fht_u_scratch_len(n).unwrap()];
         for p in [[0.5, 0.2, 0.1, 0.3], [1.0, 0.15, 0.0, 0.0]] {
             for (plain, with_std) in cases() {
@@ -61,7 +63,11 @@ fn real_variances_match_the_direct_sum() {
                 // Same bits as the function without uncertainty.
                 let mut base = vec![0.0; n];
                 plain(&a, p, &mut base, &mut scratch).unwrap();
-                assert!(out.iter().zip(&base).all(|(x, y)| x.to_bits() == y.to_bits()));
+                assert!(
+                    out.iter()
+                        .zip(&base)
+                        .all(|(x, y)| x.to_bits() == y.to_bits())
+                );
                 // Direct sum: column j of the matrix is the response to a unit vector.
                 let mut var = vec![0.0; n];
                 for (j, s) in sigma.iter().enumerate() {
@@ -82,7 +88,12 @@ fn real_variances_match_the_direct_sum() {
                 with_std(&a, &[0.1], p, &mut out, &mut std_one, &mut scratch).unwrap();
                 let all = vec![0.1; n];
                 with_std(&a, &all, p, &mut out, &mut std, &mut scratch).unwrap();
-                assert!(std_one.iter().zip(&std).all(|(x, y)| x.to_bits() == y.to_bits()));
+                assert!(
+                    std_one
+                        .iter()
+                        .zip(&std)
+                        .all(|(x, y)| x.to_bits() == y.to_bits())
+                );
                 with_std(&a, &[0.0], p, &mut out, &mut std, &mut scratch).unwrap();
                 assert!(std.iter().all(|v| *v == 0.0));
             }

@@ -40,13 +40,20 @@ fn ogata_error(f: fn(f64) -> f64, exact: fn(f64) -> f64, h: f64, n: usize) -> f6
 }
 
 fn main() {
-    let fast: (fn(f64) -> f64, fn(f64) -> f64) = (|x| (-0.5 * x * x).exp(), |k| (-0.5 * k * k).exp());
+    let fast: (fn(f64) -> f64, fn(f64) -> f64) =
+        (|x| (-0.5 * x * x).exp(), |k| (-0.5 * k * k).exp());
     let slow: (fn(f64) -> f64, fn(f64) -> f64) = (|x| (1.0 + x * x).powf(-1.5), |k| (-k).exp());
     for (name, (f, exact)) in [("fast: exp(-x^2/2)", fast), ("slow: (1+x^2)^(-3/2)", slow)] {
         println!("{name}");
-        println!("  fht, n=256, dln=0.1, |ln k|<2: {:.2e}", fftlog_error(f, exact));
+        println!(
+            "  fht, n=256, dln=0.1, |ln k|<2: {:.2e}",
+            fftlog_error(f, exact)
+        );
         for (h, n) in [(0.0125, 700), (0.005, 2000)] {
-            println!("  ogata, h={h}, n={n}, k in 0.3,1,3: {:.2e}", ogata_error(f, exact, h, n));
+            println!(
+                "  ogata, h={h}, n={n}, k in 0.3,1,3: {:.2e}",
+                ogata_error(f, exact, h, n)
+            );
         }
     }
 }
