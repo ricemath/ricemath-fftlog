@@ -194,7 +194,7 @@ def _transform(
     n = len(values)
     if n > _n.MAX_POINTS:
         raise FftlogOverflowError("overflow", "a", "too many points for one call")
-    scratch_len = fht_scratch_len(n)
+    scratch_len = fht_scratch_len(n) if n else 0
     src = (ctypes.c_double * n)(*values)
     out = (ctypes.c_double * n)()
     scratch = (_n.Complex * scratch_len)()
