@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add the C library in `capi/`, a generated header, and C99 tests.
+  Cover both precisions, fixture bits, errors, and concurrent calls.
+
 - Add `log_grid` and `reciprocal_center` for both float types.
 
 - Add `fht_scratch_len`, `fht`, and `ifht` for both float types.
