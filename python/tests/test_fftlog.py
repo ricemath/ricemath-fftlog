@@ -28,7 +28,7 @@ def _near(test: unittest.TestCase, got: list[float], want: list[float], scale: f
         test.assertLessEqual(abs(g - w), 512 * EPS * scale, f"[{i}] {g} {w}")
 
 
-class Coverage(unittest.TestCase):  # noqa: V102
+class Coverage(unittest.TestCase):
     def test_each_public_rust_function_has_a_typed_documented_function(self) -> None:
         names: set[str] = set()
         for part in ("gamma", "coefficient", "transform", "grid", "complex"):
@@ -57,7 +57,7 @@ class Coverage(unittest.TestCase):  # noqa: V102
         self.assertIn("MIT OR Apache-2.0", toml)
 
 
-class Replay(unittest.TestCase):  # noqa: V102
+class Replay(unittest.TestCase):
     def test_fixtures_match_the_rust_results(self) -> None:
         counts: dict[str, int] = {}
         lines = (ROOT / "tests/fixtures/values.tsv").read_text().split("\n")[2:]
@@ -101,7 +101,7 @@ class Replay(unittest.TestCase):  # noqa: V102
         self.assertEqual(api.hypot(3.0, 4.0), 5.0)
 
 
-class Errors(unittest.TestCase):  # noqa: V102
+class Errors(unittest.TestCase):
     def fails(self, call: object, name: str, kind: str | None = None) -> api.FftlogError:
         assert callable(call)
         with self.assertRaises(api.FftlogError) as ctx:
@@ -136,7 +136,7 @@ class Errors(unittest.TestCase):  # noqa: V102
         self.assertEqual(getattr(err, "name", ""), "n")
 
 
-class Threads(unittest.TestCase):  # noqa: V102
+class Threads(unittest.TestCase):
     def test_four_threads_give_the_same_results(self) -> None:
         data = [float(i % 7) for i in range(256)]
         want = api.fht(data, 0.0, 0.1, 0.0, 0.0)
