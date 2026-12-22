@@ -4,11 +4,13 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+mod coefficient;
 mod complex;
 mod error;
 mod float;
 mod gamma;
 
+pub use coefficient::{coefficients, low_ringing_offset};
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;

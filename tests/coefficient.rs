@@ -18,7 +18,11 @@ fn replay<T: Float>() {
         let scale: f64 = r.scale.parse().unwrap();
         let limit = 128.0 * T::EPSILON.to_f64() * scale;
         for (got, want) in out.iter().flat_map(|z| [z.re, z.im]).zip(expected) {
-            assert!((got.to_f64() - want).abs() <= limit, "{:?}: {got} {want}", r.args);
+            assert!(
+                (got.to_f64() - want).abs() <= limit,
+                "{:?}: {got} {want}",
+                r.args
+            );
         }
     }
     let rows = common::rows("low_ringing_offset");
@@ -78,7 +82,9 @@ fn unit_magnitude_and_nearest_real_nyquist() {
 #[cfg(test)]
 fn named_error<T>(result: Result<T, Error>, argument: &str) {
     match result {
-        Err(Error::InvalidInput { name, .. } | Error::Length { name, .. }) => assert_eq!(name, argument),
+        Err(Error::InvalidInput { name, .. } | Error::Length { name, .. }) => {
+            assert_eq!(name, argument)
+        }
         _ => panic!("expected an argument error for {argument}"),
     }
 }
@@ -106,9 +112,15 @@ fn invalid_arguments_and_short_buffers_do_not_write() {
         named_error(coefficients(mu, bias, n, dln, offset, &mut out), name);
         assert_eq!(out, before);
         if name != "n" {
-            named_error(low_ringing_offset(mu, bias, dln, offset), if name == "offset" { "initial" } else { name });
+            named_error(
+                low_ringing_offset(mu, bias, dln, offset),
+                if name == "offset" { "initial" } else { name },
+            );
         }
     }
-    named_error(coefficients(0.0, 0.0, 8, 0.2, 0.0, &mut [Complex::ZERO; 4]), "out");
+    named_error(
+        coefficients(0.0, 0.0, 8, 0.2, 0.0, &mut [Complex::ZERO; 4]),
+        "out",
+    );
     named_error(coefficients(0.0, 0.0, usize::MAX, 0.2, 0.0, &mut []), "out");
 }

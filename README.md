@@ -17,6 +17,7 @@ assert!((y.re - 24.0_f64.ln()).abs() < 1e-14);
 ## Functions
 
 - `ln_gamma`, type `Complex`
+- `coefficients`, `low_ringing_offset`
 
 ## Limits
 
