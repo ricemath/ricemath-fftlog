@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `log_grid` and `reciprocal_center` for both float types.
+
 - Add `fht_scratch_len`, `fht`, and `ifht` for both float types.
   Use radix two and Bluestein transforms with caller-owned scratch.
 
