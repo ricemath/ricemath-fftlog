@@ -11,3 +11,72 @@ fixtures: OK
 
 == lint standard v1
 lint standard v1: ok, 11 baseline exceptions
+lint standard v1: ok, 11 baseline exceptions
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.07s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/capi/examples/grid.c.
+1452 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/capi/tests/smoke.c.
+6553 warnings generated.
+
+== JavaScript lint v1
+
+== wasm package: build, JavaScript types, fixture replay under Node
+    Finished `release` profile [optimized] target(s) in 0.03s
+advanced bindings ok: direct variances, bits, errors, Mellin and Ogata
+replay ok: {"ln_gamma":72,"coefficients":36,"low_ringing_offset":18,"fht":18,"gaussian_pair":2}
+
+== Java binding: compile, direct C replay, fixtures and Javadoc
+    Finished `release` profile [optimized] target(s) in 0.02s
+JAVA EXAMPLES GREEN
+JAVA HEADER AND PAGE GREEN: 56 functions
+JAVA FIXTURES GREEN: {fht=18, low_ringing_offset=18, coefficients=36, gaussian_pair=2, ln_gamma=72}
+JAVA ERRORS AND CALLBACK GREEN
+JAVA FOUR THREADS GREEN
+JAVA REPLAY GREEN
+JAVA FLOAT FIXTURES GREEN: 146 rows
+JAVA C REPLAY GREEN: 56 symbols
+JAVA LOADER GREEN: property, environment, jar, system path, errors
+JAVA USER PAGE EXAMPLE GREEN
+JAVA HEADER AND PAGE GREEN: 56 functions
+JAVA FIXTURES GREEN: {fht=18, low_ringing_offset=18, coefficients=36, gaussian_pair=2, ln_gamma=72}
+JAVA ERRORS AND CALLBACK GREEN
+JAVA FOUR THREADS GREEN
+JAVA REPLAY GREEN
+pom.xml ok, version 0.0.0
+
+== Python package: tests over the C library, ruff, mypy
+    Finished `release` profile [optimized] target(s) in 0.02s
+.................
+----------------------------------------------------------------------
+Ran 17 tests in 2.343s
+
+OK
+All checks passed!
+SKIPPED: mypy is not installed
+
+== R package: build over the C library, fixture replay with testthat
+    Finished `release` profile [optimized] target(s) in 0.01s
+* installing *source* package ‘ricemathfftlog’ ...
+** this is package ‘ricemathfftlog’ version ‘0.1.0’
+** using staged installation
+** libs
+using C compiler: ‘x86_64-conda-linux-gnu-cc (conda-forge gcc 15.3.0-8) 15.3.0’
+x86_64-conda-linux-gnu-cc -I"/home/kevin/.local/rlang/lib/R/include" -DNDEBUG -I/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/capi/include  -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /home/kevin/.local/rlang/include -I/home/kevin/.local/rlang/include -Wl,-rpath-link,/home/kevin/.local/rlang/lib    -fpic  -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /home/kevin/.local/rlang/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/r-base-split_1796332145915/work=/usr/local/src/conda/r-base-4.6.2 -fdebug-prefix-map=/home/kevin/.local/rlang=/usr/local/src/conda-prefix  -c wrap.c -o wrap.o
+x86_64-conda-linux-gnu-cc -shared -L/home/kevin/.local/rlang/lib/R/lib -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/home/kevin/.local/rlang/lib -Wl,-rpath-link,/home/kevin/.local/rlang/lib -L/home/kevin/.local/rlang/lib -o ricemathfftlog.so wrap.o /home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/target/release/libricemath_fftlog_capi.a -ldl -lpthread -lm -L/home/kevin/.local/rlang/lib/R/lib -lR
+installing to /tmp/skybuild-worker-demand-3f85715ba4dc4c6889339efc1498e0fa/tmp.Zh7Yp3QkHS/00LOCK-r/00new/ricemathfftlog/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** checking absolute paths in shared objects and dynamic libraries
+* DONE (ricemathfftlog)
+
+Attaching package: ‘ricemathfftlog’
+
+The following object is masked from ‘package:stats’:
+
+    coefficients
+
