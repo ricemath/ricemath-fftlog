@@ -71,8 +71,8 @@ public final class Replay {
 
     private static void fixtures() throws Exception {
         Map<String, Integer> counts = new HashMap<>();
-        for (String line : Files.readAllLines(Path.of("tests/fixtures/values.tsv")).subList(2,
-                Files.readAllLines(Path.of("tests/fixtures/values.tsv")).size())) {
+        var rows = Files.readAllLines(Path.of("tests/fixtures/values.tsv"));
+        for (String line : rows.subList(2, rows.size())) {
             if (line.isBlank()) {
                 continue;
             }
