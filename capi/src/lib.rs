@@ -2001,12 +2001,8 @@ pub unsafe extern "C" fn rm_fftlog_mellin_u(
         if out_std_len / 3 < a_len {
             return Err(fault(2, "out_std", "needs three items per output"));
         }
-        let mut variances = vec![[0.0; 3]; a_len];
-        math::mellin_u(a, std_dev, dln, c, out, &mut variances, scratch).map_err(error)?;
-        for (dst, src) in out_std.as_chunks_mut::<3>().0.iter_mut().zip(variances) {
-            dst.copy_from_slice(&src);
-        }
-        Ok(())
+        let variances = out_std.as_chunks_mut::<3>().0;
+        math::mellin_u(a, std_dev, dln, c, out, variances, scratch).map_err(error)
     };
     // SAFETY: detail is exclusive or null by the caller contract.
     unsafe { finish(detail, call) }
@@ -2495,12 +2491,8 @@ pub unsafe extern "C" fn rm_fftlog_mellin_u_f32(
         if out_std_len / 3 < a_len {
             return Err(fault(2, "out_std", "needs three items per output"));
         }
-        let mut variances = vec![[0.0; 3]; a_len];
-        math::mellin_u(a, std_dev, dln, c, out, &mut variances, scratch).map_err(error)?;
-        for (dst, src) in out_std.as_chunks_mut::<3>().0.iter_mut().zip(variances) {
-            dst.copy_from_slice(&src);
-        }
-        Ok(())
+        let variances = out_std.as_chunks_mut::<3>().0;
+        math::mellin_u(a, std_dev, dln, c, out, variances, scratch).map_err(error)
     };
     // SAFETY: detail is exclusive or null by the caller contract.
     unsafe { finish(detail, call) }

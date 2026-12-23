@@ -36,11 +36,12 @@ fn each_public_function_has_both_exports() {
                 .or_else(|| line.trim().strip_prefix("pub const fn "))
             {
                 let name = rest.split(['<', '(']).next().unwrap();
-                assert!(header.contains(&format!("rm_fftlog_{name}(")), "{name}");
+                assert!(smoke.contains(&format!("rm_fftlog_{name}(")), "{name}");
                 if name == "hankel_ogata" {
                     continue;
                 }
                 assert!(header.contains(&format!("rm_fftlog_{name}(")), "{name}");
+                assert!(smoke.contains(&format!("rm_fftlog_{name}_f32(")), "{name}");
                 assert!(
                     header.contains(&format!("rm_fftlog_{name}_f32(")),
                     "{name}_f32"
