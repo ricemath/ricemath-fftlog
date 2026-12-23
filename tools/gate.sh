@@ -243,4 +243,91 @@ else
 fi
 RICEMATH_FFTLOG_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
+export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+have_go() { command -v go >/dev/null 2>&1 && return 0; echo "SKIPPED: go is not installed; $1"; return 1; }
+step "Go: build, vet, standard library only (go/)"
+if have_go "no Go build and vet"; then
+  test ! -e go/go.sum
+  ! grep -q '^require' go/go.mod
+  (cd go && go build ./... && go vet ./...)
+fi
+step "Go: gofumpt -l and goimports -l print nothing"
+if have_go "no Go format check"; then
+  for tool in gofumpt goimports; do
+    if command -v "$tool" >/dev/null 2>&1; then
+      out=$("$tool" -l go)
+      if [ -n "$out" ]; then echo "FAILED: $tool -l lists:"; echo "$out"; exit 1; fi
+    else echo "SKIPPED: $tool is not installed"; fi
+  done
+fi
+step "Go: staticcheck and golangci-lint"
+if have_go "no Go lint"; then
+  if command -v staticcheck >/dev/null 2>&1; then (cd go && staticcheck ./...); else echo "SKIPPED: staticcheck is not installed"; fi
+  if command -v golangci-lint >/dev/null 2>&1; then (cd go && golangci-lint run ./...); else echo "SKIPPED: golangci-lint is not installed"; fi
+fi
+step "Go: tests with the race detector, benchmarks once"
+if have_go "no Go tests"; then
+  if command -v cc >/dev/null 2>&1; then
+    (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+  else
+    echo "SKIPPED: cc is not installed; Go race detector and cgo package"
+    (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
+  fi
+fi
+step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
+if have_go "no Go cross builds"; then
+  for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+    goos="${pair%/*}"
+    goarch="${pair#*/}"
+    (cd go && CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" go build ./...)
+  done
+  (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+fi
+
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+# Fails and names the missing tool or Rust target (gate tools are required).
+xll_need() {
+  need "$XLL_CC"
+  if ! rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET"; then
+    echo "FAILED: the Rust target $XLL_TARGET is missing"; exit 1
+  fi
+}
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
+XLL_LIB="target/$XLL_TARGET/release/libricemath_fftlog_capi.a"
+step "XLL: capi static library (windows-gnu)"
+xll_need
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-fftlog-capi
+step "XLL: cross build with -Werror"
+xll_need
+mkdir -p target/xll
+XLL_NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-fftlog-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -n 1 || true)
+[ -n "$XLL_NATIVE" ] || XLL_NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"
+# shellcheck disable=SC2086
+"$XLL_CC" $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_fftlog.xll
+# shellcheck disable=SC2086
+"$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE -o target/xll/harness.exe
+step "XLL: clang-tidy and cppcheck"
+xll_need
+need clang-tidy
+need cppcheck
+XLL_MINGW_INC=$("$XLL_CC" -print-file-name=include)/../../../../x86_64-w64-mingw32/include
+[ -d "$XLL_MINGW_INC" ] || XLL_MINGW_INC=/usr/x86_64-w64-mingw32/include
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_MINGW_INC" -Icapi/include -Iexcel-xll/src
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -DWIN32 -I capi/include -I excel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+step "XLL: UDF harness under wine"
+xll_need
+need wine
+mkdir -p target/xll
+if [ -f wasm/examples/fixture_results.rs ]; then
+  cargo run --offline --locked $J --quiet -p ricemath-fftlog-wasm --example fixture_results > target/xll/fixture_results.tsv
+else
+  echo "NOTE: wasm/examples/fixture_results.rs is not on this base; the results file is empty"
+  : > target/xll/fixture_results.tsv
+fi
+mkdir -p target/xll/wine target/xll/tmp target/xll/run
+chmod 700 target/xll/run
+TMPDIR="$PWD/target/xll/tmp" XDG_RUNTIME_DIR="$PWD/target/xll/run" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_fftlog.xll target/xll/fixture_results.tsv tests/fixtures
+
 printf '\nGATE GREEN\n'
