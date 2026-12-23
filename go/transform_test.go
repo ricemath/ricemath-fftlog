@@ -188,8 +188,11 @@ func extremeTransform[T Float](t *testing.T, inverse bool) {
 				}
 				if arg == 4 {
 					a[0] = fromF64[T](value)
-				} else {
-					p[arg] = fromF64[T](value)
+				}
+				for i := range p {
+					if i == arg {
+						p[i] = fromF64[T](value)
+					}
 				}
 				out := make([]T, n)
 				for i := range out {
