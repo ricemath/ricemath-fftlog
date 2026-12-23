@@ -7,12 +7,3 @@ __pycache__/
 *.swp
 .codegraph/
 .ruff_cache/
-
-/python/pyrmathfftlog/_lib/
-/python/build/
-/python/dist/
-/python/*.egg-info/
-
-/r/src/*.o
-/r/src/*.so
-/r/*.Rcheck/
