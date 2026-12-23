@@ -1,13 +1,13 @@
 function test_part1()
-% TEST_PART1  Octave tests of the MEX gateway and the generated wrappers (part 1).
-%
-% Usage:
-%   test('test_part1')
-%
-% The tests are the %!test blocks below this function.
-%
-% Copyright (c) 2026 Kevin J. Rice
-  disp('run the tests with test(''test_part1'') or run_tests()');
+    % TEST_PART1  Octave tests of the MEX gateway and the generated wrappers (part 1).
+    %
+    % Usage:
+    %   test('test_part1')
+    %
+    % The tests are the %!test blocks below this function.
+    %
+    % Copyright (c) 2026 Kevin J. Rice
+    disp('run the tests with test(''test_part1'') or run_tests()');
 end
 
 % The expected bits below come from one run of the Rust core through the C library.

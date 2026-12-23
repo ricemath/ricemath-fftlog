@@ -87,6 +87,22 @@ static void check_integer(char kind, double value)
     }
 }
 
+static bool same_shape(const mxArray *first, const mxArray *second)
+{
+    const mwSize ndims = mxGetNumberOfDimensions(first);
+    if (ndims != mxGetNumberOfDimensions(second)) {
+        return false;
+    }
+    const mwSize *dims_first = mxGetDimensions(first);
+    const mwSize *dims_second = mxGetDimensions(second);
+    for (mwSize d = 0; d < ndims; d++) {
+        if (dims_first[d] != dims_second[d]) {
+            return false;
+        }
+    }
+    return true;
+}
+
 /* Count of elements and the argument that gives the shape (NULL: all scalar). */
 static size_t broadcast_shape(const mxArray *const *args, size_t nargs, const mxArray **shape)
 {
@@ -100,9 +116,7 @@ static size_t broadcast_shape(const mxArray *const *args, size_t nargs, const mx
         if (*shape == NULL) {
             *shape = args[k];
             count = size;
-        } else if (size != count || mxGetNumberOfDimensions(args[k]) != mxGetNumberOfDimensions(*shape) ||
-                   memcmp(mxGetDimensions(args[k]), mxGetDimensions(*shape),
-                          mxGetNumberOfDimensions(*shape) * sizeof(mwSize)) != 0) {
+        } else if (size != count || !same_shape(args[k], *shape)) {
             fail("length", "the array arguments have different sizes");
         }
     }
@@ -183,8 +197,8 @@ static mxArray *run_call(const rm_mex_entry *entry, const mxArray *const *args, 
 static mxArray *function_names(void)
 {
     mxArray *names = mxCreateCellMatrix(RM_MEX_COUNT, 1);
-    for (size_t k = 0; k < RM_MEX_COUNT; k++) {
-        mxSetCell(names, k, mxCreateString(rm_mex_table[k].name));
+    for (mwIndex k = 0; (size_t)k < RM_MEX_COUNT; k++) {
+        mxSetCell(names, k, mxCreateString(rm_mex_table[(size_t)k].name));
     }
     return names;
 }
