@@ -1,5 +1,7 @@
 # @ricemath/fftlog
 
+Languages: [Rust](https://github.com/ricemath/ricemath-fftlog) | [C](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/c-api.md) | [Python](https://github.com/ricemath/ricemath-fftlog/tree/main/python) | [JavaScript](https://github.com/ricemath/ricemath-fftlog/tree/main/wasm/js) | [Java](https://github.com/ricemath/ricemath-fftlog/tree/main/java)
+
 Fast Hankel transform on a logarithmic grid (FFTLog) for JavaScript and TypeScript.
 The code is Rust, built to WebAssembly. It runs in web pages and in Node.
 All functions use `f64`. Results have the same bits on every platform.

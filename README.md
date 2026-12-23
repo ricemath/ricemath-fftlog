@@ -1,5 +1,7 @@
 # ricemath-fftlog
 
+Languages: [Rust](https://github.com/ricemath/ricemath-fftlog) | [C](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/c-api.md) | [Python](https://github.com/ricemath/ricemath-fftlog/tree/main/python) | [JavaScript](https://github.com/ricemath/ricemath-fftlog/tree/main/wasm/js) | [Java](https://github.com/ricemath/ricemath-fftlog/tree/main/java)
+
 This library turns a list of function values on a logarithmic grid into a new list on a partner grid. The rule it uses is the [Hankel transform](https://en.wikipedia.org/wiki/Hankel_transform), and the fast method is called FFTLog. It works for `f32` and `f64`, needs no allocation (`no_std`), and gives the same bits on every platform through `libm`.
 
 **What you can do with it:**
@@ -55,7 +57,7 @@ MIT OR Apache-2.0. See `PROVENANCE.md` for the sources.
 
 `spherical_bessel`, `ispherical_bessel`, `mellin`, `inverse_mellin`, `hankel_ogata`, the `_u` functions with uncertainty (`fht_u`, `ifht_u`, `spherical_bessel_u`, `ispherical_bessel_u`, `mellin_u`) and `amplitude_phase_std`. See `docs/spectral-methods.md`.
 
-C, JavaScript and Python expose the spectral functions and uncertainty helpers.
-See [C](docs/c-api.md), [JavaScript](wasm/js/README.md) and [Python](python/README.md).
+C, Java, JavaScript and Python expose the spectral functions and uncertainty helpers.
+See [Java](java/README.md), [C](docs/c-api.md), [JavaScript](wasm/js/README.md) and [Python](python/README.md).
 Python uses optional `std_dev`. JavaScript uses optional `stdDev`.
 C has separate `_u` functions and caller-owned buffers.

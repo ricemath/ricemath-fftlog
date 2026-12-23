@@ -4,6 +4,9 @@
 
 - Add prebuilt C library archives for Linux, macOS and Windows (x86_64 and aarch64).
   A `v*` or `c-v*` tag publishes them with a `SHA256SUMS` file.
+- Add Java 22 bindings over the C library. Include both precisions, uncertainty
+  methods, Ogata callbacks, C error details, fixture replay and a user page.
+
 - Put the Python package beside the library folder used by the wheel workflow.
   Load the bundled library first. Test wheel contents and an isolated call offline.
 
@@ -29,6 +32,9 @@
 - Seed: `ln_gamma`, type `Complex`, the error type, the fixtures and the gate.
 
 ## Unreleased
+
+- Add Java 22 bindings over the C library. Include both precisions, uncertainty
+  methods, Ogata callbacks, C error details, fixture replay and a user page.
 
 - Add `spherical_bessel`, `ispherical_bessel`, `mellin`, `inverse_mellin`, `hankel_ogata` (integer order).
 - Add `fht_u`, `ifht_u`, `spherical_bessel_u`, `ispherical_bessel_u`, `mellin_u` and `amplitude_phase_std`.
