@@ -37,7 +37,9 @@ fn each_public_function_has_both_exports() {
             {
                 let name = rest.split(['<', '(']).next().unwrap();
                 assert!(header.contains(&format!("rm_fftlog_{name}(")), "{name}");
-                if name == "hankel_ogata" { continue; }
+                if name == "hankel_ogata" {
+                    continue;
+                }
                 assert!(header.contains(&format!("rm_fftlog_{name}(")), "{name}");
                 assert!(
                     header.contains(&format!("rm_fftlog_{name}_f32(")),

@@ -41,6 +41,32 @@ int32_t rm_fftlog_log_grid_f32(float center, float dln, float * out, size_t out_
 int32_t rm_fftlog_coefficients_f32(float mu, float bias, size_t n, float dln, float offset, rm_fftlog_complex_f32 * out, size_t out_len, rm_fftlog_complex_f32 * work, size_t work_len, rm_fftlog_detail * detail);
 int32_t rm_fftlog_fht_f32(const float * a, size_t a_len, float mu, float dln, float offset, float bias, float * out, size_t out_len, rm_fftlog_complex_f32 * scratch, size_t scratch_len, rm_fftlog_detail * detail);
 int32_t rm_fftlog_ifht_f32(const float * a, size_t a_len, float mu, float dln, float offset, float bias, float * out, size_t out_len, rm_fftlog_complex_f32 * scratch, size_t scratch_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_spherical_bessel(const double * a, size_t a_len, double mu, double dln, double offset, double bias, double * out, size_t out_len, rm_fftlog_complex * scratch, size_t scratch_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_ispherical_bessel(const double * a, size_t a_len, double mu, double dln, double offset, double bias, double * out, size_t out_len, rm_fftlog_complex * scratch, size_t scratch_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_spherical_bessel_f32(const float * a, size_t a_len, float mu, float dln, float offset, float bias, float * out, size_t out_len, rm_fftlog_complex_f32 * scratch, size_t scratch_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_ispherical_bessel_f32(const float * a, size_t a_len, float mu, float dln, float offset, float bias, float * out, size_t out_len, rm_fftlog_complex_f32 * scratch, size_t scratch_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_mellin_scratch_len(size_t n, size_t * out, rm_fftlog_detail * detail);
+int32_t rm_fftlog_fht_u_scratch_len(size_t n, size_t * out, rm_fftlog_detail * detail);
+int32_t rm_fftlog_fht_u(const double * a, size_t a_len, const double * std_dev, size_t std_dev_len, double mu, double dln, double offset, double bias, double * out, size_t out_len, double * out_std, size_t out_std_len, rm_fftlog_complex * scratch, size_t scratch_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_ifht_u(const double * a, size_t a_len, const double * std_dev, size_t std_dev_len, double mu, double dln, double offset, double bias, double * out, size_t out_len, double * out_std, size_t out_std_len, rm_fftlog_complex * scratch, size_t scratch_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_spherical_bessel_u(const double * a, size_t a_len, const double * std_dev, size_t std_dev_len, double mu, double dln, double offset, double bias, double * out, size_t out_len, double * out_std, size_t out_std_len, rm_fftlog_complex * scratch, size_t scratch_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_ispherical_bessel_u(const double * a, size_t a_len, const double * std_dev, size_t std_dev_len, double mu, double dln, double offset, double bias, double * out, size_t out_len, double * out_std, size_t out_std_len, rm_fftlog_complex * scratch, size_t scratch_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_mellin(const double * a, size_t a_len, double dln, double c, rm_fftlog_complex * out, size_t out_len, rm_fftlog_complex * scratch, size_t scratch_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_mellin_u(const double * a, size_t a_len, const double * std_dev, size_t std_dev_len, double dln, double c, rm_fftlog_complex * out, size_t out_len, double * out_std, size_t out_std_len, rm_fftlog_complex * scratch, size_t scratch_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_inverse_mellin(const rm_fftlog_complex * a, size_t a_len, double dln, double c, double * out, size_t out_len, rm_fftlog_complex * scratch, size_t scratch_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_amplitude_phase_std(double re, double im, double var_re, double var_im, double cov, double * out, rm_fftlog_detail * detail);
+int32_t rm_fftlog_mellin_scratch_len_f32(size_t n, size_t * out, rm_fftlog_detail * detail);
+int32_t rm_fftlog_fht_u_scratch_len_f32(size_t n, size_t * out, rm_fftlog_detail * detail);
+int32_t rm_fftlog_fht_u_f32(const float * a, size_t a_len, const float * std_dev, size_t std_dev_len, float mu, float dln, float offset, float bias, float * out, size_t out_len, float * out_std, size_t out_std_len, rm_fftlog_complex_f32 * scratch, size_t scratch_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_ifht_u_f32(const float * a, size_t a_len, const float * std_dev, size_t std_dev_len, float mu, float dln, float offset, float bias, float * out, size_t out_len, float * out_std, size_t out_std_len, rm_fftlog_complex_f32 * scratch, size_t scratch_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_spherical_bessel_u_f32(const float * a, size_t a_len, const float * std_dev, size_t std_dev_len, float mu, float dln, float offset, float bias, float * out, size_t out_len, float * out_std, size_t out_std_len, rm_fftlog_complex_f32 * scratch, size_t scratch_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_ispherical_bessel_u_f32(const float * a, size_t a_len, const float * std_dev, size_t std_dev_len, float mu, float dln, float offset, float bias, float * out, size_t out_len, float * out_std, size_t out_std_len, rm_fftlog_complex_f32 * scratch, size_t scratch_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_mellin_f32(const float * a, size_t a_len, float dln, float c, rm_fftlog_complex_f32 * out, size_t out_len, rm_fftlog_complex_f32 * scratch, size_t scratch_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_mellin_u_f32(const float * a, size_t a_len, const float * std_dev, size_t std_dev_len, float dln, float c, rm_fftlog_complex_f32 * out, size_t out_len, float * out_std, size_t out_std_len, rm_fftlog_complex_f32 * scratch, size_t scratch_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_inverse_mellin_f32(const rm_fftlog_complex_f32 * a, size_t a_len, float dln, float c, float * out, size_t out_len, rm_fftlog_complex_f32 * scratch, size_t scratch_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_amplitude_phase_std_f32(float re, float im, float var_re, float var_im, float cov, float * out, rm_fftlog_detail * detail);
+int32_t rm_fftlog_hankel_ogata_nodes(int32_t nu, double k, size_t n, double h, double * out, size_t out_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_hankel_ogata(const double * a, size_t a_len, int32_t nu, double k, size_t n, double h, double * out, size_t out_len, rm_fftlog_detail * detail);
 #ifdef __cplusplus
 }
 #endif
