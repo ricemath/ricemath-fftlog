@@ -149,6 +149,7 @@ contains
         allocate(c(n / 2 + 1))
         st = coefficients(num(a(1)), num(a(2)), n, num(a(4)), num(a(5)), c)
         call expect(st == 0, 'coefficients status')
+        if (allocated(got)) deallocate(got)
         allocate(got(2 * size(c)))
         do i = 1, size(c)
           got(2 * i - 1) = real(c(i))
@@ -159,6 +160,7 @@ contains
       case ('fht')
         count_fht = count_fht + 1
         data = numbers(trim(a(5)))
+        if (allocated(got)) deallocate(got)
         allocate(got(size(data)))
         st = fht(data, num(a(1)), num(a(3)), num(a(4)), num(a(2)), got)
         call expect(st == 0, 'fht status')
@@ -167,6 +169,7 @@ contains
       case ('gaussian_pair')
         count_gp = count_gp + 1
         data = numbers(trim(a(3)))
+        if (allocated(got)) deallocate(got)
         allocate(got(size(data)))
         st = fht(data, num(a(1)), num(a(2)), 0.0_dp, 0.0_dp, got)
         call expect(st == 0 .and. all(abs(got) < huge(1.0_dp)), 'gaussian_pair')

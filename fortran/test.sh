@@ -12,7 +12,7 @@ root="$PWD"
 cargo build --offline --locked -j 2 --release --manifest-path capi/Cargo.toml
 cd fortran
 export RM_FIXTURES="$root/tests/fixtures/values.tsv"
-link="$root/target/release/libricemath_fftlog_capi.a -ldl -lpthread -lm"
+link="-Wl,--whole-archive $root/target/release/libricemath_fftlog_capi.a -Wl,--no-whole-archive -ldl -lpthread -lm"
 fpm test --flag "-Wall -Wextra -std=f2008" --link-flag "$link"
 fpm run --example demo --flag "-Wall -Wextra -std=f2008" --link-flag "$link" > "$root/target/fortran-example.txt"
 cat "$root/target/fortran-example.txt"
