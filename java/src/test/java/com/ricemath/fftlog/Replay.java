@@ -97,11 +97,15 @@ public final class Replay {
                     double[] actual = Fftlog.fht(numbers(a[2]), Double.parseDouble(a[0]),
                             Double.parseDouble(a[1]), 0.0, 0.0);
                     double[] expected = numbers(row[3]);
-                    double worst = 0;
-                    for (int i = 0; i < actual.length; i++) {
-                        worst = Math.max(worst, Math.abs(actual[i] - expected[i]));
+                    java.util.ArrayList<Double> selected = new java.util.ArrayList<>();
+                    double x = -127.5 * Double.parseDouble(a[1]);
+                    for (double value : actual) {
+                        double k = Math.exp(x);
+                        x += Double.parseDouble(a[1]);
+                        if (k > 0.1 && k < 5.0) selected.add(value);
                     }
-                    check(worst / scale < 0.1, "Gaussian analytic pair");
+                    near(selected.stream().mapToDouble(Double::doubleValue).toArray(), expected,
+                            (1.6e-6 + 8 * Math.ulp(1.0)) * scale, "Gaussian analytic pair");
                     continue;
                 }
                 default -> throw new AssertionError("unknown fixture " + row[0]);
@@ -123,7 +127,7 @@ public final class Replay {
                     && error.getMessage().contains("INVALID"), "C detail fields");
         }
         try {
-            Fftlog.fhtU(new double[] {1, 2}, new double[] {0.1}, 0.0, 0.25, 0.0, 0.0);
+            Fftlog.fhtU(new double[] {1, 2}, new double[] {0.1, 0.1, 0.1}, 0.0, 0.25, 0.0, 0.0);
             throw new AssertionError("missing length error");
         } catch (FftlogException error) {
             check(error.kind == FftlogException.Kind.LENGTH && !error.reason.isEmpty(), "length fields");
