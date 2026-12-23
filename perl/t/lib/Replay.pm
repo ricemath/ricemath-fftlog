@@ -2,7 +2,7 @@ package Replay;
 
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp    qw(croak);
 use English qw(-no_match_vars);
 use Exporter 'import';
 use Math::RiceMath::Fftlog qw(:all);
@@ -109,7 +109,7 @@ sub _call {
         $input = _slice( $a, 4 );
     }
     else {
-        ( $mu, $dln ) = _scalars( $a, 2 );
+        ( $mu,   $dln )    = _scalars( $a, 2 );
         ( $bias, $offset ) = ( 0, 0 );
         $input = _slice( $a, 2 );
     }
@@ -131,7 +131,6 @@ sub replay_line {
 }
 
 1;
-
 
 =head1 NAME
 

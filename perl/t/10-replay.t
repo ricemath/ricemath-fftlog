@@ -29,7 +29,8 @@ for my $row ( @{$rows} ) {
     my $got  = join q{,}, $status, $detail, @{$bits};
     my $want = join q{,}, $row->{status}, $row->{detail}, @{ $row->{results} };
     if ( $got eq $want ) { $same++; next }
-    push @diff, "$row->{case}: got status $status detail $detail, want $row->{status} $row->{detail}";
+    push @diff,
+        "$row->{case}: got status $status detail $detail, want $row->{status} $row->{detail}";
 }
 note "replayed $end lines, $same equal, " . scalar(@diff) . ' different';
 note $_ for @diff[ 0 .. ( @diff > 10 ? 9 : $#diff ) ];
