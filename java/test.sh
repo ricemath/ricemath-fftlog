@@ -23,4 +23,5 @@ for program in Examples Replay FloatReplay CReplay; do
     "-Dricemath.fftlog.lib=$PWD/target/release/$native_file" \
     -cp target/java "com.ricemath.fftlog.$program" target/java-c-oracle.txt
 done
+java -XX:-UsePerfData -cp target/java com.ricemath.fftlog.LoaderTest "$PWD/target/release/$native_file"
 javadoc -quiet --release 22 -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/fftlog/*.java
