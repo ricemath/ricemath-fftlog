@@ -26,7 +26,7 @@ func cp[T, C any](s []T) *C {
 	if len(s) == 0 {
 		return nil
 	}
-	return (*C)(unsafe.Pointer(&s[0])) //nolint:gosec // the Go and C item types have the same layout
+	return (*C)(unsafe.Pointer(&s[0])) // The Go and C item types have the same layout.
 }
 
 func pd(s []float64) *C.double             { return cp[float64, C.double](s) }
@@ -37,6 +37,7 @@ func sz[T any](s []T) C.size_t             { return C.size_t(len(s)) }
 func p3(s [][3]float64) (*C.double, C.size_t) {
 	return cp[[3]float64, C.double](s), C.size_t(3 * len(s))
 }
+
 func p3f(s [][3]float32) (*C.float, C.size_t) {
 	return cp[[3]float32, C.float](s), C.size_t(3 * len(s))
 }
@@ -86,7 +87,7 @@ func scratch(call func(out *C.size_t, d *C.rm_fftlog_detail) C.int32_t) (int, bo
 }
 
 // LnGamma is fftlog.LnGamma (Rust: ln_gamma) through the C library.
-func LnGamma(z c64) (c64, error) {
+func LnGamma(z fftlog.Complex[float64]) (fftlog.Complex[float64], error) {
 	var o C.rm_fftlog_complex
 	err := run(func(d *C.rm_fftlog_detail) C.int32_t {
 		return C.rm_fftlog_ln_gamma(C.rm_fftlog_complex{re: C.double(z.Re), im: C.double(z.Im)}, &o, d)
@@ -95,7 +96,7 @@ func LnGamma(z c64) (c64, error) {
 }
 
 // LnGammaF32 is LnGamma for float32.
-func LnGammaF32(z c32) (c32, error) {
+func LnGammaF32(z fftlog.Complex[float32]) (fftlog.Complex[float32], error) {
 	var o C.rm_fftlog_complex_f32
 	err := run(func(d *C.rm_fftlog_detail) C.int32_t {
 		return C.rm_fftlog_ln_gamma_f32(C.rm_fftlog_complex_f32{re: C.float(z.Re), im: C.float(z.Im)}, &o, d)

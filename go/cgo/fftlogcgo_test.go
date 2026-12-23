@@ -126,7 +126,7 @@ func argT[T fftlog.Float](s string) T {
 
 // listT parses a list argument (items split at ',') and rounds each to T.
 func listT[T fftlog.Float](s string) []T {
-	var out []T
+	out := make([]T, 0, strings.Count(s, ",")+1)
 	for _, item := range strings.Split(s, ",") {
 		v, err := strconv.ParseFloat(item, 64)
 		if err != nil {
@@ -294,7 +294,7 @@ func derivedCalls[T fftlog.Float](d derived[T]) map[string]func(a api[T]) ([]T, 
 	withStd := func(f func(a api[T]) func([]T, []T, [4]T, []T, []T, []fftlog.Complex[T]) error) func(a api[T]) ([]T, error) {
 		return func(a api[T]) ([]T, error) {
 			w, _ := a.fhtULen(n)
-			out, std := make([]T, n), make([]T, n)
+			out, std := make([]T, n, 2*n), make([]T, n)
 			err := f(a)(d.a, sd, [4]T{d.mu, d.dln, d.off, d.bias}, out, std, make([]fftlog.Complex[T], w))
 			return append(out, std...), err
 		}
