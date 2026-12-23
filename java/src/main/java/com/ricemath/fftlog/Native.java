@@ -27,6 +27,8 @@ final class Native {
 
     private Native() { }
 
+    // These FFM entry points require the documented native-access opt-in.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         String name = System.mapLibraryName("ricemath_fftlog_capi");
         String explicit = System.getProperty("ricemath.fftlog.lib");
@@ -56,6 +58,8 @@ final class Native {
         }
     }
 
+    // Only header-derived layouts and owned, aligned buffers reach this downcall.
+    @SuppressWarnings("restricted")
     static void call(Arena arena, String name, MemoryLayout[] types, Object... values) {
         MemorySegment detail = arena.allocate(116, 4);
         Object[] arguments = Arrays.copyOf(values, values.length + 1);
