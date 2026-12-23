@@ -1,0 +1,5 @@
+useDynLib(ricemathfftlog, .registration = TRUE, .fixes = "C_")
+export(amplitude_phase_std, atan2_f, coefficients, fht, fht_scratch_len, fht_u_scratch_len,
+       from_f64, hankel_ogata, hypot_f, ifht, inverse_mellin, is_finite_f, ispherical_bessel,
+       ln_f, ln_gamma, log_grid, low_ringing_offset, mellin, mellin_scratch_len, new_complex,
+       reciprocal_center, spherical_bessel, to_f64)

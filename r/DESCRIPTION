@@ -1,0 +1,13 @@
+Package: ricemathfftlog
+Type: Package
+Title: Fast Hankel Transform on a Logarithmic Grid (FFTLog)
+Version: 0.1.0
+Authors@R: person("Ricemath", role = c("aut", "cre", "cph"), email = "noreply@ricemath.com")
+Description: Fast Hankel, spherical Bessel and Mellin transforms on a
+    logarithmic grid, the low-ringing offset and the complex log-gamma
+    function. It calls the C library of ricemath-fftlog.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+NeedsCompilation: yes
