@@ -2,7 +2,7 @@ package Math::RiceMath::Fftlog::FFI;
 
 use strict;
 use warnings;
-use English qw(-no_match_vars);
+use English        qw(-no_match_vars);
 use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;

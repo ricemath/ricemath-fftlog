@@ -16,28 +16,44 @@ our $VERSION = '0.0.0';
 # oa/oc real/complex output array (array ref, filled), sc scratch (array ref,
 # only its length counts), wk hidden work buffer of the length of the output.
 my @TABLE = (
-    [ 'ln_gamma',              'ln_gamma',           [ [ z => 'z' ] ],                     'z' ],
-    [   'coefficients', 'coefficients',
-        [   [ mu => 'f' ], [ bias => 'f' ], [ n => 'n' ], [ dln => 'f' ],
-            [ offset => 'f' ], [ out => 'oc' ], [ work => 'wk' ],
+    [ 'ln_gamma', 'ln_gamma', [ [ z => 'z' ] ], 'z' ],
+    [   'coefficients',
+        'coefficients',
+        [   [ mu     => 'f' ],
+            [ bias   => 'f' ],
+            [ n      => 'n' ],
+            [ dln    => 'f' ],
+            [ offset => 'f' ],
+            [ out    => 'oc' ],
+            [ work   => 'wk' ],
         ],
         'out'
     ],
     [   'low_ringing_offset', 'low_ringing_offset',
         [ [ mu => 'f' ], [ bias => 'f' ], [ dln => 'f' ], [ initial => 'f' ] ], 'f'
     ],
-    [ 'log_grid', 'log_grid', [ [ center => 'f' ], [ dln => 'f' ], [ out => 'oa' ] ], 'out' ],
+    [ 'log_grid', 'log_grid', [ [ center => 'f' ], [ dln => 'f' ], [ out => 'oa' ] ],     'out' ],
     [ 'reciprocal_center', 'reciprocal_center', [ [ center => 'f' ], [ offset => 'f' ] ], 'f' ],
-    [ 'fht_scratch_len',   'fht_scratch_len',   [ [ n => 'n' ] ],                          'n' ],
+    [ 'fht_scratch_len',   'fht_scratch_len',   [ [ n => 'n' ] ],                         'n' ],
     [   'fht', 'fht',
-        [   [ a => 'ia' ], [ mu => 'f' ], [ dln => 'f' ], [ offset => 'f' ], [ bias => 'f' ],
-            [ out => 'oa' ], [ scratch => 'sc' ],
+        [   [ a       => 'ia' ],
+            [ mu      => 'f' ],
+            [ dln     => 'f' ],
+            [ offset  => 'f' ],
+            [ bias    => 'f' ],
+            [ out     => 'oa' ],
+            [ scratch => 'sc' ],
         ],
         'out'
     ],
     [   'ifht', 'ifht',
-        [   [ a => 'ia' ], [ mu => 'f' ], [ dln => 'f' ], [ offset => 'f' ], [ bias => 'f' ],
-            [ out => 'oa' ], [ scratch => 'sc' ],
+        [   [ a       => 'ia' ],
+            [ mu      => 'f' ],
+            [ dln     => 'f' ],
+            [ offset  => 'f' ],
+            [ bias    => 'f' ],
+            [ out     => 'oa' ],
+            [ scratch => 'sc' ],
         ],
         'out'
     ],
@@ -52,7 +68,7 @@ my @TABLE = (
     ],
 );
 
-our @EXPORT_OK = map { ( $_->[0], $_->[0] . '_f32' ) } @TABLE;
+our @EXPORT_OK   = map { ( $_->[0], $_->[0] . '_f32' ) } @TABLE;
 our %EXPORT_TAGS = ( all => [@EXPORT_OK] );
 
 my %PRECISION = (
@@ -63,7 +79,9 @@ my %PRECISION = (
 sub _c_types {
     my ( $spec, $result, $prec ) = @_;
     my %for = (
-        f => [ $prec->{ftype} ], n => ['size_t'], z => [ $prec->{cx} ],
+        f => [ $prec->{ftype} ],
+        n => ['size_t'],
+        z => [ $prec->{cx} ],
         map { $_ => [ 'opaque', 'size_t' ] } qw(ia ic oa oc sc wk),
     );
     my @types = map { @{ $for{ $_->[1] } } } @{$spec};
@@ -71,7 +89,11 @@ sub _c_types {
     return [ @types, 'detail*' ];
 }
 
-sub _complex_class { return $_[0]{pack} eq 'd' ? 'Math::RiceMath::Fftlog::FFI::Complex' : 'Math::RiceMath::Fftlog::FFI::ComplexF32' }
+sub _complex_class {
+    return $_[0]{pack} eq 'd'
+        ? 'Math::RiceMath::Fftlog::FFI::Complex'
+        : 'Math::RiceMath::Fftlog::FFI::ComplexF32';
+}
 
 sub _flatten {
     my ( $items, $complex ) = @_;
@@ -93,7 +115,10 @@ sub _buffer_out {
     my $pack = $ctx->{prec}{pack};
     push @{ $ctx->{post} }, sub {
         my @v = unpack "$pack*", $buf;
-        @{$target} = $complex ? map { { re => $v[ 2 * $_ ], im => $v[ 2 * $_ + 1 ] } } 0 .. $count - 1 : @v;
+        @{$target}
+            = $complex
+            ? map { { re => $v[ 2 * $_ ], im => $v[ 2 * $_ + 1 ] } } 0 .. $count - 1
+            : @v;
     };
     return ( scalar_to_pointer($buf), $count );
 }
@@ -103,7 +128,7 @@ sub _arg_value {
     if ( $type eq 'z' ) {
         return _complex_class( $ctx->{prec} )->new( re => $value->{re}, im => $value->{im} );
     }
-    return $value if $type eq 'f' || $type eq 'n';
+    return $value                        if $type eq 'f' || $type eq 'n';
     return _buffer_in( $ctx, $value, 0 ) if $type eq 'ia';
     return _buffer_in( $ctx, $value, 1 ) if $type eq 'ic';
     return _buffer_out( $ctx, scalar @{$value}, $type eq 'oc', $value ) if $type =~ /^o[ac]$/msx;
@@ -149,10 +174,10 @@ sub _make_sub {
     my ( $name, $cname, $spec, $result ) = @{$entry};
     my $symbol = "rm_fftlog_$cname$prec->{suffix}";
     return sub {
-        my @args  = @_;
-        my $ffi   = Math::RiceMath::Fftlog::FFI::ffi();
-        my $code  = $ffi->function( $symbol => _c_types( $spec, $result, $prec ), 'sint32' );
-        my $ctx   = { prec => $prec, keep => [], post => [] };
+        my @args   = @_;
+        my $ffi    = Math::RiceMath::Fftlog::FFI::ffi();
+        my $code   = $ffi->function( $symbol => _c_types( $spec, $result, $prec ), 'sint32' );
+        my $ctx    = { prec => $prec, keep => [], post => [] };
         my $detail = Math::RiceMath::Fftlog::FFI::new_detail();
         my ( $c_args, $last_out ) = _build_call( $ctx, $spec, $result, @args );
         my $status = $code->call( @{$c_args}, $detail );

@@ -6,7 +6,7 @@ use Carp qw(croak);
 
 use overload
     q{""}    => \&message,
-    'bool'   => sub { 1 },
+    'bool'   => sub {1},
     fallback => 1;
 
 our $VERSION = '0.0.0';
@@ -20,7 +20,7 @@ my @CLASSES    = qw(
     Math::RiceMath::Fftlog::Error::Internal
 );
 
-for my $class (@CLASSES, 'Math::RiceMath::Fftlog::Error::LibraryNotFound') {
+for my $class ( @CLASSES, 'Math::RiceMath::Fftlog::Error::LibraryNotFound' ) {
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- builds the subclasses
     @{"${class}::ISA"} = ('Math::RiceMath::Fftlog::Error');
 }

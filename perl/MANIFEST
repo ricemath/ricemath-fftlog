@@ -4,3 +4,6 @@ lib/Math/RiceMath/Fftlog.pm
 Makefile.PL
 MANIFEST
 t/00-dist.t
+lib/Math/RiceMath/Fftlog/Error.pm
+lib/Math/RiceMath/Fftlog/FFI.pm
+t/02-part2.t
