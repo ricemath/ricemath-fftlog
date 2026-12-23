@@ -146,6 +146,9 @@ static int cell_is(const XLOPER12 *cells, size_t index, double expected) {
 /* The replay shares the helpers above and is one unit with this file. */
 #include "replay.c" // NOLINT(bugprone-suspicious-include): the replay is part of this unit
 
+/* The document check is one unit with this file too. */
+#include "docs.c" // NOLINT(bugprone-suspicious-include): the document check is part of this unit
+
 /* The C exports of capi/include/ricemath_fftlog.h in scope (no callback) of parts 1 and 2. */
 static const char *const k_scope[] = {
     "ln_gamma", "reciprocal_center", "low_ringing_offset", "fht_scratch_len", "log_grid",
@@ -596,6 +599,7 @@ int main(int argc, char **argv) {
     check_mellin_u(xll);
     check_amplitude_phase(xll);
     check_scope();
+    check_docs(xll);
     replay_run(xll, argv[2]);
   }
   (void)printf("fixture result rows: %lu\n", (unsigned long)count_lines(argv[2]));
