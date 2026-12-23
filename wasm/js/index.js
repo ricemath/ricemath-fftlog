@@ -260,13 +260,22 @@ export function coefficients(mu, bias, n, dln, offset) {
  * @param {number} dln
  * @param {number} offset
  * @param {number} bias
- * @returns {Float64Array}
+ * @param {number | ArrayLike<number>} [stdDev]
+ * @returns {Float64Array | {values: Float64Array, stdDev: Float64Array}}
  */
-function transform(fn, a, mu, dln, offset, bias) {
+function transform(fn, a, mu, dln, offset, bias, stdDev) {
   const list = numbers('a', a);
   const p = [real('mu', mu), real('dln', dln), real('offset', offset), real('bias', bias)];
   const n = list.length;
   if (n > MAX_LEN) throw new FftlogError('overflow', 'a', 'does not fit in 32 bits');
+  if (stdDev !== undefined) {
+    const sigma = deviations(stdDev, n);
+    return withBuffers([n, n, sigma.length, n], ([i, o, v, u], f, d) => {
+      f().set(Array.from(list), idx(i));
+      f().set(sigma, idx(v));
+      return api()[`${fn}_u`](i, n, v, sigma.length, ...p, o, u, d);
+    }, ([, o, , u], f) => ({values: f().slice(idx(o), idx(o) + n), stdDev: f().slice(idx(u), idx(u) + n)}));
+  }
   return withBuffers(
     [n, n],
     ([i, o], f, d) => {
@@ -284,10 +293,11 @@ function transform(fn, a, mu, dln, offset, bias) {
  * @param {number} dln
  * @param {number} offset
  * @param {number} bias
- * @returns {Float64Array}
+ * @param {number | ArrayLike<number>} [stdDev]
+ * @returns {Float64Array | {values: Float64Array, stdDev: Float64Array}}
  */
-export function fht(a, mu, dln, offset, bias) {
-  return transform('rm_fht', a, mu, dln, offset, bias);
+export function fht(a, mu, dln, offset, bias, stdDev) {
+  return transform('rm_fht', a, mu, dln, offset, bias, stdDev);
 }
 
 /**
@@ -297,13 +307,150 @@ export function fht(a, mu, dln, offset, bias) {
  * @param {number} dln
  * @param {number} offset
  * @param {number} bias
- * @returns {Float64Array}
+ * @param {number | ArrayLike<number>} [stdDev]
+ * @returns {Float64Array | {values: Float64Array, stdDev: Float64Array}}
  */
-export function ifht(a, mu, dln, offset, bias) {
-  return transform('rm_ifht', a, mu, dln, offset, bias);
+export function ifht(a, mu, dln, offset, bias, stdDev) {
+  return transform('rm_ifht', a, mu, dln, offset, bias, stdDev);
 }
 
 /** Number of 8-byte items now held by the module memory (for leak checks). @returns {number} */
 export function memoryBytes() {
   return api().memory.buffer.byteLength;
+}
+
+/**
+ * Independent standard uncertainties, in sample units. Errors name std_dev.
+ * @param {number | ArrayLike<number>} stdDev
+ * @param {number} n
+ * @returns {number[]}
+ */
+function deviations(stdDev, n) {
+  const values = typeof stdDev === 'number' ? [stdDev] : Array.from(numbers('std_dev', stdDev));
+  if (values.length !== 1 && values.length !== n) throw new FftlogError('length', 'std_dev', 'needs one value or one per sample');
+  if (values.some(v => !Number.isFinite(v) || v < 0)) throw new FftlogError('invalid-input', 'std_dev', 'must be finite and not negative');
+  return values;
+}
+
+/**
+ * Spherical transform A(k) = k integral a(r) j_l(kr) dr. Optional independent stdDev.
+ * @param {ArrayLike<number>} a
+ * @param {number} l
+ * @param {number} dln
+ * @param {number} offset
+ * @param {number} bias
+ * @param {number | ArrayLike<number>} [stdDev]
+ * @returns {Float64Array | {values: Float64Array, stdDev: Float64Array}}
+ */
+export function sphericalBessel(a, l, dln, offset, bias, stdDev) {
+  return transform('rm_spherical_bessel', a, l, dln, offset, bias, stdDev);
+}
+
+/**
+ * Inverse spherical transform, on the same grid.
+ * @param {ArrayLike<number>} a
+ * @param {number} l
+ * @param {number} dln
+ * @param {number} offset
+ * @param {number} bias
+ * @param {number | ArrayLike<number>} [stdDev]
+ * @returns {Float64Array | {values: Float64Array, stdDev: Float64Array}}
+ */
+export function isphericalBessel(a, l, dln, offset, bias, stdDev) {
+  return transform('rm_ispherical_bessel', a, l, dln, offset, bias, stdDev);
+}
+
+/**
+ * Complex scratch items for an uncertainty transform. Errors on zero or overflow.
+ * @param {number | bigint} n
+ * @returns {bigint}
+ */
+export function fhtUScratchLen(n) {
+  const k = count('n', n);
+  return withBuffers([1], ([o], _f, d) => api().rm_fht_u_scratch_len(k, o, d), ([o]) => new DataView(api().memory.buffer).getBigUint64(o, true));
+}
+
+/**
+ * Complex scratch items for a Mellin transform. Errors on zero or overflow.
+ * @param {number | bigint} n
+ * @returns {bigint}
+ */
+export function mellinScratchLen(n) {
+  const k = count('n', n);
+  return withBuffers([1], ([o], _f, d) => api().rm_mellin_scratch_len(k, o, d), ([o]) => new DataView(api().memory.buffer).getBigUint64(o, true));
+}
+
+/**
+ * Mellin sum, with interleaved complex values and optional variance triples.
+ * @param {ArrayLike<number>} a
+ * @param {number} dln
+ * @param {number} c
+ * @param {number | ArrayLike<number>} [stdDev]
+ * @returns {Float64Array | {values: Float64Array, covariance: Float64Array}}
+ */
+export function mellin(a, dln, c, stdDev) {
+  const list = numbers('a', a);
+  const n = list.length;
+  const d = real('dln', dln), center = real('c', c);
+  const sigma = stdDev === undefined ? [] : deviations(stdDev, n);
+  return withBuffers([n, 2*n, sigma.length, 3*n], ([i, o, v, u], f, detail) => {
+    f().set(Array.from(list), idx(i));
+    if (stdDev === undefined) return api().rm_mellin(i, n, d, center, o, detail);
+    f().set(sigma, idx(v));
+    return api().rm_mellin_u(i, n, v, sigma.length, d, center, o, u, detail);
+  }, ([, o, , u], f) => {
+    const values = f().slice(idx(o), idx(o) + 2*n);
+    return stdDev === undefined ? values : {values, covariance: f().slice(idx(u), idx(u) + 3*n)};
+  });
+}
+
+/**
+ * Inverse Mellin transform from interleaved complex values to real samples.
+ * @param {ArrayLike<number>} a
+ * @param {number} dln
+ * @param {number} c
+ * @returns {Float64Array}
+ */
+export function inverseMellin(a, dln, c) {
+  const list = numbers('a', a);
+  if (list.length % 2) throw new FftlogError('length', 'a', 'needs interleaved real and imaginary parts');
+  const n = list.length / 2, d = real('dln', dln), center = real('c', c);
+  return withBuffers([2*n, n], ([i, o], f, detail) => {
+    f().set(Array.from(list), idx(i));
+    return api().rm_inverse_mellin(i, n, d, center, o, detail);
+  }, ([, o], f) => f().slice(idx(o), idx(o) + n));
+}
+
+/**
+ * First derivative standard uncertainty of amplitude and phase. Errors name y.
+ * @param {number} re
+ * @param {number} im
+ * @param {number} varRe
+ * @param {number} varIm
+ * @param {number} cov
+ * @returns {[number, number]}
+ */
+export function amplitudePhaseStd(re, im, varRe, varIm, cov) {
+  const args = [real('re', re), real('im', im), real('var_re', varRe), real('var_im', varIm), real('cov', cov)];
+  return withBuffers([2], ([o], _f, d) => api().rm_amplitude_phase_std(...args, o, d), ([o], f) => [f()[idx(o)] ?? NaN, f()[idx(o)+1] ?? NaN]);
+}
+
+/**
+ * Ogata integral of f(x) J_nu(k*x) x dx, and a truncation error estimate.
+ * @param {(x: number) => number} fn
+ * @param {number} nu
+ * @param {number} k
+ * @param {number | bigint} n
+ * @param {number} h
+ * @returns {[number, number]}
+ */
+export function hankelOgata(fn, nu, k, n, h) {
+  if (!Number.isInteger(nu) || nu < 0 || nu > 2147483647) throw new FftlogError('invalid-input', 'nu', 'must be a nonnegative signed 32-bit integer');
+  const wave = real('k', k), step = real('h', h), size = count('n', n);
+  const nodes = withBuffers([size], ([o], _f, d) => api().rm_hankel_ogata_nodes(nu, wave, size, step, o, d), ([o], f) => f().slice(idx(o), idx(o)+size));
+  const samples = nodes.map(x => real('f', fn(x)));
+  return withBuffers([size, 2], ([i, o], f, d) => {
+    f().set(samples, idx(i));
+    return api().rm_hankel_ogata(i, nu, wave, size, step, o, d);
+  }, ([, o], f) => [f()[idx(o)] ?? NaN, f()[idx(o)+1] ?? NaN]);
 }

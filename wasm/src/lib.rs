@@ -577,7 +577,7 @@ pub unsafe extern "C" fn rm_mellin(
         .map(|()| {
             // SAFETY: out has the declared number of items.
             for (dst, v) in unsafe { view_mut(out, 2 * n) }
-                .chunks_exact_mut(2)
+                .as_chunks_mut::<2>().0.iter_mut()
                 .zip(values)
             {
                 dst.copy_from_slice(&[v.re, v.im]);
@@ -625,14 +625,14 @@ pub unsafe extern "C" fn rm_mellin_u(
     .map(|()| {
         // SAFETY: out has the declared number of items.
         for (dst, v) in unsafe { view_mut(out, 2 * n) }
-            .chunks_exact_mut(2)
+            .as_chunks_mut::<2>().0.iter_mut()
             .zip(values)
         {
             dst.copy_from_slice(&[v.re, v.im]);
         }
         // SAFETY: out_std has the declared number of items.
         for (dst, v) in unsafe { view_mut(out_std, 3 * n) }
-            .chunks_exact_mut(3)
+            .as_chunks_mut::<3>().0.iter_mut()
             .zip(deviations)
         {
             dst.copy_from_slice(&v);
@@ -659,8 +659,8 @@ pub unsafe extern "C" fn rm_inverse_mellin(
 ) -> i32 {
     // SAFETY: input buffer has the declared length.
     let a: Vec<_> = unsafe { view(a, 2 * n) }
-        .chunks_exact(2)
-        .map(|v| Complex::new(v[0], v[1]))
+        .as_chunks::<2>().0.iter()
+        .map(|&[re, im]| Complex::new(re, im))
         .collect();
     let mut scratch = vec![Complex::ZERO; math::mellin_scratch_len(n).unwrap_or(0)];
     let mut values = vec![0.0; n];
