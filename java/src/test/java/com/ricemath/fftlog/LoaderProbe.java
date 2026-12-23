@@ -15,7 +15,7 @@ public final class LoaderProbe {
             Throwable cause=error.getCause();
             if (!(cause instanceof FftlogException)
                     || !cause.getMessage().contains("ricemath.fftlog.lib")
-                    || !cause.getMessage().contains("platform "+System.getProperty("ricemath.fftlog.platform","linux"))
+                    || !cause.getMessage().contains("platform "+System.getProperty("ricemath.fftlog.platform",System.getProperty("os.name").toLowerCase().startsWith("linux")?"linux":""))
                     || !cause.getMessage().contains(System.mapLibraryName("ricemath_fftlog_capi"))) {
                 throw new AssertionError("loader diagnostics",error);
             }

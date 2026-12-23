@@ -11,11 +11,13 @@ import java.util.concurrent.TimeUnit;
 /** Loader precedence, bundled resource, system path and failure diagnostics. */
 public final class LoaderTest {
     private LoaderTest() { }
+    private static String platform;
     private static void run(String classPath, String environment, String property,
             String systemPath, String outcome) throws Exception {
         var arguments=new ArrayList<>(List.of(Path.of(System.getProperty("java.home"),"bin","java").toString(),
                 "-XX:-UsePerfData", "--enable-native-access=ALL-UNNAMED", "-Djava.library.path="+systemPath));
         if(property!=null) arguments.add("-Dricemath.fftlog.lib="+property);
+        if(platform!=null) arguments.add("-Dricemath.fftlog.platform="+platform);
         arguments.addAll(List.of("-cp",classPath,"com.ricemath.fftlog.LoaderProbe",outcome));
         var builder=new ProcessBuilder(arguments).inheritIO();
         builder.environment().remove("RICEMATH_FFTLOG_LIB");
@@ -56,6 +58,26 @@ public final class LoaderTest {
         }
         run(jar.toString(),null,null,temporary.toString(),"success");
         run(jar.toString(),missing,null,temporary.toString(),"failure");
+        Path packed=temporary.resolve("packed.jar");
+        String os=System.getProperty("os.name").toLowerCase();
+        String arch=System.getProperty("os.arch").toLowerCase();
+        String here=(os.contains("win")?"windows":os.contains("mac")?"macos":"linux")+"-"
+                +(arch.equals("aarch64")||arch.equals("arm64")?"aarch64":"x86_64");
+        try(var output=new JarOutputStream(Files.newOutputStream(packed));
+                var paths=Files.walk(Path.of(classes))) {
+            for(Path file:paths.filter(Files::isRegularFile).toList()) {
+                output.putNextEntry(new JarEntry(Path.of(classes).relativize(file).toString().replace('\\','/')));
+                Files.copy(file,output);
+                output.closeEntry();
+            }
+            output.putNextEntry(new JarEntry("native/"+here+"/"+library.getFileName()));
+            Files.copy(library,output);
+            output.closeEntry();
+        }
+        run(packed.toString(),null,null,temporary.toString(),"success");
+        platform="plan9-riscv";
+        run(packed.toString(),null,null,temporary.toString(),"failure");
+        platform=null;
         System.out.println("JAVA LOADER GREEN: property, environment, jar, system path, errors");
     }
 }
