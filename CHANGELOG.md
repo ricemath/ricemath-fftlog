@@ -4,6 +4,7 @@
 
 - Add prebuilt C library archives for Linux, macOS and Windows (x86_64 and aarch64).
   A `v*` or `c-v*` tag publishes them with a `SHA256SUMS` file.
+
 - Add Java 22 bindings over the C library. Include both precisions, uncertainty
   methods, Ogata callbacks, C error details, fixture replay and a user page.
 
