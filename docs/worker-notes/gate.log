@@ -734,3 +734,72 @@ ok  	github.com/ricemath/ricemath-fftlog/go	0.012s
 ?   	github.com/ricemath/ricemath-fftlog/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== XLL: capi static library (windows-gnu)
+    Finished `release` profile [optimized] target(s) in 0.05s
+
+== XLL: cross build with -Werror
+In file included from excel-xll/tests/harness.c:143:
+excel-xll/tests/replay.c: In function ‘replay_call_fht’:
+excel-xll/tests/replay.c:128:19: error: ISO C forbids conversion of object pointer to function pointer type [-Werror=pedantic]
+  128 |   ReplayFht fht = (ReplayFht)replay_find(xll, "fht");
+      |                   ^
+excel-xll/tests/replay.c:129:21: error: ISO C forbids conversion of object pointer to function pointer type [-Werror=pedantic]
+  129 |   Fn1 scratch_len = (Fn1)replay_find(xll, "fht_scratch_len");
+      |                     ^
+excel-xll/tests/replay.c: In function ‘replay_call’:
+excel-xll/tests/replay.c:152:14: error: ISO C forbids conversion of object pointer to function pointer type [-Werror=pedantic]
+  152 |     Fn2 fn = (Fn2)replay_find(xll, name);
+      |              ^
+excel-xll/tests/replay.c:156:14: error: ISO C forbids conversion of object pointer to function pointer type [-Werror=pedantic]
+  156 |     Fn4 fn = (Fn4)replay_find(xll, name);
+      |              ^
+excel-xll/tests/replay.c:160:14: error: ISO C forbids conversion of object pointer to function pointer type [-Werror=pedantic]
+  160 |     Fn5 fn = (Fn5)replay_find(xll, name);
+      |              ^
+excel-xll/tests/replay.c: In function ‘main’:
+excel-xll/tests/replay.c:119:46: error: ‘%s’ directive output may be truncated writing up to 95 bytes into a region of size 92 [-Werror=format-truncation=]
+  119 |   (void)snprintf(symbol, sizeof symbol, "xll_%s", name);
+      |                                              ^~
+......
+  219 |   const XLOPER12 *r = replay_call(xll, function, &args);
+      |                                        ~~~~~~~~
+In function ‘replay_find’,
+    inlined from ‘replay_call’ at excel-xll/tests/replay.c:152:19,
+    inlined from ‘replay_row’ at excel-xll/tests/replay.c:219:23,
+    inlined from ‘replay_run’ at excel-xll/tests/replay.c:277:7,
+    inlined from ‘main’ at excel-xll/tests/harness.c:595:5:
+excel-xll/tests/replay.c:119:9: note: ‘snprintf’ output between 5 and 100 bytes into a destination of size 96
+  119 |   (void)snprintf(symbol, sizeof symbol, "xll_%s", name);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+excel-xll/tests/replay.c: In function ‘main’:
+excel-xll/tests/replay.c:119:46: error: ‘%s’ directive output may be truncated writing up to 95 bytes into a region of size 92 [-Werror=format-truncation=]
+  119 |   (void)snprintf(symbol, sizeof symbol, "xll_%s", name);
+      |                                              ^~
+......
+  219 |   const XLOPER12 *r = replay_call(xll, function, &args);
+      |                                        ~~~~~~~~
+In function ‘replay_find’,
+    inlined from ‘replay_call’ at excel-xll/tests/replay.c:156:19,
+    inlined from ‘replay_row’ at excel-xll/tests/replay.c:219:23,
+    inlined from ‘replay_run’ at excel-xll/tests/replay.c:277:7,
+    inlined from ‘main’ at excel-xll/tests/harness.c:595:5:
+excel-xll/tests/replay.c:119:9: note: ‘snprintf’ output between 5 and 100 bytes into a destination of size 96
+  119 |   (void)snprintf(symbol, sizeof symbol, "xll_%s", name);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+excel-xll/tests/replay.c: In function ‘main’:
+excel-xll/tests/replay.c:119:46: error: ‘%s’ directive output may be truncated writing up to 95 bytes into a region of size 92 [-Werror=format-truncation=]
+  119 |   (void)snprintf(symbol, sizeof symbol, "xll_%s", name);
+      |                                              ^~
+......
+  219 |   const XLOPER12 *r = replay_call(xll, function, &args);
+      |                                        ~~~~~~~~
+In function ‘replay_find’,
+    inlined from ‘replay_call’ at excel-xll/tests/replay.c:160:19,
+    inlined from ‘replay_row’ at excel-xll/tests/replay.c:219:23,
+    inlined from ‘replay_run’ at excel-xll/tests/replay.c:277:7,
+    inlined from ‘main’ at excel-xll/tests/harness.c:595:5:
+excel-xll/tests/replay.c:119:9: note: ‘snprintf’ output between 5 and 100 bytes into a destination of size 96
+  119 |   (void)snprintf(symbol, sizeof symbol, "xll_%s", name);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+cc1: all warnings being treated as errors
