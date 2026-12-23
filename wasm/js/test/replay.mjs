@@ -84,6 +84,80 @@ fails(() => api.fhtScratchLen(1.5), 'n');
 fails(() => api.fht(['x'], 0, 0.1, 0, 0), 'a');
 fails(() => api.reciprocalCenter('1', 0), 'center');
 
+// Given fixture samples, when each real transform runs, then bits and exact variances agree.
+let advancedRows = 0;
+for (const line of read('tests/fixtures/values.tsv').split('\n').slice(2)) {
+  if (!line.startsWith('fht\t')) continue;
+  const fields = line.split('\t')[1].split(';');
+  const input = list(fields[4]);
+  const p = [Number(fields[0]), Number(fields[2]), Number(fields[3]), Number(fields[1])];
+  const sigma = input.map((_, i) => .01*(i+1));
+  for (const fn of [api.fht, api.ifht, api.sphericalBessel, api.isphericalBessel]) {
+    const values = fn(input, ...p);
+    const result = fn(input, ...p, sigma);
+    assert.deepEqual(new Uint8Array(values.buffer), new Uint8Array(result.values.buffer));
+    const variance = input.map(() => 0);
+    for (let j = 0; j < input.length; j += 1) {
+      const basis = input.map((_, i) => i === j ? sigma[j] : 0);
+      fn(basis, ...p).forEach((v, k) => { variance[k] += v*v; });
+    }
+    result.stdDev.forEach((v, k) => assert.ok(Math.abs(v*v - variance[k]) < 2e-10 * Math.max(1, variance[k])));
+    assert.deepEqual(fn(input, ...p, 0).stdDev, new Float64Array(input.length));
+    assert.deepEqual(fn(input, ...p, .1), fn(input, ...p, input.map(() => .1)));
+  }
+  advancedRows += 1;
+}
+assert.ok(advancedRows > 0);
+
+// Given Mellin samples, when stdDev is present, then variance triples match direct sums.
+for (const n of [1, 4, 5, 8]) {
+  const samples = Array.from({length: n}, (_, j) => j+1);
+  const sigma = samples.map(v => .01*v);
+  const result = api.mellin(samples, .25, .3, sigma);
+  assert.deepEqual(result.values, api.mellin(samples, .25, .3));
+  for (let m = 0; m < n; m += 1) {
+    const freq = m <= Math.floor(n/2) ? m : m-n;
+    const expected = [0, 0, 0];
+    const value = [0, 0];
+    for (let j = 0; j < n; j += 1) {
+      const u = (j-(n-1)/2)*.25;
+      const angle = 2*Math.PI*freq*u/(n*.25);
+      const re = .25*Math.exp(.3*u)*Math.cos(angle);
+      const im = .25*Math.exp(.3*u)*Math.sin(angle);
+      expected[0] += (sigma[j]*re)**2;
+      expected[1] += (sigma[j]*im)**2;
+      expected[2] += sigma[j]**2*re*im;
+      value[0] += samples[j]*re; value[1] += samples[j]*im;
+    }
+    near(result.values.slice(2*m, 2*m+2), value, 100, 'direct Mellin value');
+    near(result.covariance.slice(3*m, 3*m+3), expected, 1, 'direct Mellin covariance');
+  }
+  near(api.inverseMellin(result.values, .25, .3), samples, 100, 'inverse Mellin');
+  assert.deepEqual(api.mellin(samples, .25, .3, 0).covariance, new Float64Array(3*n));
+  assert.deepEqual(api.mellin(samples, .25, .3, .1), api.mellin(samples, .25, .3, samples.map(() => .1)));
+}
+for (const fn of [api.fht, api.ifht, api.sphericalBessel, api.isphericalBessel]) {
+  for (const sigma of [-.1, NaN, Infinity, -Infinity, [], [.1, .1, .1], [.1, .1, .1, .1, .1], [.1, -.1, .1, .1]]) {
+    fails(() => fn([1, 2, 3, 4], 0, .25, 0, 0, sigma), 'std_dev');
+    fails(() => api.mellin([1, 2, 3, 4], .25, .3, sigma), 'std_dev');
+  }
+}
+assert.equal(api.fhtUScratchLen(8), 16n);
+assert.equal(api.mellinScratchLen(8), 8n);
+near(api.amplitudePhaseStd(3, 4, .01, .01, 0), [.1, .02], 1, 'amplitude and phase');
+fails(() => api.amplitudePhaseStd(.01, 0, .01, .01, 0), 'y');
+for (const nu of [0, 1]) {
+  const [value, estimate] = api.hankelOgata(x => x**nu*Math.exp(-x*x/2), nu, 1, 2000, .005);
+  assert.ok(Math.abs(value - Math.exp(-.5)) < 1e-6);
+  assert.ok(estimate < 1e-5);
+}
+fails(() => api.hankelOgata(x => x, -1, 1, 4, .1), 'nu');
+fails(() => api.hankelOgata(x => x, 0, 0, 4, .1), 'k');
+fails(() => api.hankelOgata(x => x, 0, 1, 0, .1), 'n');
+fails(() => api.hankelOgata(x => x, 0, 1, 4, NaN), 'h');
+fails(() => api.hankelOgata(() => NaN, 0, 1, 4, .1), 'f');
+console.log('advanced bindings ok: direct variances, bits, errors, Mellin and Ogata');
+
 // Memory is given back after each call, also after an error.
 const big = Array.from({ length: 4096 }, (_, i) => Math.sin(i));
 api.fht(big, 0, 0.01, 0, 0);

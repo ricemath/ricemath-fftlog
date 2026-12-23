@@ -76,7 +76,7 @@ class Uncertainty(unittest.TestCase):
     def test_given_ogata_callable_when_run_then_gaussian_pair_and_errors_match(self) -> None:
         for nu in (0, 1):
             k = 1.0
-            value, estimate = api.hankel_ogata(lambda x: x**nu * math.exp(-x*x/2), nu, k, 2000, .005)
+            value, estimate = api.hankel_ogata(lambda x, nu=nu: x**nu * math.exp(-x*x/2), nu, k, 2000, .005)
             self.assertAlmostEqual(value, k**nu * math.exp(-k*k/2), delta=1e-6)
             self.assertLess(estimate, 1e-5)
         for nu, k, n, h, name in ((-1, 1., 4, .1, "nu"), (0, 0., 4, .1, "k"),
