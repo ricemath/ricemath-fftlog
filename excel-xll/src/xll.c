@@ -527,6 +527,72 @@ static XLOPER12 *run_mellin_u(MellinUFn fn, XLOPER12 *args[2], const double p[2]
     return run_coeff(fn, in, n);                                                                   \
   }
 
+#define XLL_P_SCALAR2 double a, double b
+#define XLL_DEF_SCALAR2(fn, id)                                                                    \
+  XLL_EXPORT XLOPER12 *xll_##id(XLL_P_SCALAR2);                                                    \
+  XLL_EXPORT XLOPER12 *xll_##id(XLL_P_SCALAR2) { return run_scalar2(fn, a, b); }
+
+#define XLL_P_SIZE1 double n
+#define XLL_DEF_SIZE1(fn, id)                                                                      \
+  XLL_EXPORT XLOPER12 *xll_##id(XLL_P_SIZE1);                                                      \
+  XLL_EXPORT XLOPER12 *xll_##id(XLL_P_SIZE1) { return run_size1(fn, n); }
+
+#define XLL_P_PAIR5 double a, double b, double c, double d, double e
+#define XLL_DEF_PAIR5(fn, id)                                                                      \
+  XLL_EXPORT XLOPER12 *xll_##id(XLL_P_PAIR5);                                                      \
+  XLL_EXPORT XLOPER12 *xll_##id(XLL_P_PAIR5) {                                                     \
+    const double in[5] = {a, b, c, d, e};                                                          \
+    return run_pair5(fn, in);                                                                      \
+  }
+
+#define XLL_P_REALT                                                                                \
+  XLOPER12 *a, double mu, double dln, double offset, double bias, double out, double scratch
+#define XLL_DEF_REALT(fn, id)                                                                      \
+  XLL_EXPORT XLOPER12 *xll_##id(XLL_P_REALT);                                                      \
+  XLL_EXPORT XLOPER12 *xll_##id(XLL_P_REALT) {                                                     \
+    const double p[4] = {mu, dln, offset, bias};                                                   \
+    const double counts[2] = {out, scratch};                                                       \
+    return run_realt(fn, a, p, counts);                                                            \
+  }
+
+#define XLL_P_MELLIN XLOPER12 *a, double dln, double c, double out, double scratch
+#define XLL_DEF_MELLIN(fn, id)                                                                     \
+  XLL_EXPORT XLOPER12 *xll_##id(XLL_P_MELLIN);                                                     \
+  XLL_EXPORT XLOPER12 *xll_##id(XLL_P_MELLIN) {                                                    \
+    const double p[2] = {dln, c};                                                                  \
+    const double counts[2] = {out, scratch};                                                       \
+    return run_mellin(fn, a, p, counts);                                                           \
+  }
+
+#define XLL_DEF_IMELLIN(fn, id)                                                                    \
+  XLL_EXPORT XLOPER12 *xll_##id(XLL_P_MELLIN);                                                     \
+  XLL_EXPORT XLOPER12 *xll_##id(XLL_P_MELLIN) {                                                    \
+    const double p[2] = {dln, c};                                                                  \
+    const double counts[2] = {out, scratch};                                                       \
+    return run_imellin(fn, a, p, counts);                                                          \
+  }
+
+#define XLL_P_UNCERT                                                                               \
+  XLOPER12 *a, XLOPER12 *std_dev, XLOPER12 *parameters, double out, double out_std, double scratch
+#define XLL_DEF_UNCERT(fn, id)                                                                     \
+  XLL_EXPORT XLOPER12 *xll_##id(XLL_P_UNCERT);                                                     \
+  XLL_EXPORT XLOPER12 *xll_##id(XLL_P_UNCERT) {                                                    \
+    XLOPER12 *slices[3] = {a, std_dev, parameters};                                                \
+    const double counts[3] = {out, out_std, scratch};                                              \
+    return run_uncert(fn, slices, counts);                                                         \
+  }
+
+#define XLL_P_MELLINU                                                                              \
+  XLOPER12 *a, XLOPER12 *std_dev, double dln, double c, double out, double out_var, double scratch
+#define XLL_DEF_MELLINU(fn, id)                                                                    \
+  XLL_EXPORT XLOPER12 *xll_##id(XLL_P_MELLINU);                                                    \
+  XLL_EXPORT XLOPER12 *xll_##id(XLL_P_MELLINU) {                                                   \
+    XLOPER12 *slices[2] = {a, std_dev};                                                            \
+    const double p[2] = {dln, c};                                                                  \
+    const double counts[3] = {out, out_var, scratch};                                              \
+    return run_mellin_u(fn, slices, p, counts);                                                    \
+  }
+
 #define XLL_UDF(shape, fn, id, name, types, args, help) XLL_DEF_##shape(fn, id)
 #include "udf_list.h"
 #undef XLL_UDF
