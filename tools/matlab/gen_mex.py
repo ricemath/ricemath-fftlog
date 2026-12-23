@@ -192,8 +192,7 @@ def adapter(base: str, variant: str, entry: Entry) -> str:
 def slice_spec_of(params: list[Param]) -> dict:
     """Return the slice spec of a function known to be a slice form."""
     spec = slice_spec(params)
-    if spec is None:
-        raise ValueError("not a slice form")
+    assert spec is not None
     return spec
 
 
@@ -292,7 +291,7 @@ def slice_names(base: str, spec: dict) -> tuple[list[str], list[str]]:
         if role.startswith("x"):
             pname = spec["scalars"][int(role[1:])][0]
             names.append(pname)
-            texts.append("%s; %s" % (KIND_TEXT[SCALARS[ctype]], UNITS.get(pname, "dimensionless")))
+            texts.append(f"{KIND_TEXT[SCALARS[ctype]]}; {UNITS.get(pname, 'dimensionless')}")
         elif role in ("a", "s"):
             names.append("a" if role == "a" else "std_dev")
             kind = "complex" if SCALARS[ctype] == "z" else "real"
