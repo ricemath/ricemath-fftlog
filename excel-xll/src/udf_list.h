@@ -50,6 +50,6 @@ XLL_UDF(UNCERT, rm_fftlog_ispherical_bessel_u, ispherical_bessel_u, "FFTLOG.ISPH
 XLL_UDF(MELLINU, rm_fftlog_mellin_u, mellin_u, "FFTLOG.MELLIN_U", "QQQBBBBB$",
         "a,std_dev,dln,c,out,out_var,scratch",
         "Mellin transform with uncertainty. Result: re, im of each out item, then the out_var values (three per item), in one column.")
-XLL_UDF(SCALAR5, rm_fftlog_amplitude_phase_std, amplitude_phase_std, "FFTLOG.AMPLITUDE_PHASE_STD",
+XLL_UDF(PAIR5, rm_fftlog_amplitude_phase_std, amplitude_phase_std, "FFTLOG.AMPLITUDE_PHASE_STD",
         "QBBBBB$", "re,im,var_re,var_im,cov",
-        "Standard deviation of the amplitude of a complex value, from its variances and covariance (units of re).")
+        "Standard deviations of the amplitude and the phase of a complex value. One row: amplitude (units of re), phase (radian).")

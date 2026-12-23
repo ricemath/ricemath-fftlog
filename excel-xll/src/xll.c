@@ -215,12 +215,6 @@ static const UdfRow k_rows[] = {
 #undef XLL_UDF
 };
 
-static Excel12vProc g_excel12v;
-
-static int excel12v(int fn, XLOPER12 *res, int count, XLOPER12 **opers) {
-  return g_excel12v == NULL ? xlretAbort : g_excel12v(fn, res, count, opers);
-}
-
 /* Length-prefixed wide text: item 0 holds the length. Returns 0 when it does not fit. */
 static int wide_text(const char *text, XCHAR *buffer, size_t capacity) {
   const size_t length = strlen(text);
