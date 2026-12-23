@@ -1,1 +1,2 @@
 Fix eslint no-unnecessary-type-assertion at excel/src/register.ts:50, then run gate.
+- 2026-12-23T13:23:15Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: AGENTS.md, PROVENANCE.md, docs/worker-notes/demand-e3d053cb1ef74ee89770c0e5b2c198fe.md, excel-xll/.clang-tidy, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/src/xll_abi.h, excel-xll/tests/harness.c, excel/src/register.ts, go/.golangci.yml, go/errors.go, go/fftlog.go.
