@@ -126,3 +126,16 @@ sub replay_line {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+Replay - helpers that replay fixture result lines through Math::RiceMath::Fftlog
+
+=head1 DESCRIPTION
+
+Reads the fixture results file and calls the public subs with the same
+arguments, so that the test can compare status, result bits and detail field.
+
+=cut
