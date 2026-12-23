@@ -241,7 +241,7 @@ static void check_spectral_f32(void) {
     require_true(rm_fftlog_amplitude_phase_std_f32(3, 4, 0, 0, 0, pair, &detail) == 0);
     require_true(pair[0] == 0 && pair[1] == 0);
     require_true(rm_fftlog_amplitude_phase_std_f32(0, 0, 0, 0, 0, pair, &detail) == RM_FFTLOG_INVALID);
-    for (size_t i = 0; i < 4; ++i) { require_true(fabs((double)back[i] - (double)a[i]) < 0.00001F); }
+    for (size_t i = 0; i < 4; ++i) { require_true(fabs((double)back[i] - (double)a[i]) < 0.00001); }
 }
 
 static void check_sigma_f32(void) {
