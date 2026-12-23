@@ -4,7 +4,14 @@
 //   check-manifest [--root <excel dir>]
 //   build <out> [--root <excel dir>]
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -192,7 +199,9 @@ function checkManifest(root) {
     const url = m[1];
     if (!url.startsWith(URL_PREFIX)) fail(`manifest.xml: URL ${url} is not under ${URL_PREFIX}`);
     const file = url.slice(URL_PREFIX.length);
-    if (!BUILD_FILES.includes(file)) fail(`manifest.xml: ${url} is not a file that the build writes`);
+    if (!BUILD_FILES.includes(file)) {
+      fail(`manifest.xml: ${url} is not a file that the build writes`);
+    }
   }
   console.log("manifest.xml is valid");
 }
