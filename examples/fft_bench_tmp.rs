@@ -1,3 +1,4 @@
+//! Temporary benchmark, not committed.
 use ricemath_fftlog::{fht, Complex};
 use std::time::Instant;
 
