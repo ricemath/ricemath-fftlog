@@ -47,7 +47,8 @@ func TestIsphericalBesselRoundTrip(t *testing.T) {
 		}
 		out := make([]float64, n)
 		back := make([]float64, n)
-		scratch := make([]Complex[float64], 2*n+64)
+		size, _ := FhtScratchLen(n)
+		scratch := make([]Complex[float64], size)
 		for _, l := range []float64{0, 1, 3} {
 			if err := SphericalBessel(a, l, 0.1, 0.2, 0.1, out, scratch); err != nil {
 				t.Fatal(err)
