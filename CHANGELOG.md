@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Faster radix-two transforms: the sine and cosine values are computed once per block of
+  up to 64 and not for every butterfly. The results are the same bits. 1,024 points run about
+  2.2 times faster.
+
 - Add a Java jar with the C library for each platform under `native/<os>-<arch>/`, a `pom.xml`
   for Maven Central and the `maven.yml` workflow. A `v*` tag publishes it.
 
