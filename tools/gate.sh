@@ -221,7 +221,7 @@ mh_metric --ci matlab
 step "MATLAB: MEX gateway C lint"
 need mkoctfile
 need gcc
-M_FLAGS="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $(mkoctfile -p OCTINCLUDEDIR)"
+M_FLAGS="-U_FORTIFY_SOURCE -Icapi/include -Imatlab/src -Imatlab/generated -isystem $(mkoctfile -p OCTINCLUDEDIR)"
 M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
 gcc -std=c99 $M_WARN $M_FLAGS -c matlab/src/mex_core.c -o /dev/null
 need clang-tidy
@@ -234,7 +234,7 @@ need octave
 need mkoctfile
 cargo build --offline --locked $J --release -p ricemath-fftlog-capi
 mkdir -p target/matlab
-CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_fftlog_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_fftlog_mex.mex
+CFLAGS="-std=c99 -O2 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_fftlog_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_fftlog_mex.mex
 if [ -f wasm/examples/fixture_results.rs ]; then
   cargo run --offline --locked $J --quiet -p ricemath-fftlog-wasm --example fixture_results > target/matlab/fixture_results.tsv
 else
