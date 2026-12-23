@@ -1,9 +1,13 @@
+package main;
+
 use strict;
 use warnings;
-use Test2::V0;
+use Carp    qw(croak);
+use English qw(-no_match_vars);
 use File::Find;
 use File::Spec;
 use FindBin qw($Bin);
+use Test2::V0;
 
 my $root = File::Spec->catdir( $Bin, File::Spec->updir );
 my %on_disk;
@@ -19,21 +23,29 @@ find(
     $root,
 );
 
-open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or die "MANIFEST: $!";
-my @listed = grep { length } map { s/\s+\z//msx; $_ } <$fh>;
-close $fh or die "close: $!";
+sub read_lines {
+    my ($path) = @_;
+    open my $fh, '<', $path or croak "$path: $OS_ERROR";
+    my @lines = <$fh>;
+    close $fh or croak "close: $OS_ERROR";
+    chomp @lines;
+    return grep {length} @lines;
+}
+
+my @listed      = map {s/\s+\z//msxr} read_lines( File::Spec->catfile( $root, 'MANIFEST' ) );
 my %in_manifest = map { $_ => 1 } @listed;
 
 is( [ grep { !$in_manifest{$_} } sort keys %on_disk ], [], 'every file of perl/ is in MANIFEST' );
-is( [ grep { !$on_disk{$_} } sort keys %in_manifest ],  [], 'every MANIFEST line exists' );
+is( [ grep { !$on_disk{$_} } sort keys %in_manifest ], [], 'every MANIFEST line exists' );
 
-my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
-open my $cfh, '<', $cargo or die "Cargo.toml: $!";
-my ($cargo_version) = map { /^version\s*=\s*"([^"]+)"/msx ? $1 : () } <$cfh>;
-close $cfh or die "close: $!";
+my ($cargo_version)
+    = map { /^version\s*=\s*"([^"]+)"/msx ? $1 : () }
+    read_lines( File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' ) );
 
 require Math::RiceMath::Fftlog;
 is( $Math::RiceMath::Fftlog::VERSION, $cargo_version, '$VERSION equals Cargo.toml' );
 ok( lives { Math::RiceMath::Fftlog->import }, 'the module loads' );
 
 done_testing;
+
+1;
