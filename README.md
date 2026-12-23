@@ -44,6 +44,7 @@ Ogata supports `double`. Other functions support `double` and `float`. See [the 
 A pure Go port of every function is in `go/` (package `fftlog`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
 - [Excel XLL](docs/excel-xll.md)
+- MATLAB and Octave functions (`ricemath.fftlog`, over the C library, with an Octave package): [docs/matlab.md](docs/matlab.md)
 ## Python package
 
 `python/` holds `pyrmathfftlog`, a ctypes package over the C library. See `python/README.md`.
