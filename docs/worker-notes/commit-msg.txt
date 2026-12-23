@@ -1,0 +1,8 @@
+FFTLOG-GO-5: cgo package go/cgo over the C library, agreement test and benchmark
+
+Rows with equal bits (cgo against pure Go), of the rows of values.tsv:
+float64: ln_gamma 48 of 72, low_ringing_offset 16 of 18, coefficients 0 of 36, fht 0 of 18.
+float32: ln_gamma 61 of 72, low_ringing_offset 18 of 18, coefficients 36 of 36, fht 18 of 18.
+All rows agree within twice the replay tolerance.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
