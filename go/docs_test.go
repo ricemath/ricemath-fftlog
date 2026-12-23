@@ -9,82 +9,102 @@ import (
 // docsMarker is the line of docs/go.md that comes before the expected output block.
 const docsMarker = "<!-- expected output of go/example_test.go -->"
 
-// readText reads a file of the repository as text.
-func readText(t *testing.T, path string) string {
-	t.Helper()
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(raw)
+// fenceBody gives the text of the first block in text that ends at a closing fence.
+func fenceBody(text string) (string, bool) {
+	before, _, found := strings.Cut(text, "```")
+	return before, found
 }
 
 // goBlocks gives the text of each go block of a document.
 func goBlocks(doc string) []string {
 	var blocks []string
 	for _, part := range strings.Split(doc, "```go\n")[1:] {
-		if end := strings.Index(part, "```"); end >= 0 {
-			blocks = append(blocks, part[:end])
+		if body, ok := fenceBody(part); ok {
+			blocks = append(blocks, body)
 		}
 	}
 	return blocks
 }
 
-// TestDocsGoHoldsTheExample checks that the marked code of example_test.go is in a go block of
-// docs/go.md and that the Output lines of the marked examples equal the text block.
-func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readText(t, "../docs/go.md")
-	lines := strings.Split(readText(t, "example_test.go"), "\n")
-	blocks := goBlocks(doc)
-	var want []string
-	var code []string
-	inCode, marked := false, false
-	inOutput := false
+// markedExample is the marked code and the Output lines of the examples of example_test.go.
+type markedExample struct {
+	code   []string
+	output []string
+}
+
+// parseExamples reads the marked parts of the text of example_test.go.
+func parseExamples(source string) []markedExample {
+	var found []markedExample
+	var cur markedExample
+	inCode, marked, inOutput := false, false, false
 	flush := func() {
-		if marked && len(code) > 0 {
-			text := strings.Join(code, "\n") + "\n"
-			found := false
-			for _, b := range blocks {
-				if strings.Contains(b, text) {
-					found = true
-				}
-			}
-			if !found {
-				t.Errorf("docs/go.md has no go block with the marked code:\n%s", text)
-			}
+		if marked {
+			found = append(found, cur)
 		}
-		code, marked, inCode, inOutput = nil, false, false, false
+		cur, inCode, marked, inOutput = markedExample{}, false, false, false
 	}
-	for _, line := range lines {
+	for _, line := range strings.Split(source, "\n") {
 		trim := strings.TrimSpace(line)
 		switch {
 		case strings.HasPrefix(line, "func "):
 			flush()
 		case trim == "// docs:start":
 			inCode, marked = true, true
-			code = nil
 		case trim == "// docs:end":
 			inCode = false
 		case inCode:
-			code = append(code, strings.TrimPrefix(line, "\t"))
+			cur.code = append(cur.code, strings.TrimPrefix(line, "\t"))
 		case trim == "// Output:":
 			inOutput = true
-		case inOutput && strings.HasPrefix(trim, "// ") && marked:
-			want = append(want, strings.TrimPrefix(trim, "// "))
+		case inOutput && strings.HasPrefix(trim, "// "):
+			cur.output = append(cur.output, strings.TrimPrefix(trim, "// "))
 		}
 	}
 	flush()
-	index := strings.Index(doc, docsMarker)
-	if index < 0 {
+	return found
+}
+
+// docsOutput gives the lines of the text block after the marker line.
+func docsOutput(t *testing.T, doc string) []string {
+	t.Helper()
+	_, rest, found := strings.Cut(doc, docsMarker)
+	if !found {
 		t.Fatal("docs/go.md has no expected output marker")
 	}
-	rest := doc[index+len(docsMarker):]
-	start := strings.Index(rest, "```text\n")
-	if start < 0 {
+	_, rest, found = strings.Cut(rest, "```text\n")
+	if !found {
 		t.Fatal("no text block after the marker")
 	}
-	rest = rest[start+len("```text\n"):]
-	got := strings.Split(strings.TrimSuffix(rest[:strings.Index(rest, "```")], "\n"), "\n")
+	body, _ := fenceBody(rest)
+	return strings.Split(strings.TrimSuffix(body, "\n"), "\n")
+}
+
+// TestDocsGoHoldsTheExample checks that the marked code of example_test.go is in a go block of
+// docs/go.md and that the Output lines of the marked examples equal the text block.
+func TestDocsGoHoldsTheExample(t *testing.T) {
+	rawDoc, err := os.ReadFile("../docs/go.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rawSource, err := os.ReadFile("example_test.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := string(rawDoc)
+	blocks := goBlocks(doc)
+	var want []string
+	for _, ex := range parseExamples(string(rawSource)) {
+		text := strings.Join(ex.code, "\n") + "\n"
+		found := false
+		for _, b := range blocks {
+			found = found || strings.Contains(b, text)
+		}
+		if !found {
+			t.Errorf("docs/go.md has no go block with the marked code:\n%s", text)
+		}
+		want = append(want, ex.output...)
+	}
+	got := docsOutput(t, doc)
 	for i := 0; i < len(want) || i < len(got); i++ {
 		var w, g string
 		if i < len(want) {
@@ -101,7 +121,11 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 
 // TestDocsGoNamesEveryFunction checks that docs/go.md names each of the 21 Go functions.
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readText(t, "../docs/go.md")
+	raw, err := os.ReadFile("../docs/go.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := string(raw)
 	names := []string{
 		"LnGamma", "Coefficients", "LowRingingOffset", "LogGrid", "ReciprocalCenter",
 		"Fht", "Ifht", "FhtScratchLen", "Mellin", "InverseMellin", "MellinScratchLen",
