@@ -45,13 +45,13 @@ end
 %!  switch name
 %!    case 'ln_gamma'
 %!      [z, err] = ricemath.fftlog.ln_gamma(complex(v{1}, v{2}));
-%!      got = flat(z);
+%!      got = flat_complex(z);
 %!    case 'low_ringing_offset'
 %!      [r, err] = ricemath.fftlog.low_ringing_offset(v{1}, v{2}, v{3}, v{4});
 %!      got = flat(r);
 %!    case 'coefficients'
 %!      [z, err] = ricemath.fftlog.coefficients(v{1}, v{2}, v{3}, v{4}, v{5});
-%!      got = flat(z);
+%!      got = flat_complex(z);
 %!    case 'fht'
 %!      a = [v{6:end}];
 %!      [r, err] = ricemath.fftlog.fht(a, v{1}, v{3}, v{4}, v{2});
@@ -63,6 +63,13 @@ end
 %!    otherwise
 %!      error('test_replay:unknown', 'no wrapper is known for %s', name);
 %!  end
+%!endfunction
+
+%!function out = flat_complex(z)
+%!  % Real and imaginary parts interleaved; Octave narrows a complex value with zero imaginary
+%!  % parts to real, so imag() of the narrowed value gives the zeros.
+%!  z = z(:).';
+%!  out = reshape([real(z); imag(z)], 1, []);
 %!endfunction
 
 %!function out = flat(x)
