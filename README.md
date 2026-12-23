@@ -37,3 +37,7 @@ No quadrature (Ogata), no spherical shortcut and no general FFT library: the int
 ## Licence
 
 MIT OR Apache-2.0. See `PROVENANCE.md` for the sources.
+
+## Spectral functions
+
+`spherical_bessel`, `ispherical_bessel`, `mellin`, `inverse_mellin`, `hankel_ogata`, the `_u` functions with uncertainty (`fht_u`, `ifht_u`, `spherical_bessel_u`, `ispherical_bessel_u`, `mellin_u`) and `amplitude_phase_std`. See `docs/spectral-methods.md`.

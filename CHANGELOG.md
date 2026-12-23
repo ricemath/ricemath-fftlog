@@ -16,3 +16,9 @@
 - Add `coefficients` and `low_ringing_offset`. Both support f32 and f64.
 
 - Seed: `ln_gamma`, type `Complex`, the error type, the fixtures and the gate.
+
+## Unreleased
+
+- Add `spherical_bessel`, `ispherical_bessel`, `mellin`, `inverse_mellin`, `hankel_ogata` (integer order).
+- Add `fht_u`, `ifht_u`, `spherical_bessel_u`, `ispherical_bessel_u`, `mellin_u` and `amplitude_phase_std`.
+- Add `docs/spectral-methods.md` with the measured error of the two methods.

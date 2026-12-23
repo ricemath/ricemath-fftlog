@@ -20,19 +20,19 @@ pub fn fht_scratch_len(n: usize) -> Option<usize> {
 }
 
 /// A named input error.
-fn invalid(name: &'static str, reason: &'static str) -> Error {
+pub(crate) fn invalid(name: &'static str, reason: &'static str) -> Error {
     Error::InvalidInput { name, reason }
 }
 
 /// Internal size or arithmetic failure.
-fn overflow() -> Error {
+pub(crate) fn overflow() -> Error {
     Error::Overflow {
         function: "fht/ifht",
     }
 }
 
 /// Check a slice length.
-fn length(name: &'static str, found: usize, expected: usize) -> Result<(), Error> {
+pub(crate) fn length(name: &'static str, found: usize, expected: usize) -> Result<(), Error> {
     if found < expected {
         Err(Error::Length {
             name,
@@ -45,7 +45,7 @@ fn length(name: &'static str, found: usize, expected: usize) -> Result<(), Error
 }
 
 /// Apply bias factors in f64 before rounding to the output type.
-fn weighted<T: Float>(value: T, exponent: f64) -> Result<T, Error> {
+pub(crate) fn weighted<T: Float>(value: T, exponent: f64) -> Result<T, Error> {
     let weight = libm::exp(exponent);
     if !weight.is_finite() {
         return Err(invalid("bias", "must give finite weights"));
@@ -58,9 +58,10 @@ fn weighted<T: Float>(value: T, exponent: f64) -> Result<T, Error> {
 }
 
 /// Shared transform, with parameters in the order mu, dln, offset, bias.
-fn run<T: Float>(
+pub(crate) fn run<T: Float>(
     a: &[T],
     parameters: [T; 4],
+    shape: [f64; 2],
     out: &mut [T],
     scratch: &mut [Complex<T>],
     inverse: bool,
@@ -87,13 +88,18 @@ fn run<T: Float>(
     }
     let (data, work) = rest.split_at_mut_checked(n).ok_or_else(overflow)?;
     let center = (fft::size_float(n) - 1.0) / 2.0;
-    let q = bias.to_f64();
+    let [tilt, log_scale] = shape;
+    let q = bias.to_f64() + tilt;
     let spacing = dln.to_f64();
     let shift = offset.to_f64();
     let mut index = 0.0;
     for (v, input) in data.iter_mut().zip(a) {
         let x = (index - center) * spacing;
-        let exponent = if inverse { q * (x + shift) } else { -q * x };
+        let exponent = if inverse {
+            q * (x + shift) - log_scale
+        } else {
+            -q * x
+        };
         *v = Complex::new(weighted(*input, exponent)?, T::ZERO);
         index += 1.0;
     }
@@ -127,7 +133,11 @@ fn run<T: Float>(
     index = 0.0;
     for v in data.iter_mut() {
         let x = (index - center) * spacing;
-        let exponent = if inverse { q * x } else { -q * (x + shift) };
+        let exponent = if inverse {
+            q * x
+        } else {
+            -q * (x + shift) + log_scale
+        };
         v.re = weighted(v.re, exponent)?;
         index += 1.0;
     }
@@ -176,7 +186,7 @@ pub fn fht<T: Float>(
     out: &mut [T],
     scratch: &mut [Complex<T>],
 ) -> Result<(), Error> {
-    run(a, [mu, dln, offset, bias], out, scratch, false)
+    run(a, [mu, dln, offset, bias], [0.0, 0.0], out, scratch, false)
 }
 
 /// Compute the inverse of [`fht`] with the same grid and bias parameters.
@@ -211,5 +221,5 @@ pub fn ifht<T: Float>(
     out: &mut [T],
     scratch: &mut [Complex<T>],
 ) -> Result<(), Error> {
-    run(a, [mu, dln, offset, bias], out, scratch, true)
+    run(a, [mu, dln, offset, bias], [0.0, 0.0], out, scratch, true)
 }
