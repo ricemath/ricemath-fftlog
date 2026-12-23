@@ -181,7 +181,7 @@ func extremeTransform[T Float](t *testing.T, inverse bool) {
 		scratch := make([]Complex[T], length)
 		for _, value := range extremeValues() {
 			for arg := 0; arg < 5; arg++ {
-				p := [4]T{0, 0.25, 0, 0}
+				p := []T{0, 0.25, 0, 0}
 				a := make([]T, n)
 				for i := range a {
 					a[i] = 1

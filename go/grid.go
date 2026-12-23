@@ -2,6 +2,9 @@ package fftlog
 
 import "math"
 
+// positive is true when x is finite and above 0 (false for NaN).
+func positive[T Float](x T) bool { return isFinite(x) && x > 0 }
+
 // gridPoint gives center * exp(x * step) as T. The product x*step is split into a rounded
 // part and its exact error, so that a large exponent does not lose digits.
 func gridPoint[T Float](center, step, x float64) (T, error) {
@@ -22,10 +25,10 @@ func gridPoint[T Float](center, step, x float64) (T, error) {
 // *LengthError named "out" when out is empty; *OverflowError when a point does not fit in T.
 // An error leaves out unchanged.
 func LogGrid[T Float](center, dln T, out []T) error {
-	if !(isFinite(center) && center > 0) {
+	if !positive(center) {
 		return &InvalidInputError{Name: "center", Reason: "must be finite and positive"}
 	}
-	if !(isFinite(dln) && dln > 0) {
+	if !positive(dln) {
 		return &InvalidInputError{Name: "dln", Reason: "must be finite and positive"}
 	}
 	if len(out) == 0 {
@@ -59,7 +62,7 @@ func LogGrid[T Float](center, dln T, out []T) error {
 // Errors: *InvalidInputError named "center" when it is not finite and positive, or named
 // "offset" when it is not finite; *OverflowError when the result does not fit in T.
 func ReciprocalCenter[T Float](center, offset T) (T, error) {
-	if !(isFinite(center) && center > 0) {
+	if !positive(center) {
 		return 0, &InvalidInputError{Name: "center", Reason: "must be finite and positive"}
 	}
 	if !isFinite(offset) {

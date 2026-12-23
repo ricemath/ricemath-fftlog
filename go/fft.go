@@ -11,10 +11,9 @@ const twiddles = 64
 // sizeFloat gives n as float64 with the fold of src/fft.rs: bytes from the top, each step
 // value*256 + byte, so that the rounding is the same as in the Rust code.
 func sizeFloat(n int) float64 {
-	u := uint64(n)
 	value := 0.0
-	for i := 7; i >= 0; i-- {
-		value = value*256.0 + float64(byte(u>>(8*uint(i))))
+	for shift := 56; shift >= 0; shift -= 8 {
+		value = value*256.0 + float64((n>>shift)&0xff)
 	}
 	return value
 }

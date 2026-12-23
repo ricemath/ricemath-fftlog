@@ -19,6 +19,12 @@ func logComplex[T Float](z Complex[T]) Complex[T] {
 	return Complex[T]{ln(hypot(z.Re, z.Im)), atan2(z.Im, z.Re)}
 }
 
+// inRange is true when the real part of z is above 0 and the parts are at most most in size
+// (false for NaN).
+func inRange[T Float](z Complex[T], most T) bool {
+	return z.Re > 0 && z.Re <= most && z.Im >= -most && z.Im <= most
+}
+
 // LnGamma gives the logarithm of the gamma function of a complex number. Use it when the
 // gamma function itself would be too large to hold. It is the Go form of ln_gamma of
 // src/gamma.rs.
@@ -32,7 +38,7 @@ func logComplex[T Float](z Complex[T]) Complex[T] {
 // above 1e6 in size or is not a number.
 func LnGamma[T Float](z Complex[T]) (Complex[T], error) {
 	most := fromF64[T](1e6)
-	if !(z.Re > 0 && z.Re <= most && z.Im >= -most && z.Im <= most) {
+	if !inRange(z, most) {
 		return Complex[T]{}, &InvalidInputError{
 			Name:   "z",
 			Reason: "must have a real part above 0 and parts of at most 1e6 in size",
