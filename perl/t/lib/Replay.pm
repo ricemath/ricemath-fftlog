@@ -61,7 +61,6 @@ sub read_results {
             croak "unknown line $line";
         }
     }
-    close $fh or croak "close: $OS_ERROR";
     return ( \@rows, $end );
 }
 
