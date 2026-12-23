@@ -716,3 +716,28 @@ ok 24 - an invalid input throws \#NUM! and names the input
 == Excel: add-in build
 manifest.xml is valid
 functions.json matches the JSDoc (20 functions)
+built /home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/target/excel/dist
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-fftlog/go	1.028s
+?   	github.com/ricemath/ricemath-fftlog/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-fftlog/go	0.008s
+?   	github.com/ricemath/ricemath-fftlog/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== XLL: capi static library (windows-gnu)
+    Finished `release` profile [optimized] target(s) in 0.04s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/src/xll.c.
