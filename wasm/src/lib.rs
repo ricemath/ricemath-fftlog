@@ -306,3 +306,511 @@ pub unsafe extern "C" fn rm_ifht(
     // SAFETY: detail contract.
     unsafe { finish(detail, result) }
 }
+
+/// Apply [`math::spherical_bessel`] with managed scratch storage.
+///
+/// # Safety
+/// Buffers are live and disjoint. `a` has n items; `out` has n items.
+/// `out_std`, when present, has n items. `std_dev` has `std_dev_len` items.
+/// `detail` is null or has `DETAIL_ITEMS` items.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_spherical_bessel(
+    a: *const f64,
+    n: usize,
+    mu: f64,
+    dln: f64,
+    offset: f64,
+    bias: f64,
+    out: *mut f64,
+    detail: *mut f64,
+) -> i32 {
+    // SAFETY: input buffer has the declared length.
+    let a = unsafe { view(a, n) };
+    let mut scratch = vec![Complex::ZERO; math::fht_scratch_len(n).unwrap_or(0)];
+    let mut values = vec![0.0; n];
+    let result = math::spherical_bessel(a, mu, dln, offset, bias, &mut values, &mut scratch)
+        .map_err(convert)
+        .map(|()| {
+            // SAFETY: out has the declared number of items.
+            unsafe { view_mut(out, n) }.copy_from_slice(&values);
+        });
+    // SAFETY: detail has DETAIL_ITEMS items or is null.
+    unsafe { finish(detail, result) }
+}
+
+/// Apply [`math::ispherical_bessel`] with managed scratch storage.
+///
+/// # Safety
+/// Buffers are live and disjoint. `a` has n items; `out` has n items.
+/// `out_std`, when present, has n items. `std_dev` has `std_dev_len` items.
+/// `detail` is null or has `DETAIL_ITEMS` items.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_ispherical_bessel(
+    a: *const f64,
+    n: usize,
+    mu: f64,
+    dln: f64,
+    offset: f64,
+    bias: f64,
+    out: *mut f64,
+    detail: *mut f64,
+) -> i32 {
+    // SAFETY: input buffer has the declared length.
+    let a = unsafe { view(a, n) };
+    let mut scratch = vec![Complex::ZERO; math::fht_scratch_len(n).unwrap_or(0)];
+    let mut values = vec![0.0; n];
+    let result = math::ispherical_bessel(a, mu, dln, offset, bias, &mut values, &mut scratch)
+        .map_err(convert)
+        .map(|()| {
+            // SAFETY: out has the declared number of items.
+            unsafe { view_mut(out, n) }.copy_from_slice(&values);
+        });
+    // SAFETY: detail has DETAIL_ITEMS items or is null.
+    unsafe { finish(detail, result) }
+}
+
+/// Apply [`math::fht_u`] with managed scratch storage.
+///
+/// # Safety
+/// Buffers are live and disjoint. `a` has n items; `out` has n items.
+/// `out_std`, when present, has n items. `std_dev` has `std_dev_len` items.
+/// `detail` is null or has `DETAIL_ITEMS` items.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fht_u(
+    a: *const f64,
+    n: usize,
+    std_dev: *const f64,
+    std_dev_len: usize,
+    mu: f64,
+    dln: f64,
+    offset: f64,
+    bias: f64,
+    out: *mut f64,
+    out_std: *mut f64,
+    detail: *mut f64,
+) -> i32 {
+    // SAFETY: input buffer has the declared length.
+    let a = unsafe { view(a, n) };
+    // SAFETY: std_dev has std_dev_len items.
+    let std_dev = unsafe { view(std_dev, std_dev_len) };
+    let mut scratch = vec![Complex::ZERO; math::fht_u_scratch_len(n).unwrap_or(0)];
+    let mut values = vec![0.0; n];
+    let mut deviations = vec![0.0; n];
+    let result = math::fht_u(
+        a,
+        std_dev,
+        [mu, dln, offset, bias],
+        &mut values,
+        &mut deviations,
+        &mut scratch,
+    )
+    .map_err(convert)
+    .map(|()| {
+        // SAFETY: out has the declared number of items.
+        unsafe { view_mut(out, n) }.copy_from_slice(&values);
+        // SAFETY: out_std has the declared number of items.
+        unsafe { view_mut(out_std, n) }.copy_from_slice(&deviations);
+    });
+    // SAFETY: detail has DETAIL_ITEMS items or is null.
+    unsafe { finish(detail, result) }
+}
+
+/// Apply [`math::ifht_u`] with managed scratch storage.
+///
+/// # Safety
+/// Buffers are live and disjoint. `a` has n items; `out` has n items.
+/// `out_std`, when present, has n items. `std_dev` has `std_dev_len` items.
+/// `detail` is null or has `DETAIL_ITEMS` items.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_ifht_u(
+    a: *const f64,
+    n: usize,
+    std_dev: *const f64,
+    std_dev_len: usize,
+    mu: f64,
+    dln: f64,
+    offset: f64,
+    bias: f64,
+    out: *mut f64,
+    out_std: *mut f64,
+    detail: *mut f64,
+) -> i32 {
+    // SAFETY: input buffer has the declared length.
+    let a = unsafe { view(a, n) };
+    // SAFETY: std_dev has std_dev_len items.
+    let std_dev = unsafe { view(std_dev, std_dev_len) };
+    let mut scratch = vec![Complex::ZERO; math::fht_u_scratch_len(n).unwrap_or(0)];
+    let mut values = vec![0.0; n];
+    let mut deviations = vec![0.0; n];
+    let result = math::ifht_u(
+        a,
+        std_dev,
+        [mu, dln, offset, bias],
+        &mut values,
+        &mut deviations,
+        &mut scratch,
+    )
+    .map_err(convert)
+    .map(|()| {
+        // SAFETY: out has the declared number of items.
+        unsafe { view_mut(out, n) }.copy_from_slice(&values);
+        // SAFETY: out_std has the declared number of items.
+        unsafe { view_mut(out_std, n) }.copy_from_slice(&deviations);
+    });
+    // SAFETY: detail has DETAIL_ITEMS items or is null.
+    unsafe { finish(detail, result) }
+}
+
+/// Apply [`math::spherical_bessel_u`] with managed scratch storage.
+///
+/// # Safety
+/// Buffers are live and disjoint. `a` has n items; `out` has n items.
+/// `out_std`, when present, has n items. `std_dev` has `std_dev_len` items.
+/// `detail` is null or has `DETAIL_ITEMS` items.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_spherical_bessel_u(
+    a: *const f64,
+    n: usize,
+    std_dev: *const f64,
+    std_dev_len: usize,
+    mu: f64,
+    dln: f64,
+    offset: f64,
+    bias: f64,
+    out: *mut f64,
+    out_std: *mut f64,
+    detail: *mut f64,
+) -> i32 {
+    // SAFETY: input buffer has the declared length.
+    let a = unsafe { view(a, n) };
+    // SAFETY: std_dev has std_dev_len items.
+    let std_dev = unsafe { view(std_dev, std_dev_len) };
+    let mut scratch = vec![Complex::ZERO; math::fht_u_scratch_len(n).unwrap_or(0)];
+    let mut values = vec![0.0; n];
+    let mut deviations = vec![0.0; n];
+    let result = math::spherical_bessel_u(
+        a,
+        std_dev,
+        [mu, dln, offset, bias],
+        &mut values,
+        &mut deviations,
+        &mut scratch,
+    )
+    .map_err(convert)
+    .map(|()| {
+        // SAFETY: out has the declared number of items.
+        unsafe { view_mut(out, n) }.copy_from_slice(&values);
+        // SAFETY: out_std has the declared number of items.
+        unsafe { view_mut(out_std, n) }.copy_from_slice(&deviations);
+    });
+    // SAFETY: detail has DETAIL_ITEMS items or is null.
+    unsafe { finish(detail, result) }
+}
+
+/// Apply [`math::ispherical_bessel_u`] with managed scratch storage.
+///
+/// # Safety
+/// Buffers are live and disjoint. `a` has n items; `out` has n items.
+/// `out_std`, when present, has n items. `std_dev` has `std_dev_len` items.
+/// `detail` is null or has `DETAIL_ITEMS` items.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_ispherical_bessel_u(
+    a: *const f64,
+    n: usize,
+    std_dev: *const f64,
+    std_dev_len: usize,
+    mu: f64,
+    dln: f64,
+    offset: f64,
+    bias: f64,
+    out: *mut f64,
+    out_std: *mut f64,
+    detail: *mut f64,
+) -> i32 {
+    // SAFETY: input buffer has the declared length.
+    let a = unsafe { view(a, n) };
+    // SAFETY: std_dev has std_dev_len items.
+    let std_dev = unsafe { view(std_dev, std_dev_len) };
+    let mut scratch = vec![Complex::ZERO; math::fht_u_scratch_len(n).unwrap_or(0)];
+    let mut values = vec![0.0; n];
+    let mut deviations = vec![0.0; n];
+    let result = math::ispherical_bessel_u(
+        a,
+        std_dev,
+        [mu, dln, offset, bias],
+        &mut values,
+        &mut deviations,
+        &mut scratch,
+    )
+    .map_err(convert)
+    .map(|()| {
+        // SAFETY: out has the declared number of items.
+        unsafe { view_mut(out, n) }.copy_from_slice(&values);
+        // SAFETY: out_std has the declared number of items.
+        unsafe { view_mut(out_std, n) }.copy_from_slice(&deviations);
+    });
+    // SAFETY: detail has DETAIL_ITEMS items or is null.
+    unsafe { finish(detail, result) }
+}
+
+/// Apply [`math::mellin`] with managed scratch storage.
+///
+/// # Safety
+/// Buffers are live and disjoint. `a` has n items; `out` has 2 * n items.
+/// `out_std`, when present, has 3 * n items. `std_dev` has `std_dev_len` items.
+/// `detail` is null or has `DETAIL_ITEMS` items.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_mellin(
+    a: *const f64,
+    n: usize,
+    dln: f64,
+    c: f64,
+    out: *mut f64,
+    detail: *mut f64,
+) -> i32 {
+    // SAFETY: input buffer has the declared length.
+    let a = unsafe { view(a, n) };
+    let mut scratch = vec![Complex::ZERO; math::mellin_scratch_len(n).unwrap_or(0)];
+    let mut values = vec![Complex::ZERO; n];
+    let result = math::mellin(a, dln, c, &mut values, &mut scratch)
+        .map_err(convert)
+        .map(|()| {
+            // SAFETY: out has the declared number of items.
+            for (dst, v) in unsafe { view_mut(out, 2 * n) }
+                .as_chunks_mut::<2>()
+                .0
+                .iter_mut()
+                .zip(values)
+            {
+                dst.copy_from_slice(&[v.re, v.im]);
+            }
+        });
+    // SAFETY: detail has DETAIL_ITEMS items or is null.
+    unsafe { finish(detail, result) }
+}
+
+/// Apply [`math::mellin_u`] with managed scratch storage.
+///
+/// # Safety
+/// Buffers are live and disjoint. `a` has n items; `out` has 2 * n items.
+/// `out_std`, when present, has 3 * n items. `std_dev` has `std_dev_len` items.
+/// `detail` is null or has `DETAIL_ITEMS` items.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_mellin_u(
+    a: *const f64,
+    n: usize,
+    std_dev: *const f64,
+    std_dev_len: usize,
+    dln: f64,
+    c: f64,
+    out: *mut f64,
+    out_std: *mut f64,
+    detail: *mut f64,
+) -> i32 {
+    // SAFETY: input buffer has the declared length.
+    let a = unsafe { view(a, n) };
+    // SAFETY: std_dev has std_dev_len items.
+    let std_dev = unsafe { view(std_dev, std_dev_len) };
+    let mut scratch = vec![Complex::ZERO; math::mellin_scratch_len(n).unwrap_or(0)];
+    let mut values = vec![Complex::ZERO; n];
+    let mut deviations = vec![[0.0; 3]; n];
+    let result = math::mellin_u(
+        a,
+        std_dev,
+        dln,
+        c,
+        &mut values,
+        &mut deviations,
+        &mut scratch,
+    )
+    .map_err(convert)
+    .map(|()| {
+        // SAFETY: out has the declared number of items.
+        for (dst, v) in unsafe { view_mut(out, 2 * n) }
+            .as_chunks_mut::<2>()
+            .0
+            .iter_mut()
+            .zip(values)
+        {
+            dst.copy_from_slice(&[v.re, v.im]);
+        }
+        // SAFETY: out_std has the declared number of items.
+        for (dst, v) in unsafe { view_mut(out_std, 3 * n) }
+            .as_chunks_mut::<3>()
+            .0
+            .iter_mut()
+            .zip(deviations)
+        {
+            dst.copy_from_slice(&v);
+        }
+    });
+    // SAFETY: detail has DETAIL_ITEMS items or is null.
+    unsafe { finish(detail, result) }
+}
+
+/// Apply [`math::inverse_mellin`] with managed scratch storage.
+///
+/// # Safety
+/// Buffers are live and disjoint. `a` has 2 * n items; `out` has n items.
+/// `out_std`, when present, has 3 * n items. `std_dev` has `std_dev_len` items.
+/// `detail` is null or has `DETAIL_ITEMS` items.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_inverse_mellin(
+    a: *const f64,
+    n: usize,
+    dln: f64,
+    c: f64,
+    out: *mut f64,
+    detail: *mut f64,
+) -> i32 {
+    // SAFETY: input buffer has the declared length.
+    let a: Vec<_> = unsafe { view(a, 2 * n) }
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|&[re, im]| Complex::new(re, im))
+        .collect();
+    let mut scratch = vec![Complex::ZERO; math::mellin_scratch_len(n).unwrap_or(0)];
+    let mut values = vec![0.0; n];
+    let result = math::inverse_mellin(&a, dln, c, &mut values, &mut scratch)
+        .map_err(convert)
+        .map(|()| {
+            // SAFETY: out has the declared number of items.
+            unsafe { view_mut(out, n) }.copy_from_slice(&values);
+        });
+    // SAFETY: detail has DETAIL_ITEMS items or is null.
+    unsafe { finish(detail, result) }
+}
+
+/// Scratch length: writes the length to `out` as 8 little-endian bytes (a u64).
+///
+/// # Safety
+/// `out` has 1 item, `detail` has `DETAIL_ITEMS` items or is null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_mellin_scratch_len(n: usize, out: *mut f64, detail: *mut f64) -> i32 {
+    let result = math::mellin_scratch_len(n)
+        .ok_or_else(|| fault(KIND_OVERFLOW, "n", "scratch size does not fit"))
+        .map(|v| {
+            // SAFETY: out has 1 item, that is 8 bytes.
+            let bytes = unsafe { slice::from_raw_parts_mut(out.cast::<u8>(), 8) };
+            bytes.copy_from_slice(&u64::try_from(v).unwrap_or(u64::MAX).to_le_bytes());
+        });
+    // SAFETY: detail contract.
+    unsafe { finish(detail, result) }
+}
+
+/// Scratch length: writes the length to `out` as 8 little-endian bytes (a u64).
+///
+/// # Safety
+/// `out` has 1 item, `detail` has `DETAIL_ITEMS` items or is null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fht_u_scratch_len(n: usize, out: *mut f64, detail: *mut f64) -> i32 {
+    let result = math::fht_u_scratch_len(n)
+        .ok_or_else(|| fault(KIND_OVERFLOW, "n", "scratch size does not fit"))
+        .map(|v| {
+            // SAFETY: out has 1 item, that is 8 bytes.
+            let bytes = unsafe { slice::from_raw_parts_mut(out.cast::<u8>(), 8) };
+            bytes.copy_from_slice(&u64::try_from(v).unwrap_or(u64::MAX).to_le_bytes());
+        });
+    // SAFETY: detail contract.
+    unsafe { finish(detail, result) }
+}
+
+/// Standard uncertainty of amplitude and phase, by the first derivative.
+///
+/// # Safety
+/// `out` has two items. `detail` is null or has `DETAIL_ITEMS` items.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_amplitude_phase_std(
+    re: f64,
+    im: f64,
+    var_re: f64,
+    var_im: f64,
+    cov: f64,
+    out: *mut f64,
+    detail: *mut f64,
+) -> i32 {
+    let result = math::amplitude_phase_std(re, im, var_re, var_im, cov)
+        .map_err(convert)
+        .map(|(a, p)| {
+            // SAFETY: out has two exclusive items.
+            unsafe { view_mut(out, 2) }.copy_from_slice(&[a, p]);
+        });
+    // SAFETY: detail has DETAIL_ITEMS items or is null.
+    unsafe { finish(detail, result) }
+}
+
+/// Nodes of the Ogata rule, in `f64`.
+///
+/// # Safety
+/// `out` has n exclusive items.
+/// `detail` is null or has `DETAIL_ITEMS` items. All buffers are disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_hankel_ogata_nodes(
+    nu: i32,
+    k: f64,
+    n: usize,
+    h: f64,
+    out: *mut f64,
+    detail: *mut f64,
+) -> i32 {
+    let index = core::cell::Cell::new(0_usize);
+    // SAFETY: out has n exclusive items.
+    let values = core::cell::RefCell::new(unsafe { view_mut(out, n) });
+    let result = math::hankel_ogata(
+        |x| {
+            let i = index.get();
+            if let Some(slot) = values.borrow_mut().get_mut(i) {
+                *slot = x;
+            }
+            index.set(i + 1);
+            0.0
+        },
+        nu,
+        k,
+        n,
+        h,
+    )
+    .map(|_| ())
+    .map_err(convert);
+    // SAFETY: detail has DETAIL_ITEMS items or is null.
+    unsafe { finish(detail, result) }
+}
+
+/// Integral and truncation error estimate of the Ogata rule, in `f64`.
+///
+/// # Safety
+/// `out` has 2 exclusive items. `a` has `n` items.
+/// `detail` is null or has `DETAIL_ITEMS` items. All buffers are disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_hankel_ogata(
+    a: *const f64,
+    nu: i32,
+    k: f64,
+    n: usize,
+    h: f64,
+    out: *mut f64,
+    detail: *mut f64,
+) -> i32 {
+    let index = core::cell::Cell::new(0_usize);
+    // SAFETY: a has n items.
+    let a = unsafe { view(a, n) };
+    let result = math::hankel_ogata(
+        |_| {
+            let i = index.get();
+            index.set(i + 1);
+            a.get(i).copied().unwrap_or(f64::NAN)
+        },
+        nu,
+        k,
+        n,
+        h,
+    )
+    .map_err(convert)
+    .map(|(value, estimate)| {
+        // SAFETY: out has two exclusive items.
+        unsafe { view_mut(out, 2) }.copy_from_slice(&[value, estimate]);
+    });
+    // SAFETY: detail has DETAIL_ITEMS items or is null.
+    unsafe { finish(detail, result) }
+}

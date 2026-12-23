@@ -55,6 +55,7 @@ def _find() -> Path:
 _lib: Any = ctypes.CDLL(str(_find()))
 _SIZE = ctypes.c_size_t
 _D = ctypes.c_double
+_I = ctypes.c_int32
 _P: Any = ctypes.POINTER
 _SIGNATURES: dict[str, list[Any]] = {
     "ln_gamma": [Complex, _P(Complex)],
@@ -73,6 +74,20 @@ _SIGNATURES: dict[str, list[Any]] = {
     "fht": [_P(_D), _SIZE, _D, _D, _D, _D, _P(_D), _SIZE, _P(Complex), _SIZE],
     "ifht": [_P(_D), _SIZE, _D, _D, _D, _D, _P(_D), _SIZE, _P(Complex), _SIZE],
 }
+for _name in ("mellin_scratch_len", "fht_u_scratch_len"):
+    _SIGNATURES[_name] = [_SIZE, _P(_SIZE)]
+for _name in ("spherical_bessel", "ispherical_bessel"):
+    _SIGNATURES[_name] = _SIGNATURES["fht"]
+for _name in ("fht_u", "ifht_u", "spherical_bessel_u", "ispherical_bessel_u"):
+    _SIGNATURES[_name] = [_P(_D), _SIZE, _P(_D), _SIZE, _D, _D, _D, _D,
+                          _P(_D), _SIZE, _P(_D), _SIZE, _P(Complex), _SIZE]
+_SIGNATURES["mellin"] = [_P(_D), _SIZE, _D, _D, _P(Complex), _SIZE, _P(Complex), _SIZE]
+_SIGNATURES["mellin_u"] = [_P(_D), _SIZE, _P(_D), _SIZE, _D, _D,
+                           _P(Complex), _SIZE, _P(_D), _SIZE, _P(Complex), _SIZE]
+_SIGNATURES["inverse_mellin"] = [_P(Complex), _SIZE, _D, _D, _P(_D), _SIZE, _P(Complex), _SIZE]
+_SIGNATURES["amplitude_phase_std"] = [_D, _D, _D, _D, _D, _P(_D)]
+_SIGNATURES["hankel_ogata_nodes"] = [_I, _D, _SIZE, _D, _P(_D), _SIZE]
+_SIGNATURES["hankel_ogata"] = [_P(_D), _SIZE, _I, _D, _SIZE, _D, _P(_D), _SIZE]
 for _name, _args in _SIGNATURES.items():
     _fn = getattr(_lib, f"rm_fftlog_{_name}")
     _fn.argtypes = [*_args, _P(_Detail)]

@@ -2,7 +2,8 @@
 
 The C library uses caller-owned buffers. It has no shared error state.
 Normal calls allocate no memory. Rust panics are caught and return status 5.
-All Rust numerical functions have a C export for `double` and `float`.
+All Rust numerical functions have a C export. Ogata uses `double` only.
+The other numerical functions support `double` and `float`.
 The `float` name ends in `_f32`. The other name uses `double`.
 The C crate depends only on the root crate. It is not published.
 
@@ -46,7 +47,8 @@ The optional last parameter is a `rm_fftlog_detail *`. It may be null.
 A nonnull detail pointer must name exclusive, aligned storage, disjoint from all buffers.
 An invalid detail alignment returns status 1 without writing detail.
 
-Each function returns an `int32_t` status. It writes the result only on success.
+Each function returns an `int32_t` status. New transform outputs can change on
+arithmetic overflow. Ogata node outputs can change on an error.
 Extra result items stay unchanged. Work and scratch items may change on an error.
 On success, a supplied detail is cleared. On error, it receives the status kind,
 the argument or function name, and a reason. Its fixed byte arrays contain UTF-8
@@ -65,7 +67,7 @@ There is no variable text result function in this crate.
 ## Functions
 
 The table names each `double` function without its `rm_fftlog_` prefix.
-Every row also has an `_f32` export. The header gives the full signatures.
+Every row below also has an `_f32` export. The header gives the full signatures.
 Float arguments and results use the selected precision except where stated.
 All scalar results are written through `out`.
 
@@ -130,3 +132,76 @@ It also checks inverse transforms and grids in both precisions.
 `capi/tests/errors.rs` checks errors, result preservation, and four threads.
 `capi/tests/smoke.c` calls every export from C99 and starts four C threads.
 The gate runs the C program with address and undefined behavior sanitizers.
+
+## Spectral transforms and uncertainty
+
+The header gives buffer lengths in items. The names below omit `rm_fftlog_`.
+All names except Ogata also have an `_f32` form.
+
+| Name | Inputs | Result |
+|---|---|---|
+| `spherical_bessel` | Real `a`, order `l`, `dln`, `offset`, `bias` | Real spherical transform `k integral a(r) j_l(k r) dr`. |
+| `ispherical_bessel` | Same parameters | Real inverse spherical transform. |
+| `mellin` | Real `a`, `dln`, `c` | Complex Mellin sum. |
+| `inverse_mellin` | Complex `a`, `dln`, `c` | Real inverse Mellin samples. |
+| `mellin_scratch_len` | Count `n` | Complex scratch item count for Mellin and its inverse. |
+| `fht_u_scratch_len` | Count `n` | Complex scratch item count for real uncertainty transforms. |
+| `fht_u`, `ifht_u` | Real `a`, `std_dev`, order `mu`, `dln`, `offset`, `bias` | Real values and standard uncertainties. |
+| `spherical_bessel_u`, `ispherical_bessel_u` | Real `a`, `std_dev`, order `l`, `dln`, `offset`, `bias` | Real values and standard uncertainties. |
+| `mellin_u` | Real `a`, `std_dev`, `dln`, `c` | Complex values and flat variance triples. |
+| `amplitude_phase_std` | `re`, `im`, `var_re`, `var_im`, `cov` | Two standard uncertainties: amplitude, then phase. |
+| `hankel_ogata_nodes` | `nu`, `k`, `n`, `h` | The `n` quadrature positions. |
+| `hankel_ogata` | `n` values of `f` at those nodes; the same `nu`, `k`, `n`, `h` | Two items: integral and truncation error estimate. |
+
+Real outputs need `a_len` items. Complex Mellin outputs need `a_len` complex
+items. `mellin_u` needs `3 * a_len` real items in `out_std`.
+Mellin uses scratch from `mellin_scratch_len`. Other uncertainty transforms use
+`fht_u_scratch_len`. Other spherical calls use `fht_scratch_len`.
+Scratch size functions report overflow for zero or an unrepresentable size.
+The C interface uses caller storage and does not allocate.
+
+The errors of different samples are independent. A standard uncertainty has
+sample units. Supply one finite, nonnegative value for all samples, or one per
+sample. An input error names `std_dev`. These transforms are linear. Their
+variances are exact sums of squared kernel weights, not derivative estimates.
+The value has the same bits with and without uncertainty. Zero input uncertainty
+gives zero output uncertainty. Real outputs give a standard uncertainty in output
+units. Complex outputs give triples `(var_re, var_im, cov_re_im)` in squared output
+units. The amplitude and phase helper uses the first derivative. It gives an error
+if the value is zero within its uncertainty. Phase uncertainty is in radians.
+
+The spherical grid is `r_j = exp((j - (n - 1)/2) dln)` and
+`k_j = exp((j - (n - 1)/2) dln + offset)`. Coordinates are normalized;
+physical input and output grid units must be reciprocal. The spherical output
+has sample units. `l`, `bias`, `dln` and `offset` are dimensionless.
+For Mellin, `u_j = (j - (n - 1)/2) dln` and
+`t_m = 2 pi m / (n dln)`, with signed frequency indices after `n/2`.
+The sum is `dln sum_j a_j exp((c + i t_m) u_j)`.
+`c` and `dln` are dimensionless. Mellin output has sample units.
+The inverse returns real samples in the original sample units.
+
+Ogata computes `integral_0^inf f(x) J_nu(k x) x dx`.
+`nu` is a nonnegative integer. `k` is positive in inverse `x` units.
+`n` is a positive term count. `h` is positive and dimensionless.
+The result has units of `f` times squared `x` units. The second result is a
+truncation error estimate in those units. It is not a standard uncertainty or a
+bound. All samples must be finite. An input error names the invalid argument.
+Ogata runs in f64.
+
+This example is exercised by `capi/tests/smoke.c`. It prints the first value and
+its standard uncertainty. The sample standard uncertainty is 0.1 for each sample.
+
+```c
+static void uncertainty_example(void) {
+    const double a[4] = {1, 2, 3, 4};
+    const double std_dev[1] = {0.1};
+    double value[4] = {0};
+    double std[4] = {0};
+    rm_fftlog_complex scratch[8] = {{0}};
+    rm_fftlog_detail detail = {0};
+    const int32_t status = rm_fftlog_spherical_bessel_u(
+        a, 4, std_dev, 1, 0, 0.25, 0, 0, value, 4, std, 4, scratch, 8, &detail);
+    if (status != RM_FFTLOG_OK) { return; }
+    printf("%.6f +/- %.6f\n", value[0], std[0]);
+}
+```

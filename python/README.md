@@ -53,7 +53,8 @@ Each error has three fields:
 
 Each function has the Rust name and the Rust argument names. Use keyword arguments if you like.
 Each function has type hints and a docstring with units and an example.
-A function returns `int`, `float`, `bool`, `complex` or `list`. Buffers are not visible.
+A function returns Python values and lists. With uncertainty it returns a tuple
+of values and uncertainties. Buffers are not visible.
 The Rust crate has no `next_...` function, so the package has no iterator function.
 
 - `new(re, im)`: a complex number.
@@ -76,3 +77,61 @@ The package uses `float` (f64). It is thread-safe: you can call it from many thr
 ## Licence
 
 MIT OR Apache-2.0.
+
+## Spectral transforms and uncertainty
+
+| Function | Inputs | Result |
+|---|---|---|
+| `spherical_bessel(a, l, dln, offset, bias, std_dev=None)` | Real samples and spherical grid parameters | Real values; with `std_dev`, `(values, standard_uncertainties)`. |
+| `ispherical_bessel(a, l, dln, offset, bias, std_dev=None)` | Same parameters | Inverse spherical values, with the same optional result tuple. |
+| `fht(a, mu, dln, offset, bias, std_dev=None)` | Real samples and Hankel grid parameters | Real values; with `std_dev`, `(values, standard_uncertainties)`. |
+| `ifht(a, mu, dln, offset, bias, std_dev=None)` | Same parameters | Inverse Hankel values, with the same optional result tuple. |
+| `mellin(a, dln, c, std_dev=None)` | Real samples | Complex values; with `std_dev`, `(values, variance_triples)`. |
+| `inverse_mellin(a, dln, c)` | Complex samples | Real inverse samples. |
+| `mellin_scratch_len(n)` | Positive sample count | Complex scratch item count. The package manages storage. |
+| `fht_u_scratch_len(n)` | Positive sample count | Complex scratch item count for real uncertainty transforms. |
+| `amplitude_phase_std(re, im, var_re, var_im, cov)` | Complex value and covariance triple | `(amplitude_std, phase_std)`. |
+| `hankel_ogata(f, nu, k, n, h)` | Callable `f(x)` and quadrature parameters | `(integral, truncation_error_estimate)`. |
+
+The errors of different samples are independent. A standard uncertainty has
+sample units. Supply one finite, nonnegative value for all samples, or one per
+sample. An input error names `std_dev`. These transforms are linear. Their
+variances are exact sums of squared kernel weights, not derivative estimates.
+The value has the same bits with and without uncertainty. Zero input uncertainty
+gives zero output uncertainty. Real outputs give a standard uncertainty in output
+units. Complex outputs give triples `(var_re, var_im, cov_re_im)` in squared output
+units. The amplitude and phase helper uses the first derivative. It gives an error
+if the value is zero within its uncertainty. Phase uncertainty is in radians.
+
+The spherical grid is `r_j = exp((j - (n - 1)/2) dln)` and
+`k_j = exp((j - (n - 1)/2) dln + offset)`. Coordinates are normalized;
+physical input and output grid units must be reciprocal. The spherical output
+has sample units. `l`, `bias`, `dln` and `offset` are dimensionless.
+For Mellin, `u_j = (j - (n - 1)/2) dln` and
+`t_m = 2 pi m / (n dln)`, with signed frequency indices after `n/2`.
+The sum is `dln sum_j a_j exp((c + i t_m) u_j)`.
+`c` and `dln` are dimensionless. Mellin output has sample units.
+The inverse returns real samples in the original sample units.
+
+Ogata computes `integral_0^inf f(x) J_nu(k x) x dx`.
+`nu` is a nonnegative integer. `k` is positive in inverse `x` units.
+`n` is a positive term count. `h` is positive and dimensionless.
+The result has units of `f` times squared `x` units. The second result is a
+truncation error estimate in those units. It is not a standard uncertainty or a
+bound. All samples must be finite. An input error names the invalid argument.
+Ogata runs in f64.
+
+This example uses a scalar standard uncertainty for all samples.
+
+```python
+import pyrmathfftlog as fl
+
+values, std = fl.spherical_bessel([1., 2., 3., 4.], 0., .25, 0., 0., std_dev=.1)
+print(values[0], "+/-", std[0])
+values, cov = fl.mellin([1., 2., 3., 4.], .25, .3, std_dev=[.1]*4)
+amplitude_std, phase_std = fl.amplitude_phase_std(values[0].real, values[0].imag, *cov[0])
+print(abs(values[0]), "+/-", amplitude_std)
+```
+
+`python/tests/test_uncertainty.py` checks the direct variance sums, value bits,
+input errors, analytic Ogata pairs and a fixed-seed Monte Carlo check of the helper.

@@ -1,3 +1,5 @@
+import * as api from './index.js';
+
 // Type check of the public API: this file must compile with `tsc -p wasm/js`. It does not run.
 import { FftlogError, coefficients, complexNew, fht, fhtScratchLen, ifht, init, lnGamma, logGrid, lowRingingOffset, reciprocalCenter } from './index.js';
 
@@ -20,5 +22,14 @@ export async function check(): Promise<void> {
       void t;
     }
   }
-  void [s, k, y, x];
+  const real: api.RealUncertainty = api.sphericalBessel([1, 2, 3, 4], 0, .25, 0, 0, .1);
+  const inverse: api.RealUncertainty = api.isphericalBessel(real.values, 0, .25, 0, 0, real.stdDev);
+  const forward: api.RealUncertainty = api.fht([1, 2, 3, 4], 0, .25, 0, 0, [.1, .1, .1, .1]);
+  const backward: api.RealUncertainty = api.ifht(forward.values, 0, .25, 0, 0, forward.stdDev);
+  const spectrum: api.ComplexUncertainty = api.mellin([1, 2, 3, 4], .25, .3, .1);
+  const samples: Float64Array = api.inverseMellin(spectrum.values, .25, .3);
+  const uncertainty: [number, number] = api.amplitudePhaseStd(3, 4, .01, .01, 0);
+  const ogata: [number, number] = api.hankelOgata(v => Math.exp(-v*v/2), 0, 1, 40, .05);
+  const scratch: bigint = api.mellinScratchLen(8) + api.fhtUScratchLen(8);
+  void [s, k, y, x, inverse, backward, samples, uncertainty, ogata, scratch];
 }

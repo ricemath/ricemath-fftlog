@@ -1385,3 +1385,1315 @@ pub unsafe extern "C" fn rm_fftlog_ifht_f32(
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
     unsafe { finish(detail, call) }
 }
+
+/// Compute the forward logarithmic Hankel transform.
+///
+/// Returns 0 on success or the status in `Detail`. Errors preserve result buffers.
+/// See the tested crate example for the status and detail calling convention.
+///
+/// # Safety
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_spherical_bessel;
+/// let a = [1.0_f64; 8];
+/// let mut out: [f64; 64] = [0.0; 64];
+/// let mut scratch: [ricemath_fftlog::Complex<f64>; 64] = [ricemath_fftlog::Complex::ZERO; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_spherical_bessel(a.as_ptr(), 8, 0.0, 0.25, 0.0, 0.0, out.as_mut_ptr(), 8, scratch.as_mut_ptr(), 64, core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_spherical_bessel(
+    a: *const f64,
+    a_len: usize,
+    mu: f64,
+    dln: f64,
+    offset: f64,
+    bias: f64,
+    out: *mut f64,
+    out_len: usize,
+    scratch: *mut Complex<f64>,
+    scratch_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(out, out_len, "out")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a is live and disjoint from mutable buffers; its range was checked.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: out is live, exclusive, and disjoint; its range was checked.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: scratch is live, exclusive, and disjoint; its range was checked.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::spherical_bessel(a, mu, dln, offset, bias, out, scratch).map_err(error)
+    };
+    // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
+    unsafe { finish(detail, call) }
+}
+
+/// Compute the inverse logarithmic Hankel transform.
+///
+/// Returns 0 on success or the status in `Detail`. Errors preserve result buffers.
+/// See the tested crate example for the status and detail calling convention.
+///
+/// # Safety
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_ispherical_bessel;
+/// let a = [1.0_f64; 8];
+/// let mut out: [f64; 64] = [0.0; 64];
+/// let mut scratch: [ricemath_fftlog::Complex<f64>; 64] = [ricemath_fftlog::Complex::ZERO; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_ispherical_bessel(a.as_ptr(), 8, 0.0, 0.25, 0.0, 0.0, out.as_mut_ptr(), 8, scratch.as_mut_ptr(), 64, core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_ispherical_bessel(
+    a: *const f64,
+    a_len: usize,
+    mu: f64,
+    dln: f64,
+    offset: f64,
+    bias: f64,
+    out: *mut f64,
+    out_len: usize,
+    scratch: *mut Complex<f64>,
+    scratch_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(out, out_len, "out")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a is live and disjoint from mutable buffers; its range was checked.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: out is live, exclusive, and disjoint; its range was checked.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: scratch is live, exclusive, and disjoint; its range was checked.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::ispherical_bessel(a, mu, dln, offset, bias, out, scratch).map_err(error)
+    };
+    // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
+    unsafe { finish(detail, call) }
+}
+
+/// Compute the forward logarithmic Hankel transform.
+///
+/// Returns 0 on success or the status in `Detail`. Errors preserve result buffers.
+/// See the tested crate example for the status and detail calling convention.
+///
+/// # Safety
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_spherical_bessel_f32;
+/// let a = [1.0_f32; 8];
+/// let mut out: [f32; 64] = [0.0; 64];
+/// let mut scratch: [ricemath_fftlog::Complex<f32>; 64] = [ricemath_fftlog::Complex::ZERO; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_spherical_bessel_f32(a.as_ptr(), 8, 0.0, 0.25, 0.0, 0.0, out.as_mut_ptr(), 8, scratch.as_mut_ptr(), 64, core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_spherical_bessel_f32(
+    a: *const f32,
+    a_len: usize,
+    mu: f32,
+    dln: f32,
+    offset: f32,
+    bias: f32,
+    out: *mut f32,
+    out_len: usize,
+    scratch: *mut Complex<f32>,
+    scratch_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(out, out_len, "out")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a is live and disjoint from mutable buffers; its range was checked.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: out is live, exclusive, and disjoint; its range was checked.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: scratch is live, exclusive, and disjoint; its range was checked.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::spherical_bessel(a, mu, dln, offset, bias, out, scratch).map_err(error)
+    };
+    // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
+    unsafe { finish(detail, call) }
+}
+
+/// Compute the inverse logarithmic Hankel transform.
+///
+/// Returns 0 on success or the status in `Detail`. Errors preserve result buffers.
+/// See the tested crate example for the status and detail calling convention.
+///
+/// # Safety
+/// After range checks pass, nonempty buffers must be live and initialized.
+/// `detail` must be aligned, exclusive, and disjoint from all other storage.
+/// It may be null. Overlapping data buffers are rejected. Work may change on error.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_ispherical_bessel_f32;
+/// let a = [1.0_f32; 8];
+/// let mut out: [f32; 64] = [0.0; 64];
+/// let mut scratch: [ricemath_fftlog::Complex<f32>; 64] = [ricemath_fftlog::Complex::ZERO; 64];
+/// // SAFETY: all buffers are live, sized, exclusive, and disjoint.
+/// let status = unsafe {
+///     rm_fftlog_ispherical_bessel_f32(a.as_ptr(), 8, 0.0, 0.25, 0.0, 0.0, out.as_mut_ptr(), 8, scratch.as_mut_ptr(), 64, core::ptr::null_mut())
+/// };
+/// assert_eq!(status, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_ispherical_bessel_f32(
+    a: *const f32,
+    a_len: usize,
+    mu: f32,
+    dln: f32,
+    offset: f32,
+    bias: f32,
+    out: *mut f32,
+    out_len: usize,
+    scratch: *mut Complex<f32>,
+    scratch_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(out, out_len, "out")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a is live and disjoint from mutable buffers; its range was checked.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: out is live, exclusive, and disjoint; its range was checked.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: scratch is live, exclusive, and disjoint; its range was checked.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::ispherical_bessel(a, mu, dln, offset, bias, out, scratch).map_err(error)
+    };
+    // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::mellin_scratch_len`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_mellin_scratch_len;
+/// let mut out = 0;
+/// // SAFETY: out is live and exclusive; detail is null.
+/// assert_eq!(unsafe { rm_fftlog_mellin_scratch_len(8, &mut out, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_mellin_scratch_len(
+    n: usize,
+    out: *mut usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = math::mellin_scratch_len(n)
+            .ok_or_else(|| fault(3, "n", "scratch size does not fit"))?;
+        // SAFETY: out is exclusive and its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::fht_u_scratch_len`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_fht_u_scratch_len;
+/// let mut out = 0;
+/// // SAFETY: out is live and exclusive; detail is null.
+/// assert_eq!(unsafe { rm_fftlog_fht_u_scratch_len(8, &mut out, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_fht_u_scratch_len(
+    n: usize,
+    out: *mut usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value =
+            math::fht_u_scratch_len(n).ok_or_else(|| fault(3, "n", "scratch size does not fit"))?;
+        // SAFETY: out is exclusive and its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::fht_u`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_fht_u;
+/// // SAFETY: all buffers are empty and detail is null.
+/// assert_ne!(unsafe { rm_fftlog_fht_u(core::ptr::null(), 0, core::ptr::null(), 0, 0.0, 0.25, 0.0, 0.0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_fht_u(
+    a: *const f64,
+    a_len: usize,
+    std_dev: *const f64,
+    std_dev_len: usize,
+    mu: f64,
+    dln: f64,
+    offset: f64,
+    bias: f64,
+    out: *mut f64,
+    out_len: usize,
+    out_std: *mut f64,
+    out_std_len: usize,
+    scratch: *mut Complex<f64>,
+    scratch_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(std_dev, std_dev_len, "std_dev")?,
+            region(out, out_len, "out")?,
+            region(out_std, out_std_len, "out_std")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a has a checked range and is disjoint from other buffers.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: std_dev has a checked range and is disjoint from other buffers.
+        let std_dev = unsafe { input(std_dev, std_dev_len) };
+        // SAFETY: out has a checked range and is disjoint from other buffers.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: out_std has a checked range and is disjoint from other buffers.
+        let out_std = unsafe { output(out_std, out_std_len) };
+        // SAFETY: scratch has a checked range and is disjoint from other buffers.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::fht_u(a, std_dev, [mu, dln, offset, bias], out, out_std, scratch).map_err(error)
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::ifht_u`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_ifht_u;
+/// // SAFETY: all buffers are empty and detail is null.
+/// assert_ne!(unsafe { rm_fftlog_ifht_u(core::ptr::null(), 0, core::ptr::null(), 0, 0.0, 0.25, 0.0, 0.0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_ifht_u(
+    a: *const f64,
+    a_len: usize,
+    std_dev: *const f64,
+    std_dev_len: usize,
+    mu: f64,
+    dln: f64,
+    offset: f64,
+    bias: f64,
+    out: *mut f64,
+    out_len: usize,
+    out_std: *mut f64,
+    out_std_len: usize,
+    scratch: *mut Complex<f64>,
+    scratch_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(std_dev, std_dev_len, "std_dev")?,
+            region(out, out_len, "out")?,
+            region(out_std, out_std_len, "out_std")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a has a checked range and is disjoint from other buffers.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: std_dev has a checked range and is disjoint from other buffers.
+        let std_dev = unsafe { input(std_dev, std_dev_len) };
+        // SAFETY: out has a checked range and is disjoint from other buffers.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: out_std has a checked range and is disjoint from other buffers.
+        let out_std = unsafe { output(out_std, out_std_len) };
+        // SAFETY: scratch has a checked range and is disjoint from other buffers.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::ifht_u(a, std_dev, [mu, dln, offset, bias], out, out_std, scratch).map_err(error)
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::spherical_bessel_u`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_spherical_bessel_u;
+/// // SAFETY: all buffers are empty and detail is null.
+/// assert_ne!(unsafe { rm_fftlog_spherical_bessel_u(core::ptr::null(), 0, core::ptr::null(), 0, 0.0, 0.25, 0.0, 0.0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_spherical_bessel_u(
+    a: *const f64,
+    a_len: usize,
+    std_dev: *const f64,
+    std_dev_len: usize,
+    mu: f64,
+    dln: f64,
+    offset: f64,
+    bias: f64,
+    out: *mut f64,
+    out_len: usize,
+    out_std: *mut f64,
+    out_std_len: usize,
+    scratch: *mut Complex<f64>,
+    scratch_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(std_dev, std_dev_len, "std_dev")?,
+            region(out, out_len, "out")?,
+            region(out_std, out_std_len, "out_std")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a has a checked range and is disjoint from other buffers.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: std_dev has a checked range and is disjoint from other buffers.
+        let std_dev = unsafe { input(std_dev, std_dev_len) };
+        // SAFETY: out has a checked range and is disjoint from other buffers.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: out_std has a checked range and is disjoint from other buffers.
+        let out_std = unsafe { output(out_std, out_std_len) };
+        // SAFETY: scratch has a checked range and is disjoint from other buffers.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::spherical_bessel_u(a, std_dev, [mu, dln, offset, bias], out, out_std, scratch)
+            .map_err(error)
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::ispherical_bessel_u`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_ispherical_bessel_u;
+/// // SAFETY: all buffers are empty and detail is null.
+/// assert_ne!(unsafe { rm_fftlog_ispherical_bessel_u(core::ptr::null(), 0, core::ptr::null(), 0, 0.0, 0.25, 0.0, 0.0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_ispherical_bessel_u(
+    a: *const f64,
+    a_len: usize,
+    std_dev: *const f64,
+    std_dev_len: usize,
+    mu: f64,
+    dln: f64,
+    offset: f64,
+    bias: f64,
+    out: *mut f64,
+    out_len: usize,
+    out_std: *mut f64,
+    out_std_len: usize,
+    scratch: *mut Complex<f64>,
+    scratch_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(std_dev, std_dev_len, "std_dev")?,
+            region(out, out_len, "out")?,
+            region(out_std, out_std_len, "out_std")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a has a checked range and is disjoint from other buffers.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: std_dev has a checked range and is disjoint from other buffers.
+        let std_dev = unsafe { input(std_dev, std_dev_len) };
+        // SAFETY: out has a checked range and is disjoint from other buffers.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: out_std has a checked range and is disjoint from other buffers.
+        let out_std = unsafe { output(out_std, out_std_len) };
+        // SAFETY: scratch has a checked range and is disjoint from other buffers.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::ispherical_bessel_u(a, std_dev, [mu, dln, offset, bias], out, out_std, scratch)
+            .map_err(error)
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::mellin`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_mellin;
+/// // SAFETY: all buffers are empty and detail is null.
+/// assert_ne!(unsafe { rm_fftlog_mellin(core::ptr::null(), 0, 0.25, 0.0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_mellin(
+    a: *const f64,
+    a_len: usize,
+    dln: f64,
+    c: f64,
+    out: *mut Complex<f64>,
+    out_len: usize,
+    scratch: *mut Complex<f64>,
+    scratch_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(out, out_len, "out")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a has a checked range and is disjoint from other buffers.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: out has a checked range and is disjoint from other buffers.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: scratch has a checked range and is disjoint from other buffers.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::mellin(a, dln, c, out, scratch).map_err(error)
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::mellin_u`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_mellin_u;
+/// // SAFETY: all buffers are empty and detail is null.
+/// assert_ne!(unsafe { rm_fftlog_mellin_u(core::ptr::null(), 0, core::ptr::null(), 0, 0.25, 0.0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_mellin_u(
+    a: *const f64,
+    a_len: usize,
+    std_dev: *const f64,
+    std_dev_len: usize,
+    dln: f64,
+    c: f64,
+    out: *mut Complex<f64>,
+    out_len: usize,
+    out_std: *mut f64,
+    out_std_len: usize,
+    scratch: *mut Complex<f64>,
+    scratch_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(std_dev, std_dev_len, "std_dev")?,
+            region(out, out_len, "out")?,
+            region(out_std, out_std_len, "out_std")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a has a checked range and is disjoint from other buffers.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: std_dev has a checked range and is disjoint from other buffers.
+        let std_dev = unsafe { input(std_dev, std_dev_len) };
+        // SAFETY: out has a checked range and is disjoint from other buffers.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: out_std has a checked range and is disjoint from other buffers.
+        let out_std = unsafe { output(out_std, out_std_len) };
+        // SAFETY: scratch has a checked range and is disjoint from other buffers.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        if out_std_len / 3 < a_len {
+            return Err(fault(2, "out_std", "needs three items per output"));
+        }
+        let variances = out_std.as_chunks_mut::<3>().0;
+        math::mellin_u(a, std_dev, dln, c, out, variances, scratch).map_err(error)
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::inverse_mellin`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_inverse_mellin;
+/// // SAFETY: all buffers are empty and detail is null.
+/// assert_ne!(unsafe { rm_fftlog_inverse_mellin(core::ptr::null(), 0, 0.25, 0.0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_inverse_mellin(
+    a: *const Complex<f64>,
+    a_len: usize,
+    dln: f64,
+    c: f64,
+    out: *mut f64,
+    out_len: usize,
+    scratch: *mut Complex<f64>,
+    scratch_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(out, out_len, "out")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a has a checked range and is disjoint from other buffers.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: out has a checked range and is disjoint from other buffers.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: scratch has a checked range and is disjoint from other buffers.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::inverse_mellin(a, dln, c, out, scratch).map_err(error)
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::amplitude_phase_std`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_amplitude_phase_std;
+/// let mut out = [0.0; 2];
+/// // SAFETY: out has two items and detail is null.
+/// assert_eq!(unsafe { rm_fftlog_amplitude_phase_std(3.0, 4.0, 0.01, 0.01, 0.0, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_amplitude_phase_std(
+    re: f64,
+    im: f64,
+    var_re: f64,
+    var_im: f64,
+    cov: f64,
+    out: *mut f64,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[region(out, 2, "out")?])?;
+        // SAFETY: out has a checked range and is disjoint from other buffers.
+        let out = unsafe { output(out, 2) };
+        let (amplitude, phase) =
+            math::amplitude_phase_std(re, im, var_re, var_im, cov).map_err(error)?;
+        out.copy_from_slice(&[amplitude, phase]);
+        Ok(())
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::mellin_scratch_len`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_mellin_scratch_len_f32;
+/// let mut out = 0;
+/// // SAFETY: out is live and exclusive; detail is null.
+/// assert_eq!(unsafe { rm_fftlog_mellin_scratch_len_f32(8, &mut out, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_mellin_scratch_len_f32(
+    n: usize,
+    out: *mut usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value = math::mellin_scratch_len(n)
+            .ok_or_else(|| fault(3, "n", "scratch size does not fit"))?;
+        // SAFETY: out is exclusive and its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::fht_u_scratch_len`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_fht_u_scratch_len_f32;
+/// let mut out = 0;
+/// // SAFETY: out is live and exclusive; detail is null.
+/// assert_eq!(unsafe { rm_fftlog_fht_u_scratch_len_f32(8, &mut out, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_fht_u_scratch_len_f32(
+    n: usize,
+    out: *mut usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        region(out, 1, "out")?;
+        let value =
+            math::fht_u_scratch_len(n).ok_or_else(|| fault(3, "n", "scratch size does not fit"))?;
+        // SAFETY: out is exclusive and its range was checked.
+        unsafe {
+            out.write(value);
+        }
+        Ok(())
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::fht_u`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_fht_u_f32;
+/// // SAFETY: all buffers are empty and detail is null.
+/// assert_ne!(unsafe { rm_fftlog_fht_u_f32(core::ptr::null(), 0, core::ptr::null(), 0, 0.0, 0.25, 0.0, 0.0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_fht_u_f32(
+    a: *const f32,
+    a_len: usize,
+    std_dev: *const f32,
+    std_dev_len: usize,
+    mu: f32,
+    dln: f32,
+    offset: f32,
+    bias: f32,
+    out: *mut f32,
+    out_len: usize,
+    out_std: *mut f32,
+    out_std_len: usize,
+    scratch: *mut Complex<f32>,
+    scratch_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(std_dev, std_dev_len, "std_dev")?,
+            region(out, out_len, "out")?,
+            region(out_std, out_std_len, "out_std")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a has a checked range and is disjoint from other buffers.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: std_dev has a checked range and is disjoint from other buffers.
+        let std_dev = unsafe { input(std_dev, std_dev_len) };
+        // SAFETY: out has a checked range and is disjoint from other buffers.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: out_std has a checked range and is disjoint from other buffers.
+        let out_std = unsafe { output(out_std, out_std_len) };
+        // SAFETY: scratch has a checked range and is disjoint from other buffers.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::fht_u(a, std_dev, [mu, dln, offset, bias], out, out_std, scratch).map_err(error)
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::ifht_u`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_ifht_u_f32;
+/// // SAFETY: all buffers are empty and detail is null.
+/// assert_ne!(unsafe { rm_fftlog_ifht_u_f32(core::ptr::null(), 0, core::ptr::null(), 0, 0.0, 0.25, 0.0, 0.0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_ifht_u_f32(
+    a: *const f32,
+    a_len: usize,
+    std_dev: *const f32,
+    std_dev_len: usize,
+    mu: f32,
+    dln: f32,
+    offset: f32,
+    bias: f32,
+    out: *mut f32,
+    out_len: usize,
+    out_std: *mut f32,
+    out_std_len: usize,
+    scratch: *mut Complex<f32>,
+    scratch_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(std_dev, std_dev_len, "std_dev")?,
+            region(out, out_len, "out")?,
+            region(out_std, out_std_len, "out_std")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a has a checked range and is disjoint from other buffers.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: std_dev has a checked range and is disjoint from other buffers.
+        let std_dev = unsafe { input(std_dev, std_dev_len) };
+        // SAFETY: out has a checked range and is disjoint from other buffers.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: out_std has a checked range and is disjoint from other buffers.
+        let out_std = unsafe { output(out_std, out_std_len) };
+        // SAFETY: scratch has a checked range and is disjoint from other buffers.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::ifht_u(a, std_dev, [mu, dln, offset, bias], out, out_std, scratch).map_err(error)
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::spherical_bessel_u`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_spherical_bessel_u_f32;
+/// // SAFETY: all buffers are empty and detail is null.
+/// assert_ne!(unsafe { rm_fftlog_spherical_bessel_u_f32(core::ptr::null(), 0, core::ptr::null(), 0, 0.0, 0.25, 0.0, 0.0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_spherical_bessel_u_f32(
+    a: *const f32,
+    a_len: usize,
+    std_dev: *const f32,
+    std_dev_len: usize,
+    mu: f32,
+    dln: f32,
+    offset: f32,
+    bias: f32,
+    out: *mut f32,
+    out_len: usize,
+    out_std: *mut f32,
+    out_std_len: usize,
+    scratch: *mut Complex<f32>,
+    scratch_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(std_dev, std_dev_len, "std_dev")?,
+            region(out, out_len, "out")?,
+            region(out_std, out_std_len, "out_std")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a has a checked range and is disjoint from other buffers.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: std_dev has a checked range and is disjoint from other buffers.
+        let std_dev = unsafe { input(std_dev, std_dev_len) };
+        // SAFETY: out has a checked range and is disjoint from other buffers.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: out_std has a checked range and is disjoint from other buffers.
+        let out_std = unsafe { output(out_std, out_std_len) };
+        // SAFETY: scratch has a checked range and is disjoint from other buffers.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::spherical_bessel_u(a, std_dev, [mu, dln, offset, bias], out, out_std, scratch)
+            .map_err(error)
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::ispherical_bessel_u`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_ispherical_bessel_u_f32;
+/// // SAFETY: all buffers are empty and detail is null.
+/// assert_ne!(unsafe { rm_fftlog_ispherical_bessel_u_f32(core::ptr::null(), 0, core::ptr::null(), 0, 0.0, 0.25, 0.0, 0.0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_ispherical_bessel_u_f32(
+    a: *const f32,
+    a_len: usize,
+    std_dev: *const f32,
+    std_dev_len: usize,
+    mu: f32,
+    dln: f32,
+    offset: f32,
+    bias: f32,
+    out: *mut f32,
+    out_len: usize,
+    out_std: *mut f32,
+    out_std_len: usize,
+    scratch: *mut Complex<f32>,
+    scratch_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(std_dev, std_dev_len, "std_dev")?,
+            region(out, out_len, "out")?,
+            region(out_std, out_std_len, "out_std")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a has a checked range and is disjoint from other buffers.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: std_dev has a checked range and is disjoint from other buffers.
+        let std_dev = unsafe { input(std_dev, std_dev_len) };
+        // SAFETY: out has a checked range and is disjoint from other buffers.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: out_std has a checked range and is disjoint from other buffers.
+        let out_std = unsafe { output(out_std, out_std_len) };
+        // SAFETY: scratch has a checked range and is disjoint from other buffers.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::ispherical_bessel_u(a, std_dev, [mu, dln, offset, bias], out, out_std, scratch)
+            .map_err(error)
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::mellin`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_mellin_f32;
+/// // SAFETY: all buffers are empty and detail is null.
+/// assert_ne!(unsafe { rm_fftlog_mellin_f32(core::ptr::null(), 0, 0.25, 0.0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_mellin_f32(
+    a: *const f32,
+    a_len: usize,
+    dln: f32,
+    c: f32,
+    out: *mut Complex<f32>,
+    out_len: usize,
+    scratch: *mut Complex<f32>,
+    scratch_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(out, out_len, "out")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a has a checked range and is disjoint from other buffers.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: out has a checked range and is disjoint from other buffers.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: scratch has a checked range and is disjoint from other buffers.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::mellin(a, dln, c, out, scratch).map_err(error)
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::mellin_u`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_mellin_u_f32;
+/// // SAFETY: all buffers are empty and detail is null.
+/// assert_ne!(unsafe { rm_fftlog_mellin_u_f32(core::ptr::null(), 0, core::ptr::null(), 0, 0.25, 0.0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_mellin_u_f32(
+    a: *const f32,
+    a_len: usize,
+    std_dev: *const f32,
+    std_dev_len: usize,
+    dln: f32,
+    c: f32,
+    out: *mut Complex<f32>,
+    out_len: usize,
+    out_std: *mut f32,
+    out_std_len: usize,
+    scratch: *mut Complex<f32>,
+    scratch_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(std_dev, std_dev_len, "std_dev")?,
+            region(out, out_len, "out")?,
+            region(out_std, out_std_len, "out_std")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a has a checked range and is disjoint from other buffers.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: std_dev has a checked range and is disjoint from other buffers.
+        let std_dev = unsafe { input(std_dev, std_dev_len) };
+        // SAFETY: out has a checked range and is disjoint from other buffers.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: out_std has a checked range and is disjoint from other buffers.
+        let out_std = unsafe { output(out_std, out_std_len) };
+        // SAFETY: scratch has a checked range and is disjoint from other buffers.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        if out_std_len / 3 < a_len {
+            return Err(fault(2, "out_std", "needs three items per output"));
+        }
+        let variances = out_std.as_chunks_mut::<3>().0;
+        math::mellin_u(a, std_dev, dln, c, out, variances, scratch).map_err(error)
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::inverse_mellin`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_inverse_mellin_f32;
+/// // SAFETY: all buffers are empty and detail is null.
+/// assert_ne!(unsafe { rm_fftlog_inverse_mellin_f32(core::ptr::null(), 0, 0.25, 0.0, core::ptr::null_mut(), 0, core::ptr::null_mut(), 0, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_inverse_mellin_f32(
+    a: *const Complex<f32>,
+    a_len: usize,
+    dln: f32,
+    c: f32,
+    out: *mut f32,
+    out_len: usize,
+    scratch: *mut Complex<f32>,
+    scratch_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(a, a_len, "a")?,
+            region(out, out_len, "out")?,
+            region(scratch, scratch_len, "scratch")?,
+        ])?;
+        // SAFETY: a has a checked range and is disjoint from other buffers.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: out has a checked range and is disjoint from other buffers.
+        let out = unsafe { output(out, out_len) };
+        // SAFETY: scratch has a checked range and is disjoint from other buffers.
+        let scratch = unsafe { output(scratch, scratch_len) };
+        math::inverse_mellin(a, dln, c, out, scratch).map_err(error)
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::amplitude_phase_std`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_amplitude_phase_std_f32;
+/// let mut out = [0.0; 2];
+/// // SAFETY: out has two items and detail is null.
+/// assert_eq!(unsafe { rm_fftlog_amplitude_phase_std_f32(3.0, 4.0, 0.01, 0.01, 0.0, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_amplitude_phase_std_f32(
+    re: f32,
+    im: f32,
+    var_re: f32,
+    var_im: f32,
+    cov: f32,
+    out: *mut f32,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[region(out, 2, "out")?])?;
+        // SAFETY: out has a checked range and is disjoint from other buffers.
+        let out = unsafe { output(out, 2) };
+        let (amplitude, phase) =
+            math::amplitude_phase_std(re, im, var_re, var_im, cov).map_err(error)?;
+        out.copy_from_slice(&[amplitude, phase]);
+        Ok(())
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::hankel_ogata`] to return its quadrature nodes. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_hankel_ogata_nodes;
+/// // SAFETY: buffers are empty and detail is null.
+/// assert_ne!(unsafe { rm_fftlog_hankel_ogata_nodes(0, 1.0, 0, 0.005, core::ptr::null_mut(), 0, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_hankel_ogata_nodes(
+    nu: i32,
+    k: f64,
+    n: usize,
+    h: f64,
+    out: *mut f64,
+    out_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[region(out, out_len, "out")?])?;
+        // SAFETY: out has a checked range and is disjoint from other buffers.
+        let out = unsafe { output(out, out_len) };
+        let index = core::cell::Cell::new(0_usize);
+        if out_len < n {
+            return Err(fault(2, "out", "buffer is too short"));
+        }
+        let values = core::cell::RefCell::new(out);
+        math::hankel_ogata(
+            |x| {
+                let i = index.get();
+                if let Some(slot) = values.borrow_mut().get_mut(i) {
+                    *slot = x;
+                }
+                index.set(i + 1);
+                0.0
+            },
+            nu,
+            k,
+            n,
+            h,
+        )
+        .map_err(error)?;
+        Ok(())
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}
+
+/// Apply [`math::hankel_ogata`]. See its rule, units and input errors.
+///
+/// Returns zero on success. Errors are stored in `detail` when it is not null.
+/// Output buffers can change on arithmetic overflow. Scratch can change on any error.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned and disjoint. Output storage is exclusive.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_hankel_ogata;
+/// // SAFETY: buffers are empty and detail is null.
+/// assert_ne!(unsafe { rm_fftlog_hankel_ogata(core::ptr::null(), 0, 0, 1.0, 0, 0.005, core::ptr::null_mut(), 0, core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_hankel_ogata(
+    a: *const f64,
+    a_len: usize,
+    nu: i32,
+    k: f64,
+    n: usize,
+    h: f64,
+    out: *mut f64,
+    out_len: usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[region(a, a_len, "a")?, region(out, out_len, "out")?])?;
+        // SAFETY: a has a checked range and is disjoint from other buffers.
+        let a = unsafe { input(a, a_len) };
+        // SAFETY: out has a checked range and is disjoint from other buffers.
+        let out = unsafe { output(out, out_len) };
+        let index = core::cell::Cell::new(0_usize);
+        if a_len != n {
+            return Err(fault(2, "a", "needs one value per Ogata node"));
+        }
+        if out_len < 2 {
+            return Err(fault(2, "out", "buffer is too short"));
+        }
+        let (value, estimate) = math::hankel_ogata(
+            |_| {
+                let i = index.get();
+                index.set(i + 1);
+                a.get(i).copied().unwrap_or(f64::NAN)
+            },
+            nu,
+            k,
+            n,
+            h,
+        )
+        .map_err(error)?;
+        if let Some(dst) = out.get_mut(..2) {
+            dst.copy_from_slice(&[value, estimate]);
+        }
+        Ok(())
+    };
+    // SAFETY: detail is exclusive or null by the caller contract.
+    unsafe { finish(detail, call) }
+}

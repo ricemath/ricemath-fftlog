@@ -24,7 +24,7 @@ assert!((y.re - 24.0_f64.ln()).abs() < 1e-14);
 ## C library
 
 Build `ricemath-fftlog-capi` for static and shared C libraries.
-All functions support `double` and `float`. See [the C API](docs/c-api.md).
+Ogata supports `double`. Other functions support `double` and `float`. See [the C API](docs/c-api.md).
 
 ## Python package
 
@@ -32,7 +32,7 @@ All functions support `double` and `float`. See [the C API](docs/c-api.md).
 
 ## Limits
 
-No quadrature (Ogata), no spherical shortcut and no general FFT library: the internal FFT is private.
+The internal FFT is private. Ogata supports nonnegative integer orders in f64.
 
 ## Licence
 
@@ -41,3 +41,8 @@ MIT OR Apache-2.0. See `PROVENANCE.md` for the sources.
 ## Spectral functions
 
 `spherical_bessel`, `ispherical_bessel`, `mellin`, `inverse_mellin`, `hankel_ogata`, the `_u` functions with uncertainty (`fht_u`, `ifht_u`, `spherical_bessel_u`, `ispherical_bessel_u`, `mellin_u`) and `amplitude_phase_std`. See `docs/spectral-methods.md`.
+
+C, JavaScript and Python expose the spectral functions and uncertainty helpers.
+See [C](docs/c-api.md), [JavaScript](wasm/js/README.md) and [Python](python/README.md).
+Python uses optional `std_dev`. JavaScript uses optional `stdDev`.
+C has separate `_u` functions and caller-owned buffers.
