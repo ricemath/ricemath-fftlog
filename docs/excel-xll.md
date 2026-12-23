@@ -531,7 +531,10 @@ The harness prints the results of three functions of different modules and one `
 
 <!-- expected output of the XLL harness example -->
 ```text
-PLACEHOLDER
+=FFTLOG.LN_GAMMA(0.25, 0.5)  ->  0.340250420408 -1.19518300989
+=FFTLOG.LOW_RINGING_OFFSET(0.5, 0, 0.1, 0)  ->  -0.0276428015007
+=FFTLOG.RECIPROCAL_CENTER(2, 0.25)  ->  0.642012708344
+=FFTLOG.LN_GAMMA(0, 0)  ->  #NUM!
 ```
 
 ---
