@@ -1,4 +1,4 @@
-function [out, out_std] = ifht_u(a, std_dev, mu, dln, offset, bias)
+function varargout = ifht_u(a, std_dev, mu, dln, offset, bias)
 % IFHT_U  C library function rm_fftlog_ifht_u with caller buffers.
 %
 % Usage:
@@ -17,8 +17,10 @@ function [out, out_std] = ifht_u(a, std_dev, mu, dln, offset, bias)
 %
 % Errors: a C status throws ricemath:fftlog:<kind>, with kind one of
 % invalid, length, overflow, null, internal, and the detail text.
+% With one more output than the results, a C status does not throw: the results
+% are [] and err holds status, kind_name, message and the detail fields.
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  [out, out_std] = ricemath_fftlog_call('ifht_u', a, std_dev, mu, dln, offset, bias);
+  [varargout{1:max(nargout, 1)}] = ricemath_fftlog_call('ifht_u', a, std_dev, mu, dln, offset, bias);
 end

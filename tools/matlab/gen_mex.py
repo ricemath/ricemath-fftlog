@@ -321,7 +321,8 @@ CALLBACK_BODY = [
     "  ricemath_fftlog_guard('clear');",
     "  guarded = @(x) ricemath_fftlog_guard('call', f, x);",
     "  try",
-    "    out = ricemath_fftlog_call('hankel_ogata', guarded, nu, k, n, h);",
+    "    [varargout{1:max(nargout, 1)}] = ...",
+    "        ricemath_fftlog_call('hankel_ogata', guarded, nu, k, n, h);",
     "  catch err",
     "    saved = ricemath_fftlog_guard('take');",
     "    if ! isempty(saved)",
@@ -345,11 +346,12 @@ def slice_wrapper(base: str, forms: dict[str, tuple[str, list[Param]]]) -> str:
     outs = "[out, out_std]" if two else "out"
     sig = ", ".join(names)
     lines = [
-        f"function {outs} = {base}({sig})",
+        f"function varargout = {base}({sig})",
         f"% {base.upper()}  C library function rm_fftlog_{base} with caller buffers.",
         "%",
         "% Usage:",
         f"%   {outs} = ricemath.fftlog.{base}({sig})",
+        *([] if two else [f"%   [out, err] = ricemath.fftlog.{base}({sig})"]),
         "%",
         "% Inputs:",
     ]
@@ -362,6 +364,8 @@ def slice_wrapper(base: str, forms: dict[str, tuple[str, list[Param]]]) -> str:
             "%",
             "% Errors: a C status throws ricemath:fftlog:<kind>, with kind one of",
             "% invalid, length, overflow, null, internal, and the detail text.",
+            "% With one more output than the results, a C status does not throw: the results",
+            "% are [] and err holds status, kind_name, message and the detail fields.",
             "%",
             COPYRIGHT,
             "",
@@ -371,7 +375,7 @@ def slice_wrapper(base: str, forms: dict[str, tuple[str, list[Param]]]) -> str:
         lines.extend(CALLBACK_BODY)
     else:
         args = ", ".join([f"'{base}'", *names])
-        lines.extend((f"  {outs} = ricemath_fftlog_call({args});", "end"))
+        lines.extend((f"  [varargout{{1:max(nargout, 1)}}] = ricemath_fftlog_call({args});", "end"))
     return "\n".join(lines) + "\n"
 
 
@@ -446,11 +450,12 @@ def wrapper(base: str, entry: Entry) -> str:
     names = [n for _c, n, _p, _k in ins]
     sig = ", ".join(names)
     lines = [
-        f"function out = {base}({sig})",
+        f"function varargout = {base}({sig})",
         f"% {base.upper()}  C library function rm_fftlog_{base} and its single form.",
         "%",
         "% Usage:",
         f"%   out = ricemath.fftlog.{base}({sig})",
+        f"%   [out, err] = ricemath.fftlog.{base}({sig})",
         "%",
         "% Inputs (arrays; a scalar is broadcast; the input shape is kept):",
     ]
@@ -466,10 +471,12 @@ def wrapper(base: str, entry: Entry) -> str:
             "%",
             "% Errors: a C status throws ricemath:fftlog:<kind>, with kind one of",
             "% invalid, length, overflow, null, internal, and the detail text.",
+            "% With one more output than the results, a C status does not throw: the results",
+            "% are [] and err holds status, kind_name, message and the detail fields.",
             "%",
             COPYRIGHT,
             "",
-            f"  out = ricemath_fftlog_call({args});",
+            f"  [varargout{{1:max(nargout, 1)}}] = ricemath_fftlog_call({args});",
             "end",
         )
     )

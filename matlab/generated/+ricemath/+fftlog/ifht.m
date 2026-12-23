@@ -1,8 +1,9 @@
-function out = ifht(a, mu, dln, offset, bias)
+function varargout = ifht(a, mu, dln, offset, bias)
 % IFHT  C library function rm_fftlog_ifht with caller buffers.
 %
 % Usage:
 %   out = ricemath.fftlog.ifht(a, mu, dln, offset, bias)
+%   [out, err] = ricemath.fftlog.ifht(a, mu, dln, offset, bias)
 %
 % Inputs:
 %   a  real vector; sample units
@@ -16,8 +17,10 @@ function out = ifht(a, mu, dln, offset, bias)
 %
 % Errors: a C status throws ricemath:fftlog:<kind>, with kind one of
 % invalid, length, overflow, null, internal, and the detail text.
+% With one more output than the results, a C status does not throw: the results
+% are [] and err holds status, kind_name, message and the detail fields.
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  out = ricemath_fftlog_call('ifht', a, mu, dln, offset, bias);
+  [varargout{1:max(nargout, 1)}] = ricemath_fftlog_call('ifht', a, mu, dln, offset, bias);
 end

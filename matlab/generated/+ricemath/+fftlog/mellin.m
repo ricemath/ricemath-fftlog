@@ -1,8 +1,9 @@
-function out = mellin(a, dln, c)
+function varargout = mellin(a, dln, c)
 % MELLIN  C library function rm_fftlog_mellin with caller buffers.
 %
 % Usage:
 %   out = ricemath.fftlog.mellin(a, dln, c)
+%   [out, err] = ricemath.fftlog.mellin(a, dln, c)
 %
 % Inputs:
 %   a  real vector; sample units
@@ -14,8 +15,10 @@ function out = mellin(a, dln, c)
 %
 % Errors: a C status throws ricemath:fftlog:<kind>, with kind one of
 % invalid, length, overflow, null, internal, and the detail text.
+% With one more output than the results, a C status does not throw: the results
+% are [] and err holds status, kind_name, message and the detail fields.
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  out = ricemath_fftlog_call('mellin', a, dln, c);
+  [varargout{1:max(nargout, 1)}] = ricemath_fftlog_call('mellin', a, dln, c);
 end
