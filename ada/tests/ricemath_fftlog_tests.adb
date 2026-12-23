@@ -1,5 +1,4 @@
 with AUnit.Assertions; use AUnit.Assertions;
-with AUnit.Test_Cases.Registration;
 with Ricemath_Fftlog;  use Ricemath_Fftlog;
 with Ricemath_Fftlog.Complex_Types;
 
@@ -12,7 +11,7 @@ package body Ricemath_Fftlog_Tests is
       pragma Unreferenced (T);
    begin
       --  The version of Cargo.toml.
-      Assert (Version = "0.0.0", "Version differs from Cargo.toml");
+      Assert (To_String (To_Text (Version)) = "0.0.0", "Version differs from Cargo.toml");
    end Test_Version;
 
    procedure Test_Texts (T : in out AUnit.Test_Cases.Test_Case'Class) is

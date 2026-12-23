@@ -1,7 +1,9 @@
 --  Ricemath_Fftlog: FFTLog and Hankel transforms. This package holds the
 --  version and the error type. An error is a value, not an exception.
 
-package Ricemath_Fftlog with SPARK_Mode => On is
+package Ricemath_Fftlog
+  with SPARK_Mode => On
+is
 
    Version : constant String := "0.0.0";
 
@@ -12,12 +14,15 @@ package Ricemath_Fftlog with SPARK_Mode => On is
    subtype Text_Length is Natural range 0 .. Max_Text;
 
    type Text is record
-      Data : String (1 .. Max_Text) := (others => ' ');
+      Data : String (1 .. Max_Text) := [others => ' '];
       Last : Text_Length := 0;
    end record;
 
    --  The text of S, cut to Max_Text characters.
    function To_Text (S : String) return Text;
+
+   --  The decimal digits of N, with no leading space.
+   function Image (N : Natural) return String;
 
    --  The characters of T.
    function To_String (T : Text) return String
