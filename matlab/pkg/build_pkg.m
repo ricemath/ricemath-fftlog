@@ -17,12 +17,12 @@ function tarball = build_pkg(out_dir, mex_file)
 
     here = fileparts(mfilename('fullpath'));
     root = fileparts(fileparts(here));
-    if ! isfile(mex_file)
+    if ~isfile(mex_file)
         error('build_pkg:mex', 'the MEX file does not exist: %s', mex_file);
     end
     version = description_value(fullfile(here, 'DESCRIPTION'), 'Version');
     name = ['ricemath-fftlog-', version];
-    if ! isfolder(out_dir)
+    if ~isfolder(out_dir)
         mkdir(out_dir);
     end
     stage = fullfile(out_dir, name);

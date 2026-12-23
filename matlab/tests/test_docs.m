@@ -43,7 +43,7 @@ function text = fenced_block(file, language, after_text)
         error('test_docs:block', 'no %s block after "%s"', language, after_text);
     end
     last = first;
-    while ! strcmp(lines{last}, '```')
+    while ~strcmp(lines{last}, '```')
         last = last + 1;
     end
     text = strjoin(lines(first:last - 1), "\n");
@@ -62,7 +62,7 @@ function compare_lines(expected, actual)
         if k <= numel(got)
             right = got{k};
         end
-        if ! strcmp(left, right)
+        if ~strcmp(left, right)
             error('test_docs:line', 'line %d differs: document "%s", output "%s"', k, left, right);
         end
     end
