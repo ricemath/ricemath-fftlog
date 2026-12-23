@@ -74,6 +74,22 @@ cargo = re.search(r'^version = "([^"]*)"', open("Cargo.toml").read(), re.M).grou
 assert field(ns + "version") == cargo, "pom.xml version differs from Cargo.toml"
 print("pom.xml ok, version " + cargo)
 PY
+step "C# binding: build without a package source, format check, tests over the C library"
+if ! command -v dotnet >/dev/null 2>&1; then
+  echo "REQUIRED: dotnet is not installed; the C# checks cannot run" >&2
+  exit 1
+fi
+cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+case "$(uname -s)" in
+  Darwin) cs_native=libricemath_fftlog_capi.dylib ;;
+  MINGW*|MSYS*|CYGWIN*) cs_native=ricemath_fftlog_capi.dll ;;
+  *) cs_native=libricemath_fftlog_capi.so ;;
+esac
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+dotnet restore csharp/tests/RiceMath.Fftlog.Tests.csproj -p:RestoreSources= --nologo -v q
+dotnet build csharp/tests/RiceMath.Fftlog.Tests.csproj --no-restore --nologo -v q
+dotnet format csharp/tests/RiceMath.Fftlog.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_FFTLOG_LIB="$PWD/target/release/$cs_native" dotnet target/csharp/bin/RiceMath.Fftlog.Tests/Debug/net10.0/RiceMath.Fftlog.Tests.dll
 step "Python package: tests over the C library, ruff, mypy"
 if have python3; then
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
