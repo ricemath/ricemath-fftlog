@@ -13,7 +13,7 @@ function out = ricemath_fftlog_guard(action, f, x)
     %
     % Copyright (c) 2026 Kevin J. Rice
 
-    persistent saved = [];
+    persistent saved;
     out = [];
     if strcmp(action, 'clear')
         saved = [];
@@ -24,7 +24,7 @@ function out = ricemath_fftlog_guard(action, f, x)
         out = NaN;
         try
             y = f(x);
-            if ! (isnumeric(y) && isreal(y) && isscalar(y))
+            if ~(isnumeric(y) && isreal(y) && isscalar(y))
                 error('ricemath:fftlog:callback', 'the user function must give a real scalar');
             end
             out = double(y);
