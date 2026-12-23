@@ -239,7 +239,7 @@ static void put_text(XLOPER12 *cell, XCHAR *buffer) {
   cell->val.str = buffer;
 }
 
-static int register_row(const UdfRow *row, XLOPER12 *module) {
+static int register_row(const UdfRow *row, const XLOPER12 *module) {
   enum { TEXTS = 6, ARGS = 10 };
   static XCHAR text[TEXTS][XLL_TEXT_CAP];
   XLOPER12 opers[ARGS];

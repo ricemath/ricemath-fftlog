@@ -68,7 +68,7 @@ enum { xlretSuccess = 0, xlretAbort = 1, xlretInvXlfn = 2, xlretInvCount = 4, xl
 /* Special function numbers carry the bit xlSpecial. */
 enum {
   xlSpecial = 0x4000,
-  xlFree = 0 | xlSpecial,
+  xlFree = xlSpecial,
   xlCoerce = 2 | xlSpecial,
   xlGetName = 9 | xlSpecial,
   xlfRegister = 149
