@@ -93,6 +93,15 @@ end
 %!  end
 %!endfunction
 
+%!function ok = detail_matches(err, field)
+%!  % A `-` field means no detail field; otherwise err.argument is that field.
+%!  if strcmp(field, '-')
+%!    ok = ! isfield(err, 'argument') || isempty(err.argument);
+%!  else
+%!    ok = isfield(err, 'argument') && strcmp(err.argument, field);
+%!  end
+%!endfunction
+
 %!function diffs = replay_all()
 %!  % Replay every R line; return the list of differences as {line, function, text}.
 %!  [rows, total] = read_results();
@@ -101,7 +110,11 @@ end
 %!  for k = 1:numel(rows)
 %!    f = rows{k};
 %!    name = strtok(f{4}, ':');
-%!    per.(name) = 1 + isfield(per, name) * per.(name)(1);
+%!    if isfield(per, name)
+%!      per.(name) += 1;
+%!    else
+%!      per.(name) = 1;
+%!    end
 %!    v = parse_numbers(f{5});
 %!    [got, err] = call_row(name, v);
 %!    status = str2double(f{7});
@@ -116,8 +129,7 @@ end
 %!      end
 %!    elseif isempty(err) || err.status != status
 %!      problem = 'status differs';
-%!    elseif strcmp(f{8}, '-') != ! isfield(err, 'argument') || ...
-%!           (! strcmp(f{8}, '-') && ! strcmp(err.argument, f{8}))
+%!    elseif ! detail_matches(err, f{8})
 %!      problem = 'detail field differs';
 %!    end
 %!    if ! isempty(problem)
