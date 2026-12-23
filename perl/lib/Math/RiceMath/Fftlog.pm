@@ -2,7 +2,7 @@ package Math::RiceMath::Fftlog;
 
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp    qw(croak);
 use English qw(-no_match_vars);
 use Exporter 'import';
 use FFI::Platypus::Buffer qw(scalar_to_pointer);
@@ -84,14 +84,15 @@ my @TABLE = (
         [ [ m => 'ic' ], [ dln => 'f' ], [ c => 'f' ], [ out => 'oa' ], [ scratch => 'sc' ] ],
         'out'
     ],
-    [ 'spherical_bessel',  'spherical_bessel',  [@FHT_ARGS], 'out' ],
-    [ 'ispherical_bessel', 'ispherical_bessel', [@FHT_ARGS], 'out' ],
-    [ 'fht_u_scratch_len', 'fht_u_scratch_len', [ [ n => 'n' ] ], 'n' ],
-    [ 'fht_u',               'fht_u',               [@U_ARGS], 'out' ],
-    [ 'ifht_u',              'ifht_u',              [@U_ARGS], 'out' ],
-    [ 'spherical_bessel_u',  'spherical_bessel_u',  [@U_ARGS], 'out' ],
-    [ 'ispherical_bessel_u', 'ispherical_bessel_u', [@U_ARGS], 'out' ],
-    [   'mellin_u', 'mellin_u',
+    [ 'spherical_bessel',    'spherical_bessel',    [@FHT_ARGS],      'out' ],
+    [ 'ispherical_bessel',   'ispherical_bessel',   [@FHT_ARGS],      'out' ],
+    [ 'fht_u_scratch_len',   'fht_u_scratch_len',   [ [ n => 'n' ] ], 'n' ],
+    [ 'fht_u',               'fht_u',               [@U_ARGS],        'out' ],
+    [ 'ifht_u',              'ifht_u',              [@U_ARGS],        'out' ],
+    [ 'spherical_bessel_u',  'spherical_bessel_u',  [@U_ARGS],        'out' ],
+    [ 'ispherical_bessel_u', 'ispherical_bessel_u', [@U_ARGS],        'out' ],
+    [   'mellin_u',
+        'mellin_u',
         [   [ a       => 'ia' ],
             [ std_dev => 'ia' ],
             [ dln     => 'f' ],
@@ -118,9 +119,9 @@ my %PRECISION = (
 sub _c_types {
     my ( $spec, $result, $prec ) = @_;
     my %for = (
-        f => [ $prec->{ftype} ],
-        n => ['size_t'],
-        z => [ $prec->{cx} ],
+        f  => [ $prec->{ftype} ],
+        n  => ['size_t'],
+        z  => [ $prec->{cx} ],
         pa => [ ( $prec->{ftype} ) x 4 ],
         map { $_ => [ 'opaque', 'size_t' ] } qw(ia ic oa oc sc wk),
     );
@@ -169,7 +170,7 @@ sub _arg_value {
     if ( $type eq 'z' ) {
         return _complex_class( $ctx->{prec} )->new( re => $value->{re}, im => $value->{im} );
     }
-    return @{$value}[ 0 .. 3 ] if $type eq 'pa';
+    return @{$value}[ 0 .. 3 ]           if $type eq 'pa';
     return $value                        if $type eq 'f' || $type eq 'n';
     return _buffer_in( $ctx, $value, 0 ) if $type eq 'ia';
     return _buffer_in( $ctx, $value, 1 ) if $type eq 'ic';
@@ -181,7 +182,7 @@ sub _arg_value {
 sub _result_slot {
     my ( $ctx, $result ) = @_;
     my $count = $result eq 'z' || $result eq 'p' ? 2 : 1;
-    my $width = $result eq 'n' ? 8 : $ctx->{prec}{width};
+    my $width = $result eq 'n'                   ? 8 : $ctx->{prec}{width};
     my $buf   = "\0" x ( $count * $width );
     push @{ $ctx->{keep} }, \$buf;
     $ctx->{slot} = \$buf;
@@ -194,7 +195,7 @@ sub _result_value {
     return unpack 'Q', $buf if $result eq 'n';
     my @v = unpack $ctx->{prec}{pack} . q{*}, $buf;
     return { re => $v[0], im => $v[1] } if $result eq 'z';
-    return [@v] if $result eq 'p';
+    return [@v]                         if $result eq 'p';
     return $v[0];
 }
 
@@ -281,12 +282,13 @@ sub hankel_ogata {
         _ogata_call(
             'rm_fftlog_hankel_ogata',
             [ 'opaque', 'size_t', @head, 'opaque', 'size_t', 'detail*' ],
-            scalar_to_pointer($values), $n, $nu, $k, $n, $h, scalar_to_pointer($out), 2
+            scalar_to_pointer($values),
+            $n, $nu, $k, $n, $h, scalar_to_pointer($out), 2
         );
         1;
     };
     my $c_error = $EVAL_ERROR;
-    die $saved  if $failed;
+    die $saved   if $failed;
     die $c_error if !$ok;
     return [ unpack 'd2', $out ];
 }
