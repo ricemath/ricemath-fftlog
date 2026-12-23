@@ -205,3 +205,33 @@ static void uncertainty_example(void) {
     printf("%.6f +/- %.6f\n", value[0], std[0]);
 }
 ```
+
+## Prebuilt archives
+
+You do not need a Rust toolchain to use the C library. Each release has one archive per
+platform. Each archive holds the shared library, the static library, the header
+`include/ricemath_fftlog.h`, the licences, and the file `SHA256SUMS` is attached to the
+release beside the archives.
+
+Platforms:
+
+| Platform | Archive |
+| --- | --- |
+| Linux x86_64 | `ricemath-fftlog-capi-<version>-x86_64-unknown-linux-gnu.tar.gz` |
+| Linux aarch64 | `ricemath-fftlog-capi-<version>-aarch64-unknown-linux-gnu.tar.gz` |
+| macOS x86_64 | `ricemath-fftlog-capi-<version>-x86_64-apple-darwin.tar.gz` |
+| macOS aarch64 | `ricemath-fftlog-capi-<version>-aarch64-apple-darwin.tar.gz` |
+| Windows x86_64 | `ricemath-fftlog-capi-<version>-x86_64-pc-windows-msvc.zip` |
+| Windows aarch64 | `ricemath-fftlog-capi-<version>-aarch64-pc-windows-msvc.zip` |
+
+Download steps:
+
+1. Download the archive for your platform and `SHA256SUMS` from the release page.
+2. Check it: `sha256sum -c --ignore-missing SHA256SUMS`.
+3. Unpack it. Use `tar -xzf` on Linux and macOS, or unzip on Windows.
+4. Link it. On Linux or macOS:
+   `cc -I pkg/include prog.c -L pkg/lib -lricemath_fftlog_capi -lm -ldl -lpthread`
+   For the static library, give `pkg/lib/libricemath_fftlog_capi.a` instead of `-l`.
+   At run time set `LD_LIBRARY_PATH` (Linux) or `DYLD_LIBRARY_PATH` (macOS) to `pkg/lib`.
+   On Windows, link `ricemath_fftlog_capi.dll.lib` and keep the `.dll` next to the program
+   or on `PATH`.

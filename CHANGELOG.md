@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add prebuilt C library archives for Linux, macOS and Windows (x86_64 and aarch64).
+  A `v*` or `c-v*` tag publishes them with a `SHA256SUMS` file.
 - Put the Python package beside the library folder used by the wheel workflow.
   Load the bundled library first. Test wheel contents and an isolated call offline.
 
