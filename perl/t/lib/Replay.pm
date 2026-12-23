@@ -78,8 +78,8 @@ sub _scalars {
 # A slice item list n<len>,e1,e2... starting at $at.
 sub _slice {
     my ( $items, $at ) = @_;
-    croak 'slice expected' if $items->[$at] !~ /\An(\d+)\z/msx;
-    my ($len) = $items->[$at] =~ /(\d+)/msx;
+    my ($len) = $items->[$at] =~ /\An(\d+)\z/msx;
+    croak 'slice expected' if !defined $len;
     my @v = map { bits_to_double($_) } @{$items}[ $at + 1 .. $at + $len ];
     return \@v;
 }
