@@ -1,0 +1,9 @@
+Name: ricemath-fftlog
+Version: 0.0.0
+Date: 2026-12-23
+Title: FFTLog fast Hankel and Mellin transforms
+Author: Kevin J. Rice
+Maintainer: Kevin J. Rice
+Description: Octave bindings of the ricemath-fftlog C library: log grids, FFTLog Hankel and Mellin transforms, and related special functions.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
