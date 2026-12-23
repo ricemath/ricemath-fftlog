@@ -111,7 +111,14 @@ def sliced_functions() -> dict[str, dict[str, tuple[str, list[Param]]]]:
     return found
 
 
-ROLES = {"a": "a", "std_dev": "s", "out": "out", "out_std": "out2", "scratch": "scr", "work": "work"}
+ROLES = {
+    "a": "a",
+    "std_dev": "s",
+    "out": "out",
+    "out_std": "out2",
+    "scratch": "scr",
+    "work": "work",
+}
 BUFFER_TYPES = ("double", "float", "rm_fftlog_complex", "rm_fftlog_complex_f32")
 
 
@@ -210,7 +217,10 @@ def slice_adapter(base: str, variant: str, cname: str, params: list[Param]) -> s
         const = "const " if role in ("a", "s") else ""
         call.extend((f"({const}{ctype} *)c->{role}", f"c->{role}_len"))
     call.append("detail")
-    sig = f"static int32_t rm_mex_slice_{base}_{variant}(const rm_mex_ctx *c, rm_fftlog_detail *detail)"
+    sig = (
+        f"static int32_t rm_mex_slice_{base}_{variant}"
+        "(const rm_mex_ctx *c, rm_fftlog_detail *detail)"
+    )
     return f"{sig}\n{{\n    return {cname}({', '.join(call)});\n}}\n"
 
 
@@ -273,9 +283,11 @@ def slice_table() -> list[str]:
     found = sliced_functions()
     parts = []
     for base in sorted(found):
-        for variant in ("f64", "f32"):
-            if variant in found[base]:
-                parts.append(slice_adapter(base, variant, *found[base][variant]))
+        parts.extend(
+            slice_adapter(base, variant, *found[base][variant])
+            for variant in ("f64", "f32")
+            if variant in found[base]
+        )
     parts.append("static const rm_mex_slice_entry rm_mex_slice_table[] = {")
     parts.extend(slice_row(base, found[base]) for base in sorted(found))
     parts.extend(("};", f"#define RM_MEX_SLICE_COUNT {len(found)}U"))
