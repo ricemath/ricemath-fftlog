@@ -3,6 +3,7 @@ package Math::RiceMath::Fftlog;
 use strict;
 use warnings;
 use Carp qw(croak);
+use English qw(-no_match_vars);
 use Exporter 'import';
 use FFI::Platypus::Buffer qw(scalar_to_pointer);
 use Math::RiceMath::Fftlog::Error;
@@ -14,7 +15,24 @@ our $VERSION = '0.0.0';
 # in the order of the Rust function, then the kind of the result.
 # Types: f float, n size, z complex hash, ia/ic real/complex input array,
 # oa/oc real/complex output array (array ref, filled), sc scratch (array ref,
-# only its length counts), wk hidden work buffer of the length of the output.
+# only its length counts), pa array ref of mu, dln, offset, bias, wk hidden work buffer of the length of the output.
+my @FHT_ARGS = (
+    [ a       => 'ia' ],
+    [ l       => 'f' ],
+    [ dln     => 'f' ],
+    [ offset  => 'f' ],
+    [ bias    => 'f' ],
+    [ out     => 'oa' ],
+    [ scratch => 'sc' ],
+);
+my @U_ARGS = (
+    [ a          => 'ia' ],
+    [ std_dev    => 'ia' ],
+    [ parameters => 'pa' ],
+    [ out        => 'oa' ],
+    [ out_std    => 'oa' ],
+    [ scratch    => 'sc' ],
+);
 my @TABLE = (
     [ 'ln_gamma', 'ln_gamma', [ [ z => 'z' ] ], 'z' ],
     [   'coefficients',
@@ -66,9 +84,30 @@ my @TABLE = (
         [ [ m => 'ic' ], [ dln => 'f' ], [ c => 'f' ], [ out => 'oa' ], [ scratch => 'sc' ] ],
         'out'
     ],
+    [ 'spherical_bessel',  'spherical_bessel',  [@FHT_ARGS], 'out' ],
+    [ 'ispherical_bessel', 'ispherical_bessel', [@FHT_ARGS], 'out' ],
+    [ 'fht_u_scratch_len', 'fht_u_scratch_len', [ [ n => 'n' ] ], 'n' ],
+    [ 'fht_u',               'fht_u',               [@U_ARGS], 'out' ],
+    [ 'ifht_u',              'ifht_u',              [@U_ARGS], 'out' ],
+    [ 'spherical_bessel_u',  'spherical_bessel_u',  [@U_ARGS], 'out' ],
+    [ 'ispherical_bessel_u', 'ispherical_bessel_u', [@U_ARGS], 'out' ],
+    [   'mellin_u', 'mellin_u',
+        [   [ a       => 'ia' ],
+            [ std_dev => 'ia' ],
+            [ dln     => 'f' ],
+            [ c       => 'f' ],
+            [ out     => 'oc' ],
+            [ out_var => 'oa' ],
+            [ scratch => 'sc' ],
+        ],
+        'out'
+    ],
+    [   'amplitude_phase_std', 'amplitude_phase_std',
+        [ [ re => 'f' ], [ im => 'f' ], [ var_re => 'f' ], [ var_im => 'f' ], [ cov => 'f' ] ], 'p'
+    ],
 );
 
-our @EXPORT_OK   = map { ( $_->[0], $_->[0] . '_f32' ) } @TABLE;
+our @EXPORT_OK   = ( ( map { ( $_->[0], $_->[0] . '_f32' ) } @TABLE ), 'hankel_ogata' );
 our %EXPORT_TAGS = ( all => [@EXPORT_OK] );
 
 my %PRECISION = (
@@ -82,6 +121,7 @@ sub _c_types {
         f => [ $prec->{ftype} ],
         n => ['size_t'],
         z => [ $prec->{cx} ],
+        pa => [ ( $prec->{ftype} ) x 4 ],
         map { $_ => [ 'opaque', 'size_t' ] } qw(ia ic oa oc sc wk),
     );
     my @types = map { @{ $for{ $_->[1] } } } @{$spec};
@@ -129,6 +169,7 @@ sub _arg_value {
     if ( $type eq 'z' ) {
         return _complex_class( $ctx->{prec} )->new( re => $value->{re}, im => $value->{im} );
     }
+    return @{$value}[ 0 .. 3 ] if $type eq 'pa';
     return $value                        if $type eq 'f' || $type eq 'n';
     return _buffer_in( $ctx, $value, 0 ) if $type eq 'ia';
     return _buffer_in( $ctx, $value, 1 ) if $type eq 'ic';
@@ -139,7 +180,7 @@ sub _arg_value {
 
 sub _result_slot {
     my ( $ctx, $result ) = @_;
-    my $count = $result eq 'z' ? 2 : 1;
+    my $count = $result eq 'z' || $result eq 'p' ? 2 : 1;
     my $width = $result eq 'n' ? 8 : $ctx->{prec}{width};
     my $buf   = "\0" x ( $count * $width );
     push @{ $ctx->{keep} }, \$buf;
@@ -152,7 +193,9 @@ sub _result_value {
     my $buf = ${ $ctx->{slot} };
     return unpack 'Q', $buf if $result eq 'n';
     my @v = unpack $ctx->{prec}{pack} . q{*}, $buf;
-    return $result eq 'z' ? { re => $v[0], im => $v[1] } : $v[0];
+    return { re => $v[0], im => $v[1] } if $result eq 'z';
+    return [@v] if $result eq 'p';
+    return $v[0];
 }
 
 sub _build_call {
@@ -198,6 +241,54 @@ sub _throw_status {
         reason => Math::RiceMath::Fftlog::FFI::detail_text( $detail->reason ),
     );
     return;
+}
+
+sub _ogata_call {
+    my ( $symbol, $types, @args ) = @_;
+    my $ffi    = Math::RiceMath::Fftlog::FFI::ffi();
+    my $detail = Math::RiceMath::Fftlog::FFI::new_detail();
+    my $status = $ffi->function( $symbol => $types, 'sint32' )->call( @args, $detail );
+    _throw_status( $status, $detail ) if $status != 0;
+    return;
+}
+
+sub _ogata_values {
+    my ( $f, $nodes ) = @_;
+    my ( $saved, $failed );
+    my @values = map {
+        my $y = eval { $f->($_) };
+        if ( !defined $y ) {
+            ( $saved, $failed ) = ( $EVAL_ERROR, 1 ) if !$failed;
+            $y = 'NaN' + 0;
+        }
+        $y;
+    } unpack 'd*', $nodes;
+    return ( pack( 'd*', @values ), $failed, $saved );
+}
+
+sub hankel_ogata {
+    my ( $f, $nu, $k, $n, $h ) = @_;
+    my $nodes = pack 'd*', (0) x $n;
+    my @head  = ( 'sint32', 'double', 'size_t', 'double' );
+    _ogata_call(
+        'rm_fftlog_hankel_ogata_nodes',
+        [ @head, 'opaque', 'size_t', 'detail*' ],
+        $nu, $k, $n, $h, scalar_to_pointer($nodes), $n
+    );
+    my ( $values, $failed, $saved ) = _ogata_values( $f, $nodes );
+    my $out = "\0" x 16;
+    my $ok  = eval {
+        _ogata_call(
+            'rm_fftlog_hankel_ogata',
+            [ 'opaque', 'size_t', @head, 'opaque', 'size_t', 'detail*' ],
+            scalar_to_pointer($values), $n, $nu, $k, $n, $h, scalar_to_pointer($out), 2
+        );
+        1;
+    };
+    my $c_error = $EVAL_ERROR;
+    die $saved  if $failed;
+    die $c_error if !$ok;
+    return [ unpack 'd2', $out ];
 }
 
 for my $entry (@TABLE) {
@@ -343,6 +434,108 @@ Inverse Mellin samples of the complex array ref C<$m>.
 =head2 inverse_mellin_f32
 
 Single precision C<inverse_mellin>.
+
+=head2 spherical_bessel
+
+    spherical_bessel( $a, $l, $dln, $offset, $bias, $out, $scratch );
+
+Spherical Bessel transform of order C<$l>. The scratch length comes from C<fht_scratch_len>.
+
+=head2 spherical_bessel_f32
+
+Single precision C<spherical_bessel>.
+
+=head2 ispherical_bessel
+
+    ispherical_bessel( $a, $l, $dln, $offset, $bias, $out, $scratch );
+
+Inverse spherical Bessel transform.
+
+=head2 ispherical_bessel_f32
+
+Single precision C<ispherical_bessel>.
+
+=head2 fht_u_scratch_len
+
+    my $count = fht_u_scratch_len($n);
+
+The number of complex scratch items for the transforms with uncertainty.
+
+=head2 fht_u_scratch_len_f32
+
+Single precision C<fht_u_scratch_len>.
+
+=head2 fht_u
+
+    fht_u( $a, $std_dev, [ $mu, $dln, $offset, $bias ], $out, $out_std, $scratch );
+
+Forward fast Hankel transform with standard uncertainties. C<$std_dev> has one
+item or one item for each sample.
+
+=head2 fht_u_f32
+
+Single precision C<fht_u>.
+
+=head2 ifht_u
+
+    ifht_u( $a, $std_dev, \@parameters, $out, $out_std, $scratch );
+
+Inverse fast Hankel transform with standard uncertainties.
+
+=head2 ifht_u_f32
+
+Single precision C<ifht_u>.
+
+=head2 spherical_bessel_u
+
+    spherical_bessel_u( $a, $std_dev, \@parameters, $out, $out_std, $scratch );
+
+Spherical Bessel transform with standard uncertainties. The first parameter is C<l>.
+
+=head2 spherical_bessel_u_f32
+
+Single precision C<spherical_bessel_u>.
+
+=head2 ispherical_bessel_u
+
+    ispherical_bessel_u( $a, $std_dev, \@parameters, $out, $out_std, $scratch );
+
+Inverse spherical Bessel transform with standard uncertainties.
+
+=head2 ispherical_bessel_u_f32
+
+Single precision C<ispherical_bessel_u>.
+
+=head2 mellin_u
+
+    mellin_u( $a, $std_dev, $dln, $c, $out, $out_var, $scratch );
+
+Mellin sum with uncertainty. C<$out_var> needs 3 items for each sample: the
+variance triples.
+
+=head2 mellin_u_f32
+
+Single precision C<mellin_u>.
+
+=head2 amplitude_phase_std
+
+    my $pair = amplitude_phase_std( $re, $im, $var_re, $var_im, $cov );
+
+An array ref with the standard uncertainty of the amplitude, then of the phase.
+
+=head2 amplitude_phase_std_f32
+
+Single precision C<amplitude_phase_std>.
+
+=head2 hankel_ogata
+
+    my $pair = hankel_ogata( sub { my ($x) = @_; ... }, $nu, $k, $n, $h );
+
+Ogata quadrature of the Hankel integral. The code ref gets each node. The
+function gives the integral and the truncation error estimate as an array ref.
+A C<die> in the code ref is caught. The node value is NaN, and the same
+exception is thrown again after the C call. The C library has no single
+precision form of this function.
 
 =head1 ERRORS
 
