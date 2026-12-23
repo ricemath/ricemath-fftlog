@@ -6,7 +6,7 @@ This add-in gives you the FFTLog functions as worksheet functions in Excel for W
 
 The add-in works with 64-bit Excel for Windows only. It is not signed and it is not published. Each name starts with `FFTLOG.`
 
-**Which add-in to use.** There is also an Office.js add-in (see [docs/excel.md](excel.md) where it exists). It runs in Excel on the web, on Mac and on Windows. The XLL runs in Excel for Windows desktop only. It needs no web server, and it is faster on large sheets. Both add-ins use the same names `FFTLOG.<ID>`. Load only one of them at a time.
+**Which add-in to use.** There is also an Office.js add-in (where it exists). It runs in Excel on the web, on Mac and on Windows. The XLL runs in Excel for Windows desktop only. It needs no web server, and it is faster on large sheets. Both add-ins use the same names `FFTLOG.<ID>`. Load only one of them at a time.
 
 ## Install
 
