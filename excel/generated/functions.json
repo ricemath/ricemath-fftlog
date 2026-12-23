@@ -1,0 +1,692 @@
+{
+  "functions": [
+    {
+      "id": "LN_GAMMA",
+      "name": "LN_GAMMA",
+      "description": "Natural logarithm of the complex gamma function.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Real part of z (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "im",
+          "description": "Imaginary part of z (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COEFFICIENTS",
+      "name": "COEFFICIENTS",
+      "description": "Coefficients of the FFTLog transform as interleaved re, im values.",
+      "parameters": [
+        {
+          "name": "mu",
+          "description": "Order of the transform (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bias",
+          "description": "Power-law bias (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Number of grid points (whole number, 0 to 2147483647).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dln",
+          "description": "Grid step in natural-log units (finite, not zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "offset",
+          "description": "Low-ringing offset in natural-log units (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LOW_RINGING_OFFSET",
+      "name": "LOW_RINGING_OFFSET",
+      "description": "Low-ringing offset of the transform.",
+      "parameters": [
+        {
+          "name": "mu",
+          "description": "Order of the transform (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bias",
+          "description": "Power-law bias (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dln",
+          "description": "Grid step in natural-log units (finite, not zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "initial",
+          "description": "Start value of the offset in natural-log units (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOG_GRID",
+      "name": "LOG_GRID",
+      "description": "Points of the logarithmic grid.",
+      "parameters": [
+        {
+          "name": "center",
+          "description": "Center of the grid (finite, greater than zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dln",
+          "description": "Grid step in natural-log units (finite, not zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Number of points (whole number, 0 to 2147483647).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RECIPROCAL_CENTER",
+      "name": "RECIPROCAL_CENTER",
+      "description": "The largest whole number that a double holds exactly. */ const MAX_EXACT = Number.MAX_SAFE_INTEGER; function flat(name: string, range: number[][]): number[] { const out: number[] = []; for (const row of range) { for (const item of row) { if (typeof item !== \"number\") { throw invalidInput(name, \"must hold numbers only\"); } out.push(item); } } return out; } function spread(name: string, value: number | number[][]): number | number[] { return typeof value === \"number\" ? value : flat(name, value); } function size(value: bigint): number | string { return value <= BigInt(MAX_EXACT) ? Number(value) : value.toString(); } /** One row per item: `step` values, then `width` extra items. */ function rows(values: Float64Array, extra: Float64Array, width: number, step: number): number[][] { const out: number[][] = []; for (let i = 0; i * step < values.length; i += 1) { out.push([ ...Array.from(values.subarray(i * step, (i + 1) * step)), ...Array.from(extra.subarray(i * width, (i + 1) * width)), ]); } return out; } /** Center of the reciprocal grid.",
+      "parameters": [
+        {
+          "name": "center",
+          "description": "Center of the grid (finite, greater than zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "offset",
+          "description": "Low-ringing offset in natural-log units (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FHT_SCRATCH_LEN",
+      "name": "FHT_SCRATCH_LEN",
+      "description": "Scratch size of the transform.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Number of samples (whole number, 0 to 2147483647).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FHT",
+      "name": "FHT",
+      "description": "Fast Hankel transform of real samples on a logarithmic grid.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Samples, a range read row by row (sample units).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Order of the transform (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dln",
+          "description": "Grid step in natural-log units (finite, not zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "offset",
+          "description": "Low-ringing offset in natural-log units (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bias",
+          "description": "Power-law bias (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "IFHT",
+      "name": "IFHT",
+      "description": "Inverse fast Hankel transform of real samples on a logarithmic grid.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Samples, a range read row by row (sample units).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Order of the transform (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dln",
+          "description": "Grid step in natural-log units (finite, not zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "offset",
+          "description": "Low-ringing offset in natural-log units (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bias",
+          "description": "Power-law bias (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MELLIN_SCRATCH_LEN",
+      "name": "MELLIN_SCRATCH_LEN",
+      "description": "Scratch size of the Mellin transform.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Number of samples (whole number, 1 to 2147483647).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MELLIN",
+      "name": "MELLIN",
+      "description": "Mellin transform of real samples on a logarithmic grid.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Samples, a range read row by row (sample units).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dln",
+          "description": "Grid step in natural-log units (finite, not zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Real part of the Mellin variable (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INVERSE_MELLIN",
+      "name": "INVERSE_MELLIN",
+      "description": "Inverse Mellin transform of complex samples on a logarithmic grid.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Interleaved re, im samples, a range read row by row (sample units).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dln",
+          "description": "Grid step in natural-log units (finite, not zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Real part of the Mellin variable (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPHERICAL_BESSEL",
+      "name": "SPHERICAL_BESSEL",
+      "description": "Spherical Bessel transform of real samples.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Samples, a range read row by row (sample units).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "l",
+          "description": "Order of the transform (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dln",
+          "description": "Grid step in natural-log units (finite, not zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "offset",
+          "description": "Low-ringing offset in natural-log units (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bias",
+          "description": "Power-law bias (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ISPHERICAL_BESSEL",
+      "name": "ISPHERICAL_BESSEL",
+      "description": "Inverse spherical Bessel transform of real samples.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Samples, a range read row by row (sample units).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "l",
+          "description": "Order of the transform (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dln",
+          "description": "Grid step in natural-log units (finite, not zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "offset",
+          "description": "Low-ringing offset in natural-log units (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bias",
+          "description": "Power-law bias (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FHT_U_SCRATCH_LEN",
+      "name": "FHT_U_SCRATCH_LEN",
+      "description": "Scratch size of the transforms with uncertainty.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Number of samples (whole number, 1 to 2147483647).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FHT_U",
+      "name": "FHT_U",
+      "description": "Fast Hankel transform with the standard uncertainty of each value.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Samples, a range read row by row (sample units).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDev",
+          "description": "One standard uncertainty, or one per sample in a range (sample units, not negative).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Order of the transform (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dln",
+          "description": "Grid step in natural-log units (finite, not zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "offset",
+          "description": "Low-ringing offset in natural-log units (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bias",
+          "description": "Power-law bias (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "IFHT_U",
+      "name": "IFHT_U",
+      "description": "Inverse fast Hankel transform with the standard uncertainty of each value.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Samples, a range read row by row (sample units).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDev",
+          "description": "One standard uncertainty, or one per sample in a range (sample units, not negative).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Order of the transform (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dln",
+          "description": "Grid step in natural-log units (finite, not zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "offset",
+          "description": "Low-ringing offset in natural-log units (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bias",
+          "description": "Power-law bias (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPHERICAL_BESSEL_U",
+      "name": "SPHERICAL_BESSEL_U",
+      "description": "Spherical Bessel transform with the standard uncertainty of each value.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Samples, a range read row by row (sample units).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDev",
+          "description": "One standard uncertainty, or one per sample in a range (sample units, not negative).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "l",
+          "description": "Order of the transform (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dln",
+          "description": "Grid step in natural-log units (finite, not zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "offset",
+          "description": "Low-ringing offset in natural-log units (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bias",
+          "description": "Power-law bias (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ISPHERICAL_BESSEL_U",
+      "name": "ISPHERICAL_BESSEL_U",
+      "description": "Inverse spherical Bessel transform with the standard uncertainty of each value.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Samples, a range read row by row (sample units).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDev",
+          "description": "One standard uncertainty, or one per sample in a range (sample units, not negative).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "l",
+          "description": "Order of the transform (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dln",
+          "description": "Grid step in natural-log units (finite, not zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "offset",
+          "description": "Low-ringing offset in natural-log units (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bias",
+          "description": "Power-law bias (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MELLIN_U",
+      "name": "MELLIN_U",
+      "description": "Mellin transform with the covariance of each complex value.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Samples, a range read row by row (sample units).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDev",
+          "description": "One standard uncertainty, or one per sample in a range (sample units, not negative).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dln",
+          "description": "Grid step in natural-log units (finite, not zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Real part of the Mellin variable (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AMPLITUDE_PHASE_STD",
+      "name": "AMPLITUDE_PHASE_STD",
+      "description": "Standard uncertainty of the amplitude and the phase of a complex value.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Real part of the value (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "im",
+          "description": "Imaginary part of the value (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "varRe",
+          "description": "Variance of re (squared unit of re, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "varIm",
+          "description": "Variance of im (squared unit of re, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cov",
+          "description": "Covariance of re and im (squared unit of re).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
