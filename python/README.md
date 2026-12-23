@@ -13,9 +13,14 @@ Build the C library, then install the package. The wheel holds the library in `p
 
 ```
 cargo build --release --manifest-path capi/Cargo.toml
+mkdir -p python/pyrmathfftlog/_lib
+# On Linux. Use the .dylib file on macOS or the .dll file on Windows.
+cp target/release/libricemath_fftlog_capi.so python/pyrmathfftlog/_lib/
 pip install ./python
 ```
 
+The loader first uses `_lib/` beside the module. If no bundled library is present,
+it uses `RICEMATH_FFTLOG_LIB`, then looks for `target/release` in parent folders.
 From a source tree, the package finds `target/release`. Set `RICEMATH_FFTLOG_LIB` to use another library file.
 
 ## Example

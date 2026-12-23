@@ -14,7 +14,9 @@ dependencies = []
 keywords = ["fftlog", "hankel-transform", "log-gamma"]
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["."]
+include = ["pyrmathfftlog"]
+namespaces = false
 
 [tool.setuptools.package-data]
 pyrmathfftlog = ["py.typed", "_lib/*"]
