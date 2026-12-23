@@ -249,7 +249,8 @@ mod old_compare {
                     let mut a = [Complex::<T>::ZERO; 256];
                     let mut b = [Complex::<T>::ZERO; 256];
                     for (i, (x, y)) in a.iter_mut().zip(b.iter_mut()).take(n).enumerate() {
-                        let v = Complex::new(special::<T>(i + shift), special::<T>(i * 3 + shift + 1));
+                        let v =
+                            Complex::new(special::<T>(i + shift), special::<T>(i * 3 + shift + 1));
                         *x = v;
                         *y = v;
                     }
@@ -287,5 +288,44 @@ mod old_compare {
         for i in 0..256 {
             assert!(same_bits(a[i], b[i]));
         }
+    }
+
+    /// Hand benchmark, run with `cargo test --release -- --ignored --nocapture bench_`.
+    /// Not a pass/fail check: it only prints the best time per call for each code.
+    #[test]
+    #[ignore]
+    fn bench_radix_old_vs_new() {
+        extern crate std;
+        use std::time::Instant;
+        let n = 1024;
+        let mut base = [Complex::<f64>::ZERO; 1024];
+        for (i, x) in base.iter_mut().enumerate() {
+            *x = Complex::new(libm::sin(i as f64), libm::cos(i as f64 * 0.5));
+        }
+        let reps = 2000;
+        let mut best_old = f64::MAX;
+        let mut best_new = f64::MAX;
+        for _ in 0..5 {
+            let mut work = base;
+            let t = Instant::now();
+            for _ in 0..reps {
+                assert!(radix_old(&mut work[..n], false).is_some());
+                core::hint::black_box(&work);
+            }
+            best_old = best_old.min(t.elapsed().as_secs_f64() / reps as f64);
+            let mut work = base;
+            let t = Instant::now();
+            for _ in 0..reps {
+                assert!(radix(&mut work[..n], false).is_some());
+                core::hint::black_box(&work);
+            }
+            best_new = best_new.min(t.elapsed().as_secs_f64() / reps as f64);
+        }
+        std::println!(
+            "radix n={n} f64 old_us={:.3} new_us={:.3} ratio={:.2}",
+            best_old * 1e6,
+            best_new * 1e6,
+            best_old / best_new
+        );
     }
 }

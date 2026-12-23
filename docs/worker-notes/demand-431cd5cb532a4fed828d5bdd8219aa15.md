@@ -1,0 +1,3 @@
+- Turn 1: fft.rs twiddle hoist already committed (b10d91a); remaining finding: examples/fft_bench_tmp.rs outside allowed paths. Plan: move bench to allowed path, record timings in docs/benchmarks.md, run gate.
+- Turn 2: removed examples/fft_bench_tmp.rs; added ignored bench_radix_old_vs_new in src/fft.rs. Next: run bench, write docs/benchmarks.md, gate.
+- Turn 3: bench radix n=1024 f64 old 125.4us new 56.8us ratio 2.21. Next: benchmarks.md, CHANGELOG, gate.
