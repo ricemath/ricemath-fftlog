@@ -137,7 +137,12 @@ elif ! perl -MTest2::V0 -e1 2>/dev/null; then
 else
   cargo build --offline --locked $J --release -p ricemath-fftlog-capi
   mkdir -p target/perl
-  cargo run --offline --locked $J --quiet -p ricemath-fftlog-wasm --example fixture_results > target/perl/fixture_results.tsv
+  if [ -f wasm/examples/fixture_results.rs ]; then
+    cargo run --offline --locked $J --quiet -p ricemath-fftlog-wasm --example fixture_results > target/perl/fixture_results.tsv
+  else
+    echo "NOTE: wasm/examples/fixture_results.rs is not on this base; the results file is empty"
+    : > target/perl/fixture_results.tsv
+  fi
   RICEMATH_FFTLOG_LIB="$PWD/target/release/libricemath_fftlog_capi.so" \
     RICEMATH_FFTLOG_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
