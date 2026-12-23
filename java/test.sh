@@ -18,7 +18,7 @@ case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*) native_file=ricemath_fftlog_capi.dll ;;
   *) native_file=libricemath_fftlog_capi.so ;;
 esac
-for program in Examples Replay CReplay; do
+for program in Examples Replay FloatReplay CReplay; do
   java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED \
     "-Dricemath.fftlog.lib=$PWD/target/release/$native_file" \
     -cp target/java "com.ricemath.fftlog.$program" target/java-c-oracle.txt
