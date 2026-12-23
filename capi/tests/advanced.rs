@@ -24,6 +24,7 @@ fn fht_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         let mut got = vec![0.0_f64; n];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_fht(
                     a.as_ptr(),
@@ -47,6 +48,7 @@ fn fht_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         let mut std = vec![0.0_f64; n];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_fht_u(
                     a.as_ptr(),
@@ -86,6 +88,7 @@ fn fht_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         let sigma = [0.0_f64];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_fht_u(
                     a.as_ptr(),
@@ -135,6 +138,7 @@ fn ifht_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         let mut got = vec![0.0_f64; n];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_ifht(
                     a.as_ptr(),
@@ -158,6 +162,7 @@ fn ifht_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         let mut std = vec![0.0_f64; n];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_ifht_u(
                     a.as_ptr(),
@@ -197,6 +202,7 @@ fn ifht_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         let sigma = [0.0_f64];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_ifht_u(
                     a.as_ptr(),
@@ -246,6 +252,7 @@ fn spherical_bessel_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         let mut got = vec![0.0_f64; n];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_spherical_bessel(
                     a.as_ptr(),
@@ -269,6 +276,7 @@ fn spherical_bessel_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         let mut std = vec![0.0_f64; n];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_spherical_bessel_u(
                     a.as_ptr(),
@@ -308,6 +316,7 @@ fn spherical_bessel_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         let sigma = [0.0_f64];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_spherical_bessel_u(
                     a.as_ptr(),
@@ -357,6 +366,7 @@ fn ispherical_bessel_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         let mut got = vec![0.0_f64; n];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_ispherical_bessel(
                     a.as_ptr(),
@@ -380,6 +390,7 @@ fn ispherical_bessel_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         let mut std = vec![0.0_f64; n];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_ispherical_bessel_u(
                     a.as_ptr(),
@@ -420,6 +431,7 @@ fn ispherical_bessel_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         let sigma = [0.0_f64];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_ispherical_bessel_u(
                     a.as_ptr(),
@@ -459,6 +471,7 @@ fn mellin_f64_values_and_variances_match_core_and_inverse() {
         let mut std = vec![0.0_f64; 3 * n];
         // SAFETY: buffers have the declared sizes and are disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_mellin_u(
                     a.as_ptr(),
@@ -485,6 +498,7 @@ fn mellin_f64_values_and_variances_match_core_and_inverse() {
         assert_eq!(std, var.iter().flatten().copied().collect::<Vec<_>>());
         // SAFETY: buffers have the declared sizes and are disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_mellin(
                     a.as_ptr(),
@@ -503,6 +517,7 @@ fn mellin_f64_values_and_variances_match_core_and_inverse() {
         let mut back = vec![0.0_f64; n];
         // SAFETY: buffers have the declared sizes and are disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_inverse_mellin(
                     got.as_ptr(),
@@ -546,6 +561,7 @@ fn fht_f32_fixture_inputs_match_core_bits_and_direct_variance() {
         let mut got = vec![0.0_f32; n];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_fht_f32(
                     a.as_ptr(),
@@ -569,6 +585,7 @@ fn fht_f32_fixture_inputs_match_core_bits_and_direct_variance() {
         let mut std = vec![0.0_f32; n];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_fht_u_f32(
                     a.as_ptr(),
@@ -608,6 +625,7 @@ fn fht_f32_fixture_inputs_match_core_bits_and_direct_variance() {
         let sigma = [0.0_f32];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_fht_u_f32(
                     a.as_ptr(),
@@ -657,6 +675,7 @@ fn ifht_f32_fixture_inputs_match_core_bits_and_direct_variance() {
         let mut got = vec![0.0_f32; n];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_ifht_f32(
                     a.as_ptr(),
@@ -680,6 +699,7 @@ fn ifht_f32_fixture_inputs_match_core_bits_and_direct_variance() {
         let mut std = vec![0.0_f32; n];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_ifht_u_f32(
                     a.as_ptr(),
@@ -719,6 +739,7 @@ fn ifht_f32_fixture_inputs_match_core_bits_and_direct_variance() {
         let sigma = [0.0_f32];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_ifht_u_f32(
                     a.as_ptr(),
@@ -768,6 +789,7 @@ fn spherical_bessel_f32_fixture_inputs_match_core_bits_and_direct_variance() {
         let mut got = vec![0.0_f32; n];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_spherical_bessel_f32(
                     a.as_ptr(),
@@ -791,6 +813,7 @@ fn spherical_bessel_f32_fixture_inputs_match_core_bits_and_direct_variance() {
         let mut std = vec![0.0_f32; n];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_spherical_bessel_u_f32(
                     a.as_ptr(),
@@ -830,6 +853,7 @@ fn spherical_bessel_f32_fixture_inputs_match_core_bits_and_direct_variance() {
         let sigma = [0.0_f32];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_spherical_bessel_u_f32(
                     a.as_ptr(),
@@ -879,6 +903,7 @@ fn ispherical_bessel_f32_fixture_inputs_match_core_bits_and_direct_variance() {
         let mut got = vec![0.0_f32; n];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_ispherical_bessel_f32(
                     a.as_ptr(),
@@ -902,6 +927,7 @@ fn ispherical_bessel_f32_fixture_inputs_match_core_bits_and_direct_variance() {
         let mut std = vec![0.0_f32; n];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_ispherical_bessel_u_f32(
                     a.as_ptr(),
@@ -942,6 +968,7 @@ fn ispherical_bessel_f32_fixture_inputs_match_core_bits_and_direct_variance() {
         let sigma = [0.0_f32];
         // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_ispherical_bessel_u_f32(
                     a.as_ptr(),
@@ -981,6 +1008,7 @@ fn mellin_f32_values_and_variances_match_core_and_inverse() {
         let mut std = vec![0.0_f32; 3 * n];
         // SAFETY: buffers have the declared sizes and are disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_mellin_u_f32(
                     a.as_ptr(),
@@ -1007,6 +1035,7 @@ fn mellin_f32_values_and_variances_match_core_and_inverse() {
         assert_eq!(std, var.iter().flatten().copied().collect::<Vec<_>>());
         // SAFETY: buffers have the declared sizes and are disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_mellin_f32(
                     a.as_ptr(),
@@ -1025,6 +1054,7 @@ fn mellin_f32_values_and_variances_match_core_and_inverse() {
         let mut back = vec![0.0_f32; n];
         // SAFETY: buffers have the declared sizes and are disjoint; detail is null.
         assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; detail is null.
             unsafe {
                 rm_fftlog_inverse_mellin_f32(
                     got.as_ptr(),
@@ -1052,6 +1082,7 @@ fn ogata_nodes_and_samples_match_core_bits() {
     let mut values = [0.0; 2];
     // SAFETY: nodes has n exclusive items; detail is null.
     assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; detail is null.
         unsafe {
             rm_fftlog_hankel_ogata_nodes(
                 0,
@@ -1068,6 +1099,7 @@ fn ogata_nodes_and_samples_match_core_bits() {
     let samples: Vec<_> = nodes.iter().map(|x| (-0.5 * x * x).exp()).collect();
     // SAFETY: samples and values have the declared sizes and are disjoint; detail is null.
     assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; detail is null.
         unsafe {
             rm_fftlog_hankel_ogata(
                 samples.as_ptr(),

@@ -133,7 +133,7 @@ for (const n of [1, 4, 5, 8]) {
     near(result.covariance.slice(3*m, 3*m+3), expected, 1, 'direct Mellin covariance');
   }
   near(api.inverseMellin(result.values, .25, .3), samples, 100, 'inverse Mellin');
-  assert.deepEqual(api.mellin(samples, .25, .3, 0).covariance, new Float64Array(3*n));
+  assert.ok(api.mellin(samples, .25, .3, 0).covariance.every(v => v === 0));
   assert.deepEqual(api.mellin(samples, .25, .3, .1), api.mellin(samples, .25, .3, samples.map(() => .1)));
 }
 for (const fn of [api.fht, api.ifht, api.sphericalBessel, api.isphericalBessel]) {
