@@ -54,17 +54,34 @@ fn radix<T: Float>(data: &mut [Complex<T>], inverse: bool) -> Option<()> {
     }
     let mut width = 2;
     while width <= n {
+        let half = width / 2;
         let step = (if inverse { TAU } else { -TAU }) / size_float(width);
-        for chunk in data.chunks_exact_mut(width) {
-            let (left, right) = chunk.split_at_mut_checked(width / 2)?;
-            let mut frequency = 0.0;
-            for (a, b) in left.iter_mut().zip(right) {
-                let v = *b * cis(step * frequency);
-                let u = *a;
-                *a = u + v;
-                *b = u - v;
-                frequency += 1.0;
+        // Each pass computes up to TWIDDLES unit complex numbers on the stack,
+        // then applies them to every block of this width.
+        let mut first = 0;
+        while first < half {
+            let count = (half - first).min(TWIDDLES);
+            let last = first + count;
+            let mut twiddle = [Complex::<T>::ZERO; TWIDDLES];
+            for (k, slot) in twiddle.iter_mut().take(count).enumerate() {
+                *slot = cis(step * size_float(first + k));
             }
+            for chunk in data.chunks_exact_mut(width) {
+                let (left, right) = chunk.split_at_mut_checked(half)?;
+                let left = left.get_mut(first..last)?;
+                let right = right.get_mut(first..last)?;
+                for ((a, b), w) in left
+                    .iter_mut()
+                    .zip(right.iter_mut())
+                    .zip(twiddle.iter().take(count))
+                {
+                    let v = *b * *w;
+                    let u = *a;
+                    *a = u + v;
+                    *b = u - v;
+                }
+            }
+            first = last;
         }
         if width == n {
             break;
