@@ -1,9 +1,0 @@
-FFTLOG-XLL-3: XLL user document, harness document check, README bullet
-
-Add docs/excel-xll.md (functions, install, unblock of the unsigned add-in,
-declarations, lint and tests, checked example). Add excel-xll/tests/docs.c,
-included in the harness: it compares the example lines with the document and
-checks that every registered Excel id is named. Baseline count of
-excel-xll/tests/harness.c rises by one NOLINT. Gate: GATE GREEN.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
