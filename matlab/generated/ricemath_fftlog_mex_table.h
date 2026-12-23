@@ -442,7 +442,7 @@ static const rm_mex_slice_entry rm_mex_slice_table[] = {
     {"inverse_mellin", "wrr", 'r', '-', 'a', 0U, 3, 1U, rm_mex_slice_inverse_mellin_f64, rm_mex_slice_inverse_mellin_f32},
     {"ispherical_bessel", "vrrrr", 'r', '-', 'a', 0U, 1, 1U, rm_mex_slice_ispherical_bessel_f64, rm_mex_slice_ispherical_bessel_f32},
     {"ispherical_bessel_u", "vvrrrr", 'r', 'r', 'a', 0U, 2, 1U, rm_mex_slice_ispherical_bessel_u_f64, rm_mex_slice_ispherical_bessel_u_f32},
-    {"log_grid", "rrn", 'r', '-', 's', 2U, 1, 1U, rm_mex_slice_log_grid_f64, rm_mex_slice_log_grid_f32},
+    {"log_grid", "rrn", 'r', '-', 's', 2U, 0, 1U, rm_mex_slice_log_grid_f64, rm_mex_slice_log_grid_f32},
     {"mellin", "vrr", 'z', '-', 'a', 0U, 3, 1U, rm_mex_slice_mellin_f64, rm_mex_slice_mellin_f32},
     {"mellin_u", "vvrr", 'z', 'r', 'a', 0U, 4, 3U, rm_mex_slice_mellin_u_f64, rm_mex_slice_mellin_u_f32},
     {"spherical_bessel", "vrrrr", 'r', '-', 'a', 0U, 1, 1U, rm_mex_slice_spherical_bessel_f64, rm_mex_slice_spherical_bessel_f32},

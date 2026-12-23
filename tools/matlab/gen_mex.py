@@ -230,8 +230,10 @@ def slice_rule(base: str) -> tuple[str, int]:
     return rules.get(base, ("a", 0))
 
 
-def slice_scratch(base: str) -> int:
+def slice_scratch(base: str, spec: dict) -> int:
     """Return the scratch rule number of a slice function."""
+    if not any(item.startswith(("scr:", "work:")) for item in spec["args"]):
+        return 0
     if base == "coefficients":
         return 5
     if base in ("mellin", "inverse_mellin"):
@@ -240,8 +242,6 @@ def slice_scratch(base: str) -> int:
         return 4
     if base.endswith("_u"):
         return 2
-    if base.startswith("hankel"):
-        return 0
     return 1
 
 
@@ -254,7 +254,7 @@ def slice_row(base: str, forms: dict[str, tuple[str, list[Param]]]) -> str:
     mult = 3 if base == "mellin_u" else 1
     f32 = "rm_mex_slice_%s_f32" % base if "f32" in forms else "NULL"
     return "    {\"%s\", \"%s\", '%s', '%s', '%s', %dU, %d, %dU, rm_mex_slice_%s_f64, %s}," % (
-        base, slice_kinds(base, spec), out_kind, out2, rule, index, slice_scratch(base), mult, base, f32,
+        base, slice_kinds(base, spec), out_kind, out2, rule, index, slice_scratch(base, spec), mult, base, f32,
     )
 
 
