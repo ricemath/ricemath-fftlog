@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <windows.h>
+#include <windows.h> // NOLINT(misc-include-cleaner): windows.h is the one Windows header
 
 #include "ricemath_fftlog.h"
 #include "xll_abi.h"
@@ -114,11 +114,17 @@ typedef XLOPER12 *(*Fn5)(double, double, double, double, double);
 static void find_fn(HMODULE xll, const char *name, void *slot) {
   FARPROC proc = GetProcAddress(xll, name);
   if (proc != NULL) {
-    memcpy(slot, &proc, sizeof proc);
+    memcpy(slot, (const void *)&proc, sizeof proc);
   }
 }
 
-static int same_bits(double a, double b) { return memcmp(&a, &b, sizeof a) == 0; }
+static int same_bits(double a, double b) {
+  uint64_t x = 0U;
+  uint64_t y = 0U;
+  memcpy(&x, &a, sizeof x);
+  memcpy(&y, &b, sizeof y);
+  return x == y;
+}
 
 static int is_err(const XLOPER12 *r, int32_t code) {
   return r != NULL && r->xltype == xltypeErr && r->val.err == code;
@@ -157,7 +163,7 @@ static void check_registration(void) {
 
 static void check_ln_gamma(HMODULE xll) {
   Fn2 udf = NULL;
-  find_fn(xll, "xll_ln_gamma", &udf);
+  find_fn(xll, "xll_ln_gamma", (void *)&udf);
   rm_fftlog_detail detail;
   rm_fftlog_complex z = {0.25, 0.5};
   rm_fftlog_complex want = {0.0, 0.0};
@@ -180,7 +186,7 @@ static void check_ln_gamma(HMODULE xll) {
 
 static void check_low_ringing(HMODULE xll) {
   Fn4 udf = NULL;
-  find_fn(xll, "xll_low_ringing_offset", &udf);
+  find_fn(xll, "xll_low_ringing_offset", (void *)&udf);
   rm_fftlog_detail detail;
   double want = 0.0;
   memset(&detail, 0, sizeof detail);
@@ -196,7 +202,7 @@ static void check_low_ringing(HMODULE xll) {
 
 static void check_log_grid(HMODULE xll) {
   Fn3 udf = NULL;
-  find_fn(xll, "xll_log_grid", &udf);
+  find_fn(xll, "xll_log_grid", (void *)&udf);
   rm_fftlog_detail detail;
   double want[8] = {0.0};
   memset(&detail, 0, sizeof detail);
@@ -220,7 +226,7 @@ static void check_log_grid(HMODULE xll) {
 
 static void check_coefficients(HMODULE xll) {
   Fn5 udf = NULL;
-  find_fn(xll, "xll_coefficients", &udf);
+  find_fn(xll, "xll_coefficients", (void *)&udf);
   rm_fftlog_detail detail;
   rm_fftlog_complex out[5];
   rm_fftlog_complex work[5];
@@ -267,18 +273,18 @@ int main(int argc, char **argv) {
     (void)fprintf(stderr, "usage: harness <xll> <results.tsv> <fixtures>\n");
     return 2;
   }
-  wchar_t wide[MAX_PATH];
-  if (MultiByteToWideChar(CP_ACP, 0, argv[1], -1, wide, MAX_PATH) == 0) {
+  wchar_t wide[MAX_PATH]; // NOLINT(misc-include-cleaner): windows.h constant
+  if (MultiByteToWideChar(CP_ACP, 0, argv[1], -1, wide, MAX_PATH) == 0) { // NOLINT(misc-include-cleaner): windows.h call
     (void)fprintf(stderr, "bad path\n");
     return 2;
   }
   HMODULE xll = LoadLibraryW(wide);
   if (xll == NULL) {
-    (void)fprintf(stderr, "FAIL: LoadLibraryW %lu\n", (unsigned long)GetLastError());
+    (void)fprintf(stderr, "FAIL: LoadLibraryW %lu\n", (unsigned long)GetLastError()); // NOLINT(misc-include-cleaner): windows.h call
     return 1;
   }
   OpenFn open_fn = NULL;
-  find_fn(xll, "xlAutoOpen", &open_fn);
+  find_fn(xll, "xlAutoOpen", (void *)&open_fn);
   check(open_fn != NULL, "xlAutoOpen found");
   if (open_fn != NULL) {
     check(open_fn() == 1, "xlAutoOpen returns 1");
