@@ -78,7 +78,7 @@ func checkCoefficientArgs[T Float](mu, bias T, n int, dln, offset T, outLen int)
 //
 // Errors: *InvalidInputError named "mu", "bias", "dln", "n" or "offset" for that argument;
 // *LengthError named "out" when out has fewer than n/2+1 values; *OverflowError when a part
-// does not fit in T. An error leaves out unchanged.
+// does not fit in T. An argument error leaves out unchanged.
 func Coefficients[T Float](mu, bias T, n int, dln, offset T, out []Complex[T]) error {
 	up, down, _, err := checkCoefficientArgs(mu, bias, n, dln, offset, len(out))
 	if err != nil {
@@ -88,10 +88,8 @@ func Coefficients[T Float](mu, bias T, n int, dln, offset T, out []Complex[T]) e
 	size := sizeFloat(n)
 	frequency := 2 * math.Pi / float64(dln)
 	off := float64(offset)
-	// Compute into a temporary slice first, so an overflow leaves out unchanged.
-	result := make([]Complex[T], required)
 	m := 0.0
-	for i := range result {
+	for i := range out[:required] {
 		y := (m / size) * frequency
 		value, err := logU(up, down, float64(bias), y)
 		if err != nil {
@@ -104,10 +102,9 @@ func Coefficients[T Float](mu, bias T, n int, dln, offset T, out []Complex[T]) e
 		if !isFinite(re) || !isFinite(im) {
 			return &OverflowError{Function: "coefficients"}
 		}
-		result[i] = Complex[T]{re, im}
+		out[i] = Complex[T]{re, im}
 		m++
 	}
-	copy(out, result)
 	return nil
 }
 
