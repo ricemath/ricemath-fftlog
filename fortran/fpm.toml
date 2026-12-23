@@ -1,0 +1,9 @@
+name = "ricemath-fftlog"
+version = "0.1.0"
+license = "MIT OR Apache-2.0"
+description = "Fortran binding of the ricemath-fftlog C library"
+
+[build]
+auto-executables = false
+auto-examples = false
+auto-tests = true
