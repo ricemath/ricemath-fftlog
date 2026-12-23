@@ -119,6 +119,10 @@ static void find_fn(HMODULE xll, const char *name, void *slot) { // NOLINT(misc-
   }
 }
 
+static void set_cell_type(XLOPER12 *cell, uint32_t type) {
+  cell->xltype = type;
+}
+
 static int same_bits(double a, double b) {
   uint64_t x = 0U;
   uint64_t y = 0U;
@@ -411,10 +415,10 @@ static void check_real_transforms(HMODULE xll) {
           "real transform with a wrong out length is #VALUE!");
     check(is_err(udf(&multi, 0.5, 0.0, 0.0, 0.0, (double)SAMPLES, len), xlerrNum),
           "real transform dln 0 is #NUM!");
-    cells[1].xltype = xltypeErr;
+    set_cell_type(&cells[1], xltypeErr);
     check(is_err(udf(&multi, 0.5, 0.1, 0.0, 0.0, (double)SAMPLES, len), xlerrValue),
           "real transform with a bad cell is #VALUE!");
-    cells[1].xltype = xltypeNum;
+    set_cell_type(&cells[1], xltypeNum);
   }
 }
 

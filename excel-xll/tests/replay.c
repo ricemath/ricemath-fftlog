@@ -93,7 +93,7 @@ static void replay_arg_item(ReplayArgs *args, const char *token) {
 static void replay_parse_args(char *text, ReplayArgs *args) {
   memset(args, 0, sizeof *args);
   char *cursor = text;
-  for (char *token = replay_next(&cursor, ','); token != NULL; token = replay_next(&cursor, ',')) {
+  for (const char *token = replay_next(&cursor, ','); token != NULL; token = replay_next(&cursor, ',')) {
     replay_arg_item(args, token);
   }
 }
@@ -101,7 +101,7 @@ static void replay_parse_args(char *text, ReplayArgs *args) {
 static void replay_parse_results(char *text, ReplayResults *results) {
   memset(results, 0, sizeof *results);
   char *cursor = text;
-  for (char *token = replay_next(&cursor, ','); token != NULL; token = replay_next(&cursor, ',')) {
+  for (const char *token = replay_next(&cursor, ','); token != NULL; token = replay_next(&cursor, ',')) {
     if (strcmp(token, "-") == 0) {
       continue;
     }
@@ -246,13 +246,12 @@ static size_t replay_split(char *line, char *fields[REPLAY_FIELDS]) {
 static char *replay_read(const char *path) {
   FILE *file = fopen(path, "rb");
   char *text = NULL;
-  size_t size = 0U;
   if (file == NULL) {
     return NULL;
   }
   text = malloc(1U << 24);
   if (text != NULL) {
-    size = fread(text, 1U, (1U << 24) - 1U, file);
+    const size_t size = fread(text, 1U, (1U << 24) - 1U, file);
     text[size] = '\0';
   }
   (void)fclose(file);
