@@ -1,0 +1,3 @@
+FFTLOG-MATLAB-4: docs/matlab.md, Octave package build and tests, README line
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
