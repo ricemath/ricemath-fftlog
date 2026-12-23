@@ -110,14 +110,12 @@ typedef XLOPER12 *(*Fn3)(double, double, double);
 typedef XLOPER12 *(*Fn4)(double, double, double, double);
 typedef XLOPER12 *(*Fn5)(double, double, double, double, double);
 
-static void *find_symbol(HMODULE xll, const char *name) {
+/* Store the address of an export in a function pointer variable (slot). */
+static void find_fn(HMODULE xll, const char *name, void *slot) {
   FARPROC proc = GetProcAddress(xll, name);
-  void *out = NULL;
-  if (proc == NULL) {
-    return NULL;
+  if (proc != NULL) {
+    memcpy(slot, &proc, sizeof proc);
   }
-  memcpy(&out, &proc, sizeof out);
-  return out;
 }
 
 static int same_bits(double a, double b) { return memcmp(&a, &b, sizeof a) == 0; }
@@ -158,7 +156,8 @@ static void check_registration(void) {
 }
 
 static void check_ln_gamma(HMODULE xll) {
-  Fn2 udf = (Fn2)find_symbol(xll, "xll_ln_gamma");
+  Fn2 udf = NULL;
+  find_fn(xll, "xll_ln_gamma", &udf);
   rm_fftlog_detail detail;
   rm_fftlog_complex z = {0.25, 0.5};
   rm_fftlog_complex want = {0.0, 0.0};
@@ -180,7 +179,8 @@ static void check_ln_gamma(HMODULE xll) {
 }
 
 static void check_low_ringing(HMODULE xll) {
-  Fn4 udf = (Fn4)find_symbol(xll, "xll_low_ringing_offset");
+  Fn4 udf = NULL;
+  find_fn(xll, "xll_low_ringing_offset", &udf);
   rm_fftlog_detail detail;
   double want = 0.0;
   memset(&detail, 0, sizeof detail);
@@ -195,7 +195,8 @@ static void check_low_ringing(HMODULE xll) {
 }
 
 static void check_log_grid(HMODULE xll) {
-  Fn3 udf = (Fn3)find_symbol(xll, "xll_log_grid");
+  Fn3 udf = NULL;
+  find_fn(xll, "xll_log_grid", &udf);
   rm_fftlog_detail detail;
   double want[8] = {0.0};
   memset(&detail, 0, sizeof detail);
@@ -218,7 +219,8 @@ static void check_log_grid(HMODULE xll) {
 }
 
 static void check_coefficients(HMODULE xll) {
-  Fn5 udf = (Fn5)find_symbol(xll, "xll_coefficients");
+  Fn5 udf = NULL;
+  find_fn(xll, "xll_coefficients", &udf);
   rm_fftlog_detail detail;
   rm_fftlog_complex out[5];
   rm_fftlog_complex work[5];
@@ -275,7 +277,8 @@ int main(int argc, char **argv) {
     (void)fprintf(stderr, "FAIL: LoadLibraryW %lu\n", (unsigned long)GetLastError());
     return 1;
   }
-  OpenFn open_fn = (OpenFn)find_symbol(xll, "xlAutoOpen");
+  OpenFn open_fn = NULL;
+  find_fn(xll, "xlAutoOpen", &open_fn);
   check(open_fn != NULL, "xlAutoOpen found");
   if (open_fn != NULL) {
     check(open_fn() == 1, "xlAutoOpen returns 1");
@@ -285,7 +288,7 @@ int main(int argc, char **argv) {
     check_log_grid(xll);
     check_coefficients(xll);
   }
-  (void)printf("fixture result rows (replayed by later parts): %zu\n", count_lines(argv[2]));
+  (void)printf("fixture result rows (replayed by later parts): %lu\n", (unsigned long)count_lines(argv[2]));
   (void)printf("harness: %d checks, %d failures\n", g_checks, g_failures);
   return g_failures == 0 ? 0 : 1;
 }
