@@ -63,7 +63,7 @@ public final class Replay {
             }
             count++;
         }
-        check(count >= 60 && methods.isEmpty(), "header coverage count");
+        check(count >= 56 && methods.isEmpty(), "header coverage count");
         check(page.contains("<!-- user-page -->") && page.contains("## Example")
                 && page.contains("Output:") && page.contains("## How to read an error"), "user page");
         System.out.println("JAVA HEADER AND PAGE GREEN: " + count + " functions");

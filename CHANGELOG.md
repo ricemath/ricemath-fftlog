@@ -1,5 +1,8 @@
 # Changelog
 
+- Add Java 22 bindings over the C library. Include both precisions, uncertainty
+  methods, Ogata callbacks, C error details, fixture replay and a user page.
+
 ## Unreleased
 
 - Put the Python package beside the library folder used by the wheel workflow.

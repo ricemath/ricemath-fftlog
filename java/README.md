@@ -1,5 +1,7 @@
 # ricemath-fftlog for Java
 
+Languages: [Rust](https://github.com/ricemath/ricemath-fftlog) | [C](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/c-api.md) | [Python](https://github.com/ricemath/ricemath-fftlog/tree/main/python) | [JavaScript](https://github.com/ricemath/ricemath-fftlog/tree/main/wasm/js) | [Java](https://github.com/ricemath/ricemath-fftlog/tree/main/java)
+
 Fast Hankel transforms on a logarithmic grid, in single or double precision.
 Use a spherical kernel, a Mellin transform, or an Ogata integral for one point.
 The uncertainty methods give output error bars from independent sample errors.
