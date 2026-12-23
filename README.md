@@ -1,6 +1,19 @@
 # ricemath-fftlog
 
-Fast Hankel transform on a logarithmic grid (FFTLog) for f32 and f64, with the low-ringing offset, a power-law bias and the complex log-gamma function. no_std, no allocation, bit-identical on every platform through libm.
+This library turns a list of function values on a logarithmic grid into a new list on a partner grid. The rule it uses is the [Hankel transform](https://en.wikipedia.org/wiki/Hankel_transform), and the fast method is called FFTLog. It works for `f32` and `f64`, needs no allocation (`no_std`), and gives the same bits on every platform through `libm`.
+
+**What you can do with it:**
+
+- Make a logarithmic grid of points, and the center of its partner grid (`log_grid`, `reciprocal_center`).
+- Find the best offset between the two grids, so that the transform has little ringing (`low_ringing_offset`).
+- Compute the Hankel transform of many samples at once, and undo it (`fht`, `ifht`).
+- Compute the transform with a spherical kernel, and undo it (`spherical_bessel`, `ispherical_bessel`).
+- Compute the [Mellin transform](https://en.wikipedia.org/wiki/Mellin_transform) of samples, and undo it (`mellin`, `inverse_mellin`).
+- Compute the Hankel integral for one value of `k` (`hankel_ogata`).
+- Get the standard uncertainty of each output (`fht_u`, `mellin_u`, `amplitude_phase_std`).
+- Compute the logarithm of the [gamma function](https://en.wikipedia.org/wiki/Gamma_function) of a complex number (`ln_gamma`).
+
+See [the page of each function](docs/pages/functions.md) for inputs, results, errors, examples and drawings.
 
 ## Status
 

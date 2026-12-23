@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" font-family="sans-serif" font-size="14">
+<title>A logarithmic grid on a plain axis and on a log axis</title>
+<desc>Seven grid points with centre 1 and step dln 0.5. On the top line, with a plain axis, the points crowd near 0 and spread out to the right. On the bottom line, with a log axis, the same points have equal gaps. Thin lines join each point to its partner. Illustration, not to scale.</desc>
+<rect width="720" height="300" rx="8" fill="#f4f6f8"/>
+<g fill="#1f2933" stroke="none">
+<text x="20" y="28" font-weight="bold">Same 7 points of log_grid(1, 0.5, ...)</text>
+<text x="20" y="62">Plain axis r: the gaps grow to the right</text>
+<text x="20" y="232">Axis of ln r: every gap is dln = 0.5</text>
+</g>
+<g stroke="#3b6ea5" stroke-width="2">
+<line x1="40" y1="100" x2="680" y2="100"/>
+<line x1="40" y1="200" x2="680" y2="200"/>
+</g>
+<g stroke="#8a8f98" stroke-width="1.5">
+<line x1="89" y1="100" x2="90" y2="200"/>
+<line x1="108" y1="100" x2="182" y2="200"/>
+<line x1="139" y1="100" x2="273" y2="200"/>
+<line x1="190" y1="100" x2="365" y2="200"/>
+<line x1="274" y1="100" x2="457" y2="200"/>
+<line x1="413" y1="100" x2="548" y2="200"/>
+<line x1="643" y1="100" x2="640" y2="200"/>
+</g>
+<g fill="#d9822b" stroke="#1f2933" stroke-width="1">
+<circle cx="89" cy="100" r="5"/><circle cx="108" cy="100" r="5"/><circle cx="139" cy="100" r="5"/>
+<circle cx="190" cy="100" r="7"/><circle cx="274" cy="100" r="5"/><circle cx="413" cy="100" r="5"/><circle cx="643" cy="100" r="5"/>
+<circle cx="90" cy="200" r="5"/><circle cx="182" cy="200" r="5"/><circle cx="273" cy="200" r="5"/>
+<circle cx="365" cy="200" r="7"/><circle cx="457" cy="200" r="5"/><circle cx="548" cy="200" r="5"/><circle cx="640" cy="200" r="5"/>
+</g>
+<g fill="#1f2933" stroke="none" text-anchor="middle">
+<text x="190" y="84">centre r = 1</text>
+<text x="643" y="84">r = 4.48</text>
+<text x="89" y="130">0.22</text>
+<text x="365" y="232">ln r = 0</text>
+<text x="365" y="262">The centre is the middle point (odd n).</text>
+<text x="365" y="284">Each point is the one before it times exp(dln).</text>
+</g>
+</svg>

@@ -12,10 +12,17 @@ use crate::{
     spherical_bessel,
 };
 
+/// Tell how big the work buffer of the `_u` transforms must be.
+///
 /// Return the number of `Complex<T>` scratch items of the `_u` transforms for length `n`.
 ///
 /// It is `2 n` plus the work length of the private FFT. It is never less than
 /// [`crate::fht_scratch_len`]. Returns `None` for zero or on overflow.
+///
+/// # How it fits
+///
+/// Use it with [`fht_u`](crate::fht_u), [`ifht_u`](crate::ifht_u), [`spherical_bessel_u`](crate::spherical_bessel_u) and [`ispherical_bessel_u`](crate::ispherical_bessel_u).
+/// [`mellin_u`](crate::mellin_u) takes [`mellin_scratch_len`](crate::mellin_scratch_len).
 ///
 /// # Examples
 /// ```
@@ -175,7 +182,8 @@ fn variance<T: Float>(
     Ok(())
 }
 
-/// Compute [`fht`] and the standard uncertainty of each output.
+/// Compute [`fht`](crate::fht) and also the standard uncertainty of each output. Use it when your samples have
+/// error bars.
 ///
 /// `parameters` is `[mu, dln, offset, bias]`. `std_dev` has one value for all samples,
 /// or one for each sample, in the unit of the sample. The errors of the samples are
@@ -183,6 +191,12 @@ fn variance<T: Float>(
 /// is exact: `var(y_k) = sum_j (A_kj std_dev_j)^2`, found with one circular convolution
 /// of the squared kernel; a `std_dev` of zeros gives zeros. `scratch` needs
 /// [`fht_u_scratch_len`] items. An invalid input leaves `out` and `out_std` unchanged.
+///
+/// # How it fits
+///
+/// It adds an uncertainty to [`fht`](crate::fht). The inverse is [`ifht_u`](crate::ifht_u). The spherical versions are
+/// [`spherical_bessel_u`](crate::spherical_bessel_u) and [`ispherical_bessel_u`](crate::ispherical_bessel_u). See [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
 /// The rules of [`fht`] apply. A `std_dev` that is negative or not finite gives
@@ -214,9 +228,13 @@ pub fn fht_u<T: Float>(
     fht(a, mu, dln, offset, bias, out, scratch)
 }
 
-/// Compute [`ifht`] and the standard uncertainty of each output.
+/// Compute [`ifht`](crate::ifht) and also the standard uncertainty of each output.
 ///
 /// The rules are those of [`fht_u`], for the inverse transform.
+///
+/// # How it fits
+///
+/// It pairs with [`fht_u`](crate::fht_u), as [`ifht`](crate::ifht) pairs with [`fht`](crate::fht).
 ///
 /// # Errors
 /// The rules of [`ifht`] and [`fht_u`] apply.
@@ -245,9 +263,13 @@ pub fn ifht_u<T: Float>(
     ifht(a, mu, dln, offset, bias, out, scratch)
 }
 
-/// Compute [`spherical_bessel`] and the standard uncertainty of each output.
+/// Compute [`spherical_bessel`](crate::spherical_bessel) and also the standard uncertainty of each output.
 ///
 /// `parameters` is `[l, dln, offset, bias]`. The rules are those of [`fht_u`].
+///
+/// # How it fits
+///
+/// It is the spherical sibling of [`fht_u`](crate::fht_u). The inverse is [`ispherical_bessel_u`](crate::ispherical_bessel_u).
 ///
 /// # Errors
 /// The rules of [`spherical_bessel`] and [`fht_u`] apply.
@@ -280,9 +302,13 @@ pub fn spherical_bessel_u<T: Float>(
     spherical_bessel(a, l, dln, offset, bias, out, scratch)
 }
 
-/// Compute [`ispherical_bessel`] and the standard uncertainty of each output.
+/// Compute [`ispherical_bessel`](crate::ispherical_bessel) and also the standard uncertainty of each output.
 ///
 /// The rules are those of [`spherical_bessel_u`], for the inverse transform.
+///
+/// # How it fits
+///
+/// It pairs with [`spherical_bessel_u`](crate::spherical_bessel_u).
 ///
 /// # Errors
 /// The rules of [`ispherical_bessel`] and [`fht_u`] apply.
@@ -315,7 +341,8 @@ pub fn ispherical_bessel_u<T: Float>(
     ispherical_bessel(a, l, dln, offset, bias, out, scratch)
 }
 
-/// Compute [`mellin`] and the variances of each complex output.
+/// Compute [`mellin`](crate::mellin) and also the variances of each complex output. Use it when your samples have
+/// error bars.
 ///
 /// `out_var[m]` is `[var(Re y), var(Im y), cov(Re y, Im y)]` for `out[m]`. `std_dev` has one
 /// value for all samples or one for each; the samples are real and independent. With
@@ -323,6 +350,11 @@ pub fn ispherical_bessel_u<T: Float>(
 /// squares are a transform at twice the frequency, so one FFT gives all outputs. The
 /// values `out` have the same bits as [`mellin`]. `scratch` needs
 /// [`crate::mellin_scratch_len`] items.
+///
+/// # How it fits
+///
+/// It adds an uncertainty to [`mellin`](crate::mellin). Pass its output to [`amplitude_phase_std`](crate::amplitude_phase_std) to get an
+/// uncertainty of amplitude and phase.
 ///
 /// # Errors
 /// The rules of [`mellin`] apply. A `std_dev` that is negative or not finite gives
@@ -385,11 +417,17 @@ pub fn mellin_u<T: Float>(
     Ok(())
 }
 
-/// Return the standard uncertainty of the amplitude and of the phase of a complex output.
+/// Turn the variances of a complex output into the uncertainty of its size (amplitude) and of its
+/// angle (phase).
 ///
 /// Inputs are the output `re + i im` and its variances `var_re`, `var_im` and covariance
 /// `cov`, to first order. At an output that is zero within its uncertainty, that is
 /// `re^2 + im^2 <= var_re + var_im`, the phase has no meaning and the function returns an error.
+///
+/// # How it fits
+///
+/// Feed it the `out` and `out_var` items of [`mellin_u`](crate::mellin_u). See [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
 /// [`Error::InvalidInput`] names `y` if the output is zero within its uncertainty, or if an

@@ -25,6 +25,9 @@ fn point<T: Float>(center: f64, step: f64, x: f64) -> Result<T, Error> {
     }
 }
 
+/// Make a logarithmic grid: points whose neighbours have a constant ratio. Use it for the input
+/// points `r` of a transform.
+///
 /// Write a logarithmic grid of `out.len()` points around `center`.
 ///
 /// Point `j` is `center * exp((j - (n - 1) / 2) * dln)` with `n = out.len()`.
@@ -32,6 +35,11 @@ fn point<T: Float>(center: f64, step: f64, x: f64) -> Result<T, Error> {
 /// and rounded once to `T`. For an odd `n`, the middle point is `center`.
 /// Use the grid as `r` for [`fht`](crate::fht). Its partner grid has the
 /// center [`reciprocal_center`].
+///
+/// # How it fits
+///
+/// The partner grid has the center from [`reciprocal_center`](crate::reciprocal_center). See [logarithmic
+/// scale](https://en.wikipedia.org/wiki/Logarithmic_scale).
 ///
 /// # Errors
 /// [`Error::InvalidInput`] names `center` if it is not finite and positive,
@@ -76,11 +84,19 @@ pub fn log_grid<T: Float>(center: T, dln: T, out: &mut [T]) -> Result<(), Error>
     Ok(())
 }
 
+/// Give the center of the partner grid `k` when you know the center of the grid `r`. Use it after
+/// [`log_grid`](crate::log_grid).
+///
 /// Return the center `exp(offset) / center` of the partner grid.
 ///
 /// A grid with the center `center` and the offset `offset` has the partner
 /// grid with this center: the product of the two centers is `exp(offset)`.
 /// The value is computed in `f64` and rounded once to `T`.
+///
+/// # How it fits
+///
+/// The `offset` can come from [`low_ringing_offset`](crate::low_ringing_offset). The result is the `center` of a second call
+/// to [`log_grid`](crate::log_grid).
 ///
 /// # Errors
 /// [`Error::InvalidInput`] names `center` if it is not finite and positive,

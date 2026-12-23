@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="14">
+<title>Map of the functions of ricemath-fftlog and the usual order of calls</title>
+<desc>Four layers from top to bottom. First the helpers that prepare a grid, an offset and a scratch buffer. Then the transforms on a log grid and the single-point rule of Ogata. Then the versions that also give an uncertainty. The coefficients and ln_gamma at the bottom feed the transforms. Illustration, not to scale.</desc>
+<defs><marker id="ah" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3b6ea5"/></marker></defs>
+<rect width="760" height="470" rx="8" fill="#f4f6f8"/>
+<g fill="#1f2933" stroke="none" font-weight="bold">
+<text x="16" y="24">1. Prepare</text><text x="16" y="144">2. Transform</text>
+<text x="16" y="264">3. With uncertainty</text><text x="16" y="384">Inside</text>
+</g>
+<g fill="#dbe7f3" stroke="#3b6ea5" stroke-width="2">
+<rect x="16" y="32" width="150" height="56" rx="6"/><rect x="180" y="32" width="170" height="56" rx="6"/>
+<rect x="364" y="32" width="170" height="56" rx="6"/><rect x="548" y="32" width="196" height="56" rx="6"/>
+<rect x="16" y="152" width="140" height="56" rx="6"/><rect x="170" y="152" width="190" height="56" rx="6"/>
+<rect x="374" y="152" width="170" height="56" rx="6"/><rect x="558" y="152" width="186" height="56" rx="6"/>
+<rect x="16" y="272" width="330" height="56" rx="6"/><rect x="360" y="272" width="190" height="56" rx="6"/><rect x="564" y="272" width="180" height="56" rx="6"/>
+<rect x="16" y="392" width="250" height="56" rx="6"/><rect x="500" y="392" width="244" height="56" rx="6"/>
+</g>
+<g stroke="#3b6ea5" stroke-width="2" marker-end="url(#ah)">
+<line x1="380" y1="90" x2="380" y2="150"/><line x1="380" y1="210" x2="380" y2="270"/>
+<line x1="500" y1="420" x2="268" y2="420"/>
+</g>
+<g fill="#1f2933" stroke="none" text-anchor="middle">
+<text x="91" y="56">log_grid</text><text x="91" y="76">r grid</text>
+<text x="265" y="56">reciprocal_center</text><text x="265" y="76">centre of k grid</text>
+<text x="449" y="56">low_ringing_offset</text><text x="449" y="76">best offset</text>
+<text x="646" y="56">fht_scratch_len</text><text x="646" y="76">mellin_scratch_len, ...</text>
+<text x="86" y="176">fht, ifht</text><text x="86" y="196">Hankel, order mu</text>
+<text x="265" y="176">spherical_bessel</text><text x="265" y="196">ispherical_bessel</text>
+<text x="459" y="176">mellin</text><text x="459" y="196">inverse_mellin</text>
+<text x="651" y="176">hankel_ogata</text><text x="651" y="196">one k, one integral</text>
+<text x="181" y="296">fht_u, ifht_u</text><text x="181" y="316">spherical_bessel_u, ispherical_bessel_u</text>
+<text x="455" y="296">mellin_u</text><text x="455" y="316">variances of Re and Im</text>
+<text x="654" y="296">amplitude_phase_std</text><text x="654" y="316">for the phase</text>
+<text x="141" y="416">coefficients</text><text x="141" y="436">the numbers u_m for fht</text>
+<text x="622" y="416">ln_gamma</text><text x="622" y="436">log of the gamma function</text>
+</g>
+<g stroke="#8a8f98" stroke-width="2" stroke-dasharray="5 4"><line x1="16" y1="372" x2="744" y2="372"/></g>
+</svg>

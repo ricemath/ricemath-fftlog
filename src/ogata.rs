@@ -43,6 +43,9 @@ fn psi(t: f64) -> (f64, f64) {
     (value, slope)
 }
 
+/// Compute the Hankel integral for one value of `k`. Use it when `k` is not on a log grid, or when
+/// you need one value only.
+///
 /// Compute `integral_0^inf f(x) J_nu(k x) x dx` with the double-exponential rule of Ogata.
 ///
 /// With `y = k x` the integral is `k^-2 integral g(y) J_nu(y) dy` for `g(y) = y f(y / k)`.
@@ -54,6 +57,12 @@ fn psi(t: f64) -> (f64, f64) {
 /// The error estimate is the absolute difference between the sum of `n` terms and
 /// the sum of the first `n / 2` terms. It is an estimate, not a bound.
 /// The function `f` must return finite values for `x > 0`. It runs in `f64`.
+///
+/// # How it fits
+///
+/// It is the single-point alternative to [`fht`](crate::fht). See `docs/spectral-methods.md` for measured
+/// errors. The method is a [double-exponential
+/// rule](https://en.wikipedia.org/wiki/Tanh-sinh_quadrature) of Ogata.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] names `nu` (negative), `k` (not finite and positive), `n` (zero)
