@@ -1,8 +1,9 @@
-function out = inverse_mellin(a, dln, c)
+function varargout = inverse_mellin(a, dln, c)
 % INVERSE_MELLIN  C library function rm_fftlog_inverse_mellin with caller buffers.
 %
 % Usage:
 %   out = ricemath.fftlog.inverse_mellin(a, dln, c)
+%   [out, err] = ricemath.fftlog.inverse_mellin(a, dln, c)
 %
 % Inputs:
 %   a  complex vector; sample units
@@ -14,8 +15,10 @@ function out = inverse_mellin(a, dln, c)
 %
 % Errors: a C status throws ricemath:fftlog:<kind>, with kind one of
 % invalid, length, overflow, null, internal, and the detail text.
+% With one more output than the results, a C status does not throw: the results
+% are [] and err holds status, kind_name, message and the detail fields.
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  out = ricemath_fftlog_call('inverse_mellin', a, dln, c);
+  [varargout{1:max(nargout, 1)}] = ricemath_fftlog_call('inverse_mellin', a, dln, c);
 end

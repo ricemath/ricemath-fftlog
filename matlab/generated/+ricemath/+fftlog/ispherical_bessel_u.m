@@ -1,4 +1,4 @@
-function [out, out_std] = ispherical_bessel_u(a, std_dev, mu, dln, offset, bias)
+function varargout = ispherical_bessel_u(a, std_dev, mu, dln, offset, bias)
 % ISPHERICAL_BESSEL_U  C library function rm_fftlog_ispherical_bessel_u with caller buffers.
 %
 % Usage:
@@ -17,8 +17,10 @@ function [out, out_std] = ispherical_bessel_u(a, std_dev, mu, dln, offset, bias)
 %
 % Errors: a C status throws ricemath:fftlog:<kind>, with kind one of
 % invalid, length, overflow, null, internal, and the detail text.
+% With one more output than the results, a C status does not throw: the results
+% are [] and err holds status, kind_name, message and the detail fields.
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-  [out, out_std] = ricemath_fftlog_call('ispherical_bessel_u', a, std_dev, mu, dln, offset, bias);
+  [varargout{1:max(nargout, 1)}] = ricemath_fftlog_call('ispherical_bessel_u', a, std_dev, mu, dln, offset, bias);
 end
