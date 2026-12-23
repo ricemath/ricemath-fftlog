@@ -122,8 +122,5 @@ await test("the map of register.ts holds every id of functions.json and no other
   const source = readFileSync(join(excel, "src", "register.ts"), "utf8");
   const block = /const handlers = \{([\s\S]*?)\n\};/.exec(source)?.[1] ?? "";
   const mapped = [...block.matchAll(/^\s+([A-Z0-9_]+): f\.\w+,$/gm)].map((m) => m[1]);
-  assert.deepEqual(
-    [...mapped].sort(),
-    doc.functions.map((fn) => fn.id).sort(),
-  );
+  assert.deepEqual([...mapped].sort(), doc.functions.map((fn) => fn.id).sort());
 });

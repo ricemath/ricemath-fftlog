@@ -71,7 +71,8 @@ function parseFunctions(root) {
     .sort();
   for (const file of names) {
     const source = readFileSync(join(dir, file), "utf8");
-    const pattern = /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\s*\(([\s\S]*?)\)\s*:\s*([^{]+?)\s*\{/g;
+    const pattern =
+      /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\s*\(([\s\S]*?)\)\s*:\s*([^{]+?)\s*\{/g;
     for (const m of source.matchAll(pattern)) {
       const [, body, exported, signature, result] = m;
       const lines = body.split("\n").map((l) => l.replace(/^\s*\*\s?/, "").trim());
@@ -218,16 +219,7 @@ function build(root, out) {
   functionsJson(root, true);
   execFileSync(
     "tsc",
-    [
-      "-p",
-      join(root, "tsconfig.json"),
-      "--noEmit",
-      "false",
-      "--outDir",
-      dist,
-      "--rootDir",
-      repo,
-    ],
+    ["-p", join(root, "tsconfig.json"), "--noEmit", "false", "--outDir", dist, "--rootDir", repo],
     { stdio: "inherit" },
   );
   copy(join(repo, "wasm", "js", "index.js"), join(dist, "wasm", "js", "index.js"));
