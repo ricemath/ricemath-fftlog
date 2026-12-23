@@ -196,8 +196,10 @@ func transformWithStd[T Float](a, stdDev []T, p transformArgs[T], out, outStd []
 
 // plainArgs gives the arguments of Fht or Ifht from the parameters [mu, dln, offset, bias].
 func plainArgs[T Float](parameters [4]T, inverse bool) transformArgs[T] {
-	return transformArgs[T]{mu: parameters[0], dln: parameters[1], offset: parameters[2],
-		bias: parameters[3], inverse: inverse}
+	return transformArgs[T]{
+		mu: parameters[0], dln: parameters[1], offset: parameters[2],
+		bias: parameters[3], inverse: inverse,
+	}
 }
 
 // sphericalArgs gives the arguments of the spherical transforms from [l, dln, offset, bias].
