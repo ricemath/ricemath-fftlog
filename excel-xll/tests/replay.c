@@ -113,11 +113,13 @@ static void replay_parse_results(char *text, ReplayResults *results) {
   }
 }
 
-static void *replay_find(HMODULE xll, const char *name) {
+typedef void (*ReplayAnyFn)(void);
+
+static ReplayAnyFn replay_find(HMODULE xll, const char *name) {
   char symbol[NAME_CAP + 8];
-  void *slot = NULL;
+  ReplayAnyFn slot = NULL;
   (void)snprintf(symbol, sizeof symbol, "xll_%s", name);
-  find_fn(xll, symbol, (void *)&slot);
+  find_fn(xll, symbol, &slot);
   return slot;
 }
 
