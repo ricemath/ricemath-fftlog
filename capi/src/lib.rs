@@ -2582,7 +2582,7 @@ pub unsafe extern "C" fn rm_fftlog_amplitude_phase_std_f32(
     unsafe { finish(detail, call) }
 }
 
-/// Apply [`math::hankel_ogata_nodes`]. See its rule, units and input errors.
+/// Apply [`math::hankel_ogata`] to return its quadrature nodes. See its rule, units and input errors.
 ///
 /// Returns zero on success. Errors are stored in `detail` when it is not null.
 /// Output buffers can change on arithmetic overflow. Scratch can change on any error.

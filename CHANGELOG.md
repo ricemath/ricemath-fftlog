@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Expose spherical Bessel, Mellin, inverse Mellin and Ogata transforms in C,
+  JavaScript and Python. Add scratch size and amplitude/phase uncertainty helpers.
+- Add C `_u` exports in both precisions. Add optional Python `std_dev` and
+  JavaScript `stdDev`. Test exact variance sums, value bits and input errors.
+- Add language examples with sample uncertainties and document their units.
+
 - Add the Python package `pyrmathfftlog` in `python/`: ctypes over the C library,
   typed functions, `FftlogError` with kind, name and reason, and tests that replay the fixtures.
 

@@ -87,3 +87,67 @@ A count that can be above 2^53 is a `bigint` (`fhtScratchLen` returns one). A co
 ## Licence
 
 MIT OR Apache-2.0.
+
+## Spectral transforms and uncertainty
+
+| Function | Inputs | Result |
+|---|---|---|
+| `sphericalBessel(a, l, dln, offset, bias, stdDev?)` | Real samples and spherical grid parameters | Real values; with `stdDev`, `{values, stdDev}`. |
+| `isphericalBessel(a, l, dln, offset, bias, stdDev?)` | Same parameters | Inverse spherical values, with the same optional result object. |
+| `fht(a, mu, dln, offset, bias, stdDev?)` | Real samples and Hankel grid parameters | Real values; with `stdDev`, `{values, stdDev}`. |
+| `ifht(a, mu, dln, offset, bias, stdDev?)` | Same parameters | Inverse Hankel values, with the same optional result object. |
+| `mellin(a, dln, c, stdDev?)` | Real samples | Interleaved complex values; with `stdDev`, `{values, covariance}`. |
+| `inverseMellin(a, dln, c)` | Interleaved complex samples | Real inverse samples. |
+| `mellinScratchLen(n)` | Positive sample count | Complex scratch item count as a bigint. |
+| `fhtUScratchLen(n)` | Positive sample count | Complex scratch item count for real uncertainty transforms, as a bigint. |
+| `amplitudePhaseStd(re, im, varRe, varIm, cov)` | Complex value and covariance triple | `[amplitudeStd, phaseStd]`. |
+| `hankelOgata(f, nu, k, n, h)` | Callable `f(x)` and quadrature parameters | `[integral, truncationErrorEstimate]`. |
+
+The package manages all buffers. Complex values use `re, im` pairs.
+`covariance` uses `var_re, var_im, cov_re_im` triples in a flat `Float64Array`.
+Use `stdDev` in JavaScript. Error argument names use `std_dev` in all languages.
+
+The errors of different samples are independent. A standard uncertainty has
+sample units. Supply one finite, nonnegative value for all samples, or one per
+sample. An input error names `std_dev`. These transforms are linear. Their
+variances are exact sums of squared kernel weights, not derivative estimates.
+The value has the same bits with and without uncertainty. Zero input uncertainty
+gives zero output uncertainty. Real outputs give a standard uncertainty in output
+units. Complex outputs give triples `(var_re, var_im, cov_re_im)` in squared output
+units. The amplitude and phase helper uses the first derivative. It gives an error
+if the value is zero within its uncertainty. Phase uncertainty is in radians.
+
+The spherical grid is `r_j = exp((j - (n - 1)/2) dln)` and
+`k_j = exp((j - (n - 1)/2) dln + offset)`. Coordinates are normalized;
+physical input and output grid units must be reciprocal. The spherical output
+has sample units. `l`, `bias`, `dln` and `offset` are dimensionless.
+For Mellin, `u_j = (j - (n - 1)/2) dln` and
+`t_m = 2 pi m / (n dln)`, with signed frequency indices after `n/2`.
+The sum is `dln sum_j a_j exp((c + i t_m) u_j)`.
+`c` and `dln` are dimensionless. Mellin output has sample units.
+The inverse returns real samples in the original sample units.
+
+Ogata computes `integral_0^inf f(x) J_nu(k x) x dx`.
+`nu` is a nonnegative integer. `k` is positive in inverse `x` units.
+`n` is a positive term count. `h` is positive and dimensionless.
+The result has units of `f` times squared `x` units. The second result is a
+truncation error estimate in those units. It is not a standard uncertainty or a
+bound. All samples must be finite. An input error names the invalid argument.
+Ogata runs in f64.
+
+This example prints a value with its standard uncertainty.
+
+```js
+import {init, sphericalBessel, mellin, amplitudePhaseStd} from '@ricemath/fftlog';
+await init();
+const result = sphericalBessel([1, 2, 3, 4], 0, .25, 0, 0, .1);
+console.log(result.values[0], '+/-', result.stdDev[0]);
+const spectrum = mellin([1, 2, 3, 4], .25, .3, [.1, .1, .1, .1]);
+const [amplitudeStd] = amplitudePhaseStd(
+  spectrum.values[0], spectrum.values[1], ...spectrum.covariance.slice(0, 3));
+console.log(Math.hypot(spectrum.values[0], spectrum.values[1]), '+/-', amplitudeStd);
+```
+
+The Node replay checks these transforms, exact variance sums, zero uncertainty,
+value bits, input errors and analytic Ogata pairs. Rust tests also compare the
+wasm exports with the Rust core for each existing transform fixture input.
