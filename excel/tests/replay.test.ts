@@ -31,7 +31,10 @@ function numbers(text: string): number[] {
 function close(got: readonly number[], want: readonly number[], tolerance: number): void {
   assert.equal(got.length, want.length);
   got.forEach((g, i) => {
-    assert.ok(Math.abs(g - (want[i] ?? Number.NaN)) <= tolerance, `item ${i}: ${g} vs ${want[i]}`);
+    assert.ok(
+      Math.abs(g - (want[i] ?? Number.NaN)) <= tolerance,
+      `item ${String(i)}: ${String(g)} vs ${String(want[i])}`,
+    );
   });
 }
 
@@ -66,7 +69,10 @@ await test("COEFFICIENTS replays every fixture row", (): void => {
   for (const row of rows.filter((r) => r.fn === "coefficients")) {
     const [mu = 0, bias = 0, n = 0, dln = 0, offset = 0] = row.args.map(Number);
     const got = functions.coefficients(mu, bias, n, dln, offset).map((r) => r[0] ?? Number.NaN);
-    assert.deepEqual(bitsOf(got), bitsOf(Array.from(wrapper.coefficients(mu, bias, n, dln, offset))));
+    assert.deepEqual(
+      bitsOf(got),
+      bitsOf(Array.from(wrapper.coefficients(mu, bias, n, dln, offset))),
+    );
     close(got, numberList(row.value), 512 * EPSILON * Number(row.scale));
     replayed += 1;
   }
@@ -88,13 +94,15 @@ await test("FHT replays every fixture row", (): void => {
   for (const row of fixture) {
     const [mu = 0, bias = 0, dln = 0, offset = 0] = row.args.map(Number);
     const a = numberList(row.args[4] ?? "");
-    const got = functions.fht(
-      a.map((v) => [v]),
-      mu,
-      dln,
-      offset,
-      bias,
-    ).map((r) => r[0] ?? Number.NaN);
+    const got = functions
+      .fht(
+        a.map((v) => [v]),
+        mu,
+        dln,
+        offset,
+        bias,
+      )
+      .map((r) => r[0] ?? Number.NaN);
     assert.deepEqual(bitsOf(got), bitsOf(Array.from(wrapper.fht(a, mu, dln, offset, bias))));
     close(got, numberList(row.value), 512 * EPSILON * Number(row.scale));
     replayed += 1;
@@ -108,13 +116,15 @@ await test("FHT replays the Gaussian pair rows", (): void => {
     const mu = Number(row.args[0]);
     const dln = Number(row.args[1]);
     const a = numberList(row.args[2] ?? "");
-    const got = functions.fht(
-      a.map((v) => [v]),
-      mu,
-      dln,
-      0,
-      0,
-    ).map((r) => r[0] ?? Number.NaN);
+    const got = functions
+      .fht(
+        a.map((v) => [v]),
+        mu,
+        dln,
+        0,
+        0,
+      )
+      .map((r) => r[0] ?? Number.NaN);
     assert.deepEqual(bitsOf(got), bitsOf(Array.from(wrapper.fht(a, mu, dln, 0, 0))));
     let x = -127.5 * dln;
     const selected = got.filter(() => {
@@ -125,7 +135,7 @@ await test("FHT replays the Gaussian pair rows", (): void => {
     const want = numberList(row.value);
     assert.equal(selected.length, want.length);
     const worst = Math.max(...selected.map((g, i) => Math.abs(g - (want[i] ?? Number.NaN))));
-    assert.ok(worst <= (1.6e-6 + 8 * EPSILON) * Number(row.scale), `max error ${worst}`);
+    assert.ok(worst <= (1.6e-6 + 8 * EPSILON) * Number(row.scale), `max error ${String(worst)}`);
     replayed += 1;
   }
 });
@@ -153,7 +163,15 @@ await test("the transform functions equal the wrapper bit for bit", (): void => 
   const m = wrapper.mellin(a, 0.1, 0);
   assert.deepEqual(bitsOf(flat(functions.mellin(col, 0.1, 0))), bitsOf(Array.from(m)));
   assert.deepEqual(
-    bitsOf(flat(functions.inverseMellin(Array.from(m, (v) => [v]), 0.1, 0))),
+    bitsOf(
+      flat(
+        functions.inverseMellin(
+          Array.from(m, (v) => [v]),
+          0.1,
+          0,
+        ),
+      ),
+    ),
     bitsOf(Array.from(wrapper.inverseMellin(m, 0.1, 0))),
   );
   assert.deepEqual(
