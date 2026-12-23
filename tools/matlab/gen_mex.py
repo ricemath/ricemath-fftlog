@@ -119,11 +119,12 @@ def adapter(base, variant, entry):
     lines.append(f"    {out_type} res = {{0}};" if complex_out else f"    {out_type} res = 0;")
     call = ", ".join([*args, "&res", "detail"])
     lines.append(f"    const int32_t status = {cname}({call});")
+    cast = "" if out_type in ("double", "rm_fftlog_complex") else "(double)"
     if complex_out:
-        lines.append("    out[0] = (double)res.re;")
-        lines.append("    out[1] = (double)res.im;")
+        lines.append(f"    out[0] = {cast}res.re;")
+        lines.append(f"    out[1] = {cast}res.im;")
     else:
-        lines.append("    out[0] = (double)res;")
+        lines.append(f"    out[0] = {cast}res;")
     lines.append("    return status;")
     body = "\n".join(lines)
     sig = f"static int32_t rm_mex_{base}_{variant}"

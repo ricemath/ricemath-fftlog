@@ -16,7 +16,7 @@ static int32_t rm_mex_amplitude_phase_std_f64(const double *in, double *out, rm_
 {
     double res = 0;
     const int32_t status = rm_fftlog_amplitude_phase_std(in[0], in[1], in[2], in[3], in[4], &res, detail);
-    out[0] = (double)res;
+    out[0] = res;
     return status;
 }
 
@@ -32,7 +32,7 @@ static int32_t rm_mex_atan2_f64(const double *in, double *out, rm_fftlog_detail 
 {
     double res = 0;
     const int32_t status = rm_fftlog_atan2(in[0], in[1], &res, detail);
-    out[0] = (double)res;
+    out[0] = res;
     return status;
 }
 
@@ -80,7 +80,7 @@ static int32_t rm_mex_from_f64_f64(const double *in, double *out, rm_fftlog_deta
 {
     double res = 0;
     const int32_t status = rm_fftlog_from_f64(in[0], &res, detail);
-    out[0] = (double)res;
+    out[0] = res;
     return status;
 }
 
@@ -96,7 +96,7 @@ static int32_t rm_mex_hypot_f64(const double *in, double *out, rm_fftlog_detail 
 {
     double res = 0;
     const int32_t status = rm_fftlog_hypot(in[0], in[1], &res, detail);
-    out[0] = (double)res;
+    out[0] = res;
     return status;
 }
 
@@ -128,7 +128,7 @@ static int32_t rm_mex_ln_f64(const double *in, double *out, rm_fftlog_detail *de
 {
     double res = 0;
     const int32_t status = rm_fftlog_ln(in[0], &res, detail);
-    out[0] = (double)res;
+    out[0] = res;
     return status;
 }
 
@@ -145,8 +145,8 @@ static int32_t rm_mex_ln_gamma_f64(const double *in, double *out, rm_fftlog_deta
     const rm_fftlog_complex z = {(double)in[0], (double)in[1]};
     rm_fftlog_complex res = {0};
     const int32_t status = rm_fftlog_ln_gamma(z, &res, detail);
-    out[0] = (double)res.re;
-    out[1] = (double)res.im;
+    out[0] = res.re;
+    out[1] = res.im;
     return status;
 }
 
@@ -164,7 +164,7 @@ static int32_t rm_mex_low_ringing_offset_f64(const double *in, double *out, rm_f
 {
     double res = 0;
     const int32_t status = rm_fftlog_low_ringing_offset(in[0], in[1], in[2], in[3], &res, detail);
-    out[0] = (double)res;
+    out[0] = res;
     return status;
 }
 
@@ -196,8 +196,8 @@ static int32_t rm_mex_new_f64(const double *in, double *out, rm_fftlog_detail *d
 {
     rm_fftlog_complex res = {0};
     const int32_t status = rm_fftlog_new(in[0], in[1], &res, detail);
-    out[0] = (double)res.re;
-    out[1] = (double)res.im;
+    out[0] = res.re;
+    out[1] = res.im;
     return status;
 }
 
@@ -214,7 +214,7 @@ static int32_t rm_mex_reciprocal_center_f64(const double *in, double *out, rm_ff
 {
     double res = 0;
     const int32_t status = rm_fftlog_reciprocal_center(in[0], in[1], &res, detail);
-    out[0] = (double)res;
+    out[0] = res;
     return status;
 }
 
@@ -230,7 +230,7 @@ static int32_t rm_mex_to_f64_f64(const double *in, double *out, rm_fftlog_detail
 {
     double res = 0;
     const int32_t status = rm_fftlog_to_f64(in[0], &res, detail);
-    out[0] = (double)res;
+    out[0] = res;
     return status;
 }
 
@@ -238,7 +238,7 @@ static int32_t rm_mex_to_f64_f32(const double *in, double *out, rm_fftlog_detail
 {
     double res = 0;
     const int32_t status = rm_fftlog_to_f64_f32((float)in[0], &res, detail);
-    out[0] = (double)res;
+    out[0] = res;
     return status;
 }
 
