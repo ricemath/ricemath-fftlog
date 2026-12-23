@@ -55,13 +55,12 @@ static size_t example_lines(HMODULE xll, char lines[][DOC_LINE_CAP]) {
 static char *read_document(void) {
   FILE *file = fopen(DOC_PATH, "rb");
   char *text = NULL;
-  size_t used = 0U;
   if (file == NULL) {
     return NULL;
   }
   text = malloc(DOC_FILE_CAP);
   if (text != NULL) {
-    used = fread(text, 1U, DOC_FILE_CAP - 1U, file);
+    size_t used = fread(text, 1U, DOC_FILE_CAP - 1U, file);
     text[used] = '\0';
   }
   (void)fclose(file);
