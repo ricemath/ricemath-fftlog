@@ -1,0 +1,300 @@
+/* Console harness for the XLL. It plays the host: it exports MdCallBack12, loads
+ * the XLL, runs xlAutoOpen and calls each UDF. Usage:
+ *   harness.exe <xll> <fixture results tsv> <fixtures folder> */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <windows.h> // NOLINT(misc-include-cleaner): windows.h is the one Windows header
+
+#include "ricemath_fftlog.h"
+#include "xll_abi.h"
+
+#define MAX_REG 64U
+#define NAME_CAP 96U
+
+typedef struct {
+  char proc[NAME_CAP];
+  char types[NAME_CAP];
+  char name[NAME_CAP];
+} Registration;
+
+static Registration g_reg[MAX_REG];
+static size_t g_reg_count;
+static int g_failures;
+static int g_checks;
+
+static void check(int condition, const char *what) {
+  g_checks++;
+  if (!condition) {
+    g_failures++;
+    (void)fprintf(stderr, "FAIL: %s\n", what);
+  }
+}
+
+static void narrow(const XLOPER12 *oper, char *out, size_t cap) {
+  size_t length = 0U;
+  out[0] = '\0';
+  if (oper->xltype != xltypeStr || oper->val.str == NULL || cap == 0U) {
+    return;
+  }
+  length = (size_t)oper->val.str[0];
+  if (length > cap - 1U) {
+    length = cap - 1U;
+  }
+  for (size_t i = 0U; i < length; i++) {
+    out[i] = (char)oper->val.str[i + 1U];
+  }
+  out[length] = '\0';
+}
+
+static int answer_get_name(XLOPER12 *res) {
+  static const char path[] = "harness.xll";
+  const size_t length = sizeof path - 1U;
+  XCHAR *text = calloc(length + 2U, sizeof *text);
+  if (text == NULL) {
+    return xlretAbort;
+  }
+  text[0] = (XCHAR)length;
+  for (size_t i = 0U; i < length; i++) {
+    text[i + 1U] = (XCHAR)path[i];
+  }
+  res->xltype = xltypeStr | xlbitXLFree;
+  res->val.str = text;
+  return xlretSuccess;
+}
+
+static int answer_register(int count, XLOPER12 **opers, XLOPER12 *res) {
+  if (count < 10 || opers == NULL || g_reg_count >= MAX_REG) {
+    return xlretInvCount;
+  }
+  Registration *entry = &g_reg[g_reg_count];
+  narrow(opers[1], entry->proc, NAME_CAP);
+  narrow(opers[2], entry->types, NAME_CAP);
+  narrow(opers[3], entry->name, NAME_CAP);
+  g_reg_count++;
+  if (res != NULL) {
+    res->xltype = xltypeNum;
+    res->val.num = (double)g_reg_count;
+  }
+  return xlretSuccess;
+}
+
+__declspec(dllexport) int MdCallBack12(int fn, XLOPER12 *res, int count, XLOPER12 **opers);
+
+int MdCallBack12(int fn, XLOPER12 *res, int count, XLOPER12 **opers) {
+  if (fn == xlfRegister) {
+    return answer_register(count, opers, res);
+  }
+  if (fn == xlGetName && res != NULL) {
+    return answer_get_name(res);
+  }
+  if (fn == xlCoerce && res != NULL && count >= 1 && opers != NULL) {
+    *res = *opers[0];
+    return xlretSuccess;
+  }
+  if (fn == xlFree) {
+    if (count >= 1 && opers != NULL && (opers[0]->xltype & xlbitXLFree) != 0U &&
+        (opers[0]->xltype & xltypeStr) != 0U) {
+      free(opers[0]->val.str);
+      opers[0]->val.str = NULL;
+    }
+    return xlretSuccess;
+  }
+  return xlretInvXlfn;
+}
+
+typedef int (*OpenFn)(void);
+typedef XLOPER12 *(*Fn2)(double, double);
+typedef XLOPER12 *(*Fn3)(double, double, double);
+typedef XLOPER12 *(*Fn4)(double, double, double, double);
+typedef XLOPER12 *(*Fn5)(double, double, double, double, double);
+
+/* Store the address of an export in a function pointer variable (slot). */
+static void find_fn(HMODULE xll, const char *name, void *slot) { // NOLINT(misc-include-cleaner): windows.h type
+  FARPROC proc = GetProcAddress(xll, name); // NOLINT(misc-include-cleaner): windows.h type and call
+  if (proc != NULL) {
+    memcpy(slot, (const void *)&proc, sizeof proc);
+  }
+}
+
+static int same_bits(double a, double b) {
+  uint64_t x = 0U;
+  uint64_t y = 0U;
+  memcpy(&x, &a, sizeof x);
+  memcpy(&y, &b, sizeof y);
+  return x == y;
+}
+
+static int is_err(const XLOPER12 *r, int32_t code) {
+  return r != NULL && r->xltype == xltypeErr && r->val.err == code;
+}
+
+static int is_num(const XLOPER12 *r, double expected) {
+  return r != NULL && r->xltype == xltypeNum && same_bits(r->val.num, expected);
+}
+
+static int cell_is(const XLOPER12 *cells, size_t index, double expected) {
+  return cells[index].xltype == xltypeNum && same_bits(cells[index].val.num, expected);
+}
+
+static void check_registration(void) {
+  static const struct {
+    const char *proc;
+    const char *name;
+    const char *types;
+  } want[] = {
+#define XLL_UDF(shape, fn, id, name, types, args, help) {"xll_" #id, name, types},
+#include "udf_list.h"
+#undef XLL_UDF
+  };
+  check(g_reg_count == sizeof want / sizeof want[0], "row count registered");
+  for (size_t i = 0U; i < sizeof want / sizeof want[0]; i++) {
+    size_t seen = 0U;
+    for (size_t j = 0U; j < g_reg_count; j++) {
+      if (strcmp(g_reg[j].proc, want[i].proc) == 0 && strcmp(g_reg[j].name, want[i].name) == 0 &&
+          strcmp(g_reg[j].types, want[i].types) == 0) {
+        seen++;
+      }
+    }
+    check(seen == 1U, want[i].name);
+  }
+}
+
+static void check_ln_gamma(HMODULE xll) {
+  Fn2 udf = NULL;
+  find_fn(xll, "xll_ln_gamma", (void *)&udf);
+  rm_fftlog_detail detail;
+  rm_fftlog_complex z = {0.25, 0.5};
+  rm_fftlog_complex want = {0.0, 0.0};
+  memset(&detail, 0, sizeof detail);
+  check(udf != NULL, "xll_ln_gamma found");
+  if (udf == NULL) {
+    return;
+  }
+  check(rm_fftlog_ln_gamma(z, &want, &detail) == RM_FFTLOG_OK, "C ln_gamma ok");
+  const XLOPER12 *r = udf(0.25, 0.5);
+  check(r->xltype == xltypeMulti && r->val.array.rows == 1 && r->val.array.columns == 2,
+        "ln_gamma is a one-row multi");
+  if (r->xltype == xltypeMulti) {
+    check(cell_is(r->val.array.lparray, 0U, want.re), "ln_gamma re bits");
+    check(cell_is(r->val.array.lparray, 1U, want.im), "ln_gamma im bits");
+  }
+  r = udf(0.0, 0.0);
+  check(is_err(r, xlerrNum), "ln_gamma at a pole is #NUM!");
+}
+
+static void check_low_ringing(HMODULE xll) {
+  Fn4 udf = NULL;
+  find_fn(xll, "xll_low_ringing_offset", (void *)&udf);
+  rm_fftlog_detail detail;
+  double want = 0.0;
+  memset(&detail, 0, sizeof detail);
+  check(udf != NULL, "xll_low_ringing_offset found");
+  if (udf == NULL) {
+    return;
+  }
+  check(rm_fftlog_low_ringing_offset(0.5, 0.0, 0.1, 0.0, &want, &detail) == RM_FFTLOG_OK,
+        "C low_ringing_offset ok");
+  check(is_num(udf(0.5, 0.0, 0.1, 0.0), want), "low_ringing_offset bits");
+  check(is_err(udf(0.5, 0.0, 0.0, 0.0), xlerrNum), "low_ringing_offset dln 0 is #NUM!");
+}
+
+static void check_log_grid(HMODULE xll) {
+  Fn3 udf = NULL;
+  find_fn(xll, "xll_log_grid", (void *)&udf);
+  rm_fftlog_detail detail;
+  double want[8] = {0.0};
+  memset(&detail, 0, sizeof detail);
+  check(udf != NULL, "xll_log_grid found");
+  if (udf == NULL) {
+    return;
+  }
+  check(rm_fftlog_log_grid(2.0, 0.1, want, 8U, &detail) == RM_FFTLOG_OK, "C log_grid ok");
+  const XLOPER12 *r = udf(2.0, 0.1, 8.0);
+  check(r->xltype == xltypeMulti && r->val.array.rows == 8 && r->val.array.columns == 1,
+        "log_grid is a column");
+  if (r->xltype == xltypeMulti && r->val.array.rows == 8) {
+    for (size_t i = 0U; i < 8U; i++) {
+      check(cell_is(r->val.array.lparray, i, want[i]), "log_grid bits");
+    }
+  }
+  check(is_err(udf(-1.0, 0.1, 8.0), xlerrNum), "log_grid center < 0 is #NUM!");
+  check(is_err(udf(2.0, 0.1, 2.5), xlerrNum), "log_grid n not whole is #NUM!");
+  check(is_err(udf(2.0, 0.1, 9007199254740994.0), xlerrNum), "log_grid n above 2^53 is #NUM!");
+}
+
+static void check_coefficients(HMODULE xll) {
+  Fn5 udf = NULL;
+  find_fn(xll, "xll_coefficients", (void *)&udf);
+  rm_fftlog_detail detail;
+  rm_fftlog_complex out[5];
+  rm_fftlog_complex work[5];
+  memset(&detail, 0, sizeof detail);
+  memset(out, 0, sizeof out);
+  memset(work, 0, sizeof work);
+  check(udf != NULL, "xll_coefficients found");
+  if (udf == NULL) {
+    return;
+  }
+  check(rm_fftlog_coefficients(0.5, 0.0, 8U, 0.1, 0.0, out, 5U, work, 5U, &detail) == RM_FFTLOG_OK,
+        "C coefficients ok");
+  const XLOPER12 *r = udf(0.5, 0.0, 8.0, 0.1, 0.0);
+  check(r->xltype == xltypeMulti && r->val.array.rows == 10 && r->val.array.columns == 1,
+        "coefficients is a column of 2 * (n / 2 + 1)");
+  if (r->xltype == xltypeMulti && r->val.array.rows == 10) {
+    for (size_t i = 0U; i < 5U; i++) {
+      check(cell_is(r->val.array.lparray, 2U * i, out[i].re), "coefficients re bits");
+      check(cell_is(r->val.array.lparray, 2U * i + 1U, out[i].im), "coefficients im bits");
+    }
+  }
+  check(is_err(udf(0.5, 0.0, 0.0, 0.1, 0.0), xlerrNum), "coefficients n 0 is #NUM!");
+  check(is_err(udf(0.5, 0.0, 8.0, 0.0, 0.0), xlerrNum), "coefficients dln 0 is #NUM!");
+}
+
+static size_t count_lines(const char *path) {
+  FILE *file = fopen(path, "r");
+  size_t lines = 0U;
+  int ch = 0;
+  if (file == NULL) {
+    return 0U;
+  }
+  while ((ch = fgetc(file)) != EOF) {
+    if (ch == '\n') {
+      lines++;
+    }
+  }
+  (void)fclose(file);
+  return lines;
+}
+
+int main(int argc, char **argv) {
+  if (argc < 4) {
+    (void)fprintf(stderr, "usage: harness <xll> <results.tsv> <fixtures>\n");
+    return 2;
+  }
+  wchar_t wide[MAX_PATH]; // NOLINT(misc-include-cleaner): windows.h constant
+  if (MultiByteToWideChar(CP_ACP, 0, argv[1], -1, wide, MAX_PATH) == 0) { // NOLINT(misc-include-cleaner): windows.h call
+    (void)fprintf(stderr, "bad path\n");
+    return 2;
+  }
+  HMODULE xll = LoadLibraryW(wide);
+  if (xll == NULL) {
+    (void)fprintf(stderr, "FAIL: LoadLibraryW %lu\n", (unsigned long)GetLastError()); // NOLINT(misc-include-cleaner): windows.h call
+    return 1;
+  }
+  OpenFn open_fn = NULL;
+  find_fn(xll, "xlAutoOpen", (void *)&open_fn);
+  check(open_fn != NULL, "xlAutoOpen found");
+  if (open_fn != NULL) {
+    check(open_fn() == 1, "xlAutoOpen returns 1");
+    check_registration();
+    check_ln_gamma(xll);
+    check_low_ringing(xll);
+    check_log_grid(xll);
+    check_coefficients(xll);
+  }
+  (void)printf("fixture result rows (replayed by later parts): %lu\n", (unsigned long)count_lines(argv[2]));
+  (void)printf("harness: %d checks, %d failures\n", g_checks, g_failures);
+  return g_failures == 0 ? 0 : 1;
+}
