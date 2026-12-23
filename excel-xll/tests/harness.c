@@ -111,8 +111,8 @@ typedef XLOPER12 *(*Fn4)(double, double, double, double);
 typedef XLOPER12 *(*Fn5)(double, double, double, double, double);
 
 /* Store the address of an export in a function pointer variable (slot). */
-static void find_fn(HMODULE xll, const char *name, void *slot) {
-  FARPROC proc = GetProcAddress(xll, name);
+static void find_fn(HMODULE xll, const char *name, void *slot) { // NOLINT(misc-include-cleaner): windows.h type
+  FARPROC proc = GetProcAddress(xll, name); // NOLINT(misc-include-cleaner): windows.h type and call
   if (proc != NULL) {
     memcpy(slot, (const void *)&proc, sizeof proc);
   }
