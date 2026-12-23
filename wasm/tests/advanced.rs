@@ -1,6 +1,51 @@
 //! Given public transforms, when ABI calls run, then they match the Rust core.
 use ricemath_fftlog::{self as math, Complex};
 use ricemath_fftlog_wasm::*;
+#[cfg(test)]
+fn fht_f64_abi(
+    a: &[f64],
+    [mu, dln, offset, bias]: [f64; 4],
+    sigma: Option<&[f64]>,
+) -> (Vec<f64>, Vec<f64>) {
+    let n = a.len();
+    let mut got = vec![0.0; n];
+    let mut std = vec![0.0; n];
+    let status = if let Some(sigma) = sigma {
+        // SAFETY: live, disjoint buffers have the declared lengths; detail is null.
+        unsafe {
+            rm_fht_u(
+                a.as_ptr(),
+                n,
+                sigma.as_ptr(),
+                sigma.len(),
+                mu,
+                dln,
+                offset,
+                bias,
+                got.as_mut_ptr(),
+                std.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        }
+    } else {
+        // SAFETY: live, disjoint buffers have the declared lengths; detail is null.
+        unsafe {
+            rm_fht(
+                a.as_ptr(),
+                n,
+                mu,
+                dln,
+                offset,
+                bias,
+                got.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        }
+    };
+    assert_eq!(status, 0);
+    (got, std)
+}
+
 #[test]
 fn fht_f64_fixture_inputs_match_core_bits_and_direct_variance() {
     let mut rows = 0;
@@ -14,55 +59,19 @@ fn fht_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         }
         let fields: Vec<_> = cols[1].split(';').collect();
         let a: Vec<f64> = fields[4].split(',').map(|v| v.parse().unwrap()).collect();
-        let [mu, dln, offset, bias]: [f64; 4] =
+        let params: [f64; 4] =
             [fields[0], fields[2], fields[3], fields[1]].map(|v| v.parse().unwrap());
+        let [mu, dln, offset, bias] = params;
         let n = a.len();
         let sigma = vec![0.125_f64; n];
         let mut want = vec![0.0_f64; n];
         let mut scratch = vec![Complex::ZERO; math::fht_u_scratch_len(n).unwrap()];
         math::fht(&a, mu, dln, offset, bias, &mut want, &mut scratch).unwrap();
-        let mut got = vec![0.0_f64; n];
-        // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
-        assert_eq!(
-            // SAFETY: buffers are live, sized and disjoint; detail is null.
-            unsafe {
-                rm_fht(
-                    a.as_ptr(),
-                    n,
-                    mu,
-                    dln,
-                    offset,
-                    bias,
-                    got.as_mut_ptr(),
-                    core::ptr::null_mut(),
-                )
-            },
-            0
-        );
+        let (got, _) = fht_f64_abi(&a, params, None);
         for (g, w) in got.iter().zip(&want) {
             assert_eq!(g.to_bits(), w.to_bits());
         }
-        let mut std = vec![0.0_f64; n];
-        // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
-        assert_eq!(
-            // SAFETY: buffers are live, sized and disjoint; detail is null.
-            unsafe {
-                rm_fht_u(
-                    a.as_ptr(),
-                    n,
-                    sigma.as_ptr(),
-                    sigma.len(),
-                    mu,
-                    dln,
-                    offset,
-                    bias,
-                    got.as_mut_ptr(),
-                    std.as_mut_ptr(),
-                    core::ptr::null_mut(),
-                )
-            },
-            0
-        );
+        let (got, std) = fht_f64_abi(&a, params, Some(&sigma));
         for (g, w) in got.iter().zip(&want) {
             assert_eq!(g.to_bits(), w.to_bits());
         }
@@ -78,32 +87,57 @@ fn fht_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         for (s, v) in std.iter().zip(&variance) {
             assert!((s * s - v).abs() < 1e-9 * v.abs().max(1.0));
         }
-        let sigma = [0.0_f64];
-        // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
-        assert_eq!(
-            // SAFETY: buffers are live, sized and disjoint; detail is null.
-            unsafe {
-                rm_fht_u(
-                    a.as_ptr(),
-                    n,
-                    sigma.as_ptr(),
-                    sigma.len(),
-                    mu,
-                    dln,
-                    offset,
-                    bias,
-                    got.as_mut_ptr(),
-                    std.as_mut_ptr(),
-                    core::ptr::null_mut(),
-                )
-            },
-            0
-        );
-        assert!(std.iter().all(|v| v.to_bits() == 0));
+        let (_, zero) = fht_f64_abi(&a, params, Some(&[0.0]));
+        assert!(zero.iter().all(|v| v.to_bits() == 0));
         rows += 1;
     }
     assert!(rows > 0);
 }
+#[cfg(test)]
+fn ifht_f64_abi(
+    a: &[f64],
+    [mu, dln, offset, bias]: [f64; 4],
+    sigma: Option<&[f64]>,
+) -> (Vec<f64>, Vec<f64>) {
+    let n = a.len();
+    let mut got = vec![0.0; n];
+    let mut std = vec![0.0; n];
+    let status = if let Some(sigma) = sigma {
+        // SAFETY: live, disjoint buffers have the declared lengths; detail is null.
+        unsafe {
+            rm_ifht_u(
+                a.as_ptr(),
+                n,
+                sigma.as_ptr(),
+                sigma.len(),
+                mu,
+                dln,
+                offset,
+                bias,
+                got.as_mut_ptr(),
+                std.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        }
+    } else {
+        // SAFETY: live, disjoint buffers have the declared lengths; detail is null.
+        unsafe {
+            rm_ifht(
+                a.as_ptr(),
+                n,
+                mu,
+                dln,
+                offset,
+                bias,
+                got.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        }
+    };
+    assert_eq!(status, 0);
+    (got, std)
+}
+
 #[test]
 fn ifht_f64_fixture_inputs_match_core_bits_and_direct_variance() {
     let mut rows = 0;
@@ -117,55 +151,19 @@ fn ifht_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         }
         let fields: Vec<_> = cols[1].split(';').collect();
         let a: Vec<f64> = fields[4].split(',').map(|v| v.parse().unwrap()).collect();
-        let [mu, dln, offset, bias]: [f64; 4] =
+        let params: [f64; 4] =
             [fields[0], fields[2], fields[3], fields[1]].map(|v| v.parse().unwrap());
+        let [mu, dln, offset, bias] = params;
         let n = a.len();
         let sigma = vec![0.125_f64; n];
         let mut want = vec![0.0_f64; n];
         let mut scratch = vec![Complex::ZERO; math::fht_u_scratch_len(n).unwrap()];
         math::ifht(&a, mu, dln, offset, bias, &mut want, &mut scratch).unwrap();
-        let mut got = vec![0.0_f64; n];
-        // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
-        assert_eq!(
-            // SAFETY: buffers are live, sized and disjoint; detail is null.
-            unsafe {
-                rm_ifht(
-                    a.as_ptr(),
-                    n,
-                    mu,
-                    dln,
-                    offset,
-                    bias,
-                    got.as_mut_ptr(),
-                    core::ptr::null_mut(),
-                )
-            },
-            0
-        );
+        let (got, _) = ifht_f64_abi(&a, params, None);
         for (g, w) in got.iter().zip(&want) {
             assert_eq!(g.to_bits(), w.to_bits());
         }
-        let mut std = vec![0.0_f64; n];
-        // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
-        assert_eq!(
-            // SAFETY: buffers are live, sized and disjoint; detail is null.
-            unsafe {
-                rm_ifht_u(
-                    a.as_ptr(),
-                    n,
-                    sigma.as_ptr(),
-                    sigma.len(),
-                    mu,
-                    dln,
-                    offset,
-                    bias,
-                    got.as_mut_ptr(),
-                    std.as_mut_ptr(),
-                    core::ptr::null_mut(),
-                )
-            },
-            0
-        );
+        let (got, std) = ifht_f64_abi(&a, params, Some(&sigma));
         for (g, w) in got.iter().zip(&want) {
             assert_eq!(g.to_bits(), w.to_bits());
         }
@@ -181,32 +179,57 @@ fn ifht_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         for (s, v) in std.iter().zip(&variance) {
             assert!((s * s - v).abs() < 1e-9 * v.abs().max(1.0));
         }
-        let sigma = [0.0_f64];
-        // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
-        assert_eq!(
-            // SAFETY: buffers are live, sized and disjoint; detail is null.
-            unsafe {
-                rm_ifht_u(
-                    a.as_ptr(),
-                    n,
-                    sigma.as_ptr(),
-                    sigma.len(),
-                    mu,
-                    dln,
-                    offset,
-                    bias,
-                    got.as_mut_ptr(),
-                    std.as_mut_ptr(),
-                    core::ptr::null_mut(),
-                )
-            },
-            0
-        );
-        assert!(std.iter().all(|v| v.to_bits() == 0));
+        let (_, zero) = ifht_f64_abi(&a, params, Some(&[0.0]));
+        assert!(zero.iter().all(|v| v.to_bits() == 0));
         rows += 1;
     }
     assert!(rows > 0);
 }
+#[cfg(test)]
+fn spherical_bessel_f64_abi(
+    a: &[f64],
+    [mu, dln, offset, bias]: [f64; 4],
+    sigma: Option<&[f64]>,
+) -> (Vec<f64>, Vec<f64>) {
+    let n = a.len();
+    let mut got = vec![0.0; n];
+    let mut std = vec![0.0; n];
+    let status = if let Some(sigma) = sigma {
+        // SAFETY: live, disjoint buffers have the declared lengths; detail is null.
+        unsafe {
+            rm_spherical_bessel_u(
+                a.as_ptr(),
+                n,
+                sigma.as_ptr(),
+                sigma.len(),
+                mu,
+                dln,
+                offset,
+                bias,
+                got.as_mut_ptr(),
+                std.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        }
+    } else {
+        // SAFETY: live, disjoint buffers have the declared lengths; detail is null.
+        unsafe {
+            rm_spherical_bessel(
+                a.as_ptr(),
+                n,
+                mu,
+                dln,
+                offset,
+                bias,
+                got.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        }
+    };
+    assert_eq!(status, 0);
+    (got, std)
+}
+
 #[test]
 fn spherical_bessel_f64_fixture_inputs_match_core_bits_and_direct_variance() {
     let mut rows = 0;
@@ -220,55 +243,19 @@ fn spherical_bessel_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         }
         let fields: Vec<_> = cols[1].split(';').collect();
         let a: Vec<f64> = fields[4].split(',').map(|v| v.parse().unwrap()).collect();
-        let [mu, dln, offset, bias]: [f64; 4] =
+        let params: [f64; 4] =
             [fields[0], fields[2], fields[3], fields[1]].map(|v| v.parse().unwrap());
+        let [mu, dln, offset, bias] = params;
         let n = a.len();
         let sigma = vec![0.125_f64; n];
         let mut want = vec![0.0_f64; n];
         let mut scratch = vec![Complex::ZERO; math::fht_u_scratch_len(n).unwrap()];
         math::spherical_bessel(&a, mu, dln, offset, bias, &mut want, &mut scratch).unwrap();
-        let mut got = vec![0.0_f64; n];
-        // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
-        assert_eq!(
-            // SAFETY: buffers are live, sized and disjoint; detail is null.
-            unsafe {
-                rm_spherical_bessel(
-                    a.as_ptr(),
-                    n,
-                    mu,
-                    dln,
-                    offset,
-                    bias,
-                    got.as_mut_ptr(),
-                    core::ptr::null_mut(),
-                )
-            },
-            0
-        );
+        let (got, _) = spherical_bessel_f64_abi(&a, params, None);
         for (g, w) in got.iter().zip(&want) {
             assert_eq!(g.to_bits(), w.to_bits());
         }
-        let mut std = vec![0.0_f64; n];
-        // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
-        assert_eq!(
-            // SAFETY: buffers are live, sized and disjoint; detail is null.
-            unsafe {
-                rm_spherical_bessel_u(
-                    a.as_ptr(),
-                    n,
-                    sigma.as_ptr(),
-                    sigma.len(),
-                    mu,
-                    dln,
-                    offset,
-                    bias,
-                    got.as_mut_ptr(),
-                    std.as_mut_ptr(),
-                    core::ptr::null_mut(),
-                )
-            },
-            0
-        );
+        let (got, std) = spherical_bessel_f64_abi(&a, params, Some(&sigma));
         for (g, w) in got.iter().zip(&want) {
             assert_eq!(g.to_bits(), w.to_bits());
         }
@@ -284,32 +271,57 @@ fn spherical_bessel_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         for (s, v) in std.iter().zip(&variance) {
             assert!((s * s - v).abs() < 1e-9 * v.abs().max(1.0));
         }
-        let sigma = [0.0_f64];
-        // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
-        assert_eq!(
-            // SAFETY: buffers are live, sized and disjoint; detail is null.
-            unsafe {
-                rm_spherical_bessel_u(
-                    a.as_ptr(),
-                    n,
-                    sigma.as_ptr(),
-                    sigma.len(),
-                    mu,
-                    dln,
-                    offset,
-                    bias,
-                    got.as_mut_ptr(),
-                    std.as_mut_ptr(),
-                    core::ptr::null_mut(),
-                )
-            },
-            0
-        );
-        assert!(std.iter().all(|v| v.to_bits() == 0));
+        let (_, zero) = spherical_bessel_f64_abi(&a, params, Some(&[0.0]));
+        assert!(zero.iter().all(|v| v.to_bits() == 0));
         rows += 1;
     }
     assert!(rows > 0);
 }
+#[cfg(test)]
+fn ispherical_bessel_f64_abi(
+    a: &[f64],
+    [mu, dln, offset, bias]: [f64; 4],
+    sigma: Option<&[f64]>,
+) -> (Vec<f64>, Vec<f64>) {
+    let n = a.len();
+    let mut got = vec![0.0; n];
+    let mut std = vec![0.0; n];
+    let status = if let Some(sigma) = sigma {
+        // SAFETY: live, disjoint buffers have the declared lengths; detail is null.
+        unsafe {
+            rm_ispherical_bessel_u(
+                a.as_ptr(),
+                n,
+                sigma.as_ptr(),
+                sigma.len(),
+                mu,
+                dln,
+                offset,
+                bias,
+                got.as_mut_ptr(),
+                std.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        }
+    } else {
+        // SAFETY: live, disjoint buffers have the declared lengths; detail is null.
+        unsafe {
+            rm_ispherical_bessel(
+                a.as_ptr(),
+                n,
+                mu,
+                dln,
+                offset,
+                bias,
+                got.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        }
+    };
+    assert_eq!(status, 0);
+    (got, std)
+}
+
 #[test]
 fn ispherical_bessel_f64_fixture_inputs_match_core_bits_and_direct_variance() {
     let mut rows = 0;
@@ -323,55 +335,19 @@ fn ispherical_bessel_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         }
         let fields: Vec<_> = cols[1].split(';').collect();
         let a: Vec<f64> = fields[4].split(',').map(|v| v.parse().unwrap()).collect();
-        let [mu, dln, offset, bias]: [f64; 4] =
+        let params: [f64; 4] =
             [fields[0], fields[2], fields[3], fields[1]].map(|v| v.parse().unwrap());
+        let [mu, dln, offset, bias] = params;
         let n = a.len();
         let sigma = vec![0.125_f64; n];
         let mut want = vec![0.0_f64; n];
         let mut scratch = vec![Complex::ZERO; math::fht_u_scratch_len(n).unwrap()];
         math::ispherical_bessel(&a, mu, dln, offset, bias, &mut want, &mut scratch).unwrap();
-        let mut got = vec![0.0_f64; n];
-        // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
-        assert_eq!(
-            // SAFETY: buffers are live, sized and disjoint; detail is null.
-            unsafe {
-                rm_ispherical_bessel(
-                    a.as_ptr(),
-                    n,
-                    mu,
-                    dln,
-                    offset,
-                    bias,
-                    got.as_mut_ptr(),
-                    core::ptr::null_mut(),
-                )
-            },
-            0
-        );
+        let (got, _) = ispherical_bessel_f64_abi(&a, params, None);
         for (g, w) in got.iter().zip(&want) {
             assert_eq!(g.to_bits(), w.to_bits());
         }
-        let mut std = vec![0.0_f64; n];
-        // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
-        assert_eq!(
-            // SAFETY: buffers are live, sized and disjoint; detail is null.
-            unsafe {
-                rm_ispherical_bessel_u(
-                    a.as_ptr(),
-                    n,
-                    sigma.as_ptr(),
-                    sigma.len(),
-                    mu,
-                    dln,
-                    offset,
-                    bias,
-                    got.as_mut_ptr(),
-                    std.as_mut_ptr(),
-                    core::ptr::null_mut(),
-                )
-            },
-            0
-        );
+        let (got, std) = ispherical_bessel_f64_abi(&a, params, Some(&sigma));
         for (g, w) in got.iter().zip(&want) {
             assert_eq!(g.to_bits(), w.to_bits());
         }
@@ -388,28 +364,8 @@ fn ispherical_bessel_f64_fixture_inputs_match_core_bits_and_direct_variance() {
         for (s, v) in std.iter().zip(&variance) {
             assert!((s * s - v).abs() < 1e-9 * v.abs().max(1.0));
         }
-        let sigma = [0.0_f64];
-        // SAFETY: buffers have the declared sizes, are live and disjoint; detail is null.
-        assert_eq!(
-            // SAFETY: buffers are live, sized and disjoint; detail is null.
-            unsafe {
-                rm_ispherical_bessel_u(
-                    a.as_ptr(),
-                    n,
-                    sigma.as_ptr(),
-                    sigma.len(),
-                    mu,
-                    dln,
-                    offset,
-                    bias,
-                    got.as_mut_ptr(),
-                    std.as_mut_ptr(),
-                    core::ptr::null_mut(),
-                )
-            },
-            0
-        );
-        assert!(std.iter().all(|v| v.to_bits() == 0));
+        let (_, zero) = ispherical_bessel_f64_abi(&a, params, Some(&[0.0]));
+        assert!(zero.iter().all(|v| v.to_bits() == 0));
         rows += 1;
     }
     assert!(rows > 0);
@@ -443,7 +399,7 @@ fn mellin_f64_values_and_variances_match_core_and_inverse() {
             },
             0
         );
-        for (g, w) in got.chunks_exact(2).zip(&want) {
+        for (g, w) in got.as_chunks::<2>().0.iter().zip(&want) {
             assert_eq!(g[0].to_bits(), w.re.to_bits());
             assert_eq!(g[1].to_bits(), w.im.to_bits());
         }
