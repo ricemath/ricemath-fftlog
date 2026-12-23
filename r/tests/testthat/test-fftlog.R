@@ -39,8 +39,8 @@ test_that("fixtures match the C library", {
     expect_length(got, length(want))
     expect_true(all(abs(got - want) <= 512 * eps * scale), info = line)
   }
-  expect_equal(counts, list(ln_gamma = 72, low_ringing_offset = 18, coefficients = 36, fht = 18, gaussian_pair = 2),
-               ignore_attr = TRUE)
+  want <- c(ln_gamma = 72, low_ringing_offset = 18, coefficients = 36, fht = 18, gaussian_pair = 2)
+  expect_equal(unlist(counts)[names(want)], want)
 })
 
 test_that("grids, helpers and round trip agree with the C library", {
