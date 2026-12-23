@@ -10,6 +10,7 @@ from __future__ import annotations
 import ctypes
 import math
 from collections.abc import Callable, Iterable, Sequence
+from itertools import starmap
 from typing import overload
 
 from . import _native as _n
@@ -424,8 +425,8 @@ def amplitude_phase_std(
     Example: `amplitude_phase_std(3., 4., .01, .01, 0.)` returns `(.1, .02)`.
     """
     out = (ctypes.c_double * 2)()
-    args = [_n.real(name, v) for name, v in
-            zip(("re", "im", "var_re", "var_im", "cov"), (re, im, var_re, var_im, cov), strict=True)]
+    args = list(starmap(_n.real,
+                       zip(("re", "im", "var_re", "var_im", "cov"), (re, im, var_re, var_im, cov), strict=True)))
     _n.call("amplitude_phase_std", *args, out)
     return out[0], out[1]
 

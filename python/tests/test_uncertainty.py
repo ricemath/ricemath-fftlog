@@ -6,9 +6,13 @@ import math
 import random
 import struct
 import unittest
+from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
-import pyrmathfftlog as api
+import pyrmathfftlog as api  # pyright: ignore[reportMissingImports]
+
+__all__ = ["Uncertainty"]
 
 
 class Uncertainty(unittest.TestCase):
@@ -64,13 +68,13 @@ class Uncertainty(unittest.TestCase):
             self.assertEqual(api.mellin(a, dln, c, std_dev=.1), api.mellin(a, dln, c, std_dev=[.1]*n))
 
     def test_given_invalid_std_dev_when_called_then_error_names_std_dev(self) -> None:
-        calls = [lambda s, f=f: f([1.]*4, 0., .25, 0., 0., std_dev=s)
-                 for f in (api.fht, api.ifht, api.spherical_bessel, api.ispherical_bessel)]
-        calls.append(lambda s: api.mellin([1.]*4, .25, .3, std_dev=s))
+        calls: list[Callable[..., object]] = [partial(f, [1.]*4, 0., .25, 0., 0.)
+                                             for f in (api.fht, api.ifht, api.spherical_bessel, api.ispherical_bessel)]
+        calls.append(partial(api.mellin, [1.]*4, .25, .3))
         for call in calls:
             for sigma in (-.1, math.nan, math.inf, -math.inf, [], [.1]*3, [.1]*5, [.1, -.1, .1, .1], [math.nan]*4):
                 with self.assertRaises(api.FftlogError) as ctx:
-                    call(sigma)
+                    call(std_dev=sigma)
                 self.assertEqual(ctx.exception.name, "std_dev")
 
     def test_given_ogata_callable_when_run_then_gaussian_pair_and_errors_match(self) -> None:
