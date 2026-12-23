@@ -201,6 +201,48 @@ RICEMATH_FFTLOG_WASM="$PWD/wasm/js/ricemath_fftlog.wasm" node --experimental-str
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then need tsc; node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
 
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style -- .+'; then
+  echo "FAILED: mh:ignore_style needs ' -- <reason>'"; exit 1
+fi
+if grep -rnE 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\(mh_metric, "[a-z_]+", ".+"\)'; then
+  echo "FAILED: pragma Justify needs a metric and a reason"; exit 1
+fi
+need mh_style
+need mh_lint
+need mh_metric
+mh_style matlab
+mh_lint matlab
+mh_metric --ci matlab
+
+step "MATLAB: MEX gateway C lint"
+need mkoctfile
+need gcc
+M_FLAGS="-U_FORTIFY_SOURCE -Icapi/include -Imatlab/src -Imatlab/generated -isystem $(mkoctfile -p OCTINCLUDEDIR)"
+M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
+gcc -std=c99 $M_WARN $M_FLAGS -c matlab/src/mex_core.c -o /dev/null
+need clang-tidy
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_FLAGS
+need cppcheck
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet --suppress=missingIncludeSystem -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+need octave
+need mkoctfile
+cargo build --offline --locked $J --release -p ricemath-fftlog-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -O2 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_fftlog_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_fftlog_mex.mex
+if [ -f wasm/examples/fixture_results.rs ]; then
+  cargo run --offline --locked $J --quiet -p ricemath-fftlog-wasm --example fixture_results > target/matlab/fixture_results.tsv
+else
+  echo "NOTE: wasm/examples/fixture_results.rs is not on this base; the results file is empty"
+  : > target/matlab/fixture_results.tsv
+fi
+RICEMATH_FFTLOG_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 have_go() { command -v go >/dev/null 2>&1 && return 0; echo "SKIPPED: go is not installed; $1"; return 1; }
