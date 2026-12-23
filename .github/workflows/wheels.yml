@@ -1,0 +1,22 @@
+name: wheels
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@cf8d8115f098bbce09c3b430c688cb653932723a
+    with:
+      python-package: pyrmathfftlog
+      package-kind: ctypes
+      c-library-dir: capi
+      c-library-package: ricemath-fftlog-capi
+      replay-package: ricemath-fftlog
+      replay-results-variable: FFTLOG_REPLAY_RESULTS
+      library-stem: ricemath_fftlog_capi
