@@ -39,3 +39,500 @@ JAVA FLOAT FIXTURES GREEN: 146 rows
 JAVA C REPLAY GREEN: 56 symbols
 JAVA LOADER GREEN: property, environment, jar, system path, errors
 JAVA USER PAGE EXAMPLE GREEN
+JAVA HEADER AND PAGE GREEN: 56 functions
+JAVA FIXTURES GREEN: {fht=18, low_ringing_offset=18, coefficients=36, gaussian_pair=2, ln_gamma=72}
+JAVA ERRORS AND CALLBACK GREEN
+JAVA FOUR THREADS GREEN
+JAVA REPLAY GREEN
+pom.xml ok, version 0.0.0
+
+== Python package: tests over the C library, ruff, mypy
+    Finished `release` profile [optimized] target(s) in 0.01s
+.................
+----------------------------------------------------------------------
+Ran 17 tests in 2.957s
+
+OK
+All checks passed!
+SKIPPED: mypy is not installed
+
+== R package: build over the C library, fixture replay with testthat
+    Finished `release` profile [optimized] target(s) in 0.02s
+* installing *source* package ‘ricemathfftlog’ ...
+** this is package ‘ricemathfftlog’ version ‘0.1.0’
+** using staged installation
+** libs
+using C compiler: ‘x86_64-conda-linux-gnu-cc (conda-forge gcc 15.3.0-8) 15.3.0’
+x86_64-conda-linux-gnu-cc -I"/home/kevin/.local/rlang/lib/R/include" -DNDEBUG -I/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/capi/include  -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /home/kevin/.local/rlang/include -I/home/kevin/.local/rlang/include -Wl,-rpath-link,/home/kevin/.local/rlang/lib    -fpic  -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /home/kevin/.local/rlang/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/r-base-split_1796332145915/work=/usr/local/src/conda/r-base-4.6.2 -fdebug-prefix-map=/home/kevin/.local/rlang=/usr/local/src/conda-prefix  -c wrap.c -o wrap.o
+x86_64-conda-linux-gnu-cc -shared -L/home/kevin/.local/rlang/lib/R/lib -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/home/kevin/.local/rlang/lib -Wl,-rpath-link,/home/kevin/.local/rlang/lib -L/home/kevin/.local/rlang/lib -o ricemathfftlog.so wrap.o /home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/target/release/libricemath_fftlog_capi.a -ldl -lpthread -lm -L/home/kevin/.local/rlang/lib/R/lib -lR
+installing to /tmp/skybuild-worker-demand-3f85715ba4dc4c6889339efc1498e0fa/tmp.yMou0bOuO8/00LOCK-r/00new/ricemathfftlog/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** checking absolute paths in shared objects and dynamic libraries
+* DONE (ricemathfftlog)
+
+Attaching package: ‘ricemathfftlog’
+
+The following object is masked from ‘package:stats’:
+
+    coefficients
+
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 352 ]
+
+== Fortran package: build over the C library, fixture replay with fpm
+    Finished `release` profile [optimized] target(s) in 0.01s
+Project is up to date
+ok: 352 checks
+Project is up to date
+ln_gamma(5) =  3.178054
+log_grid    =   0.606531  1.000000  1.648721
+fht         =   4.344066  1.750034  1.575766  2.330134
+error: center: must be finite and positive
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running unittests src/lib.rs (target/debug/build/ricemath-fftlog/78783763f7a6f9d1/out/ricemath_fftlog-78783763f7a6f9d1)
+
+running 4 tests
+test fft::old_compare::bench_radix_old_vs_new ... ignored, hand benchmark, prints times only
+test fft::old_compare::radix_matches_old_past_one_pass_of_twiddles ... ok
+test fft::old_compare::radix_f32_matches_old_bits ... ok
+test fft::old_compare::radix_f64_matches_old_bits ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-fftlog/b7463252b953c40a/out/c_release_workflow-b7463252b953c40a)
+
+running 4 tests
+test names_match_cargo_toml ... ok
+test no_retired_runner ... ok
+test only_a_tag_publishes ... ok
+test every_action_has_a_full_commit_id ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/coefficient.rs (target/debug/build/ricemath-fftlog/1e3dfa6b434deb06/out/coefficient-1e3dfa6b434deb06)
+
+running 4 tests
+test invalid_arguments_and_short_buffers_do_not_write ... ok
+test extreme_inputs_return_without_panics_in_both_precisions ... ok
+test fixtures_agree_in_both_precisions ... ok
+test unit_magnitude_and_nearest_real_nyquist ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/gamma.rs (target/debug/build/ricemath-fftlog/cbbab97f15cc6634/out/gamma-cbbab97f15cc6634)
+
+running 3 tests
+test input_rules ... ok
+test the_conjugate_gives_the_conjugate ... ok
+test ln_gamma_replays_the_fixtures ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/grid.rs (target/debug/build/ricemath-fftlog/bfc79c206ace13c2/out/grid-bfc79c206ace13c2)
+
+running 3 tests
+test errors_name_the_argument ... ok
+test grid_is_symmetric_and_partner_has_the_product ... ok
+test neighbours_have_the_ratio_e_to_dln ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/maven_workflow.rs (target/debug/build/ricemath-fftlog/d8c836b459f8225e/out/maven_workflow-d8c836b459f8225e)
+
+running 3 tests
+test pom_has_central_fields_and_cargo_version ... ok
+test every_action_has_a_full_commit_id ... ok
+test only_a_version_tag_publishes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spherical_mellin_ogata.rs (target/debug/build/ricemath-fftlog/9ef08227f09365ff/out/spherical_mellin_ogata-9ef08227f09365ff)
+
+running 8 tests
+test mellin_exact_pair ... ok
+test ogata_input_rules ... ok
+test mellin_input_rules ... ok
+test spherical_bessel_input_rules ... ok
+test spherical_bessel_round_trip ... ok
+test spherical_bessel_gaussian_pairs ... ok
+test mellin_round_trip ... ok
+test ogata_exact_pairs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+     Running tests/transform.rs (target/debug/build/ricemath-fftlog/40730b90828da8c4/out/transform-40730b90828da8c4)
+
+running 5 tests
+test every_short_buffer_is_rejected ... ok
+test invalid_arguments_and_short_buffers_do_not_write ... ok
+test extreme_inputs_return_without_panics_in_both_precisions ... ok
+test fixtures_agree_in_both_precisions ... ok
+test inverse_recovers_input_at_unlisted_sizes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+     Running tests/uncertainty.rs (target/debug/build/ricemath-fftlog/a867c5383ea773ac/out/uncertainty-a867c5383ea773ac)
+
+running 4 tests
+test amplitude_and_phase_uncertainty ... ok
+test std_dev_rules_name_std_dev ... ok
+test mellin_variances_match_the_direct_sum ... ok
+test real_variances_match_the_direct_sum ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-fftlog-capi/fc4f37784eebaca6/out/ricemath_fftlog_capi-fc4f37784eebaca6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/advanced.rs (target/debug/build/ricemath-fftlog-capi/1d7ad88d99a734f8/out/advanced-1d7ad88d99a734f8)
+
+running 11 tests
+test mellin_f64_values_and_variances_match_core_and_inverse ... ok
+test mellin_f32_values_and_variances_match_core_and_inverse ... ok
+test ogata_nodes_and_samples_match_core_bits ... ok
+test fht_f32_fixture_inputs_match_core_bits_and_direct_variance ... ok
+test ispherical_bessel_f32_fixture_inputs_match_core_bits_and_direct_variance ... ok
+test ifht_f32_fixture_inputs_match_core_bits_and_direct_variance ... ok
+test ifht_f64_fixture_inputs_match_core_bits_and_direct_variance ... ok
+test ispherical_bessel_f64_fixture_inputs_match_core_bits_and_direct_variance ... ok
+test spherical_bessel_f64_fixture_inputs_match_core_bits_and_direct_variance ... ok
+test fht_f64_fixture_inputs_match_core_bits_and_direct_variance ... ok
+test spherical_bessel_f32_fixture_inputs_match_core_bits_and_direct_variance ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.17s
+
+     Running tests/coverage.rs (target/debug/build/ricemath-fftlog-capi/7d700e046a34dbba/out/coverage-7d700e046a34dbba)
+
+running 1 test
+test each_public_function_has_both_exports ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/errors.rs (target/debug/build/ricemath-fftlog-capi/5948c7fb8cd017b7/out/errors-5948c7fb8cd017b7)
+
+running 10 tests
+test f64::low_ringing_errors_match_rust ... ok
+test f64::coefficient_errors_preserve_result_bits ... ok
+test null_alignment_and_length_errors_do_not_write ... ok
+test overlapping_and_short_transform_buffers_are_rejected ... ok
+test rust_input_errors_return_the_same_detail_and_preserve_results ... ok
+test four_threads_have_independent_results_and_details ... ok
+test f64::all_transform_parameter_errors_preserve_results ... ok
+test f32::low_ringing_errors_match_rust ... ok
+test f32::coefficient_errors_preserve_result_bits ... ok
+test f32::all_transform_parameter_errors_preserve_results ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-fftlog-capi/33ee8da987a4713d/out/fixtures-33ee8da987a4713d)
+
+running 8 tests
+test f32::grids_and_sizes_have_identical_bits ... ok
+test f64::grids_and_sizes_have_identical_bits ... ok
+test f32::scalar_fixtures_have_identical_bits ... ok
+test f64::scalar_fixtures_have_identical_bits ... ok
+test f32::coefficient_fixtures_have_identical_bits ... ok
+test f64::coefficient_fixtures_have_identical_bits ... ok
+test f32::transform_fixtures_have_identical_bits ... ok
+test f64::transform_fixtures_have_identical_bits ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-fftlog-wasm/9c4e2a0d58833060/out/ricemath_fftlog_wasm-9c4e2a0d58833060)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/advanced.rs (target/debug/build/ricemath-fftlog-wasm/fdcb79b9985281b5/out/advanced-fdcb79b9985281b5)
+
+running 6 tests
+test mellin_f64_values_and_variances_match_core_and_inverse ... ok
+test ogata_nodes_and_samples_match_core_bits ... ok
+test ispherical_bessel_f64_fixture_inputs_match_core_bits_and_direct_variance ... ok
+test fht_f64_fixture_inputs_match_core_bits_and_direct_variance ... ok
+test ifht_f64_fixture_inputs_match_core_bits_and_direct_variance ... ok
+test spherical_bessel_f64_fixture_inputs_match_core_bits_and_direct_variance ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.12s
+
+     Running tests/exports.rs (target/debug/build/ricemath-fftlog-wasm/962c18304b0342bc/out/exports-962c18304b0342bc)
+
+running 2 tests
+test error_names_the_argument_and_the_reason ... ok
+test fht_fixtures_have_identical_bits ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/fixture_results.rs (target/debug/build/ricemath-fftlog-wasm/2f4e78fe83fe5dd2/out/fixture_results-2f4e78fe83fe5dd2)
+
+running 3 tests
+test the_lines_and_the_exceptions_cover_every_fixture_row ... ok
+test each_line_has_eight_fields_and_a_known_shape ... ok
+test two_runs_give_equal_text ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+   Doc-tests ricemath_fftlog
+
+running 21 tests
+test src/coefficient.rs - coefficient::low_ringing_offset (line 170) ... ok
+test src/grid.rs - grid::log_grid (line 51) ... ok
+test src/coefficient.rs - coefficient::coefficients (line 83) ... ok
+test src/grid.rs - grid::reciprocal_center (line 107) ... ok
+test src/mellin.rs - mellin::mellin_scratch_len (line 20) ... ok
+test src/mellin.rs - mellin::mellin (line 90) ... ok
+test src/gamma.rs - gamma::ln_gamma (line 40) ... ok
+test src/mellin.rs - mellin::inverse_mellin (line 150) ... ok
+test src/spherical.rs - spherical::ispherical_bessel (line 83) ... ok
+test src/transform.rs - transform::fht (line 189) ... ok
+test src/spherical.rs - spherical::spherical_bessel (line 43) ... ok
+test src/uncertainty.rs - uncertainty::fht_u_scratch_len (line 28) ... ok
+test src/transform.rs - transform::fht_scratch_len (line 20) ... ok
+test src/uncertainty.rs - uncertainty::ispherical_bessel_u (line 317) ... ok
+test src/uncertainty.rs - uncertainty::amplitude_phase_std (line 437) ... ok
+test src/transform.rs - transform::ifht (line 227) ... ok
+test src/uncertainty.rs - uncertainty::fht_u (line 207) ... ok
+test src/uncertainty.rs - uncertainty::ifht_u (line 243) ... ok
+test src/uncertainty.rs - uncertainty::mellin_u (line 365) ... ok
+test src/uncertainty.rs - uncertainty::spherical_bessel_u (line 278) ... ok
+test src/ogata.rs - ogata::hankel_ogata (line 73) ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+all doctests ran in 0.75s; merged doctests compilation took 0.66s
+   Doc-tests ricemath_fftlog_capi
+
+running 57 tests
+test capi/src/lib.rs - (line 4) ... ok
+test capi/src/lib.rs - rm_fftlog_atan2 (line 483) ... ok
+test capi/src/lib.rs - rm_fftlog_fht (line 661) ... ok
+test capi/src/lib.rs - rm_fftlog_amplitude_phase_std_f32 (line 2556) ... ok
+test capi/src/lib.rs - rm_fftlog_amplitude_phase_std (line 2066) ... ok
+test capi/src/lib.rs - rm_fftlog_coefficients_f32 (line 1232) ... ok
+test capi/src/lib.rs - rm_fftlog_atan2_f32 (line 1114) ... ok
+test capi/src/lib.rs - rm_fftlog_coefficients (line 601) ... ok
+test capi/src/lib.rs - rm_fftlog_fht_f32 (line 1292) ... ok
+test capi/src/lib.rs - rm_fftlog_fht_u_f32 (line 2177) ... ok
+test capi/src/lib.rs - rm_fftlog_fht_scratch_len (line 263) ... ok
+test capi/src/lib.rs - rm_fftlog_fht_u (line 1687) ... ok
+test capi/src/lib.rs - rm_fftlog_from_f64 (line 343) ... ok
+test capi/src/lib.rs - rm_fftlog_fht_u_scratch_len (line 1651) ... ok
+test capi/src/lib.rs - rm_fftlog_fht_u_scratch_len_f32 (line 2141) ... ok
+test capi/src/lib.rs - rm_fftlog_fht_scratch_len_f32 (line 890) ... ok
+test capi/src/lib.rs - rm_fftlog_hankel_ogata (line 2650) ... ok
+test capi/src/lib.rs - rm_fftlog_from_f64_f32 (line 970) ... ok
+test capi/src/lib.rs - rm_fftlog_ifht (line 715) ... ok
+test capi/src/lib.rs - rm_fftlog_hypot (line 523) ... ok
+test capi/src/lib.rs - rm_fftlog_hypot_f32 (line 1154) ... ok
+test capi/src/lib.rs - rm_fftlog_hankel_ogata_nodes (line 2595) ... ok
+test capi/src/lib.rs - rm_fftlog_ifht_f32 (line 1346) ... ok
+test capi/src/lib.rs - rm_fftlog_ifht_u_f32 (line 2234) ... ok
+test capi/src/lib.rs - rm_fftlog_ifht_u (line 1744) ... ok
+test capi/src/lib.rs - rm_fftlog_inverse_mellin (line 2021) ... ok
+test capi/src/lib.rs - rm_fftlog_is_finite (line 413) ... ok
+test capi/src/lib.rs - rm_fftlog_ispherical_bessel_f32 (line 1562) ... ok
+test capi/src/lib.rs - rm_fftlog_inverse_mellin_f32 (line 2511) ... ok
+test capi/src/lib.rs - rm_fftlog_is_finite_f32 (line 1040) ... ok
+test capi/src/lib.rs - rm_fftlog_ln (line 448) ... ok
+test capi/src/lib.rs - rm_fftlog_ln_f32 (line 1079) ... ok
+test capi/src/lib.rs - rm_fftlog_ispherical_bessel_u_f32 (line 2349) ... ok
+test capi/src/lib.rs - rm_fftlog_ispherical_bessel (line 1454) ... ok
+test capi/src/lib.rs - rm_fftlog_ispherical_bessel_u (line 1859) ... ok
+test capi/src/lib.rs - rm_fftlog_ln_gamma (line 142) ... ok
+test capi/src/lib.rs - rm_fftlog_ln_gamma_f32 (line 769) ... ok
+test capi/src/lib.rs - rm_fftlog_log_grid (line 563) ... ok
+test capi/src/lib.rs - rm_fftlog_low_ringing_offset_f32 (line 848) ... ok
+test capi/src/lib.rs - rm_fftlog_log_grid_f32 (line 1194) ... ok
+test capi/src/lib.rs - rm_fftlog_mellin_f32 (line 2407) ... ok
+test capi/src/lib.rs - rm_fftlog_mellin_scratch_len (line 1615) ... ok
+test capi/src/lib.rs - rm_fftlog_low_ringing_offset (line 221) ... ok
+test capi/src/lib.rs - rm_fftlog_mellin (line 1917) ... ok
+test capi/src/lib.rs - rm_fftlog_mellin_scratch_len_f32 (line 2105) ... ok
+test capi/src/lib.rs - rm_fftlog_mellin_u (line 1962) ... ok
+test capi/src/lib.rs - rm_fftlog_mellin_u_f32 (line 2452) ... ok
+test capi/src/lib.rs - rm_fftlog_reciprocal_center (line 181) ... ok
+test capi/src/lib.rs - rm_fftlog_reciprocal_center_f32 (line 808) ... ok
+test capi/src/lib.rs - rm_fftlog_spherical_bessel (line 1400) ... ok
+test capi/src/lib.rs - rm_fftlog_new (line 303) ... ok
+test capi/src/lib.rs - rm_fftlog_spherical_bessel_u_f32 (line 2291) ... ok
+test capi/src/lib.rs - rm_fftlog_spherical_bessel_u (line 1801) ... ok
+test capi/src/lib.rs - rm_fftlog_to_f64 (line 378) ... ok
+test capi/src/lib.rs - rm_fftlog_spherical_bessel_f32 (line 1508) ... ok
+test capi/src/lib.rs - rm_fftlog_to_f64_f32 (line 1005) ... ok
+test capi/src/lib.rs - rm_fftlog_new_f32 (line 930) ... ok
+
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.71s; merged doctests compilation took 0.68s
+   Doc-tests ricemath_fftlog_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests src/lib.rs (target/debug/build/ricemath-fftlog/01a8e94125a3f14f/out/ricemath_fftlog-01a8e94125a3f14f)
+
+running 4 tests
+test fft::old_compare::bench_radix_old_vs_new ... ignored, hand benchmark, prints times only
+test fft::old_compare::radix_matches_old_past_one_pass_of_twiddles ... ok
+test fft::old_compare::radix_f64_matches_old_bits ... ok
+test fft::old_compare::radix_f32_matches_old_bits ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-fftlog/3ca7928fff1bf139/out/c_release_workflow-3ca7928fff1bf139)
+
+running 4 tests
+test no_retired_runner ... ok
+test names_match_cargo_toml ... ok
+test only_a_tag_publishes ... ok
+test every_action_has_a_full_commit_id ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/coefficient.rs (target/debug/build/ricemath-fftlog/eb40c3f8b08ce6e3/out/coefficient-eb40c3f8b08ce6e3)
+
+running 4 tests
+test invalid_arguments_and_short_buffers_do_not_write ... ok
+test fixtures_agree_in_both_precisions ... ok
+test extreme_inputs_return_without_panics_in_both_precisions ... ok
+test unit_magnitude_and_nearest_real_nyquist ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gamma.rs (target/debug/build/ricemath-fftlog/3bd881eb2ca4ef42/out/gamma-3bd881eb2ca4ef42)
+
+running 3 tests
+test input_rules ... ok
+test the_conjugate_gives_the_conjugate ... ok
+test ln_gamma_replays_the_fixtures ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/grid.rs (target/debug/build/ricemath-fftlog/73eb18488d8a19e4/out/grid-73eb18488d8a19e4)
+
+running 3 tests
+test errors_name_the_argument ... ok
+test grid_is_symmetric_and_partner_has_the_product ... ok
+test neighbours_have_the_ratio_e_to_dln ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/maven_workflow.rs (target/debug/build/ricemath-fftlog/85f8eb39fea0dda6/out/maven_workflow-85f8eb39fea0dda6)
+
+running 3 tests
+test only_a_version_tag_publishes ... ok
+test pom_has_central_fields_and_cargo_version ... ok
+test every_action_has_a_full_commit_id ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spherical_mellin_ogata.rs (target/debug/build/ricemath-fftlog/cb0c77d4a7dadc54/out/spherical_mellin_ogata-cb0c77d4a7dadc54)
+
+running 8 tests
+test mellin_input_rules ... ok
+test ogata_input_rules ... ok
+test spherical_bessel_input_rules ... ok
+test mellin_round_trip ... ok
+test mellin_exact_pair ... ok
+test spherical_bessel_gaussian_pairs ... ok
+test spherical_bessel_round_trip ... ok
+test ogata_exact_pairs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running tests/transform.rs (target/debug/build/ricemath-fftlog/f7c58c22bd5d0ed6/out/transform-f7c58c22bd5d0ed6)
+
+running 5 tests
+test every_short_buffer_is_rejected ... ok
+test invalid_arguments_and_short_buffers_do_not_write ... ok
+test extreme_inputs_return_without_panics_in_both_precisions ... ok
+test fixtures_agree_in_both_precisions ... ok
+test inverse_recovers_input_at_unlisted_sizes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/uncertainty.rs (target/debug/build/ricemath-fftlog/1c3e3ca342695dc5/out/uncertainty-1c3e3ca342695dc5)
+
+running 4 tests
+test amplitude_and_phase_uncertainty ... ok
+test std_dev_rules_name_std_dev ... ok
+test mellin_variances_match_the_direct_sum ... ok
+test real_variances_match_the_direct_sum ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+   Doc-tests ricemath_fftlog
+
+running 21 tests
+test src/gamma.rs - gamma::ln_gamma (line 40) ... ok
+test src/coefficient.rs - coefficient::low_ringing_offset (line 170) ... ok
+test src/mellin.rs - mellin::mellin (line 90) ... ok
+test src/grid.rs - grid::log_grid (line 51) ... ok
+test src/mellin.rs - mellin::inverse_mellin (line 150) ... ok
+test src/mellin.rs - mellin::mellin_scratch_len (line 20) ... ok
+test src/grid.rs - grid::reciprocal_center (line 107) ... ok
+test src/transform.rs - transform::fht (line 189) ... ok
+test src/transform.rs - transform::fht_scratch_len (line 20) ... ok
+test src/spherical.rs - spherical::ispherical_bessel (line 83) ... ok
+test src/transform.rs - transform::ifht (line 227) ... ok
+test src/spherical.rs - spherical::spherical_bessel (line 43) ... ok
+test src/coefficient.rs - coefficient::coefficients (line 83) ... ok
+test src/uncertainty.rs - uncertainty::amplitude_phase_std (line 437) ... ok
+test src/uncertainty.rs - uncertainty::fht_u_scratch_len (line 28) ... ok
+test src/uncertainty.rs - uncertainty::fht_u (line 207) ... ok
+test src/uncertainty.rs - uncertainty::mellin_u (line 365) ... ok
+test src/uncertainty.rs - uncertainty::spherical_bessel_u (line 278) ... ok
+test src/uncertainty.rs - uncertainty::ispherical_bessel_u (line 317) ... ok
+test src/uncertainty.rs - uncertainty::ifht_u (line 243) ... ok
+test src/ogata.rs - ogata::hankel_ogata (line 73) ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+all doctests ran in 0.73s; merged doctests compilation took 0.66s
+
+== cargo doc, warnings are errors
+ Documenting ricemath-fftlog v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.87s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/target/doc/ricemath_fftlog/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+
+== Perl: perl -c and podchecker (perl/)
+perl/lib/Math/RiceMath/Fftlog/Error.pm syntax OK
+perl/lib/Math/RiceMath/Fftlog/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Fftlog.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/lib/Math/RiceMath/Fftlog/Error.pm source OK
+perl/lib/Math/RiceMath/Fftlog/FFI.pm source OK
+perl/lib/Math/RiceMath/Fftlog.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+
+== Perl: perltidy -st shows no change
