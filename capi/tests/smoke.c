@@ -118,153 +118,174 @@ static void check_f32(void) {
     assert(detail.kind == RM_FFTLOG_NULL);
 }
 
+static void require_true(int condition) {
+    assert(condition);
+}
+
 static void check_spectral_f64(void) {
     const double a[4] = {1, 2, 3, 4};
     double sigma[4] = {0.1, 0, 0, 0};
-    double out[4] = {0}, std[12] = {0}, pair[2] = {0}, back[4] = {0};
-    rm_fftlog_complex scratch[32] = {{0}}, spectrum[4] = {{0}};
+    double out[4] = {0};
+    double std[12] = {0};
+    double pair[2] = {0};
+    double back[4] = {0};
+    rm_fftlog_complex scratch[32] = {{0}};
+    rm_fftlog_complex spectrum[4] = {{0}};
     rm_fftlog_detail detail = {0};
     size_t needed = 0;
-    assert(rm_fftlog_fht_u_scratch_len(4, &needed, &detail) == 0);
-    assert(needed == 8);
-    assert(rm_fftlog_mellin_scratch_len(4, &needed, &detail) == 0);
-    assert(needed == 4);
-    assert(rm_fftlog_spherical_bessel(a, 4, 0, 0.25, 0, 0, out, 4, scratch, 32, &detail) == 0);
-    assert(rm_fftlog_ispherical_bessel(out, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
-    assert(rm_fftlog_fht(a, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
-    assert(rm_fftlog_fht_u(a, 4, sigma, 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == 0);
-    assert(memcmp(out, back, sizeof(out)) == 0);
-    assert(rm_fftlog_fht_u(a, 4, sigma, 3, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
-    assert(strcmp((const char *)detail.argument, "std_dev") == 0);
-    assert(rm_fftlog_ifht(a, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
-    assert(rm_fftlog_ifht_u(a, 4, sigma, 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == 0);
-    assert(memcmp(out, back, sizeof(out)) == 0);
-    assert(rm_fftlog_ifht_u(a, 4, sigma, 3, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
-    assert(strcmp((const char *)detail.argument, "std_dev") == 0);
-    assert(rm_fftlog_spherical_bessel(a, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
-    assert(rm_fftlog_spherical_bessel_u(a, 4, sigma, 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == 0);
-    assert(memcmp(out, back, sizeof(out)) == 0);
-    assert(rm_fftlog_spherical_bessel_u(a, 4, sigma, 3, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
-    assert(strcmp((const char *)detail.argument, "std_dev") == 0);
-    assert(rm_fftlog_ispherical_bessel(a, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
-    assert(rm_fftlog_ispherical_bessel_u(a, 4, sigma, 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == 0);
-    assert(memcmp(out, back, sizeof(out)) == 0);
-    assert(rm_fftlog_ispherical_bessel_u(a, 4, sigma, 3, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
-    assert(strcmp((const char *)detail.argument, "std_dev") == 0);
-    assert(rm_fftlog_mellin(a, 4, 0.25, 0, spectrum, 4, scratch, 32, &detail) == 0);
-    assert(rm_fftlog_inverse_mellin(spectrum, 4, 0.25, 0, back, 4, scratch, 32, &detail) == 0);
-    assert(rm_fftlog_mellin_u(a, 4, sigma, 1, 0.25, 0, spectrum, 4, std, 12, scratch, 32, &detail) == 0);
-    assert(rm_fftlog_mellin_u(a, 4, sigma, 3, 0.25, 0, spectrum, 4, std, 12, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
-    assert(strcmp((const char *)detail.argument, "std_dev") == 0);
-    assert(rm_fftlog_amplitude_phase_std(3, 4, 0, 0, 0, pair, &detail) == 0);
-    assert(pair[0] == 0 && pair[1] == 0);
-    assert(rm_fftlog_amplitude_phase_std(0, 0, 0, 0, 0, pair, &detail) == RM_FFTLOG_INVALID);
-    for (size_t i = 0; i < 4; ++i) { assert(fabs((double)back[i] - (double)a[i]) < 0.00001); }
+    require_true(rm_fftlog_fht_u_scratch_len(4, &needed, &detail) == 0);
+    require_true(needed == 8);
+    require_true(rm_fftlog_mellin_scratch_len(4, &needed, &detail) == 0);
+    require_true(needed == 4);
+    require_true(rm_fftlog_spherical_bessel(a, 4, 0, 0.25, 0, 0, out, 4, scratch, 32, &detail) == 0);
+    require_true(rm_fftlog_ispherical_bessel(out, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
+    require_true(rm_fftlog_fht(a, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
+    require_true(rm_fftlog_fht_u(a, 4, sigma, 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == 0);
+    require_true(memcmp(out, back, sizeof(out)) == 0);
+    require_true(rm_fftlog_fht_u(a, 4, sigma, 3, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
+    require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
+    require_true(rm_fftlog_ifht(a, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
+    require_true(rm_fftlog_ifht_u(a, 4, sigma, 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == 0);
+    require_true(memcmp(out, back, sizeof(out)) == 0);
+    require_true(rm_fftlog_ifht_u(a, 4, sigma, 3, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
+    require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
+    require_true(rm_fftlog_spherical_bessel(a, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
+    require_true(rm_fftlog_spherical_bessel_u(a, 4, sigma, 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == 0);
+    require_true(memcmp(out, back, sizeof(out)) == 0);
+    require_true(rm_fftlog_spherical_bessel_u(a, 4, sigma, 3, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
+    require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
+    require_true(rm_fftlog_ispherical_bessel(a, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
+    require_true(rm_fftlog_ispherical_bessel_u(a, 4, sigma, 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == 0);
+    require_true(memcmp(out, back, sizeof(out)) == 0);
+    require_true(rm_fftlog_ispherical_bessel_u(a, 4, sigma, 3, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
+    require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
+    require_true(rm_fftlog_mellin(a, 4, 0.25, 0, spectrum, 4, scratch, 32, &detail) == 0);
+    require_true(rm_fftlog_inverse_mellin(spectrum, 4, 0.25, 0, back, 4, scratch, 32, &detail) == 0);
+    require_true(rm_fftlog_mellin_u(a, 4, sigma, 1, 0.25, 0, spectrum, 4, std, 12, scratch, 32, &detail) == 0);
+    require_true(rm_fftlog_mellin_u(a, 4, sigma, 3, 0.25, 0, spectrum, 4, std, 12, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
+    require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
+    require_true(rm_fftlog_amplitude_phase_std(3, 4, 0, 0, 0, pair, &detail) == 0);
+    require_true(pair[0] == 0 && pair[1] == 0);
+    require_true(rm_fftlog_amplitude_phase_std(0, 0, 0, 0, 0, pair, &detail) == RM_FFTLOG_INVALID);
+    for (size_t i = 0; i < 4; ++i) { require_true(fabs((double)back[i] - (double)a[i]) < 0.00001); }
 }
 
 static void check_sigma(void) {
     const double a[4] = {1, 2, 3, 4};
     const double invalid[3] = {-1, NAN, INFINITY};
-    double out[4] = {0}, std[12] = {0};
-    rm_fftlog_complex scratch[32] = {{0}}, spectrum[4] = {{0}};
+    double out[4] = {0};
+    double std[12] = {0};
+    rm_fftlog_complex scratch[32] = {{0}};
+    rm_fftlog_complex spectrum[4] = {{0}};
     rm_fftlog_detail detail = {0};
     for (size_t j = 0; j < 3; ++j) {
-        assert(rm_fftlog_fht_u(a, 4, &invalid[j], 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_INVALID);
-        assert(strcmp((const char *)detail.argument, "std_dev") == 0);
-        assert(rm_fftlog_ifht_u(a, 4, &invalid[j], 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_INVALID);
-        assert(strcmp((const char *)detail.argument, "std_dev") == 0);
-        assert(rm_fftlog_spherical_bessel_u(a, 4, &invalid[j], 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_INVALID);
-        assert(strcmp((const char *)detail.argument, "std_dev") == 0);
-        assert(rm_fftlog_ispherical_bessel_u(a, 4, &invalid[j], 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_INVALID);
-        assert(strcmp((const char *)detail.argument, "std_dev") == 0);
-        assert(rm_fftlog_mellin_u(a, 4, &invalid[j], 1, 0.25, 0, spectrum, 4, std, 12, scratch, 32, &detail) == RM_FFTLOG_INVALID);
-        assert(strcmp((const char *)detail.argument, "std_dev") == 0);
+        require_true(rm_fftlog_fht_u(a, 4, &invalid[j], 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_INVALID);
+        require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
+        require_true(rm_fftlog_ifht_u(a, 4, &invalid[j], 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_INVALID);
+        require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
+        require_true(rm_fftlog_spherical_bessel_u(a, 4, &invalid[j], 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_INVALID);
+        require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
+        require_true(rm_fftlog_ispherical_bessel_u(a, 4, &invalid[j], 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_INVALID);
+        require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
+        require_true(rm_fftlog_mellin_u(a, 4, &invalid[j], 1, 0.25, 0, spectrum, 4, std, 12, scratch, 32, &detail) == RM_FFTLOG_INVALID);
+        require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
     }
 }
 
 static void check_spectral_f32(void) {
     const float a[4] = {1, 2, 3, 4};
     float sigma[4] = {0.1F, 0, 0, 0};
-    float out[4] = {0}, std[12] = {0}, pair[2] = {0}, back[4] = {0};
-    rm_fftlog_complex_f32 scratch[32] = {{0}}, spectrum[4] = {{0}};
+    float out[4] = {0};
+    float std[12] = {0};
+    float pair[2] = {0};
+    float back[4] = {0};
+    rm_fftlog_complex_f32 scratch[32] = {{0}};
+    rm_fftlog_complex_f32 spectrum[4] = {{0}};
     rm_fftlog_detail detail = {0};
     size_t needed = 0;
-    assert(rm_fftlog_fht_u_scratch_len_f32(4, &needed, &detail) == 0);
-    assert(needed == 8);
-    assert(rm_fftlog_mellin_scratch_len_f32(4, &needed, &detail) == 0);
-    assert(needed == 4);
-    assert(rm_fftlog_spherical_bessel_f32(a, 4, 0, 0.25, 0, 0, out, 4, scratch, 32, &detail) == 0);
-    assert(rm_fftlog_ispherical_bessel_f32(out, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
-    assert(rm_fftlog_fht_f32(a, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
-    assert(rm_fftlog_fht_u_f32(a, 4, sigma, 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == 0);
-    assert(memcmp(out, back, sizeof(out)) == 0);
-    assert(rm_fftlog_fht_u_f32(a, 4, sigma, 3, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
-    assert(strcmp((const char *)detail.argument, "std_dev") == 0);
-    assert(rm_fftlog_ifht_f32(a, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
-    assert(rm_fftlog_ifht_u_f32(a, 4, sigma, 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == 0);
-    assert(memcmp(out, back, sizeof(out)) == 0);
-    assert(rm_fftlog_ifht_u_f32(a, 4, sigma, 3, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
-    assert(strcmp((const char *)detail.argument, "std_dev") == 0);
-    assert(rm_fftlog_spherical_bessel_f32(a, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
-    assert(rm_fftlog_spherical_bessel_u_f32(a, 4, sigma, 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == 0);
-    assert(memcmp(out, back, sizeof(out)) == 0);
-    assert(rm_fftlog_spherical_bessel_u_f32(a, 4, sigma, 3, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
-    assert(strcmp((const char *)detail.argument, "std_dev") == 0);
-    assert(rm_fftlog_ispherical_bessel_f32(a, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
-    assert(rm_fftlog_ispherical_bessel_u_f32(a, 4, sigma, 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == 0);
-    assert(memcmp(out, back, sizeof(out)) == 0);
-    assert(rm_fftlog_ispherical_bessel_u_f32(a, 4, sigma, 3, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
-    assert(strcmp((const char *)detail.argument, "std_dev") == 0);
-    assert(rm_fftlog_mellin_f32(a, 4, 0.25, 0, spectrum, 4, scratch, 32, &detail) == 0);
-    assert(rm_fftlog_inverse_mellin_f32(spectrum, 4, 0.25, 0, back, 4, scratch, 32, &detail) == 0);
-    assert(rm_fftlog_mellin_u_f32(a, 4, sigma, 1, 0.25, 0, spectrum, 4, std, 12, scratch, 32, &detail) == 0);
-    assert(rm_fftlog_mellin_u_f32(a, 4, sigma, 3, 0.25, 0, spectrum, 4, std, 12, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
-    assert(strcmp((const char *)detail.argument, "std_dev") == 0);
-    assert(rm_fftlog_amplitude_phase_std_f32(3, 4, 0, 0, 0, pair, &detail) == 0);
-    assert(pair[0] == 0 && pair[1] == 0);
-    assert(rm_fftlog_amplitude_phase_std_f32(0, 0, 0, 0, 0, pair, &detail) == RM_FFTLOG_INVALID);
-    for (size_t i = 0; i < 4; ++i) { assert(fabs((double)back[i] - (double)a[i]) < 0.00001); }
+    require_true(rm_fftlog_fht_u_scratch_len_f32(4, &needed, &detail) == 0);
+    require_true(needed == 8);
+    require_true(rm_fftlog_mellin_scratch_len_f32(4, &needed, &detail) == 0);
+    require_true(needed == 4);
+    require_true(rm_fftlog_spherical_bessel_f32(a, 4, 0, 0.25, 0, 0, out, 4, scratch, 32, &detail) == 0);
+    require_true(rm_fftlog_ispherical_bessel_f32(out, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
+    require_true(rm_fftlog_fht_f32(a, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
+    require_true(rm_fftlog_fht_u_f32(a, 4, sigma, 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == 0);
+    require_true(memcmp(out, back, sizeof(out)) == 0);
+    require_true(rm_fftlog_fht_u_f32(a, 4, sigma, 3, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
+    require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
+    require_true(rm_fftlog_ifht_f32(a, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
+    require_true(rm_fftlog_ifht_u_f32(a, 4, sigma, 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == 0);
+    require_true(memcmp(out, back, sizeof(out)) == 0);
+    require_true(rm_fftlog_ifht_u_f32(a, 4, sigma, 3, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
+    require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
+    require_true(rm_fftlog_spherical_bessel_f32(a, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
+    require_true(rm_fftlog_spherical_bessel_u_f32(a, 4, sigma, 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == 0);
+    require_true(memcmp(out, back, sizeof(out)) == 0);
+    require_true(rm_fftlog_spherical_bessel_u_f32(a, 4, sigma, 3, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
+    require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
+    require_true(rm_fftlog_ispherical_bessel_f32(a, 4, 0, 0.25, 0, 0, back, 4, scratch, 32, &detail) == 0);
+    require_true(rm_fftlog_ispherical_bessel_u_f32(a, 4, sigma, 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == 0);
+    require_true(memcmp(out, back, sizeof(out)) == 0);
+    require_true(rm_fftlog_ispherical_bessel_u_f32(a, 4, sigma, 3, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
+    require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
+    require_true(rm_fftlog_mellin_f32(a, 4, 0.25, 0, spectrum, 4, scratch, 32, &detail) == 0);
+    require_true(rm_fftlog_inverse_mellin_f32(spectrum, 4, 0.25, 0, back, 4, scratch, 32, &detail) == 0);
+    require_true(rm_fftlog_mellin_u_f32(a, 4, sigma, 1, 0.25, 0, spectrum, 4, std, 12, scratch, 32, &detail) == 0);
+    require_true(rm_fftlog_mellin_u_f32(a, 4, sigma, 3, 0.25, 0, spectrum, 4, std, 12, scratch, 32, &detail) == RM_FFTLOG_LENGTH);
+    require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
+    require_true(rm_fftlog_amplitude_phase_std_f32(3, 4, 0, 0, 0, pair, &detail) == 0);
+    require_true(pair[0] == 0 && pair[1] == 0);
+    require_true(rm_fftlog_amplitude_phase_std_f32(0, 0, 0, 0, 0, pair, &detail) == RM_FFTLOG_INVALID);
+    for (size_t i = 0; i < 4; ++i) { require_true(fabs((double)back[i] - (double)a[i]) < 0.00001); }
 }
 
 static void check_sigma_f32(void) {
     const float a[4] = {1, 2, 3, 4};
     const float invalid[3] = {-1, NAN, INFINITY};
-    float out[4] = {0}, std[12] = {0};
-    rm_fftlog_complex_f32 scratch[32] = {{0}}, spectrum[4] = {{0}};
+    float out[4] = {0};
+    float std[12] = {0};
+    rm_fftlog_complex_f32 scratch[32] = {{0}};
+    rm_fftlog_complex_f32 spectrum[4] = {{0}};
     rm_fftlog_detail detail = {0};
     for (size_t j = 0; j < 3; ++j) {
-        assert(rm_fftlog_fht_u_f32(a, 4, &invalid[j], 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_INVALID);
-        assert(strcmp((const char *)detail.argument, "std_dev") == 0);
-        assert(rm_fftlog_ifht_u_f32(a, 4, &invalid[j], 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_INVALID);
-        assert(strcmp((const char *)detail.argument, "std_dev") == 0);
-        assert(rm_fftlog_spherical_bessel_u_f32(a, 4, &invalid[j], 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_INVALID);
-        assert(strcmp((const char *)detail.argument, "std_dev") == 0);
-        assert(rm_fftlog_ispherical_bessel_u_f32(a, 4, &invalid[j], 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_INVALID);
-        assert(strcmp((const char *)detail.argument, "std_dev") == 0);
-        assert(rm_fftlog_mellin_u_f32(a, 4, &invalid[j], 1, 0.25, 0, spectrum, 4, std, 12, scratch, 32, &detail) == RM_FFTLOG_INVALID);
-        assert(strcmp((const char *)detail.argument, "std_dev") == 0);
+        require_true(rm_fftlog_fht_u_f32(a, 4, &invalid[j], 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_INVALID);
+        require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
+        require_true(rm_fftlog_ifht_u_f32(a, 4, &invalid[j], 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_INVALID);
+        require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
+        require_true(rm_fftlog_spherical_bessel_u_f32(a, 4, &invalid[j], 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_INVALID);
+        require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
+        require_true(rm_fftlog_ispherical_bessel_u_f32(a, 4, &invalid[j], 1, 0, 0.25, 0, 0, out, 4, std, 4, scratch, 32, &detail) == RM_FFTLOG_INVALID);
+        require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
+        require_true(rm_fftlog_mellin_u_f32(a, 4, &invalid[j], 1, 0.25, 0, spectrum, 4, std, 12, scratch, 32, &detail) == RM_FFTLOG_INVALID);
+        require_true(strcmp((const char *)detail.argument, "std_dev") == 0);
     }
 }
 
 static void check_ogata(void) {
-    double nodes[40] = {0}, samples[40] = {0}, result[2] = {0};
+    double nodes[40] = {0};
+    double samples[40] = {0};
+    double result[2] = {0};
     rm_fftlog_detail detail = {0};
-    assert(rm_fftlog_hankel_ogata_nodes(0, 1, 40, 0.05, nodes, 40, &detail) == 0);
+    require_true(rm_fftlog_hankel_ogata_nodes(0, 1, 40, 0.05, nodes, 40, &detail) == 0);
     for (size_t i = 0; i < 40; ++i) { samples[i] = exp(-0.5 * nodes[i] * nodes[i]); }
-    assert(rm_fftlog_hankel_ogata(samples, 40, 0, 1, 40, 0.05, result, 2, &detail) == 0);
-    assert(isfinite(result[0]) && result[1] >= 0);
+    require_true(rm_fftlog_hankel_ogata(samples, 40, 0, 1, 40, 0.05, result, 2, &detail) == 0);
+    require_true(isfinite(result[0]) && result[1] >= 0);
 }
 
 static void uncertainty_example(void) {
-    const double a[4] = {1, 2, 3, 4}, sigma[1] = {0.1};
-    double value[4] = {0}, std[4] = {0};
+    const double a[4] = {1, 2, 3, 4};
+    const double sigma[1] = {0.1};
+    double value[4] = {0};
+    double std[4] = {0};
     rm_fftlog_complex scratch[8] = {{0}};
     rm_fftlog_detail detail = {0};
     const int32_t status = rm_fftlog_spherical_bessel_u(
         a, 4, sigma, 1, 0, 0.25, 0, 0, value, 4, std, 4, scratch, 8, &detail);
-    assert(status == RM_FFTLOG_OK);
+    require_true(status == RM_FFTLOG_OK);
     printf("%.6f +/- %.6f\n", value[0], std[0]);
 }
+
 
 static void *worker(void *argument) {
     int *result = argument;

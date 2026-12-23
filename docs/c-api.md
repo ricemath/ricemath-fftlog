@@ -193,13 +193,15 @@ its standard uncertainty. The sample standard uncertainty is 0.1 for each sample
 
 ```c
 static void uncertainty_example(void) {
-    const double a[4] = {1, 2, 3, 4}, sigma[1] = {0.1};
-    double value[4] = {0}, std[4] = {0};
+    const double a[4] = {1, 2, 3, 4};
+    const double sigma[1] = {0.1};
+    double value[4] = {0};
+    double std[4] = {0};
     rm_fftlog_complex scratch[8] = {{0}};
     rm_fftlog_detail detail = {0};
     const int32_t status = rm_fftlog_spherical_bessel_u(
         a, 4, sigma, 1, 0, 0.25, 0, 0, value, 4, std, 4, scratch, 8, &detail);
-    assert(status == RM_FFTLOG_OK);
+    if (status != RM_FFTLOG_OK) { return; }
     printf("%.6f +/- %.6f\n", value[0], std[0]);
 }
 ```
