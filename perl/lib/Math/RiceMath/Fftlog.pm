@@ -90,7 +90,8 @@ sub _c_types {
 }
 
 sub _complex_class {
-    return $_[0]{pack} eq 'd'
+    my ($prec) = @_;
+    return $prec->{pack} eq 'd'
         ? 'Math::RiceMath::Fftlog::FFI::Complex'
         : 'Math::RiceMath::Fftlog::FFI::ComplexF32';
 }

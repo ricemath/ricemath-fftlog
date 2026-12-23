@@ -12,19 +12,19 @@ our $VERSION = '0.0.0';
 
 {
 
-    package Math::RiceMath::Fftlog::FFI::Complex;
+    package Math::RiceMath::Fftlog::FFI::Complex;    ## no critic (Modules::ProhibitMultiplePackages) -- record of the C header
     use FFI::Platypus::Record;
     record_layout_1( double => 're', double => 'im' );
 }
 {
 
-    package Math::RiceMath::Fftlog::FFI::ComplexF32;
+    package Math::RiceMath::Fftlog::FFI::ComplexF32;    ## no critic (Modules::ProhibitMultiplePackages) -- record of the C header
     use FFI::Platypus::Record;
     record_layout_1( float => 're', float => 'im' );
 }
 {
 
-    package Math::RiceMath::Fftlog::FFI::Detail;
+    package Math::RiceMath::Fftlog::FFI::Detail;        ## no critic (Modules::ProhibitMultiplePackages) -- record of the C header
     use FFI::Platypus::Record;
     record_layout_1( sint32 => 'kind', 'string(32)' => 'argument', 'string(80)' => 'reason' );
 }

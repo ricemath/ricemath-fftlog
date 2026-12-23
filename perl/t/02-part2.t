@@ -2,6 +2,7 @@ package main;
 
 use strict;
 use warnings;
+use Carp    qw(croak);
 use English qw(-no_match_vars);
 use File::Spec;
 use FindBin qw($Bin);
@@ -257,12 +258,14 @@ for my $case (@errors) {
 {
     my $file
         = File::Spec->catfile( $Bin, File::Spec->updir, 'lib', 'Math', 'RiceMath', 'Fftlog.pm' );
-    open my $fh, '<', $file or die "$file: $OS_ERROR";
+    open my $fh, '<', $file or croak "$file: $OS_ERROR";
     my $text = do { local $INPUT_RECORD_SEPARATOR = undef; <$fh> };
-    close $fh or die "close: $OS_ERROR";
+    close $fh or croak "close: $OS_ERROR";
     for my $name (@Math::RiceMath::Fftlog::EXPORT_OK) {
         like( $text, qr/^=head2\ \Q$name\E$/msx, "POD for $name" );
     }
 }
 
 done_testing;
+
+1;
