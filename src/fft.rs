@@ -300,9 +300,9 @@ mod old_compare {
         let n = 1024;
         let mut base = [Complex::<f64>::ZERO; 1024];
         for (i, x) in base.iter_mut().enumerate() {
-            *x = Complex::new(libm::sin(i as f64), libm::cos(i as f64 * 0.5));
+            *x = Complex::new(libm::sin(size_float(i)), libm::cos(size_float(i) * 0.5));
         }
-        let reps = 2000;
+        let reps: u32 = 2000;
         let mut best_old = f64::MAX;
         let mut best_new = f64::MAX;
         for _ in 0..5 {
@@ -312,14 +312,14 @@ mod old_compare {
                 assert!(radix_old(&mut work[..n], false).is_some());
                 core::hint::black_box(&work);
             }
-            best_old = best_old.min(t.elapsed().as_secs_f64() / reps as f64);
+            best_old = best_old.min(t.elapsed().as_secs_f64() / f64::from(reps));
             let mut work = base;
             let t = Instant::now();
             for _ in 0..reps {
                 assert!(radix(&mut work[..n], false).is_some());
                 core::hint::black_box(&work);
             }
-            best_new = best_new.min(t.elapsed().as_secs_f64() / reps as f64);
+            best_new = best_new.min(t.elapsed().as_secs_f64() / f64::from(reps));
         }
         std::println!(
             "radix n={n} f64 old_us={:.3} new_us={:.3} ratio={:.2}",
