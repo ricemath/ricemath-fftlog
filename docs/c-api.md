@@ -237,3 +237,30 @@ Download steps:
    At run time set `LD_LIBRARY_PATH` (Linux) or `DYLD_LIBRARY_PATH` (macOS) to `pkg/lib`.
    On Windows, link `ricemath_fftlog_capi.dll.lib` and keep the `.dll` next to the program
    or on `PATH`.
+
+## Fixture results file
+
+The program `wasm/examples/fixture_results.rs` prints the result of the Rust core for every row of `tests/fixtures/values.tsv`.
+Run it from the repository root:
+`cargo run --offline --locked --quiet -p ricemath-fftlog-wasm --example fixture_results`.
+The replay tests of the other languages compare their result bits with this output.
+
+Each line has fields that a tab separates:
+`R`, type, function number, name, arguments, results, status, detail.
+
+- Type: `f64`, `f32`, or `text` for a function with text or integers only.
+- Function number: the position of the function name in the sorted list of the names in the fixture file, from 0.
+- Name: the function name, `:`, and the line number of the fixture row.
+- Arguments and results: lists that commas separate.
+  A floating-point number is its bits as 16 (f64) or 8 (f32) hexadecimal digits.
+  An integer is `i` and its decimal digits.
+  A text is `t` and its UTF-8 bytes as hexadecimal digits.
+  A complex number is two numbers.
+  A slice argument is `n` and its length, then its elements.
+  An empty list is `-`.
+- Status: the C status number. 0 is success.
+- Detail: the name of the detail field that the C function sets, or `-`.
+
+The last line is `END`, a tab, and the number of `R` lines.
+The program ends with a failure status when a result is outside the tolerance of the Rust tests.
+`wasm/tests/fixture_results.rs` checks the line count, the format and that two runs are equal.

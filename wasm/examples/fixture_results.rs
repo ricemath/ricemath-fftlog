@@ -215,7 +215,8 @@ fn check(got: &[f64], want: &[f64], limit: f64) -> Result<(), String> {
         ));
     }
     for (g, w) in got.iter().zip(want) {
-        if !((g - w).abs() <= limit) {
+        // A NaN difference is not within the limit.
+        if (g - w).abs().is_nan() || (g - w).abs() > limit {
             return Err(format!("{g} differs from {w}"));
         }
     }
@@ -273,7 +274,8 @@ pub(crate) fn render() -> Result<(String, usize), String> {
         text.push('\n');
         count += 1;
     }
-    text.push_str(&format!("END\t{count}\n"));
+    text.push_str(&["END", &count.to_string()].join("\t"));
+    text.push('\n');
     Ok((text, count))
 }
 
