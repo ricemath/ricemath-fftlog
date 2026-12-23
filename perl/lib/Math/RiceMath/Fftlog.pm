@@ -253,18 +253,25 @@ sub _ogata_call {
     return;
 }
 
+sub _ogata_value {
+    my ( $f, $x, $state ) = @_;
+    my $y;
+    my $ok = eval { $y = $f->($x); 1 };
+    return $y if $ok;
+    $state->{error} //= $EVAL_ERROR;
+    return 'NaN' + 0;
+}
+
+sub _rethrow {
+    my ($error) = @_;
+    die $error;    ## no critic (ErrorHandling::RequireCarping) -- the saved exception is thrown again unchanged
+}
+
 sub _ogata_values {
     my ( $f, $nodes ) = @_;
-    my ( $saved, $failed );
-    my @values = map {
-        my $y = eval { $f->($_) };
-        if ( !defined $y ) {
-            ( $saved, $failed ) = ( $EVAL_ERROR, 1 ) if !$failed;
-            $y = 'NaN' + 0;
-        }
-        $y;
-    } unpack 'd*', $nodes;
-    return ( pack( 'd*', @values ), $failed, $saved );
+    my $state  = {};
+    my @values = map { _ogata_value( $f, $_, $state ) } unpack 'd*', $nodes;
+    return ( pack( 'd*', @values ), $state->{error} );
 }
 
 sub hankel_ogata {
@@ -276,7 +283,7 @@ sub hankel_ogata {
         [ @head, 'opaque', 'size_t', 'detail*' ],
         $nu, $k, $n, $h, scalar_to_pointer($nodes), $n
     );
-    my ( $values, $failed, $saved ) = _ogata_values( $f, $nodes );
+    my ( $values, $saved ) = _ogata_values( $f, $nodes );
     my $out = "\0" x 16;
     my $ok  = eval {
         _ogata_call(
@@ -288,8 +295,8 @@ sub hankel_ogata {
         1;
     };
     my $c_error = $EVAL_ERROR;
-    die $saved   if $failed;
-    die $c_error if !$ok;
+    _rethrow($saved)   if defined $saved;
+    _rethrow($c_error) if !$ok;
     return [ unpack 'd2', $out ];
 }
 
