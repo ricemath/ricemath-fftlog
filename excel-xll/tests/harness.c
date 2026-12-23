@@ -105,6 +105,7 @@ int MdCallBack12(int fn, XLOPER12 *res, int count, XLOPER12 **opers) {
 }
 
 typedef int (*OpenFn)(void);
+typedef XLOPER12 *(*Fn1)(double);
 typedef XLOPER12 *(*Fn2)(double, double);
 typedef XLOPER12 *(*Fn3)(double, double, double);
 typedef XLOPER12 *(*Fn4)(double, double, double, double);
@@ -136,6 +137,31 @@ static int is_num(const XLOPER12 *r, double expected) {
 
 static int cell_is(const XLOPER12 *cells, size_t index, double expected) {
   return cells[index].xltype == xltypeNum && same_bits(cells[index].val.num, expected);
+}
+
+/* The replay shares the helpers above and is one unit with this file. */
+#include "../tests/replay.c" // NOLINT(bugprone-suspicious-include): the replay is part of this unit
+
+/* The C exports of capi/include/ricemath_fftlog.h in scope (no callback) of parts 1 and 2. */
+static const char *const k_scope[] = {
+    "ln_gamma", "reciprocal_center", "low_ringing_offset", "fht_scratch_len", "log_grid",
+    "coefficients", "fht", "ifht", "spherical_bessel", "ispherical_bessel", "mellin_scratch_len",
+    "fht_u_scratch_len", "fht_u", "ifht_u", "spherical_bessel_u", "ispherical_bessel_u", "mellin",
+    "mellin_u", "inverse_mellin", "amplitude_phase_std"};
+
+static void check_scope(void) {
+  for (size_t i = 0U; i < sizeof k_scope / sizeof k_scope[0]; i++) {
+    char proc[NAME_CAP];
+    size_t seen = 0U;
+    (void)snprintf(proc, sizeof proc, "xll_%s", k_scope[i]);
+    for (size_t j = 0U; j < g_reg_count; j++) {
+      seen += strcmp(g_reg[j].proc, proc) == 0 ? 1U : 0U;
+    }
+    if (seen != 1U) {
+      (void)fprintf(stderr, "FAIL: the export rm_fftlog_%s has no UDF row\n", k_scope[i]);
+    }
+    check(seen == 1U, "every export in scope has one UDF row");
+  }
 }
 
 static void check_registration(void) {
