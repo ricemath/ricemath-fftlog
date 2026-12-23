@@ -18,7 +18,8 @@ pub(crate) fn order<T: Float>(l: T) -> T {
     T::from_f64(l.to_f64() + 0.5)
 }
 
-/// Compute the spherical Bessel transform on a logarithmic grid.
+/// Compute a Hankel-type transform with a spherical kernel on a logarithmic grid. Use it for
+/// problems with spherical symmetry in three dimensions.
 ///
 /// `A(k) = k integral a(r) j_l(k r) dr`, the rule of [`crate::fht`] with the kernel
 /// `j_l`. The grid is `r_j = exp(x_j)` and `k_j = exp(x_j + offset)`, with
@@ -28,6 +29,12 @@ pub(crate) fn order<T: Float>(l: T) -> T {
 /// `sqrt(pi / 2) k^(-1/2)` on the output.
 /// For `a(r) = r^(l+2) exp(-r^2 / 2)` the exact result is
 /// `sqrt(pi / 2) k^(l+1) exp(-k^2 / 2)`.
+///
+/// # How it fits
+///
+/// It is the spherical sibling of [`fht`](crate::fht). Undo it with [`ispherical_bessel`](crate::ispherical_bessel).
+/// [`spherical_bessel_u`](crate::spherical_bessel_u) adds an uncertainty. See [spherical Bessel
+/// functions](https://en.wikipedia.org/wiki/Bessel_function).
 ///
 /// # Errors
 /// The rules of [`crate::fht`] apply, with `l + 1/2` as the order `mu`.
@@ -61,7 +68,13 @@ pub fn spherical_bessel<T: Float>(
     )
 }
 
-/// Compute the inverse of [`spherical_bessel`] with the same grid and bias.
+/// Undo [`spherical_bessel`](crate::spherical_bessel): go from the transformed values back to the samples. Use the same grid
+/// and bias as for the forward call.
+///
+/// # How it fits
+///
+/// It pairs with [`spherical_bessel`](crate::spherical_bessel), as [`ifht`](crate::ifht) pairs with [`fht`](crate::fht). [`ispherical_bessel_u`](crate::ispherical_bessel_u) adds
+/// an uncertainty.
 ///
 /// # Errors
 /// The rules of [`crate::ifht`] apply, with `l + 1/2` as the order `mu`.

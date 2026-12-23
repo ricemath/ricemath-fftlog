@@ -18,11 +18,19 @@ fn ln<T: Float>(z: Complex<T>) -> Complex<T> {
     Complex::new(z.re.hypot(z.im).ln(), z.im.atan2(z.re))
 }
 
+/// Give the logarithm of the gamma function of a complex number. Use it when the gamma function
+/// itself would be too large to hold.
+///
 /// The logarithm of the gamma function of `z`, with a real part greater than 0. The imaginary
 /// part is the continuous one: it is 0 on the real axis and is not reduced to `-pi..=pi`.
 ///
 /// The method: the recurrence `ln gamma(z) = ln gamma(z + 1) - ln z` until the size of `z` is
 /// at least 10, then Stirling's series.
+///
+/// # How it fits
+///
+/// Use [`coefficients`](crate::coefficients) and [`low_ringing_offset`](crate::low_ringing_offset), which call it. The method is the recurrence and
+/// the [Stirling series](https://en.wikipedia.org/wiki/Stirling%27s_approximation).
 ///
 /// # Errors
 /// [`Error::InvalidInput`] when the real part is not greater than 0, or a part is above 1e6 in

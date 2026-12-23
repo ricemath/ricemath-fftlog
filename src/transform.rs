@@ -2,11 +2,19 @@
 
 use crate::{Complex, Error, Float, coefficients, fft};
 
+/// Tell how big the work buffer of [`fht`](crate::fht) must be. Call it before you reserve the buffer.
+///
 /// Return the number of `Complex<T>` scratch items for a transform of length `n`.
 ///
 /// Radix two needs `n + n / 2 + 1` items. Other lengths also need twice the
 /// smallest power of two at least `2 n - 1`, for Bluestein convolution.
 /// Returns `None` for zero or if the size calculation overflows.
+///
+/// # How it fits
+///
+/// Give the buffer to [`fht`](crate::fht), [`ifht`](crate::ifht) or [`spherical_bessel`](crate::spherical_bessel). The `_u` functions need
+/// [`fht_u_scratch_len`](crate::fht_u_scratch_len). The Mellin functions need [`mellin_scratch_len`](crate::mellin_scratch_len). Other lengths use the
+/// [Bluestein method](https://en.wikipedia.org/wiki/Chirp_Z-transform).
 ///
 /// # Examples
 /// ```
@@ -147,7 +155,8 @@ pub(crate) fn run<T: Float>(
     Ok(())
 }
 
-/// Compute the forward Hankel transform on a logarithmic grid.
+/// Compute the Hankel transform of a list of values on a logarithmic grid, for all `k` at once. Use
+/// it when you have many samples of a smooth function.
 ///
 /// Uses the `scipy.fft.fht` convention `A(k) = k integral a(r) J_mu(k r) dr`.
 /// Grid centers obey `k_c r_c = exp(offset)`; spacing is `dln` for both grids.
@@ -158,6 +167,15 @@ pub(crate) fn run<T: Float>(
 /// the maximum absolute errors for orders 0 and 1 are below `1.51e-6` and
 /// `3.1e-10` in f64, and below `1.50e-6` and `7.4e-8` in f32.
 /// Extra output and scratch items stay unchanged. Errors leave `out` unchanged.
+///
+/// # How it fits
+///
+/// Make the grids with [`log_grid`](crate::log_grid) and [`reciprocal_center`](crate::reciprocal_center). Pick the offset with
+/// [`low_ringing_offset`](crate::low_ringing_offset). Undo the transform with [`ifht`](crate::ifht). For one `k`, use [`hankel_ogata`](crate::hankel_ogata). For
+/// an uncertainty, use [`fht_u`](crate::fht_u). The method is `FFTLog`: a [fast Fourier
+/// transform](https://en.wikipedia.org/wiki/Fast_Fourier_transform) on the log grid. The kernel is
+/// a [Bessel function](https://en.wikipedia.org/wiki/Bessel_function). See the [Hankel
+/// transform](https://en.wikipedia.org/wiki/Hankel_transform).
 ///
 /// # Errors
 /// Input `a` must be nonempty and finite. Parameters must satisfy [`coefficients`].
@@ -189,11 +207,16 @@ pub fn fht<T: Float>(
     run(a, [mu, dln, offset, bias], [0.0, 0.0], out, scratch, false)
 }
 
-/// Compute the inverse of [`fht`] with the same grid and bias parameters.
+/// Undo [`fht`](crate::fht): go from the transformed values back to the original samples. Use the same grid and
+/// bias parameters as for [`fht`](crate::fht).
 ///
 /// Reverses the bias weights, divides by the Fourier coefficients, and applies
 /// the inverse Fourier normalization. The real Nyquist coefficient is used for
 /// even lengths. Extra output and scratch items stay unchanged.
+///
+/// # How it fits
+///
+/// It takes the output of [`fht`](crate::fht) and returns its input. [`ifht_u`](crate::ifht_u) adds an uncertainty.
 ///
 /// # Errors
 /// The input, parameter, length, and overflow rules are those of [`fht`].

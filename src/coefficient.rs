@@ -51,6 +51,9 @@ fn log_u(up: f64, down: f64, bias: f64, y: f64) -> Result<Complex<f64>, Error> {
     ))
 }
 
+/// Fill a buffer with the numbers that the transform multiplies in. You rarely call it yourself,
+/// because [`fht`](crate::fht) does it. Call it to inspect the numbers.
+///
 /// Fill the first `n / 2 + 1` items with the `FFTLog` coefficients.
 ///
 /// For `y = 2 pi m / (n dln)`, each item is
@@ -58,6 +61,13 @@ fn log_u(up: f64, down: f64, bias: f64, y: f64) -> Result<Complex<f64>, Error> {
 /// `gamma((mu + 1 - bias - i y)/2)`, times `exp(-i y offset)`.
 /// The gamma ratio uses [`ln_gamma`]. Computation uses `f64`, then rounds to `T`.
 /// Extra items of `out` stay unchanged.
+///
+/// # How it fits
+///
+/// [`fht`](crate::fht) and [`ifht`](crate::ifht) call this function. Pick `offset` with [`low_ringing_offset`](crate::low_ringing_offset). The numbers
+/// come from [`ln_gamma`](crate::ln_gamma). On a log grid the Hankel transform is a
+/// [convolution](https://en.wikipedia.org/wiki/Convolution), so an FFT turns it into a product with
+/// these numbers.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] names `mu` or `offset` if it is not finite; `bias` if
@@ -134,6 +144,9 @@ pub fn coefficients<T: Float>(
     Ok(())
 }
 
+/// Find the best offset between the two grids, so that the transform has little ringing at the grid
+/// ends.
+///
 /// Return the low-ringing offset nearest to `initial`.
 ///
 /// At `y = pi / dln`, choose `offset` so that
@@ -141,6 +154,11 @@ pub fn coefficients<T: Float>(
 /// Valid offsets are spaced by `dln`; the result is within `dln / 2` of
 /// `initial`, apart from rounding. An exact tie uses an even multiple of `dln`.
 /// Computation uses `f64`, then rounds to `T`.
+///
+/// # How it fits
+///
+/// Pass the result as `offset` to [`fht`](crate::fht), [`coefficients`](crate::coefficients) and [`reciprocal_center`](crate::reciprocal_center). It uses
+/// [`ln_gamma`](crate::ln_gamma). See also [ringing](https://en.wikipedia.org/wiki/Ringing_(signal)).
 ///
 /// # Errors
 /// [`Error::InvalidInput`] names `mu` if it is not finite; `bias` if either

@@ -5,9 +5,16 @@ use core::f64::consts::PI;
 use crate::transform::{invalid, length, overflow, weighted};
 use crate::{Complex, Error, Float, fft};
 
+/// Tell how big the work buffer of the Mellin functions must be.
+///
 /// Return the number of `Complex<T>` scratch items of the Mellin functions for length `n`.
 ///
 /// It is `n` plus the work length of the private FFT. Returns `None` for zero or on overflow.
+///
+/// # How it fits
+///
+/// Give the buffer to [`mellin`](crate::mellin), [`inverse_mellin`](crate::inverse_mellin) or [`mellin_u`](crate::mellin_u). The Hankel functions use
+/// [`fht_scratch_len`](crate::fht_scratch_len).
 ///
 /// # Examples
 /// ```
@@ -54,6 +61,9 @@ pub(crate) fn prepare<T: Float>(
     scratch.get_mut(..needed).ok_or_else(overflow)
 }
 
+/// Compute the Mellin transform of samples on a logarithmic grid, on the line with real part `c` in
+/// the complex plane.
+///
 /// Compute the Mellin transform on the line with real part `c`.
 ///
 /// `M(c + i t) = integral a(x) x^(c - 1) dx` for `x = exp(u)`, that is
@@ -64,6 +74,12 @@ pub(crate) fn prepare<T: Float>(
 /// `a` the value is the conjugate of the value at the mirrored index `n - m`. For a smooth `a` that
 /// decays at both ends the sum is accurate beyond the rule of the trapezoid.
 /// `scratch` needs [`mellin_scratch_len`] items. An error can leave `out` changed.
+///
+/// # How it fits
+///
+/// Undo it with [`inverse_mellin`](crate::inverse_mellin). Get the buffer size from [`mellin_scratch_len`](crate::mellin_scratch_len). For
+/// uncertainties, use [`mellin_u`](crate::mellin_u). See the [Mellin
+/// transform](https://en.wikipedia.org/wiki/Mellin_transform).
 ///
 /// # Errors
 /// `a` must be nonempty and finite; `dln` finite and positive; `c` finite.
@@ -116,11 +132,16 @@ pub fn mellin<T: Float>(
     Ok(())
 }
 
-/// Compute the inverse of [`mellin`] with the same grid and `c`.
+/// Undo [`mellin`](crate::mellin): go from the transform values back to the samples. Use the same grid and `c` as
+/// for the forward call.
 ///
 /// The input is in the order of the output of [`mellin`]. The result is the real
 /// part: the input of a real function is conjugate symmetric, so the imaginary part
 /// is rounding error. `scratch` needs [`mellin_scratch_len`] items.
+///
+/// # How it fits
+///
+/// It pairs with [`mellin`](crate::mellin) and needs the same `dln` and `c`.
 ///
 /// # Errors
 /// The rules of [`mellin`] apply. A non-finite input gives [`Error::InvalidInput`] naming `m`.
