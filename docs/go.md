@@ -363,9 +363,34 @@ The Go functions take the steps of the Rust code. But the transcendental functio
 
 The Go tests hold every result within the tolerance of each fixture row. These are the same bounds as the Rust tests. A product that feeds a sum is written `T(x*y) + z`. So no architecture fuses it into an FMA.
 
+## cgo package
+
+Import path: `github.com/ricemath/ricemath-fftlog/go/cgo` (package `fftlogcgo`).
+
+The package calls the Rust code itself through the C library of `capi/`. Use it when you need the exact Rust results. It needs cgo, a C compiler, and the static library. Build the library first:
+
+```text
+cargo build --release -p ricemath-fftlog-capi
+```
+
+The package links `target/release/libricemath_fftlog_capi.a`. With `CGO_ENABLED=0` only the package comment is built, so a pure Go build is not broken. Each function has the name and the signature of the function of package `fftlog` for `float64`. The `float32` form has the suffix `F32` (`FhtF32`). An error of the C library is the error type of package `fftlog` with the name of the argument (`errors.As` works as before). `Coefficients` and `HankelOgata` allocate their own work space.
+
+The tests of the package give each function the rows of `tests/fixtures/values.tsv`. The cgo and the pure Go function both pass the row check and differ by at most twice its tolerance. Many rows are equal bit for bit. The bits can differ because Go's `math` is not libm.
+
+Benchmark of one run (`go test -bench . -benchtime 200000x ./cgo/`, CPU 11th Gen Intel Core i7-11850H):
+
+| Benchmark | ns/op |
+| --- | --- |
+| `BenchmarkMellinScratchLenGo` | 6.4 |
+| `BenchmarkMellinScratchLenCgo` | 409.4 |
+| `BenchmarkLnGammaGo` | 586.6 |
+| `BenchmarkLnGammaCgo` | 819.6 |
+
+Which package to choose: use the pure Go package `fftlog` by default. It needs no C compiler, it builds for every target, and in these benchmarks its small calls are faster. Each cgo call has a fixed cost of about 400 ns (the `MellinScratchLen` pair). Choose the cgo package only when you need the exact Rust results.
+
 ## Release notes
 
-Parts 1 to 4 of the Go port are done: every Rust function has a Go port, and this page and its example are checked by a test. A cgo package is planned.
+Parts 1 to 5 of the Go port are done: every Rust function has a Go port, this page and its example are checked by a test, and the optional cgo package `go/cgo` gives the Rust results through the C library.
 
 ## Help
 
