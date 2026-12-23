@@ -92,6 +92,12 @@ if have Rscript && Rscript -e 'quit(status = !requireNamespace("testthat", quiet
 else
   echo "SKIPPED: Rscript or the R package testthat is not installed"
 fi
+step "Fortran package: build over the C library, fixture replay with fpm"
+if have gfortran && have fpm; then
+  bash fortran/test.sh
+else
+  echo "SKIPPED: gfortran or fpm is not installed"
+fi
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
 step "shell lint v1"
