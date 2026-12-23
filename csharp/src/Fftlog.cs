@@ -165,7 +165,7 @@ public static partial class Fftlog
     public static Complex[] Coefficients(double mu, double bias, long n, double dln, double offset)
     {
         Detail d = default;
-        int len = Count(Size(n) / 2 + 1);
+        int len = Count(n / 2 + 1);
         var o = new Complex[len];
         var w = new Complex[len];
         int s = Native.Coefficients(mu, bias, Size(n), dln, offset, o, (nuint)len, w, (nuint)len, ref d);
@@ -440,7 +440,7 @@ public static partial class Fftlog
     public static ComplexF32[] Coefficients(float mu, float bias, long n, float dln, float offset)
     {
         Detail d = default;
-        int len = Count(Size(n) / 2 + 1);
+        int len = Count(n / 2 + 1);
         var o = new ComplexF32[len];
         var w = new ComplexF32[len];
         int s = Native.CoefficientsF32(mu, bias, Size(n), dln, offset, o, (nuint)len, w, (nuint)len, ref d);

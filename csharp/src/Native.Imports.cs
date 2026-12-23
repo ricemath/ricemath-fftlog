@@ -182,7 +182,7 @@ internal static partial class Native
 
     [LibraryImport(Library, EntryPoint = "rm_fftlog_amplitude_phase_std")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int AmplitudePhaseStd(double re, double im, double varRe, double varIm, double cov, out double output, ref Detail detail);
+    internal static partial int AmplitudePhaseStd(double re, double im, double varRe, double varIm, double cov, Span<double> output, ref Detail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_fftlog_mellin_scratch_len_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
@@ -222,7 +222,7 @@ internal static partial class Native
 
     [LibraryImport(Library, EntryPoint = "rm_fftlog_amplitude_phase_std_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-    internal static partial int AmplitudePhaseStdF32(float re, float im, float varRe, float varIm, float cov, out float output, ref Detail detail);
+    internal static partial int AmplitudePhaseStdF32(float re, float im, float varRe, float varIm, float cov, Span<float> output, ref Detail detail);
 
     [LibraryImport(Library, EntryPoint = "rm_fftlog_hankel_ogata_nodes")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]

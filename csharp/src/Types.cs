@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -112,7 +113,9 @@ internal struct Detail
     public Bytes32 ArgumentBytes;
     public Bytes80 ReasonBytes;
 
+    [UnscopedRef]
     public readonly ReadOnlySpan<byte> Argument => ArgumentBytes;
 
+    [UnscopedRef]
     public readonly ReadOnlySpan<byte> Reason => ReasonBytes;
 }
