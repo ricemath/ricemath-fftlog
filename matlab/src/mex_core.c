@@ -260,7 +260,7 @@ static void *load_slice(const mxArray *array, bool single, bool complex_kind, si
 static mxArray *buffer_result(const void *buffer, size_t count, bool single, bool complex_kind)
 {
     const mxClassID class_id = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
-    mxArray *result = mxCreateNumericMatrix(count, 1, class_id, complex_kind ? mxCOMPLEX : mxREAL);
+    mxArray *result = mxCreateNumericMatrix((mwSize)count, 1, class_id, complex_kind ? mxCOMPLEX : mxREAL);
     if (result == NULL) {
         fail("internal", "cannot allocate the result");
     }
@@ -387,6 +387,7 @@ static void fill_callback(const mxArray *handle, rm_mex_ctx *ctx)
     const rm_mex_slice_entry *nodes = find_slice("hankel_ogata_nodes");
     if (nodes == NULL) {
         fail("internal", "no node function");
+        return;
     }
     rm_mex_ctx node_ctx;
     (void)memcpy(&node_ctx, ctx, sizeof node_ctx);
@@ -399,9 +400,10 @@ static void fill_callback(const mxArray *handle, rm_mex_ctx *ctx)
         raise_status(status, &detail);
     }
     ctx->a_len = node_ctx.out_len;
-    ctx->a = alloc_buffer(ctx->a_len, false);
+    double *samples = alloc_buffer(ctx->a_len, false);
+    ctx->a = samples;
     for (size_t i = 0; i < ctx->a_len; i++) {
-        store_value(ctx->a, i, false, call_user(handle, load_value(node_ctx.out, i, false)));
+        store_value(samples, i, false, call_user(handle, load_value(node_ctx.out, i, false)));
     }
 }
 
