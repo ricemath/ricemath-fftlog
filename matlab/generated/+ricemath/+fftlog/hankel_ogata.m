@@ -25,7 +25,8 @@ function varargout = hankel_ogata(f, nu, k, n, h)
   ricemath_fftlog_guard('clear');
   guarded = @(x) ricemath_fftlog_guard('call', f, x);
   try
-    [varargout{1:max(nargout, 1)}] = ricemath_fftlog_call('hankel_ogata', guarded, nu, k, n, h);
+    [varargout{1:max(nargout, 1)}] = ...
+        ricemath_fftlog_call('hankel_ogata', guarded, nu, k, n, h);
   catch err
     saved = ricemath_fftlog_guard('take');
     if ! isempty(saved)
