@@ -124,7 +124,7 @@ static void check_docs(HMODULE xll) {
   check(want_count == have_count, "the document block has the lines of the example");
   for (size_t i = 0U; i < have_count && i < want_count; i++) {
     if (strcmp(have[i], want[i]) != 0) {
-      (void)fprintf(stderr, "FAIL: document line %zu differs\n  harness: %s\n  document: %s\n", i + 1U,
+      (void)fprintf(stderr, "FAIL: document line %lu differs\n  harness: %s\n  document: %s\n", (unsigned long)(i + 1U),
                     have[i], want[i]);
       check(0, "the example line equals the document");
       break;
