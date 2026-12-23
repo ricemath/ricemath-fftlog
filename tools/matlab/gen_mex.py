@@ -89,12 +89,71 @@ def bound_functions() -> tuple[dict[str, dict[str, Entry]], list[str]]:
         short = cname[len(PREFIX):]
         result = classify(params)
         if result is None:
-            skipped.append(short)
+            if slice_spec(params) is None:
+                skipped.append(short)
             continue
         variant = "f32" if short.endswith("_f32") else "f64"
         base = short[:-4] if variant == "f32" else short
         bound.setdefault(base, {})[variant] = (cname, result[0], result[1])
     return bound, sorted(skipped)
+
+
+def sliced_functions() -> dict[str, dict[str, tuple[str, list[Param]]]]:
+    """Return name -> {variant: (C name, params)} of the slice and buffer functions."""
+    found = {}
+    for cname, params in parse_header():
+        if classify(params) is not None or slice_spec(params) is None:
+            continue
+        short = cname[len(PREFIX):]
+        variant = "f32" if short.endswith("_f32") else "f64"
+        base = short[:-4] if variant == "f32" else short
+        found.setdefault(base, {})[variant] = (cname, params)
+    return found
+
+
+ROLES = {
+    "a": "a",
+    "std_dev": "s",
+    "out": "out",
+    "out_std": "out2",
+    "scratch": "scr",
+    "work": "work",
+}
+BUFFER_TYPES = ("double", "float", "rm_fftlog_complex", "rm_fftlog_complex_f32")
+
+
+def slice_spec(params: list[Param]) -> dict | None:
+    """Return the roles of a slice function (None when the shape is unknown).
+
+    "args" lists the C arguments in order as "role:ctype"; a scalar has the
+    role "sc<index>". The roles are a, s (input slices), out, out2, scr and
+    work (buffers).
+    """
+    if not params or params[-1][1] != "detail":
+        return None
+    body = params[:-1]
+    spec = {"scalars": [], "out": None, "out2": None, "args": []}
+    index = 0
+    while index < len(body):
+        ctype, name, pointer, const = body[index]
+        if not pointer:
+            if ctype not in SCALARS or SCALARS[ctype] == "z":
+                return None
+            spec["args"].append(f"x{len(spec['scalars'])}:{ctype}")
+            spec["scalars"].append((name, ctype))
+            index += 1
+            continue
+        length = body[index + 1] if index + 1 < len(body) else None
+        if length is None or length[1] != name + "_len" or length[0] != "size_t":
+            return None
+        role = ROLES.get(name)
+        if role is None or ctype not in BUFFER_TYPES or const != (role in ("a", "s")):
+            return None
+        spec["args"].append(f"{role}:{ctype}")
+        if role in ("out", "out2"):
+            spec[role] = ctype
+        index += 2
+    return spec if spec["out"] is not None else None
 
 
 def kinds(ins: list[Param]) -> str:
@@ -137,6 +196,185 @@ def adapter(base: str, variant: str, entry: Entry) -> str:
     return f"{sig}\n{{\n{body}\n}}\n"
 
 
+def slice_spec_of(params: list[Param]) -> dict:
+    """Return the slice spec of a function known to be a slice form."""
+    spec = slice_spec(params)
+    assert spec is not None
+    return spec
+
+
+def slice_adapter(base: str, variant: str, cname: str, params: list[Param]) -> str:
+    """Return the C source of one slice adapter (arguments come from rm_mex_ctx)."""
+    spec = slice_spec_of(params)
+    call = []
+    scalar = 0
+    for item in spec["args"]:
+        role, ctype = item.split(":")
+        if role.startswith("x"):
+            call.append(f"({ctype})c->sc[{scalar}]")
+            scalar += 1
+            continue
+        const = "const " if role in ("a", "s") else ""
+        call.extend((f"({const}{ctype} *)c->{role}", f"c->{role}_len"))
+    call.append("detail")
+    sig = (
+        f"static int32_t rm_mex_slice_{base}_{variant}"
+        "(const rm_mex_ctx *c, rm_fftlog_detail *detail)"
+    )
+    return f"{sig}\n{{\n    return {cname}({', '.join(call)});\n}}\n"
+
+
+def slice_kinds(base: str, spec: dict) -> str:
+    """Return the kind letters of the MATLAB arguments of a slice function."""
+    kinds = "f" if base == "hankel_ogata" else ""
+    for item in spec["args"]:
+        role, ctype = item.split(":")
+        if role.startswith("x"):
+            kinds += SCALARS[ctype]
+        elif role in ("a", "s") and not (base == "hankel_ogata" and role == "a"):
+            kinds += "w" if SCALARS[ctype] == "z" else "v"
+    return kinds + ("n" if base == "log_grid" else "")
+
+
+def slice_rule(base: str) -> tuple[str, int]:
+    """Return the length rule letter and the scalar index of a slice function."""
+    rules = {
+        "log_grid": ("s", 2),
+        "coefficients": ("h", 2),
+        "hankel_ogata_nodes": ("s", 2),
+        "hankel_ogata": ("k", 0),
+    }
+    return rules.get(base, ("a", 0))
+
+
+def slice_scratch(base: str, spec: dict) -> int:
+    """Return the scratch rule number of a slice function."""
+    if not any(item.startswith(("scr:", "work:")) for item in spec["args"]):
+        return 0
+    if base == "coefficients":
+        return 5
+    if base in ("mellin", "inverse_mellin"):
+        return 3
+    if base == "mellin_u":
+        return 4
+    if base.endswith("_u"):
+        return 2
+    return 1
+
+
+def slice_row(base: str, forms: dict[str, tuple[str, list[Param]]]) -> str:
+    """Return the table row of one slice function."""
+    spec = slice_spec_of(forms["f64"][1])
+    out_kind = "z" if SCALARS[spec["out"]] == "z" else "r"
+    out2 = "r" if spec["out2"] else "-"
+    rule, index = slice_rule(base)
+    mult = 3 if base == "mellin_u" else 1
+    f32 = f"rm_mex_slice_{base}_f32" if "f32" in forms else "NULL"
+    kinds = slice_kinds(base, spec)
+    scratch = slice_scratch(base, spec)
+    return (
+        f"    {{\"{base}\", \"{kinds}\", '{out_kind}', '{out2}', '{rule}', {index}U, {scratch}, "
+        f"{mult}U, rm_mex_slice_{base}_f64, {f32}}},"
+    )
+
+
+def slice_table() -> list[str]:
+    """Return the lines of the adapters and the table of the slice functions."""
+    found = sliced_functions()
+    parts = []
+    for base in sorted(found):
+        parts.extend(
+            slice_adapter(base, variant, *found[base][variant])
+            for variant in ("f64", "f32")
+            if variant in found[base]
+        )
+    parts.append("static const rm_mex_slice_entry rm_mex_slice_table[] = {")
+    parts.extend(slice_row(base, found[base]) for base in sorted(found))
+    parts.extend(("};", f"#define RM_MEX_SLICE_COUNT {len(found)}U"))
+    return parts
+
+
+def slice_names(base: str, spec: dict) -> tuple[list[str], list[str]]:
+    """Return the MATLAB argument names and their description texts."""
+    names = []
+    texts = []
+    for item in spec["args"]:
+        role, ctype = item.split(":")
+        if role.startswith("x"):
+            pname = spec["scalars"][int(role[1:])][0]
+            names.append(pname)
+            texts.append(f"{KIND_TEXT[SCALARS[ctype]]}; {UNITS.get(pname, 'dimensionless')}")
+        elif role in ("a", "s"):
+            names.append("a" if role == "a" else "std_dev")
+            kind = "complex" if SCALARS[ctype] == "z" else "real"
+            texts.append(kind + " vector; sample units")
+    if base == "log_grid":
+        names.append("n")
+        texts.append("non-negative integer count; number of points")
+    if base == "hankel_ogata":
+        names = ["f", *names[1:]]
+        texts = ["function handle; f(x) gives a real scalar", *texts[1:]]
+    return names, texts
+
+
+CALLBACK_BODY = [
+    "  ricemath_fftlog_guard('clear');",
+    "  guarded = @(x) ricemath_fftlog_guard('call', f, x);",
+    "  try",
+    "    out = ricemath_fftlog_call('hankel_ogata', guarded, nu, k, n, h);",
+    "  catch err",
+    "    saved = ricemath_fftlog_guard('take');",
+    "    if ! isempty(saved)",
+    "      rethrow(saved);",
+    "    end",
+    "    rethrow(err);",
+    "  end",
+    "  saved = ricemath_fftlog_guard('take');",
+    "  if ! isempty(saved)",
+    "    rethrow(saved);",
+    "  end",
+    "end",
+]
+
+
+def slice_wrapper(base: str, forms: dict[str, tuple[str, list[Param]]]) -> str:
+    """Return the MATLAB wrapper source of one slice function."""
+    spec = slice_spec_of(forms["f64"][1])
+    names, texts = slice_names(base, spec)
+    two = spec["out2"] is not None
+    outs = "[out, out_std]" if two else "out"
+    sig = ", ".join(names)
+    lines = [
+        f"function {outs} = {base}({sig})",
+        f"% {base.upper()}  C library function rm_fftlog_{base} with caller buffers.",
+        "%",
+        "% Usage:",
+        f"%   {outs} = ricemath.fftlog.{base}({sig})",
+        "%",
+        "% Inputs:",
+    ]
+    lines.extend(f"%   {n}  {t}" for n, t in zip(names, texts, strict=True))
+    lines.extend(
+        (
+            "% A single input calls the single-precision export and gives single.",
+            "%",
+            "% Outputs: column vectors; the buffer sizes follow docs/c-api.md.",
+            "%",
+            "% Errors: a C status throws ricemath:fftlog:<kind>, with kind one of",
+            "% invalid, length, overflow, null, internal, and the detail text.",
+            "%",
+            COPYRIGHT,
+            "",
+        )
+    )
+    if base == "hankel_ogata":
+        lines.extend(CALLBACK_BODY)
+    else:
+        args = ", ".join([f"'{base}'", *names])
+        lines.extend((f"  {outs} = ricemath_fftlog_call({args});", "end"))
+    return "\n".join(lines) + "\n"
+
+
 def table_header(bound: dict[str, dict[str, Entry]], version: str) -> str:
     """Return the gateway table header text."""
     parts = [
@@ -153,6 +391,38 @@ def table_header(bound: dict[str, dict[str, Entry]], version: str) -> str:
         "    rm_mex_fn f64;",
         "    rm_mex_fn f32;",
         "} rm_mex_entry;",
+        "#define RM_MEX_MAX_SCALARS 8U",
+        "typedef struct {",
+        "    const void *a;",
+        "    size_t a_len;",
+        "    const void *s;",
+        "    size_t s_len;",
+        "    double sc[RM_MEX_MAX_SCALARS];",
+        "    void *out;",
+        "    size_t out_len;",
+        "    void *out2;",
+        "    size_t out2_len;",
+        "    void *scr;",
+        "    size_t scr_len;",
+        "    void *work;",
+        "    size_t work_len;",
+        "} rm_mex_ctx;",
+        "typedef int32_t (*rm_mex_slice_fn)(const rm_mex_ctx *c, rm_fftlog_detail *detail);",
+        "/* Kinds: v real vector, w complex vector, f function, r real, n count, i integer.",
+        " * Length rules: a input length, s scalar index, h n/2+1, k two.",
+        " * Scratch: 0 none, 1 fht, 2 fht_u, 3 mellin, 4 mellin_u, 5 coefficients. */",
+        "typedef struct {",
+        "    const char *name;",
+        "    const char *in_kinds;",
+        "    char out_kind;",
+        "    char out2_kind;",
+        "    char rule;",
+        "    unsigned index;",
+        "    int scratch;",
+        "    unsigned out2_mult;",
+        "    rm_mex_slice_fn f64;",
+        "    rm_mex_slice_fn f32;",
+        "} rm_mex_slice_entry;",
         "",
     ]
     for base in sorted(bound):
@@ -165,6 +435,7 @@ def table_header(bound: dict[str, dict[str, Entry]], version: str) -> str:
             f"rm_mex_{base}_f64, rm_mex_{base}_f32}},"
         )
     parts.extend(("};", f"#define RM_MEX_COUNT {len(bound)}U"))
+    parts.extend(slice_table())
     parts.append("#endif")
     return "\n".join(parts) + "\n"
 
@@ -244,6 +515,8 @@ def generate() -> dict[Path, str]:
     }
     for base in bound:
         files[PKG / f"{base}.m"] = wrapper(base, bound[base]["f64"])
+    for base, forms in sliced_functions().items():
+        files[PKG / f"{base}.m"] = slice_wrapper(base, forms)
     return files
 
 
@@ -269,7 +542,7 @@ def main(argv: list[str]) -> int:
     """Run the command line."""
     bound, skipped = bound_functions()
     if "--list" in argv:
-        print("\n".join(sorted(bound)))
+        print("\n".join(sorted([*bound, *sliced_functions()])))
         return 0
     if "--list-skipped" in argv:
         print("\n".join(skipped))

@@ -11,6 +11,38 @@ typedef struct {
     rm_mex_fn f64;
     rm_mex_fn f32;
 } rm_mex_entry;
+#define RM_MEX_MAX_SCALARS 8U
+typedef struct {
+    const void *a;
+    size_t a_len;
+    const void *s;
+    size_t s_len;
+    double sc[RM_MEX_MAX_SCALARS];
+    void *out;
+    size_t out_len;
+    void *out2;
+    size_t out2_len;
+    void *scr;
+    size_t scr_len;
+    void *work;
+    size_t work_len;
+} rm_mex_ctx;
+typedef int32_t (*rm_mex_slice_fn)(const rm_mex_ctx *c, rm_fftlog_detail *detail);
+/* Kinds: v real vector, w complex vector, f function, r real, n count, i integer.
+ * Length rules: a input length, s scalar index, h n/2+1, k two.
+ * Scratch: 0 none, 1 fht, 2 fht_u, 3 mellin, 4 mellin_u, 5 coefficients. */
+typedef struct {
+    const char *name;
+    const char *in_kinds;
+    char out_kind;
+    char out2_kind;
+    char rule;
+    unsigned index;
+    int scratch;
+    unsigned out2_mult;
+    rm_mex_slice_fn f64;
+    rm_mex_slice_fn f32;
+} rm_mex_slice_entry;
 
 static int32_t rm_mex_amplitude_phase_std_f64(const double *in, double *out, rm_fftlog_detail *detail)
 {
@@ -259,4 +291,162 @@ static const rm_mex_entry rm_mex_table[] = {
     {"to_f64", "r", 'r', rm_mex_to_f64_f64, rm_mex_to_f64_f32},
 };
 #define RM_MEX_COUNT 14U
+static int32_t rm_mex_slice_coefficients_f64(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_coefficients((double)c->sc[0], (double)c->sc[1], (size_t)c->sc[2], (double)c->sc[3], (double)c->sc[4], (rm_fftlog_complex *)c->out, c->out_len, (rm_fftlog_complex *)c->work, c->work_len, detail);
+}
+
+static int32_t rm_mex_slice_coefficients_f32(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_coefficients_f32((float)c->sc[0], (float)c->sc[1], (size_t)c->sc[2], (float)c->sc[3], (float)c->sc[4], (rm_fftlog_complex_f32 *)c->out, c->out_len, (rm_fftlog_complex_f32 *)c->work, c->work_len, detail);
+}
+
+static int32_t rm_mex_slice_fht_f64(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_fht((const double *)c->a, c->a_len, (double)c->sc[0], (double)c->sc[1], (double)c->sc[2], (double)c->sc[3], (double *)c->out, c->out_len, (rm_fftlog_complex *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_fht_f32(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_fht_f32((const float *)c->a, c->a_len, (float)c->sc[0], (float)c->sc[1], (float)c->sc[2], (float)c->sc[3], (float *)c->out, c->out_len, (rm_fftlog_complex_f32 *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_fht_u_f64(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_fht_u((const double *)c->a, c->a_len, (const double *)c->s, c->s_len, (double)c->sc[0], (double)c->sc[1], (double)c->sc[2], (double)c->sc[3], (double *)c->out, c->out_len, (double *)c->out2, c->out2_len, (rm_fftlog_complex *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_fht_u_f32(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_fht_u_f32((const float *)c->a, c->a_len, (const float *)c->s, c->s_len, (float)c->sc[0], (float)c->sc[1], (float)c->sc[2], (float)c->sc[3], (float *)c->out, c->out_len, (float *)c->out2, c->out2_len, (rm_fftlog_complex_f32 *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_hankel_ogata_f64(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_hankel_ogata((const double *)c->a, c->a_len, (int32_t)c->sc[0], (double)c->sc[1], (size_t)c->sc[2], (double)c->sc[3], (double *)c->out, c->out_len, detail);
+}
+
+static int32_t rm_mex_slice_hankel_ogata_nodes_f64(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_hankel_ogata_nodes((int32_t)c->sc[0], (double)c->sc[1], (size_t)c->sc[2], (double)c->sc[3], (double *)c->out, c->out_len, detail);
+}
+
+static int32_t rm_mex_slice_ifht_f64(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_ifht((const double *)c->a, c->a_len, (double)c->sc[0], (double)c->sc[1], (double)c->sc[2], (double)c->sc[3], (double *)c->out, c->out_len, (rm_fftlog_complex *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_ifht_f32(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_ifht_f32((const float *)c->a, c->a_len, (float)c->sc[0], (float)c->sc[1], (float)c->sc[2], (float)c->sc[3], (float *)c->out, c->out_len, (rm_fftlog_complex_f32 *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_ifht_u_f64(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_ifht_u((const double *)c->a, c->a_len, (const double *)c->s, c->s_len, (double)c->sc[0], (double)c->sc[1], (double)c->sc[2], (double)c->sc[3], (double *)c->out, c->out_len, (double *)c->out2, c->out2_len, (rm_fftlog_complex *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_ifht_u_f32(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_ifht_u_f32((const float *)c->a, c->a_len, (const float *)c->s, c->s_len, (float)c->sc[0], (float)c->sc[1], (float)c->sc[2], (float)c->sc[3], (float *)c->out, c->out_len, (float *)c->out2, c->out2_len, (rm_fftlog_complex_f32 *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_inverse_mellin_f64(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_inverse_mellin((const rm_fftlog_complex *)c->a, c->a_len, (double)c->sc[0], (double)c->sc[1], (double *)c->out, c->out_len, (rm_fftlog_complex *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_inverse_mellin_f32(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_inverse_mellin_f32((const rm_fftlog_complex_f32 *)c->a, c->a_len, (float)c->sc[0], (float)c->sc[1], (float *)c->out, c->out_len, (rm_fftlog_complex_f32 *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_ispherical_bessel_f64(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_ispherical_bessel((const double *)c->a, c->a_len, (double)c->sc[0], (double)c->sc[1], (double)c->sc[2], (double)c->sc[3], (double *)c->out, c->out_len, (rm_fftlog_complex *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_ispherical_bessel_f32(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_ispherical_bessel_f32((const float *)c->a, c->a_len, (float)c->sc[0], (float)c->sc[1], (float)c->sc[2], (float)c->sc[3], (float *)c->out, c->out_len, (rm_fftlog_complex_f32 *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_ispherical_bessel_u_f64(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_ispherical_bessel_u((const double *)c->a, c->a_len, (const double *)c->s, c->s_len, (double)c->sc[0], (double)c->sc[1], (double)c->sc[2], (double)c->sc[3], (double *)c->out, c->out_len, (double *)c->out2, c->out2_len, (rm_fftlog_complex *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_ispherical_bessel_u_f32(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_ispherical_bessel_u_f32((const float *)c->a, c->a_len, (const float *)c->s, c->s_len, (float)c->sc[0], (float)c->sc[1], (float)c->sc[2], (float)c->sc[3], (float *)c->out, c->out_len, (float *)c->out2, c->out2_len, (rm_fftlog_complex_f32 *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_log_grid_f64(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_log_grid((double)c->sc[0], (double)c->sc[1], (double *)c->out, c->out_len, detail);
+}
+
+static int32_t rm_mex_slice_log_grid_f32(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_log_grid_f32((float)c->sc[0], (float)c->sc[1], (float *)c->out, c->out_len, detail);
+}
+
+static int32_t rm_mex_slice_mellin_f64(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_mellin((const double *)c->a, c->a_len, (double)c->sc[0], (double)c->sc[1], (rm_fftlog_complex *)c->out, c->out_len, (rm_fftlog_complex *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_mellin_f32(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_mellin_f32((const float *)c->a, c->a_len, (float)c->sc[0], (float)c->sc[1], (rm_fftlog_complex_f32 *)c->out, c->out_len, (rm_fftlog_complex_f32 *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_mellin_u_f64(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_mellin_u((const double *)c->a, c->a_len, (const double *)c->s, c->s_len, (double)c->sc[0], (double)c->sc[1], (rm_fftlog_complex *)c->out, c->out_len, (double *)c->out2, c->out2_len, (rm_fftlog_complex *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_mellin_u_f32(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_mellin_u_f32((const float *)c->a, c->a_len, (const float *)c->s, c->s_len, (float)c->sc[0], (float)c->sc[1], (rm_fftlog_complex_f32 *)c->out, c->out_len, (float *)c->out2, c->out2_len, (rm_fftlog_complex_f32 *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_spherical_bessel_f64(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_spherical_bessel((const double *)c->a, c->a_len, (double)c->sc[0], (double)c->sc[1], (double)c->sc[2], (double)c->sc[3], (double *)c->out, c->out_len, (rm_fftlog_complex *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_spherical_bessel_f32(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_spherical_bessel_f32((const float *)c->a, c->a_len, (float)c->sc[0], (float)c->sc[1], (float)c->sc[2], (float)c->sc[3], (float *)c->out, c->out_len, (rm_fftlog_complex_f32 *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_spherical_bessel_u_f64(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_spherical_bessel_u((const double *)c->a, c->a_len, (const double *)c->s, c->s_len, (double)c->sc[0], (double)c->sc[1], (double)c->sc[2], (double)c->sc[3], (double *)c->out, c->out_len, (double *)c->out2, c->out2_len, (rm_fftlog_complex *)c->scr, c->scr_len, detail);
+}
+
+static int32_t rm_mex_slice_spherical_bessel_u_f32(const rm_mex_ctx *c, rm_fftlog_detail *detail)
+{
+    return rm_fftlog_spherical_bessel_u_f32((const float *)c->a, c->a_len, (const float *)c->s, c->s_len, (float)c->sc[0], (float)c->sc[1], (float)c->sc[2], (float)c->sc[3], (float *)c->out, c->out_len, (float *)c->out2, c->out2_len, (rm_fftlog_complex_f32 *)c->scr, c->scr_len, detail);
+}
+
+static const rm_mex_slice_entry rm_mex_slice_table[] = {
+    {"coefficients", "rrnrr", 'z', '-', 'h', 2U, 5, 1U, rm_mex_slice_coefficients_f64, rm_mex_slice_coefficients_f32},
+    {"fht", "vrrrr", 'r', '-', 'a', 0U, 1, 1U, rm_mex_slice_fht_f64, rm_mex_slice_fht_f32},
+    {"fht_u", "vvrrrr", 'r', 'r', 'a', 0U, 2, 1U, rm_mex_slice_fht_u_f64, rm_mex_slice_fht_u_f32},
+    {"hankel_ogata", "firnr", 'r', '-', 'k', 0U, 0, 1U, rm_mex_slice_hankel_ogata_f64, NULL},
+    {"hankel_ogata_nodes", "irnr", 'r', '-', 's', 2U, 0, 1U, rm_mex_slice_hankel_ogata_nodes_f64, NULL},
+    {"ifht", "vrrrr", 'r', '-', 'a', 0U, 1, 1U, rm_mex_slice_ifht_f64, rm_mex_slice_ifht_f32},
+    {"ifht_u", "vvrrrr", 'r', 'r', 'a', 0U, 2, 1U, rm_mex_slice_ifht_u_f64, rm_mex_slice_ifht_u_f32},
+    {"inverse_mellin", "wrr", 'r', '-', 'a', 0U, 3, 1U, rm_mex_slice_inverse_mellin_f64, rm_mex_slice_inverse_mellin_f32},
+    {"ispherical_bessel", "vrrrr", 'r', '-', 'a', 0U, 1, 1U, rm_mex_slice_ispherical_bessel_f64, rm_mex_slice_ispherical_bessel_f32},
+    {"ispherical_bessel_u", "vvrrrr", 'r', 'r', 'a', 0U, 2, 1U, rm_mex_slice_ispherical_bessel_u_f64, rm_mex_slice_ispherical_bessel_u_f32},
+    {"log_grid", "rrn", 'r', '-', 's', 2U, 0, 1U, rm_mex_slice_log_grid_f64, rm_mex_slice_log_grid_f32},
+    {"mellin", "vrr", 'z', '-', 'a', 0U, 3, 1U, rm_mex_slice_mellin_f64, rm_mex_slice_mellin_f32},
+    {"mellin_u", "vvrr", 'z', 'r', 'a', 0U, 4, 3U, rm_mex_slice_mellin_u_f64, rm_mex_slice_mellin_u_f32},
+    {"spherical_bessel", "vrrrr", 'r', '-', 'a', 0U, 1, 1U, rm_mex_slice_spherical_bessel_f64, rm_mex_slice_spherical_bessel_f32},
+    {"spherical_bessel_u", "vvrrrr", 'r', 'r', 'a', 0U, 2, 1U, rm_mex_slice_spherical_bessel_u_f64, rm_mex_slice_spherical_bessel_u_f32},
+};
+#define RM_MEX_SLICE_COUNT 15U
 #endif
