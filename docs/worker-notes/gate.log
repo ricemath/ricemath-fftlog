@@ -536,3 +536,201 @@ perl/t/02-part2.t source OK
 perl/t/03-part3.t source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t ... ok
+perl/t/02-part2.t .. ok
+perl/t/03-part3.t .. ok
+All tests successful.
+Files=3, Tests=224,  1 wallclock secs ( 0.07 usr  0.01 sys +  0.64 cusr  0.08 csys =  0.80 CPU)
+Result: PASS
+
+== Excel: functions.json matches the JSDoc
+functions.json matches the JSDoc (20 functions)
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+manifest.xml is valid
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: functions.json matches the JSDoc and holds 20 functions
+ok 1 - functions.json matches the JSDoc and holds 20 functions
+  ---
+  duration_ms: 117.205447
+  type: 'test'
+  ...
+# Subtest: one changed @param makes --check fail and names the function
+ok 2 - one changed @param makes --check fail and names the function
+  ---
+  duration_ms: 80.838934
+  type: 'test'
+  ...
+# Subtest: a @param without text fails and names the function
+ok 3 - a @param without text fails and names the function
+  ---
+  duration_ms: 66.257442
+  type: 'test'
+  ...
+# Subtest: the manifest passes check-manifest
+ok 4 - the manifest passes check-manifest
+  ---
+  duration_ms: 50.224544
+  type: 'test'
+  ...
+# Subtest: a wrong namespace fails check-manifest
+ok 5 - a wrong namespace fails check-manifest
+  ---
+  duration_ms: 76.902854
+  type: 'test'
+  ...
+# Subtest: a resource that the build does not write fails check-manifest
+ok 6 - a resource that the build does not write fails check-manifest
+  ---
+  duration_ms: 49.185719
+  type: 'test'
+  ...
+# Subtest: a wrong version fails check-manifest
+ok 7 - a wrong version fails check-manifest
+  ---
+  duration_ms: 79.476814
+  type: 'test'
+  ...
+# Subtest: the map of register.ts holds every id of functions.json and no other
+ok 8 - the map of register.ts holds every id of functions.json and no other
+  ---
+  duration_ms: 2.804335
+  type: 'test'
+  ...
+# Subtest: engine() before setEngine throws
+ok 9 - engine() before setEngine throws
+  ---
+  duration_ms: 2.732341
+  type: 'test'
+  ...
+# Subtest: LN_GAMMA equals the wrapper bit for bit
+ok 10 - LN_GAMMA equals the wrapper bit for bit
+  ---
+  duration_ms: 4.352931
+  type: 'test'
+  ...
+# Subtest: COEFFICIENTS equals the wrapper bit for bit
+ok 11 - COEFFICIENTS equals the wrapper bit for bit
+  ---
+  duration_ms: 2.49078
+  type: 'test'
+  ...
+# Subtest: LOW_RINGING_OFFSET equals the wrapper bit for bit
+ok 12 - LOW_RINGING_OFFSET equals the wrapper bit for bit
+  ---
+  duration_ms: 1.516325
+  type: 'test'
+  ...
+# Subtest: LOG_GRID equals the wrapper bit for bit
+ok 13 - LOG_GRID equals the wrapper bit for bit
+  ---
+  duration_ms: 1.571396
+  type: 'test'
+  ...
+# Subtest: an invalid input throws \#NUM! and names the input
+ok 14 - an invalid input throws \#NUM! and names the input
+  ---
+  duration_ms: 1.369428
+  type: 'test'
+  ...
+# Subtest: every wrapper member has a custom function or is on the exact list
+ok 15 - every wrapper member has a custom function or is on the exact list
+  ---
+  duration_ms: 3.947657
+  type: 'test'
+  ...
+# Subtest: LN_GAMMA replays every fixture row
+ok 16 - LN_GAMMA replays every fixture row
+  ---
+  duration_ms: 8.274814
+  type: 'test'
+  ...
+# Subtest: COEFFICIENTS replays every fixture row
+ok 17 - COEFFICIENTS replays every fixture row
+  ---
+  duration_ms: 13.123393
+  type: 'test'
+  ...
+# Subtest: LOW_RINGING_OFFSET replays every fixture row
+ok 18 - LOW_RINGING_OFFSET replays every fixture row
+  ---
+  duration_ms: 2.621936
+  type: 'test'
+  ...
+# Subtest: FHT replays every fixture row
+ok 19 - FHT replays every fixture row
+  ---
+  duration_ms: 35.136675
+  type: 'test'
+  ...
+# Subtest: FHT replays the Gaussian pair rows
+ok 20 - FHT replays the Gaussian pair rows
+  ---
+  duration_ms: 6.214694
+  type: 'test'
+  ...
+# Subtest: the replay counted every row of a bound function
+ok 21 - the replay counted every row of a bound function
+  ---
+  duration_ms: 0.301479
+  type: 'test'
+  ...
+# Subtest: the transform functions equal the wrapper bit for bit
+ok 22 - the transform functions equal the wrapper bit for bit
+  ---
+  duration_ms: 7.598946
+  type: 'test'
+  ...
+# Subtest: the uncertainty functions equal the wrapper bit for bit
+ok 23 - the uncertainty functions equal the wrapper bit for bit
+  ---
+  duration_ms: 7.079861
+  type: 'test'
+  ...
+# Subtest: an invalid input throws \#NUM! and names the input
+ok 24 - an invalid input throws \#NUM! and names the input
+  ---
+  duration_ms: 1.074997
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 710.071606
+
+== Excel: add-in build
+manifest.xml is valid
+functions.json matches the JSDoc (20 functions)
+built /home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/target/excel/dist
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-fftlog/go	1.031s
+?   	github.com/ricemath/ricemath-fftlog/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-fftlog/go	0.012s
+?   	github.com/ricemath/ricemath-fftlog/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
