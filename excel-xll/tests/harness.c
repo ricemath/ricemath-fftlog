@@ -584,8 +584,17 @@ int main(int argc, char **argv) {
     check_low_ringing(xll);
     check_log_grid(xll);
     check_coefficients(xll);
+    check_reciprocal_center(xll);
+    check_scratch_lens(xll);
+    check_real_transforms(xll);
+    check_mellin_pair(xll);
+    check_uncertainty(xll);
+    check_mellin_u(xll);
+    check_amplitude_phase(xll);
+    check_scope();
+    replay_run(xll, argv[2]);
   }
-  (void)printf("fixture result rows (replayed by later parts): %lu\n", (unsigned long)count_lines(argv[2]));
+  (void)printf("fixture result rows: %lu\n", (unsigned long)count_lines(argv[2]));
   (void)printf("harness: %d checks, %d failures\n", g_checks, g_failures);
   return g_failures == 0 ? 0 : 1;
 }
