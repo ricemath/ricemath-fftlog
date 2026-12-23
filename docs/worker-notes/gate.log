@@ -454,3 +454,265 @@ test mellin_round_trip ... ok
 test mellin_exact_pair ... ok
 test spherical_bessel_gaussian_pairs ... ok
 test spherical_bessel_round_trip ... ok
+test ogata_exact_pairs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/transform.rs (target/debug/build/ricemath-fftlog/f7c58c22bd5d0ed6/out/transform-f7c58c22bd5d0ed6)
+
+running 5 tests
+test invalid_arguments_and_short_buffers_do_not_write ... ok
+test every_short_buffer_is_rejected ... ok
+test extreme_inputs_return_without_panics_in_both_precisions ... ok
+test fixtures_agree_in_both_precisions ... ok
+test inverse_recovers_input_at_unlisted_sizes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+     Running tests/uncertainty.rs (target/debug/build/ricemath-fftlog/1c3e3ca342695dc5/out/uncertainty-1c3e3ca342695dc5)
+
+running 4 tests
+test amplitude_and_phase_uncertainty ... ok
+test std_dev_rules_name_std_dev ... ok
+test mellin_variances_match_the_direct_sum ... ok
+test real_variances_match_the_direct_sum ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+   Doc-tests ricemath_fftlog
+
+running 21 tests
+test src/grid.rs - grid::log_grid (line 51) ... ok
+test src/gamma.rs - gamma::ln_gamma (line 40) ... ok
+test src/coefficient.rs - coefficient::low_ringing_offset (line 170) ... ok
+test src/grid.rs - grid::reciprocal_center (line 107) ... ok
+test src/coefficient.rs - coefficient::coefficients (line 83) ... ok
+test src/mellin.rs - mellin::inverse_mellin (line 150) ... ok
+test src/mellin.rs - mellin::mellin (line 90) ... ok
+test src/mellin.rs - mellin::mellin_scratch_len (line 20) ... ok
+test src/transform.rs - transform::fht_scratch_len (line 20) ... ok
+test src/spherical.rs - spherical::ispherical_bessel (line 83) ... ok
+test src/transform.rs - transform::fht (line 189) ... ok
+test src/transform.rs - transform::ifht (line 227) ... ok
+test src/spherical.rs - spherical::spherical_bessel (line 43) ... ok
+test src/uncertainty.rs - uncertainty::amplitude_phase_std (line 437) ... ok
+test src/uncertainty.rs - uncertainty::fht_u (line 207) ... ok
+test src/uncertainty.rs - uncertainty::fht_u_scratch_len (line 28) ... ok
+test src/uncertainty.rs - uncertainty::mellin_u (line 365) ... ok
+test src/uncertainty.rs - uncertainty::ispherical_bessel_u (line 317) ... ok
+test src/uncertainty.rs - uncertainty::ifht_u (line 243) ... ok
+test src/uncertainty.rs - uncertainty::spherical_bessel_u (line 278) ... ok
+test src/ogata.rs - ogata::hankel_ogata (line 73) ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+all doctests ran in 0.71s; merged doctests compilation took 0.63s
+
+== cargo doc, warnings are errors
+ Documenting ricemath-fftlog v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/target/doc/ricemath_fftlog/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+
+== Perl: perl -c and podchecker (perl/)
+perl/lib/Math/RiceMath/Fftlog/Error.pm syntax OK
+perl/lib/Math/RiceMath/Fftlog/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Fftlog.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/lib/Math/RiceMath/Fftlog/Error.pm source OK
+perl/lib/Math/RiceMath/Fftlog/FFI.pm source OK
+perl/lib/Math/RiceMath/Fftlog.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t ... ok
+perl/t/02-part2.t .. ok
+perl/t/03-part3.t .. ok
+All tests successful.
+Files=3, Tests=224,  0 wallclock secs ( 0.06 usr  0.01 sys +  0.52 cusr  0.09 csys =  0.68 CPU)
+Result: PASS
+
+== Excel: functions.json matches the JSDoc
+functions.json matches the JSDoc (20 functions)
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+manifest.xml is valid
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: functions.json matches the JSDoc and holds 20 functions
+ok 1 - functions.json matches the JSDoc and holds 20 functions
+  ---
+  duration_ms: 120.323413
+  type: 'test'
+  ...
+# Subtest: one changed @param makes --check fail and names the function
+ok 2 - one changed @param makes --check fail and names the function
+  ---
+  duration_ms: 79.718011
+  type: 'test'
+  ...
+# Subtest: a @param without text fails and names the function
+ok 3 - a @param without text fails and names the function
+  ---
+  duration_ms: 73.069577
+  type: 'test'
+  ...
+# Subtest: the manifest passes check-manifest
+ok 4 - the manifest passes check-manifest
+  ---
+  duration_ms: 91.871883
+  type: 'test'
+  ...
+# Subtest: a wrong namespace fails check-manifest
+ok 5 - a wrong namespace fails check-manifest
+  ---
+  duration_ms: 66.95338
+  type: 'test'
+  ...
+# Subtest: a resource that the build does not write fails check-manifest
+ok 6 - a resource that the build does not write fails check-manifest
+  ---
+  duration_ms: 66.177393
+  type: 'test'
+  ...
+# Subtest: a wrong version fails check-manifest
+ok 7 - a wrong version fails check-manifest
+  ---
+  duration_ms: 101.041174
+  type: 'test'
+  ...
+# Subtest: the map of register.ts holds every id of functions.json and no other
+ok 8 - the map of register.ts holds every id of functions.json and no other
+  ---
+  duration_ms: 2.656274
+  type: 'test'
+  ...
+# Subtest: engine() before setEngine throws
+ok 9 - engine() before setEngine throws
+  ---
+  duration_ms: 1.9975
+  type: 'test'
+  ...
+# Subtest: LN_GAMMA equals the wrapper bit for bit
+ok 10 - LN_GAMMA equals the wrapper bit for bit
+  ---
+  duration_ms: 3.710162
+  type: 'test'
+  ...
+# Subtest: COEFFICIENTS equals the wrapper bit for bit
+ok 11 - COEFFICIENTS equals the wrapper bit for bit
+  ---
+  duration_ms: 1.552962
+  type: 'test'
+  ...
+# Subtest: LOW_RINGING_OFFSET equals the wrapper bit for bit
+ok 12 - LOW_RINGING_OFFSET equals the wrapper bit for bit
+  ---
+  duration_ms: 1.170467
+  type: 'test'
+  ...
+# Subtest: LOG_GRID equals the wrapper bit for bit
+ok 13 - LOG_GRID equals the wrapper bit for bit
+  ---
+  duration_ms: 1.211155
+  type: 'test'
+  ...
+# Subtest: an invalid input throws \#NUM! and names the input
+ok 14 - an invalid input throws \#NUM! and names the input
+  ---
+  duration_ms: 1.000658
+  type: 'test'
+  ...
+# Subtest: every wrapper member has a custom function or is on the exact list
+ok 15 - every wrapper member has a custom function or is on the exact list
+  ---
+  duration_ms: 6.019498
+  type: 'test'
+  ...
+# Subtest: LN_GAMMA replays every fixture row
+ok 16 - LN_GAMMA replays every fixture row
+  ---
+  duration_ms: 11.642739
+  type: 'test'
+  ...
+# Subtest: COEFFICIENTS replays every fixture row
+ok 17 - COEFFICIENTS replays every fixture row
+  ---
+  duration_ms: 20.226238
+  type: 'test'
+  ...
+# Subtest: LOW_RINGING_OFFSET replays every fixture row
+ok 18 - LOW_RINGING_OFFSET replays every fixture row
+  ---
+  duration_ms: 4.494605
+  type: 'test'
+  ...
+# Subtest: FHT replays every fixture row
+ok 19 - FHT replays every fixture row
+  ---
+  duration_ms: 36.712536
+  type: 'test'
+  ...
+# Subtest: FHT replays the Gaussian pair rows
+ok 20 - FHT replays the Gaussian pair rows
+  ---
+  duration_ms: 6.585848
+  type: 'test'
+  ...
+# Subtest: the replay counted every row of a bound function
+ok 21 - the replay counted every row of a bound function
+  ---
+  duration_ms: 0.341924
+  type: 'test'
+  ...
+# Subtest: the transform functions equal the wrapper bit for bit
+ok 22 - the transform functions equal the wrapper bit for bit
+  ---
+  duration_ms: 8.79747
+  type: 'test'
+  ...
+# Subtest: the uncertainty functions equal the wrapper bit for bit
+ok 23 - the uncertainty functions equal the wrapper bit for bit
+  ---
+  duration_ms: 8.648067
+  type: 'test'
+  ...
+# Subtest: an invalid input throws \#NUM! and names the input
+ok 24 - an invalid input throws \#NUM! and names the input
+  ---
+  duration_ms: 1.795021
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 877.222631
+
+== Excel: add-in build
+manifest.xml is valid
+functions.json matches the JSDoc (20 functions)
