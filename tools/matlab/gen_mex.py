@@ -125,8 +125,9 @@ def adapter(base: str, variant: str, entry: Entry) -> str:
     lines.append(f"    const int32_t status = {cname}({call});")
     cast = "" if out_type in ("double", "rm_fftlog_complex") else "(double)"
     if complex_out:
-        lines.append(f"    out[0] = {cast}res.re;")
-        lines.append(f"    out[1] = {cast}res.im;")
+        lines.extend(
+            (f"    out[0] = {cast}res.re;", f"    out[1] = {cast}res.im;")
+        )
     else:
         lines.append(f"    out[0] = {cast}res;")
     lines.append("    return status;")
@@ -163,8 +164,7 @@ def table_header(bound: dict[str, dict[str, Entry]], version: str) -> str:
             f'    {{"{base}", "{kinds(f64[1])}", \'{SCALARS[f64[2]]}\', '
             f"rm_mex_{base}_f64, rm_mex_{base}_f32}},"
         )
-    parts.append("};")
-    parts.append(f"#define RM_MEX_COUNT {len(bound)}U")
+    parts.extend(("};", f"#define RM_MEX_COUNT {len(bound)}U"))
     parts.append("#endif")
     return "\n".join(parts) + "\n"
 
@@ -186,18 +186,22 @@ def wrapper(base: str, entry: Entry) -> str:
     for ctype, pname, _p, _k in ins:
         extra = UNITS.get(pname, "dimensionless")
         lines.append(f"%   {pname}  {KIND_TEXT[SCALARS[ctype]]}; {extra}")
-    lines.append("% A single input calls the single-precision export and gives single.")
-    lines.append("%")
-    lines.append(f"% Output: out, {KIND_TEXT[SCALARS[out_type]]}, same shape as the inputs.")
-    lines.append("%")
-    lines.append("% Errors: a C status throws ricemath:fftlog:<kind>, with kind one of")
-    lines.append("% invalid, length, overflow, null, internal, and the detail text.")
-    lines.append("%")
-    lines.append(COPYRIGHT)
-    lines.append("")
     args = ", ".join([f"'{base}'", *names])
-    lines.append(f"  out = ricemath_fftlog_call({args});")
-    lines.append("end")
+    lines.extend(
+        (
+            "% A single input calls the single-precision export and gives single.",
+            "%",
+            f"% Output: out, {KIND_TEXT[SCALARS[out_type]]}, same shape as the inputs.",
+            "%",
+            "% Errors: a C status throws ricemath:fftlog:<kind>, with kind one of",
+            "% invalid, length, overflow, null, internal, and the detail text.",
+            "%",
+            COPYRIGHT,
+            "",
+            f"  out = ricemath_fftlog_call({args});",
+            "end",
+        )
+    )
     return "\n".join(lines) + "\n"
 
 
