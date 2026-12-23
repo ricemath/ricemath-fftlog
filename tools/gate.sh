@@ -54,6 +54,8 @@ if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown 
 else
   echo "SKIPPED: the wasm32-unknown-unknown target or node is not installed"
 fi
+step "Java binding: compile, direct C replay, fixtures and Javadoc"
+bash java/test.sh
 step "Python package: tests over the C library, ruff, mypy"
 if have python3; then
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
