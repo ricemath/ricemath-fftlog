@@ -27,10 +27,30 @@ final class Native {
 
     private Native() { }
 
+    // The platform name is os-arch, for example linux-x86_64. The property is a test override.
+    private static String platform() {
+        String forced = System.getProperty("ricemath.fftlog.platform");
+        if (forced != null && !forced.isBlank()) {
+            return forced;
+        }
+        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        String arch = System.getProperty("os.arch", "").toLowerCase(java.util.Locale.ROOT);
+        String osName = os.contains("win") ? "windows" : os.contains("mac") || os.contains("darwin") ? "macos" : "linux";
+        String archName = arch.equals("aarch64") || arch.equals("arm64") ? "aarch64"
+                : arch.equals("amd64") || arch.equals("x86_64") ? "x86_64" : arch;
+        return osName + "-" + archName;
+    }
+
+    private static InputStream bundled(String name, String platform) {
+        InputStream stream = Native.class.getResourceAsStream("/native/" + platform + "/" + name);
+        return stream != null ? stream : Native.class.getResourceAsStream("/com/ricemath/fftlog/_lib/" + name);
+    }
+
     // These FFM entry points require the documented native-access opt-in.
     @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         String name = System.mapLibraryName("ricemath_fftlog_capi");
+        String platform = platform();
         String explicit = System.getProperty("ricemath.fftlog.lib");
         if (explicit == null || explicit.isBlank()) {
             explicit = System.getenv("RICEMATH_FFTLOG_LIB");
@@ -39,10 +59,11 @@ final class Native {
             if (explicit != null && !explicit.isBlank()) {
                 return SymbolLookup.libraryLookup(Path.of(explicit).toAbsolutePath(), Arena.global());
             }
-            try (InputStream stream = Native.class.getResourceAsStream("/com/ricemath/fftlog/_lib/" + name)) {
+            try (InputStream stream = bundled(name, platform)) {
                 if (stream != null) {
                     Path directory = Files.createTempDirectory("ricemath-fftlog-");
                     Path file = directory.resolve(name);
+                    // Registered first: deleteOnExit removes the entries in reverse order.
                     directory.toFile().deleteOnExit();
                     file.toFile().deleteOnExit();
                     Files.copy(stream, file);
@@ -53,7 +74,8 @@ final class Native {
             return SymbolLookup.loaderLookup();
         } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError error) {
             throw new FftlogException(FftlogException.Kind.INTERNAL, "library",
-                    "Cannot load " + name + "; set -Dricemath.fftlog.lib=/path/" + name
+                    "Cannot load " + name + " for platform " + platform
+                    + " (the jar holds no native/" + platform + "/" + name + "); set -Dricemath.fftlog.lib=/path/" + name
                     + " or RICEMATH_FFTLOG_LIB. " + error.getMessage());
         }
     }
