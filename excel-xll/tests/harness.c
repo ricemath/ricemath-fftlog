@@ -140,7 +140,7 @@ static int cell_is(const XLOPER12 *cells, size_t index, double expected) {
 }
 
 /* The replay shares the helpers above and is one unit with this file. */
-#include "../tests/replay.c" // NOLINT(bugprone-suspicious-include): the replay is part of this unit
+#include "replay.c" // NOLINT(bugprone-suspicious-include): the replay is part of this unit
 
 /* The C exports of capi/include/ricemath_fftlog.h in scope (no callback) of parts 1 and 2. */
 static const char *const k_scope[] = {
