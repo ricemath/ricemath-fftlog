@@ -16,7 +16,10 @@ fn every_action_has_a_full_commit_id() {
         if let Some(rest) = t.strip_prefix("uses:") {
             let spec = rest.split_whitespace().next().unwrap();
             let (name, id) = spec.split_once('@').expect("action has @");
-            assert!(id.len() == 40 && id.bytes().all(|b| b.is_ascii_hexdigit()), "{spec}");
+            assert!(
+                id.len() == 40 && id.bytes().all(|b| b.is_ascii_hexdigit()),
+                "{spec}"
+            );
             assert!(!name.starts_with("ricemath/"), "forbidden action: {name}");
             count += 1;
         }
@@ -31,12 +34,22 @@ fn only_a_version_tag_publishes() {
     assert!(text.contains("tags: ['v*']"));
     assert!(text.contains("workflow_dispatch:"));
     let (before, publish) = text.split_once("\n  publish:\n").expect("publish job");
-    assert!(publish.contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"));
+    assert!(
+        publish
+            .contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
+    );
     assert!(publish.contains("environment: nuget"));
     assert!(publish.contains("is not set"));
     assert!(publish.contains("already on NuGet"));
     assert!(!before.contains("environment: nuget"));
-    for rid in ["linux-x64", "linux-arm64", "osx-x64", "osx-arm64", "win-x64", "win-arm64"] {
+    for rid in [
+        "linux-x64",
+        "linux-arm64",
+        "osx-x64",
+        "osx-arm64",
+        "win-x64",
+        "win-arm64",
+    ] {
         assert!(text.contains(rid), "missing {rid}");
     }
 }

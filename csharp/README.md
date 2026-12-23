@@ -6,18 +6,22 @@ Fast Hankel transforms on a logarithmic grid, in single or double precision.
 Use a spherical kernel, a Mellin transform, or an Ogata integral for one point.
 The uncertainty methods give output error bars from independent sample errors.
 The assembly is `RiceMath.Fftlog` for `net10.0`. It has no third-party package.
-Nothing is published yet.
+Nothing is published yet. The first release publishes the package `RiceMath.Fftlog` on NuGet.
 
 ## Install
 
-After the first release, add the package to your project:
+Add the package to your project. It holds the C library, so you install nothing else:
 
 ```sh
 dotnet add package RiceMath.Fftlog
 ```
 
-The package holds the C library for each platform. Until then, build both parts from the source tree.
-Rust, Cargo and the .NET 10 SDK are required.
+The package has the C library in `runtimes/<rid>/native/` for these platforms:
+`linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` and `win-arm64`.
+Every platform that the release builds is in the package. No platform is left out.
+The package has no package dependency. The tag `v*` starts the publish workflow `nuget.yml`.
+
+To build from the source tree instead, build both parts. Rust, Cargo and the .NET 10 SDK are required.
 
 ```sh
 cargo build --release --manifest-path capi/Cargo.toml
