@@ -1,0 +1,7 @@
+FFTLOG-EXCEL-3: functions.json, manifest, shared runtime page and build
+
+Add excel/tools/addin.mjs (functions-json, check-manifest, build), register.ts,
+functions.html, manifest.xml, addin.test.ts and generated functions.json.
+All 20 functions are bound; the wrapper lacks none, so the missing-name list is empty.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
