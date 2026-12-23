@@ -13,7 +13,7 @@ function out = ricemath_fftlog_guard(action, f, x)
     %
     % Copyright (c) 2026 Kevin J. Rice
 
-    persistent saved;
+    persistent saved
     out = [];
     if strcmp(action, 'clear')
         saved = [];
