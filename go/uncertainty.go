@@ -132,7 +132,7 @@ func varianceOutput[T Float](p transformArgs[T], v []Complex[T], outStd []T) err
 			exponent, source = q*x, k
 		}
 		sum := v[source].Re
-		if !(sum > 0) {
+		if math.IsNaN(float64(sum)) || sum <= 0 {
 			sum = 0
 		}
 		w, err := weighted(sum, 2.0*exponent)

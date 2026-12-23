@@ -30,7 +30,7 @@ func phase[T Float](m, n, sign float64) Complex[T] {
 
 // mellinPrepare checks dln, c and the scratch length; it gives the scratch items it needs.
 func mellinPrepare[T Float](samples int, dln, c T, scratch []Complex[T]) ([]Complex[T], error) {
-	if !(isFinite(dln) && dln > 0) {
+	if !isFinite(dln) || dln <= 0 {
 		return nil, &InvalidInputError{Name: "dln", Reason: "must be finite and positive"}
 	}
 	if !isFinite(c) {
@@ -103,7 +103,7 @@ func Mellin[T Float](a []T, dln T, c T, out []Complex[T], scratch []Complex[T]) 
 		rotated := data[m].mul(phase[T](signedIndex(m, n), size, -1.0))
 		re := fromF64[T](float64(rotated.Re) * scale)
 		im := fromF64[T](float64(rotated.Im) * scale)
-		if !(isFinite(re) && isFinite(im)) {
+		if !isFinite(re) || !isFinite(im) {
 			return overflowError()
 		}
 		data[m] = Complex[T]{re, im}

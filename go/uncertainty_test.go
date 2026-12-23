@@ -312,7 +312,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			}
 		}
 	}
-	var want []string
+	want := make([]string, 0, len(ports))
 	for name, fn := range ports {
 		want = append(want, name)
 		if fn == nil {
