@@ -55,6 +55,7 @@ def _find() -> Path:
 _lib: Any = ctypes.CDLL(str(_find()))
 _SIZE = ctypes.c_size_t
 _D = ctypes.c_double
+_I = ctypes.c_int32
 _P: Any = ctypes.POINTER
 _SIGNATURES: dict[str, list[Any]] = {
     "ln_gamma": [Complex, _P(Complex)],
@@ -85,7 +86,7 @@ _SIGNATURES["mellin_u"] = [_P(_D), _SIZE, _P(_D), _SIZE, _D, _D,
                            _P(Complex), _SIZE, _P(_D), _SIZE, _P(Complex), _SIZE]
 _SIGNATURES["inverse_mellin"] = [_P(Complex), _SIZE, _D, _D, _P(_D), _SIZE, _P(Complex), _SIZE]
 _SIGNATURES["amplitude_phase_std"] = [_D, _D, _D, _D, _D, _P(_D)]
-_SIGNATURES["hankel_ogata_nodes"] = [_I := ctypes.c_int32, _D, _SIZE, _D, _P(_D), _SIZE]
+_SIGNATURES["hankel_ogata_nodes"] = [_I, _D, _SIZE, _D, _P(_D), _SIZE]
 _SIGNATURES["hankel_ogata"] = [_P(_D), _SIZE, _I, _D, _SIZE, _D, _P(_D), _SIZE]
 for _name, _args in _SIGNATURES.items():
     _fn = getattr(_lib, f"rm_fftlog_{_name}")

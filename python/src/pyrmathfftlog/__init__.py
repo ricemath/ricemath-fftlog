@@ -10,6 +10,7 @@ from __future__ import annotations
 import ctypes
 import math
 from collections.abc import Callable, Iterable, Sequence
+from typing import overload
 
 from . import _native as _n
 from ._native import FftlogError, FftlogOverflowError
@@ -220,6 +221,20 @@ def _transform(
     return list(out)
 
 
+@overload
+def fht(
+    a: Sequence[float], mu: float, dln: float, offset: float, bias: float,
+    std_dev: None = None,
+) -> list[float]: ...
+
+
+@overload
+def fht(
+    a: Sequence[float], mu: float, dln: float, offset: float, bias: float,
+    std_dev: float | Sequence[float],
+) -> tuple[list[float], list[float]]: ...
+
+
 def fht(
     a: Sequence[float], mu: float, dln: float, offset: float, bias: float,
     std_dev: float | Sequence[float] | None = None,
@@ -230,6 +245,20 @@ def fht(
     Example: `fht([1.0, 2.0, 3.0, 4.0], 0.0, 0.25, 0.0, 0.0)` returns 4 floats.
     """
     return _transform("fht", a, mu, dln, offset, bias, std_dev)
+
+
+@overload
+def ifht(
+    a: Sequence[float], mu: float, dln: float, offset: float, bias: float,
+    std_dev: None = None,
+) -> list[float]: ...
+
+
+@overload
+def ifht(
+    a: Sequence[float], mu: float, dln: float, offset: float, bias: float,
+    std_dev: float | Sequence[float],
+) -> tuple[list[float], list[float]]: ...
 
 
 def ifht(
@@ -280,6 +309,20 @@ def mellin_scratch_len(n: int) -> int:
     return _scratch_size("mellin_scratch_len", n)
 
 
+@overload
+def spherical_bessel(
+    a: Sequence[float], l: float, dln: float, offset: float, bias: float,
+    std_dev: None = None,
+) -> list[float]: ...
+
+
+@overload
+def spherical_bessel(
+    a: Sequence[float], l: float, dln: float, offset: float, bias: float,
+    std_dev: float | Sequence[float],
+) -> tuple[list[float], list[float]]: ...
+
+
 def spherical_bessel(
     a: Sequence[float], l: float, dln: float, offset: float, bias: float,
     std_dev: float | Sequence[float] | None = None,
@@ -294,6 +337,20 @@ def spherical_bessel(
     return _transform("spherical_bessel", a, l, dln, offset, bias, std_dev)
 
 
+@overload
+def ispherical_bessel(
+    a: Sequence[float], l: float, dln: float, offset: float, bias: float,
+    std_dev: None = None,
+) -> list[float]: ...
+
+
+@overload
+def ispherical_bessel(
+    a: Sequence[float], l: float, dln: float, offset: float, bias: float,
+    std_dev: float | Sequence[float],
+) -> tuple[list[float], list[float]]: ...
+
+
 def ispherical_bessel(
     a: Sequence[float], l: float, dln: float, offset: float, bias: float,
     std_dev: float | Sequence[float] | None = None,
@@ -304,6 +361,20 @@ def ispherical_bessel(
     Input errors name the argument. Example: `ispherical_bessel([1.]*4, 0., .25, 0., 0.)`.
     """
     return _transform("ispherical_bessel", a, l, dln, offset, bias, std_dev)
+
+
+@overload
+def mellin(
+    a: Sequence[float], dln: float, c: float,
+    std_dev: None = None,
+) -> list[complex]: ...
+
+
+@overload
+def mellin(
+    a: Sequence[float], dln: float, c: float,
+    std_dev: float | Sequence[float],
+) -> tuple[list[complex], list[tuple[float, float, float]]]: ...
 
 
 def mellin(
