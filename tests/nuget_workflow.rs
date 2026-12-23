@@ -1,0 +1,59 @@
+//! Reads `.github/workflows/nuget.yml` and `csharp/src/RiceMath.Fftlog.csproj` as text and checks their rules.
+
+use std::fs;
+
+fn read(path: &str) -> String {
+    fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).expect("file")
+}
+
+/// Given nuget.yml, when each `uses:` line is read, then it pins a full commit id and names no `ricemath/` action.
+#[test]
+fn every_action_has_a_full_commit_id() {
+    let text = read(".github/workflows/nuget.yml");
+    let mut count = 0;
+    for line in text.lines() {
+        let t = line.trim_start().trim_start_matches("- ");
+        if let Some(rest) = t.strip_prefix("uses:") {
+            let spec = rest.split_whitespace().next().unwrap();
+            let (name, id) = spec.split_once('@').expect("action has @");
+            assert!(id.len() == 40 && id.bytes().all(|b| b.is_ascii_hexdigit()), "{spec}");
+            assert!(!name.starts_with("ricemath/"), "forbidden action: {name}");
+            count += 1;
+        }
+    }
+    assert!(count >= 4);
+}
+
+/// Given nuget.yml, when the triggers and jobs are read, then only a `v*` tag publishes, from `nuget`.
+#[test]
+fn only_a_version_tag_publishes() {
+    let text = read(".github/workflows/nuget.yml");
+    assert!(text.contains("tags: ['v*']"));
+    assert!(text.contains("workflow_dispatch:"));
+    let (before, publish) = text.split_once("\n  publish:\n").expect("publish job");
+    assert!(publish.contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"));
+    assert!(publish.contains("environment: nuget"));
+    assert!(publish.contains("is not set"));
+    assert!(publish.contains("already on NuGet"));
+    assert!(!before.contains("environment: nuget"));
+    for rid in ["linux-x64", "linux-arm64", "osx-x64", "osx-arm64", "win-x64", "win-arm64"] {
+        assert!(text.contains(rid), "missing {rid}");
+    }
+}
+
+/// Given the csproj, when it is read, then it has the package fields and no package dependency.
+#[test]
+fn csproj_has_package_fields() {
+    let text = read("csharp/src/RiceMath.Fftlog.csproj");
+    for field in [
+        "<PackageId>RiceMath.Fftlog</PackageId>",
+        "<PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>",
+        "<PackageReadmeFile>README.md</PackageReadmeFile>",
+        "<RepositoryUrl>https://github.com/ricemath/ricemath-fftlog</RepositoryUrl>",
+        "<PackageProjectUrl>https://ricemath.com</PackageProjectUrl>",
+        "<GenerateDocumentationFile>true",
+    ] {
+        assert!(text.contains(field), "missing {field}");
+    }
+    assert!(!text.contains("PackageReference"));
+}
