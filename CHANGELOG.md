@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add C# bindings (`RiceMath.Fftlog`, `net10.0`) over the C library, with replay tests and a user page.
+
 - Faster radix-two transforms: the sine and cosine values are computed once per block of
   up to 64 and not for every butterfly. The results are the same bits. 1,024 points run about
   2.2 times faster.

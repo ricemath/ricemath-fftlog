@@ -247,9 +247,13 @@ internal static class Program
 
     private static void PageExample()
     {
+        string page = File.ReadAllText(Path.Combine(FindRoot(), "csharp", "README.md"));
         double[] grid = Fftlog.LogGrid(1.0, 0.25, 4);
-        Check(string.Join(" ", grid.Select(v => v.ToString("F4", Inv))) == "0.6065 0.7788 1.0000 1.2840", "grid text");
         double[] transform = Fftlog.Fht([1, 2, 3, 4], 0.0, 0.25, 0.0, 0.0);
-        Check(transform.Length == 4 && transform.All(double.IsFinite), "transform");
+        string text = "grid: " + string.Join(" ", grid.Select(v => v.ToString("F4", Inv)))
+            + "\nfht: " + string.Join(" ", transform.Select(v => v.ToString("F4", Inv)));
+        Check(page.Contains(text.Replace("\r", string.Empty), StringComparison.Ordinal), "README output differs: " + text);
+        FftlogException error = Assert(() => Fftlog.LogGrid(-1.0, 0.25, 4));
+        Check(page.Contains($"{error.Kind} {error.Argument}: {error.Reason}", StringComparison.Ordinal), "README error line differs");
     }
 }
