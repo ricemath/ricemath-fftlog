@@ -201,11 +201,10 @@ func runTransform[T Float](a []T, p transformArgs[T], out []T, scratch []Complex
 }
 
 // Fht gives the fast Hankel transform of a on a logarithmic grid of spacing dln (Rust: fht).
-// With the bias q = bias, the result is
-// out(k_j) = integral of a(r) (k r)^q... J_mu(k r) dr in the discrete FFTLog form: the input is
-// weighted by exp(-q x), convolved with the coefficients of Coefficients, and weighted by
-// exp(-q (x + offset)). The units are those of the input; dln and offset are in the
-// natural-logarithm unit of the grid.
+// Each input a_j is weighted by exp(-bias x_j) with x_j = (j - (n-1)/2) dln, transformed by
+// the Fourier transform, multiplied by the coefficients of Coefficients, transformed back,
+// reversed, and weighted by exp(-bias (x_j + offset)). The units are those of the input;
+// dln and offset are in the natural-logarithm unit of the grid.
 //
 // Errors: *InvalidInputError named "a" (empty or not finite), "mu", "bias", "dln",
 // "offset" (as in Coefficients) or "bias" when the weights are not finite; *LengthError
