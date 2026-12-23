@@ -29,13 +29,17 @@ func cp[T, C any](s []T) *C {
 	return (*C)(unsafe.Pointer(&s[0])) //nolint:gosec // the Go and C item types have the same layout
 }
 
-func pd(s []float64) *C.double                  { return cp[float64, C.double](s) }
-func pf(s []float32) *C.float                   { return cp[float32, C.float](s) }
-func pz(s []c64) *C.rm_fftlog_complex           { return cp[c64, C.rm_fftlog_complex](s) }
-func pzf(s []c32) *C.rm_fftlog_complex_f32      { return cp[c32, C.rm_fftlog_complex_f32](s) }
-func sz[T any](s []T) C.size_t                  { return C.size_t(len(s)) }
-func p3(s [][3]float64) (*C.double, C.size_t)   { return cp[[3]float64, C.double](s), C.size_t(3 * len(s)) }
-func p3f(s [][3]float32) (*C.float, C.size_t)   { return cp[[3]float32, C.float](s), C.size_t(3 * len(s)) }
+func pd(s []float64) *C.double             { return cp[float64, C.double](s) }
+func pf(s []float32) *C.float              { return cp[float32, C.float](s) }
+func pz(s []c64) *C.rm_fftlog_complex      { return cp[c64, C.rm_fftlog_complex](s) }
+func pzf(s []c32) *C.rm_fftlog_complex_f32 { return cp[c32, C.rm_fftlog_complex_f32](s) }
+func sz[T any](s []T) C.size_t             { return C.size_t(len(s)) }
+func p3(s [][3]float64) (*C.double, C.size_t) {
+	return cp[[3]float64, C.double](s), C.size_t(3 * len(s))
+}
+func p3f(s [][3]float32) (*C.float, C.size_t) {
+	return cp[[3]float32, C.float](s), C.size_t(3 * len(s))
+}
 
 // text gives the string of a zero ended UTF-8 byte array of an error record.
 func text(b []C.uint8_t) string {
@@ -170,7 +174,9 @@ func CoefficientsF32(mu, bias float32, n int, dln, offset float32, out []c32) er
 
 // FhtScratchLen is fftlog.FhtScratchLen (Rust: fht_scratch_len).
 func FhtScratchLen(n int) (int, bool) {
-	return scratch(func(o *C.size_t, d *C.rm_fftlog_detail) C.int32_t { return C.rm_fftlog_fht_scratch_len(C.size_t(n), o, d) })
+	return scratch(func(o *C.size_t, d *C.rm_fftlog_detail) C.int32_t {
+		return C.rm_fftlog_fht_scratch_len(C.size_t(n), o, d)
+	})
 }
 
 // FhtScratchLenF32 is FhtScratchLen for float32.
