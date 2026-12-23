@@ -2,3 +2,4 @@
 - Turn 2: removed examples/fft_bench_tmp.rs; added ignored bench_radix_old_vs_new in src/fft.rs. Next: run bench, write docs/benchmarks.md, gate.
 - Turn 3: bench radix n=1024 f64 old 125.4us new 56.8us ratio 2.21. Next: benchmarks.md, CHANGELOG, gate.
 - Turn 4: wrote benchmarks.md, CHANGELOG line. Running gate.
+- Turn 6: fixing clippy pedantic in fft.rs tests; rerunning gate.

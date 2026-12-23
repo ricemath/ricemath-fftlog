@@ -280,7 +280,7 @@ mod old_compare {
         // 256 points give 128 twiddles in the last stage, so two passes run.
         let mut a = [Complex::<f64>::ZERO; 256];
         for (i, x) in a.iter_mut().enumerate() {
-            *x = Complex::new(libm::sin(i as f64), libm::cos(i as f64 * 0.5));
+            *x = Complex::new(libm::sin(size_float(i)), libm::cos(size_float(i) * 0.5));
         }
         let mut b = a;
         assert!(radix(&mut a, false).is_some());
@@ -293,7 +293,7 @@ mod old_compare {
     /// Hand benchmark, run with `cargo test --release -- --ignored --nocapture bench_`.
     /// Not a pass/fail check: it only prints the best time per call for each code.
     #[test]
-    #[ignore]
+    #[ignore = "hand benchmark, prints times only"]
     fn bench_radix_old_vs_new() {
         extern crate std;
         use std::time::Instant;
