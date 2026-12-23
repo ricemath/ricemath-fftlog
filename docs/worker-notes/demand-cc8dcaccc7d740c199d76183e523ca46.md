@@ -1,3 +1,4 @@
 - Plan: add excel-xll/ (own xll_abi.h, xll.c, udf_list.h, harness.c, .clang-tidy), XLL gate steps, PROVENANCE row, AGENTS item.
 - wasm/examples/fixture_results.rs is not on this base: gate step writes an empty results file with a NOTE (as the Perl step does); harness then skips fixture replay.
 - Missing tools fail the step (owner 2026-12-04 rule), using the gate's `need` helper.
+- 2026-12-23T11:34:36Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: AGENTS.md, PROVENANCE.md, docs/worker-notes/demand-cc8dcaccc7d740c199d76183e523ca46.md, excel-xll/.clang-tidy, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/src/xll_abi.h, excel-xll/tests/harness.c, tools/gate.sh.
