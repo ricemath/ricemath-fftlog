@@ -47,7 +47,7 @@ async function register(): Promise<void> {
   };
   setErrorFactory((code, message) => new CustomFunctions.Error(codes[code], message));
   for (const [id, fn] of Object.entries(handlers)) {
-    CustomFunctions.associate(id, fn as (...args: never[]) => unknown);
+    CustomFunctions.associate(id, fn);
   }
 }
 
