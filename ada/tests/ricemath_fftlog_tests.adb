@@ -11,7 +11,9 @@ package body Ricemath_Fftlog_Tests is
       pragma Unreferenced (T);
    begin
       --  The version of Cargo.toml.
-      Assert (To_String (To_Text (Version)) = "0.0.0", "Version differs from Cargo.toml");
+      Assert
+        (To_String (To_Text (Version)) = "0.0.0",
+         "Version differs from Cargo.toml");
    end Test_Version;
 
    procedure Test_Texts (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -34,8 +36,7 @@ package body Ricemath_Fftlog_Tests is
       Assert
         (Error_Text (Over) = "fht_scratch_len: the value does not fit",
          "Overflow");
-      Assert
-        (Error_Text (Failed) = "the writer reported an error", "Write");
+      Assert (Error_Text (Failed) = "the writer reported an error", "Write");
    end Test_Texts;
 
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class) is
