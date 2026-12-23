@@ -27,6 +27,12 @@ fn p_isph(a: &[f64], p: [f64; 4], out: &mut [f64], s: &mut [Complex<f64>]) -> Re
     ispherical_bessel(a, p[0], p[1], p[2], p[3], out, s)
 }
 
+/// Convert a test index through an integer type that `f64` can represent exactly.
+#[cfg(test)]
+fn index_value(index: usize) -> f64 {
+    f64::from(u32::try_from(index).unwrap())
+}
+
 /// The name of the argument in an input error or a length error.
 #[cfg(test)]
 fn named(e: Result<(), Error>) -> &'static str {
@@ -50,9 +56,9 @@ fn cases() -> [(Plain, WithStd); 4] {
 #[test]
 fn real_variances_match_the_direct_sum() {
     for n in [8_usize, 9, 20] {
-        let a: Vec<f64> = (0..n).map(|j| 1.0 + (j as f64 * 0.9).sin()).collect();
+        let a: Vec<f64> = (0..n).map(|j| 1.0 + (index_value(j) * 0.9).sin()).collect();
         let sigma: Vec<f64> = (0..n)
-            .map(|j| 0.1 + 0.05 * (j as f64 * 1.3).cos())
+            .map(|j| 0.1 + 0.05 * (index_value(j) * 1.3).cos())
             .collect();
         let mut scratch = vec![Complex::ZERO; fht_u_scratch_len(n).unwrap()];
         for p in [[0.5, 0.2, 0.1, 0.3], [1.0, 0.15, 0.0, 0.0]] {
@@ -134,8 +140,8 @@ fn std_dev_rules_name_std_dev() {
 fn mellin_variances_match_the_direct_sum() {
     for n in [8_usize, 9, 16] {
         let (dln, c) = (0.2, 0.4);
-        let a: Vec<f64> = (0..n).map(|j| 1.0 + (j as f64 * 0.9).sin()).collect();
-        let sigma: Vec<f64> = (0..n).map(|j| 0.1 + 0.05 * (j as f64).cos()).collect();
+        let a: Vec<f64> = (0..n).map(|j| 1.0 + (index_value(j) * 0.9).sin()).collect();
+        let sigma: Vec<f64> = (0..n).map(|j| 0.1 + 0.05 * index_value(j).cos()).collect();
         let mut scratch = vec![Complex::ZERO; mellin_scratch_len(n).unwrap()];
         let mut out = vec![Complex::ZERO; n];
         let mut var = vec![[0.0; 3]; n];

@@ -7,6 +7,12 @@ use ricemath_fftlog::{
     mellin_scratch_len, spherical_bessel,
 };
 
+/// Convert a test index through an integer type that `f64` can represent exactly.
+#[cfg(test)]
+fn index_value(index: usize) -> f64 {
+    f64::from(u32::try_from(index).unwrap())
+}
+
 /// The name of the argument in an input error or a length error.
 #[cfg(test)]
 fn named(e: Result<(), Error>) -> &'static str {
@@ -19,7 +25,7 @@ fn named(e: Result<(), Error>) -> &'static str {
 /// The grid position of sample `j`.
 #[cfg(test)]
 fn position(j: usize, n: usize, dln: f64) -> f64 {
-    (j as f64 - (n as f64 - 1.0) / 2.0) * dln
+    (index_value(j) - (index_value(n) - 1.0) / 2.0) * dln
 }
 
 /// The largest error of the Gaussian pair, for `k` with `|log k| < 2`.
@@ -58,7 +64,7 @@ fn spherical_bessel_gaussian_pairs() {
 #[test]
 fn spherical_bessel_round_trip() {
     for n in [16_usize, 17, 64] {
-        let a: Vec<f64> = (0..n).map(|j| 1.0 + (j as f64 * 0.7).sin()).collect();
+        let a: Vec<f64> = (0..n).map(|j| 1.0 + (index_value(j) * 0.7).sin()).collect();
         let mut out = vec![0.0; n];
         let mut back = vec![0.0; n];
         let mut scratch = vec![Complex::ZERO; fht_u_scratch_len(n).unwrap()];
@@ -102,7 +108,7 @@ fn mellin_exact_pair() {
     let mut scratch = vec![Complex::ZERO; mellin_scratch_len(n).unwrap()];
     mellin(&a, dln, c, &mut out, &mut scratch).unwrap();
     for m in 0..n / 4 {
-        let t = 2.0 * PI * m as f64 / (n as f64 * dln);
+        let t = 2.0 * PI * index_value(m) / (index_value(n) * dln);
         let (re, im) = mellin_exact(c, t);
         assert!((out[m].re - re).abs() < 1e-9, "m={m} re");
         assert!((out[m].im - im).abs() < 1e-9, "m={m} im");
@@ -118,7 +124,7 @@ fn mellin_exact_pair() {
 fn mellin_round_trip() {
     for n in [16_usize, 15, 128] {
         let dln = 0.2;
-        let a: Vec<f64> = (0..n).map(|j| 2.0 + (j as f64).cos()).collect();
+        let a: Vec<f64> = (0..n).map(|j| 2.0 + index_value(j).cos()).collect();
         let mut m = vec![Complex::ZERO; n];
         let mut back = vec![0.0; n];
         let mut scratch = vec![Complex::ZERO; mellin_scratch_len(n).unwrap()];
