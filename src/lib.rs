@@ -4,12 +4,31 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+mod coefficient;
 mod complex;
 mod error;
+mod fft;
 mod float;
 mod gamma;
+mod grid;
+mod mellin;
+mod ogata;
+mod spherical;
+mod transform;
+mod uncertainty;
 
+pub use coefficient::{coefficients, low_ringing_offset};
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
 pub use gamma::ln_gamma;
+pub use grid::{log_grid, reciprocal_center};
+
+pub use mellin::{inverse_mellin, mellin, mellin_scratch_len};
+pub use ogata::hankel_ogata;
+pub use spherical::{ispherical_bessel, spherical_bessel};
+pub use transform::{fht, fht_scratch_len, ifht};
+pub use uncertainty::{
+    amplitude_phase_std, fht_u, fht_u_scratch_len, ifht_u, ispherical_bessel_u, mellin_u,
+    spherical_bessel_u,
+};

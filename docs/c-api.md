@@ -1,0 +1,207 @@
+# C API
+
+The C library uses caller-owned buffers. It has no shared error state.
+Normal calls allocate no memory. Rust panics are caught and return status 5.
+All Rust numerical functions have a C export. Ogata uses `double` only.
+The other numerical functions support `double` and `float`.
+The `float` name ends in `_f32`. The other name uses `double`.
+The C crate depends only on the root crate. It is not published.
+
+## Build and link
+
+Run these commands from the repository root. They need no network.
+
+```sh
+cargo build --offline --locked --release -p ricemath-fftlog-capi
+cc -std=c99 -I capi/include capi/examples/grid.c \
+  target/release/libricemath_fftlog_capi.a -ldl -lpthread -lm -o target/grid-example
+./target/grid-example
+```
+
+The build also makes `libricemath_fftlog_capi.so` on Linux.
+Use `-L target/release -lricemath_fftlog_capi` to link that library.
+Set the runtime library search path for your application.
+Other targets use their standard shared library suffix and system link flags.
+The header works with C99 and C++11.
+Run `python3 -I tools/gen_capi.py` to make the header from the Rust exports.
+The gate checks the committed header against that output.
+
+## Types and buffers
+
+`rm_fftlog_complex` has two `double` fields: `re`, then `im`.
+`rm_fftlog_complex_f32` has the same fields as `float`.
+Rust `usize` uses C `size_t`. No function uses a 128-bit integer.
+There is no generic integer function that needs another integer type.
+The sealed `Float` trait is instantiated as `double` and `float`.
+Trait operators on `Complex` use ordinary C arithmetic on its two fields.
+
+Each slice is a pointer followed by a length in items, not bytes.
+A null pointer is valid only for a zero length slice.
+Scalar result pointers must be nonnull.
+Storage must be live, initialized, aligned, and valid for the stated length.
+Input, result, and work buffers must be disjoint. Overlap returns status 1.
+The library checks null pointers, alignment, length overflow, and buffer overlap.
+It cannot check whether a nonnull pointer names live storage.
+The caller must not access a mutable buffer during a call.
+The optional last parameter is a `rm_fftlog_detail *`. It may be null.
+A nonnull detail pointer must name exclusive, aligned storage, disjoint from all buffers.
+An invalid detail alignment returns status 1 without writing detail.
+
+Each function returns an `int32_t` status. New transform outputs can change on
+arithmetic overflow. Ogata node outputs can change on an error.
+Extra result items stay unchanged. Work and scratch items may change on an error.
+On success, a supplied detail is cleared. On error, it receives the status kind,
+the argument or function name, and a reason. Its fixed byte arrays contain UTF-8
+and a trailing zero. They do not need a text allocation or a size query.
+There is no variable text result function in this crate.
+
+| Status | Header constant | Meaning |
+|---|---|---|
+| 0 | `RM_FFTLOG_OK` | Success |
+| 1 | `RM_FFTLOG_INVALID` | Invalid value, alignment, or overlap |
+| 2 | `RM_FFTLOG_LENGTH` | Short buffer or unrepresentable range |
+| 3 | `RM_FFTLOG_OVERFLOW` | Result or scratch size does not fit |
+| 4 | `RM_FFTLOG_NULL` | Null pointer for a nonempty buffer or scalar result |
+| 5 | `RM_FFTLOG_INTERNAL` | Unexpected Rust error or caught panic |
+
+## Functions
+
+The table names each `double` function without its `rm_fftlog_` prefix.
+Every row below also has an `_f32` export. The header gives the full signatures.
+Float arguments and results use the selected precision except where stated.
+All scalar results are written through `out`.
+
+| Name | Inputs and units | Result and rules |
+|---|---|---|
+| `ln_gamma` | Complex `z`, dimensionless | Complex log gamma. The real part of `z` must be positive. Each part must have magnitude at most 1e6. The imaginary result is continuous from the real axis. |
+| `coefficients` | Dimensionless `mu`, `bias`, `dln`, `offset`; count `n`; complex result and work slices | Write `n / 2 + 1` FFTLog coefficients. Both slices need at least that length. Work stages the result before copying. `n` must be positive. |
+| `low_ringing_offset` | Dimensionless `mu`, `bias`, `dln`, `initial` | Nearest low-ringing logarithmic offset to `initial`. |
+| `fht_scratch_len` | Count `n` as `size_t` | Complex scratch item count as `size_t`. Return overflow when it does not fit. Both precision names return the same count. |
+| `fht` | Real input slice `a`; dimensionless `mu`, `dln`, `offset`, `bias`; result and complex scratch slices | Forward transform `A(k) = k integral a(r) J_mu(k r) dr`. Output has the units of `a`. Grid units obey `k_c r_c = exp(offset)`. |
+| `ifht` | Same inputs and units as `fht` | Inverse transform with the same parameters. Coefficients must be nonzero. |
+| `log_grid` | Positive `center` in grid units; positive dimensionless `dln`; real result slice | Point `j` is `center * exp((j - (n - 1) / 2) * dln)`. The result slice must be nonempty. |
+| `reciprocal_center` | Positive `center` in grid units; finite dimensionless `offset` | `exp(offset) / center`, in reciprocal grid units. Result must be finite and positive. |
+| `new` | Real `re`, `im` in the same units | Complex value with those parts. This exports `Complex::new`. |
+| `from_f64` | `v` always a `double` | Selected float type, with IEEE rounding. This exports `Float::from_f64`. |
+| `to_f64` | Selected float `v` | Exact `double` value. This exports `Float::to_f64`. |
+| `is_finite` | Selected float `v` | `int32_t` 1 for finite, 0 for NaN or infinity. |
+| `ln` | Dimensionless `v` | Natural log, including IEEE NaN and infinity results. |
+| `atan2` | `v` and `x` in the same units | Angle in radians for the point `(x, v)`. |
+| `hypot` | `v` and `y` in the same units | `sqrt(v*v + y*y)` in those units. |
+
+Coefficient and transform inputs use the Rust rules. `mu` and `bias` must be
+finite. Both `(mu + 1 + bias) / 2` and `(mu + 1 - bias) / 2` must be positive
+and at most 1e6. `dln` must be positive and finite. Coefficient gamma imaginary
+parts must be at most 1e6. `offset` must be finite and give a finite phase product.
+Transforms need a nonempty finite input, at least `a_len` result items, and the
+scratch length from `fht_scratch_len`. Inverse zero coefficients are invalid.
+Arithmetic overflow returns status 3. Coefficients can underflow to zero.
+The `Float` helper exports keep IEEE nonfinite results and return success.
+
+## Complete example
+
+This is also `capi/examples/grid.c`. The gate compares the source and output.
+
+```c
+#include "ricemath_fftlog.h"
+#include <stdio.h>
+
+int main(void) {
+    double grid[3] = {0.0, 0.0, 0.0};
+    rm_fftlog_detail detail = {0};
+    int32_t status = rm_fftlog_log_grid(2.0, 0.25, grid, 3, &detail);
+    if (status != RM_FFTLOG_OK) {
+        return 1;
+    }
+    printf("%.6f %.6f %.6f\n", grid[0], grid[1], grid[2]);
+    return 0;
+}
+```
+
+Output:
+
+```text
+1.557602 2.000000 2.568051
+```
+
+## Checks
+
+`capi/tests/coverage.rs` checks exports against public Rust functions.
+`capi/tests/fixtures.rs` compares C and Rust result bits for every fixture input.
+It also checks inverse transforms and grids in both precisions.
+`capi/tests/errors.rs` checks errors, result preservation, and four threads.
+`capi/tests/smoke.c` calls every export from C99 and starts four C threads.
+The gate runs the C program with address and undefined behavior sanitizers.
+
+## Spectral transforms and uncertainty
+
+The header gives buffer lengths in items. The names below omit `rm_fftlog_`.
+All names except Ogata also have an `_f32` form.
+
+| Name | Inputs | Result |
+|---|---|---|
+| `spherical_bessel` | Real `a`, order `l`, `dln`, `offset`, `bias` | Real spherical transform `k integral a(r) j_l(k r) dr`. |
+| `ispherical_bessel` | Same parameters | Real inverse spherical transform. |
+| `mellin` | Real `a`, `dln`, `c` | Complex Mellin sum. |
+| `inverse_mellin` | Complex `a`, `dln`, `c` | Real inverse Mellin samples. |
+| `mellin_scratch_len` | Count `n` | Complex scratch item count for Mellin and its inverse. |
+| `fht_u_scratch_len` | Count `n` | Complex scratch item count for real uncertainty transforms. |
+| `fht_u`, `ifht_u` | Real `a`, `std_dev`, order `mu`, `dln`, `offset`, `bias` | Real values and standard uncertainties. |
+| `spherical_bessel_u`, `ispherical_bessel_u` | Real `a`, `std_dev`, order `l`, `dln`, `offset`, `bias` | Real values and standard uncertainties. |
+| `mellin_u` | Real `a`, `std_dev`, `dln`, `c` | Complex values and flat variance triples. |
+| `amplitude_phase_std` | `re`, `im`, `var_re`, `var_im`, `cov` | Two standard uncertainties: amplitude, then phase. |
+| `hankel_ogata_nodes` | `nu`, `k`, `n`, `h` | The `n` quadrature positions. |
+| `hankel_ogata` | `n` values of `f` at those nodes; the same `nu`, `k`, `n`, `h` | Two items: integral and truncation error estimate. |
+
+Real outputs need `a_len` items. Complex Mellin outputs need `a_len` complex
+items. `mellin_u` needs `3 * a_len` real items in `out_std`.
+Mellin uses scratch from `mellin_scratch_len`. Other uncertainty transforms use
+`fht_u_scratch_len`. Other spherical calls use `fht_scratch_len`.
+Scratch size functions report overflow for zero or an unrepresentable size.
+The C interface uses caller storage and does not allocate.
+
+The errors of different samples are independent. A standard uncertainty has
+sample units. Supply one finite, nonnegative value for all samples, or one per
+sample. An input error names `std_dev`. These transforms are linear. Their
+variances are exact sums of squared kernel weights, not derivative estimates.
+The value has the same bits with and without uncertainty. Zero input uncertainty
+gives zero output uncertainty. Real outputs give a standard uncertainty in output
+units. Complex outputs give triples `(var_re, var_im, cov_re_im)` in squared output
+units. The amplitude and phase helper uses the first derivative. It gives an error
+if the value is zero within its uncertainty. Phase uncertainty is in radians.
+
+The spherical grid is `r_j = exp((j - (n - 1)/2) dln)` and
+`k_j = exp((j - (n - 1)/2) dln + offset)`. Coordinates are normalized;
+physical input and output grid units must be reciprocal. The spherical output
+has sample units. `l`, `bias`, `dln` and `offset` are dimensionless.
+For Mellin, `u_j = (j - (n - 1)/2) dln` and
+`t_m = 2 pi m / (n dln)`, with signed frequency indices after `n/2`.
+The sum is `dln sum_j a_j exp((c + i t_m) u_j)`.
+`c` and `dln` are dimensionless. Mellin output has sample units.
+The inverse returns real samples in the original sample units.
+
+Ogata computes `integral_0^inf f(x) J_nu(k x) x dx`.
+`nu` is a nonnegative integer. `k` is positive in inverse `x` units.
+`n` is a positive term count. `h` is positive and dimensionless.
+The result has units of `f` times squared `x` units. The second result is a
+truncation error estimate in those units. It is not a standard uncertainty or a
+bound. All samples must be finite. An input error names the invalid argument.
+Ogata runs in f64.
+
+This example is exercised by `capi/tests/smoke.c`. It prints the first value and
+its standard uncertainty. The sample standard uncertainty is 0.1 for each sample.
+
+```c
+static void uncertainty_example(void) {
+    const double a[4] = {1, 2, 3, 4};
+    const double std_dev[1] = {0.1};
+    double value[4] = {0};
+    double std[4] = {0};
+    rm_fftlog_complex scratch[8] = {{0}};
+    rm_fftlog_detail detail = {0};
+    const int32_t status = rm_fftlog_spherical_bessel_u(
+        a, 4, std_dev, 1, 0, 0.25, 0, 0, value, 4, std, 4, scratch, 8, &detail);
+    if (status != RM_FFTLOG_OK) { return; }
+    printf("%.6f +/- %.6f\n", value[0], std[0]);
+}
+```

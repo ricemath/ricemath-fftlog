@@ -13,6 +13,9 @@ step() { printf '\n== %s\n' "$*"; }
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "C header and documented example source"
+python3 -I tools/gen_capi.py --check
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -32,6 +35,8 @@ elif have gcc; then
   for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
   for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
+  gcc -std=c99 $W $C_INC capi/examples/grid.c target/release/libricemath_fftlog_capi.a -ldl -lpthread -lm -o target/release/capi-example
+  python3 -I tools/gen_capi.py --check --example-output "$(target/release/capi-example)"
   if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC; fi
   if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES; fi
 fi
@@ -40,6 +45,22 @@ JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | 
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
 for f in $JS_FILES; do if have node; then node --check "$f"; fi; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ] && have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "wasm package: build, JavaScript types, fixture replay under Node"
+if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown && have node; then
+  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-fftlog-wasm
+  cp target/wasm32-unknown-unknown/release/ricemath_fftlog_wasm.wasm wasm/js/ricemath_fftlog.wasm
+  if have tsc; then tsc -p wasm/js; fi
+  node wasm/js/test/replay.mjs
+else
+  echo "SKIPPED: the wasm32-unknown-unknown target or node is not installed"
+fi
+step "Python package: tests over the C library, ruff, mypy"
+if have python3; then
+  cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+  RICEMATH_FFTLOG_LIB="$PWD/target/release/libricemath_fftlog_capi.so" python3 python/tests/run.py
+  if have ruff; then ruff check python; fi
+  if have mypy; then MYPYPATH=python/src mypy --strict python/src/pyrmathfftlog; fi
+fi
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
 step "shell lint v1"

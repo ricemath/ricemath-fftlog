@@ -11,9 +11,11 @@ permissions:
 
 jobs:
   build:
-    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb
+    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@cf8d8115f098bbce09c3b430c688cb653932723a
     with:
-      python-package: ricemath_fftlog
+      python-package: pyrmathfftlog
+      package-kind: ctypes
+      c-library-dir: capi
       c-library-package: ricemath-fftlog-capi
       replay-package: ricemath-fftlog
       replay-results-variable: FFTLOG_REPLAY_RESULTS

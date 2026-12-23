@@ -2,4 +2,29 @@
 
 ## Unreleased
 
+- Expose spherical Bessel, Mellin, inverse Mellin and Ogata transforms in C,
+  JavaScript and Python. Add scratch size and amplitude/phase uncertainty helpers.
+- Add C `_u` exports in both precisions. Add optional Python `std_dev` and
+  JavaScript `stdDev`. Test exact variance sums, value bits and input errors.
+- Add language examples with sample uncertainties and document their units.
+
+- Add the Python package `pyrmathfftlog` in `python/`: ctypes over the C library,
+  typed functions, `FftlogError` with kind, name and reason, and tests that replay the fixtures.
+
+- Add the C library in `capi/`, a generated header, and C99 tests.
+  Cover both precisions, fixture bits, errors, and concurrent calls.
+
+- Add `log_grid` and `reciprocal_center` for both float types.
+
+- Add `fht_scratch_len`, `fht`, and `ifht` for both float types.
+  Use radix two and Bluestein transforms with caller-owned scratch.
+
+- Add `coefficients` and `low_ringing_offset`. Both support f32 and f64.
+
 - Seed: `ln_gamma`, type `Complex`, the error type, the fixtures and the gate.
+
+## Unreleased
+
+- Add `spherical_bessel`, `ispherical_bessel`, `mellin`, `inverse_mellin`, `hankel_ogata` (integer order).
+- Add `fht_u`, `ifht_u`, `spherical_bessel_u`, `ispherical_bessel_u`, `mellin_u` and `amplitude_phase_std`.
+- Add `docs/spectral-methods.md` with the measured error of the two methods.

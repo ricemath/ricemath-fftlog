@@ -14,3 +14,17 @@ version = "0.0.0"
 dependencies = [
  "libm",
 ]
+
+[[package]]
+name = "ricemath-fftlog-capi"
+version = "0.0.0"
+dependencies = [
+ "ricemath-fftlog",
+]
+
+[[package]]
+name = "ricemath-fftlog-wasm"
+version = "0.0.0"
+dependencies = [
+ "ricemath-fftlog",
+]

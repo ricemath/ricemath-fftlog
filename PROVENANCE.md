@@ -20,3 +20,5 @@ Talman 1978 and Hamilton 2000 (the FFTLog method), as recalled (`read: none`). s
 | mpmath | BSD-3-Clause | called by the fixture generator |
 | scipy | BSD-3-Clause | called by the fixture generator; its source is not read |
 | https://raw.githubusercontent.com/ricemath/ricemath-beams/6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb/LICENSE-MIT | 2026-12-22 | 0bd5d5f2e4e53871dd4be9c73492530b5d39f1ab32877d38420b9bef0d645527 | docs/sources/ricemath-beams-LICENSE-MIT |
+
+Ogata 2005 (the Hankel rule at one point): as recalled from the paper (`read: none`); the code is checked against closed-form pairs in `tests/`. The spherical relation `j_l(x) = sqrt(pi / (2 x)) J_(l+1/2)(x)` and the Mellin sum are standard mathematics.

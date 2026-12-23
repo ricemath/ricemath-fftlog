@@ -18,7 +18,7 @@ Signatures are the short form: a function that can fail gives `Result<_, Error>`
 
 ## Limits of the scope
 
-No quadrature (Ogata), no spherical shortcut and no general FFT library: the internal FFT is private.
+No general FFT library: the internal FFT is private. Release 0.1 leaves out quadrature (Ogata) and the spherical shortcut; `hankel_ogata`, `spherical_bessel`, `mellin` and the `_u` functions now add them.
 
 ## Design
 
