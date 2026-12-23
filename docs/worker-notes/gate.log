@@ -1,0 +1,41 @@
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+fixtures: OK
+
+== C header and documented example source
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.26s
+
+== lint standard v1
+lint standard v1: ok, 11 baseline exceptions
+lint standard v1: ok, 11 baseline exceptions
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.08s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/capi/examples/grid.c.
+1452 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/capi/tests/smoke.c.
+6553 warnings generated.
+
+== JavaScript lint v1
+
+== wasm package: build, JavaScript types, fixture replay under Node
+    Finished `release` profile [optimized] target(s) in 0.21s
+advanced bindings ok: direct variances, bits, errors, Mellin and Ogata
+replay ok: {"ln_gamma":72,"coefficients":36,"low_ringing_offset":18,"fht":18,"gaussian_pair":2}
+
+== Java binding: compile, direct C replay, fixtures and Javadoc
+    Finished `release` profile [optimized] target(s) in 0.02s
+JAVA EXAMPLES GREEN
+JAVA HEADER AND PAGE GREEN: 56 functions
+JAVA FIXTURES GREEN: {fht=18, low_ringing_offset=18, coefficients=36, gaussian_pair=2, ln_gamma=72}
+JAVA ERRORS AND CALLBACK GREEN
+JAVA FOUR THREADS GREEN
+JAVA REPLAY GREEN
+JAVA FLOAT FIXTURES GREEN: 146 rows
+JAVA C REPLAY GREEN: 56 symbols
+JAVA LOADER GREEN: property, environment, jar, system path, errors
+JAVA USER PAGE EXAMPLE GREEN
