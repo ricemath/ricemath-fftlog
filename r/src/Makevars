@@ -1,0 +1,4 @@
+# RM_ROOT is the root of the repository. The C library is built before this package.
+RM_ROOT ?= ../..
+PKG_CPPFLAGS = -I$(RM_ROOT)/capi/include
+PKG_LIBS = $(RM_ROOT)/target/release/libricemath_fftlog_capi.a -ldl -lpthread -lm

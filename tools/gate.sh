@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/rlang/bin:$PATH"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
@@ -60,6 +60,17 @@ if have python3; then
   RICEMATH_FFTLOG_LIB="$PWD/target/release/libricemath_fftlog_capi.so" python3 python/tests/run.py
   if have ruff; then ruff check python; fi
   if have mypy; then MYPYPATH=python mypy --strict python/pyrmathfftlog; fi
+fi
+step "R package: build over the C library, fixture replay with testthat"
+if have Rscript && Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' >/dev/null 2>&1; then
+  cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+  R_LIB=$(mktemp -d)
+  RM_ROOT="$PWD" R CMD INSTALL --no-test-load -l "$R_LIB" r
+  rm -f r/src/*.o r/src/*.so
+  R_LIBS="$R_LIB" Rscript -e 'library(testthat); library(ricemathfftlog); test_dir("r/tests/testthat", stop_on_failure = TRUE)'
+  rm -rf "$R_LIB"
+else
+  echo "SKIPPED: Rscript or the R package testthat is not installed"
 fi
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
