@@ -128,7 +128,7 @@ static int same_bits(const void *left, const void *right, size_t bytes) {
 
 static void check_spectral_f64(void) {
     const double a[4] = {1, 2, 3, 4};
-    double std_dev[4] = {0.1, 0, 0, 0};
+    const double std_dev[4] = {0.1, 0, 0, 0};
     double out[4] = {0};
     double std[12] = {0};
     double pair[2] = {0};
@@ -198,7 +198,7 @@ static void check_sigma(void) {
 
 static void check_spectral_f32(void) {
     const float a[4] = {1, 2, 3, 4};
-    float std_dev[4] = {0.1F, 0, 0, 0};
+    const float std_dev[4] = {0.1F, 0, 0, 0};
     float out[4] = {0};
     float std[12] = {0};
     float pair[2] = {0};
