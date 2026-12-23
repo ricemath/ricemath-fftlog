@@ -34,7 +34,7 @@ static size_t example_lines(HMODULE xll, char lines[][DOC_LINE_CAP]) {
   Fn2 gamma = NULL;
   Fn4 offset = NULL;
   Fn2 center = NULL;
-  char text[DOC_LINE_CAP];
+  char text[96];
   find_fn(xll, "xll_ln_gamma", (void *)&gamma);
   find_fn(xll, "xll_low_ringing_offset", (void *)&offset);
   find_fn(xll, "xll_reciprocal_center", (void *)&center);
