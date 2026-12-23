@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "src"))
+sys.path.insert(0, str(HERE.parent))
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.discover(str(HERE), pattern="test_*.py")

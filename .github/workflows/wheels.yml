@@ -20,3 +20,4 @@ jobs:
       replay-package: ricemath-fftlog
       replay-results-variable: FFTLOG_REPLAY_RESULTS
       library-stem: ricemath_fftlog_capi
+      test-command: python -I -m unittest discover -s python/tests -v

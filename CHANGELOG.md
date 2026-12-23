@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Put the Python package beside the library folder used by the wheel workflow.
+  Load the bundled library first. Test wheel contents and an isolated call offline.
+
 - Expose spherical Bessel, Mellin, inverse Mellin and Ogata transforms in C,
   JavaScript and Python. Add scratch size and amplitude/phase uncertainty helpers.
 - Add C `_u` exports in both precisions. Add optional Python `std_dev` and

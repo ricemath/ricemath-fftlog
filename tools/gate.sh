@@ -59,7 +59,7 @@ if have python3; then
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   RICEMATH_FFTLOG_LIB="$PWD/target/release/libricemath_fftlog_capi.so" python3 python/tests/run.py
   if have ruff; then ruff check python; fi
-  if have mypy; then MYPYPATH=python/src mypy --strict python/src/pyrmathfftlog; fi
+  if have mypy; then MYPYPATH=python mypy --strict python/pyrmathfftlog; fi
 fi
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi

@@ -50,7 +50,7 @@ class Coverage(unittest.TestCase):
                 self.assertIsNot(p.annotation, inspect.Parameter.empty, f"{name}.{p.name}")
 
     def test_package_data(self) -> None:
-        self.assertTrue((ROOT / "python/src/pyrmathfftlog/py.typed").is_file())
+        self.assertTrue((ROOT / "python/pyrmathfftlog/py.typed").is_file())
         toml = (ROOT / "python/pyproject.toml").read_text()
         version = re.search(r'^version = "(.*)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
         assert version is not None

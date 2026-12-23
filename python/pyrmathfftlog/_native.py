@@ -42,11 +42,14 @@ class _Detail(ctypes.Structure):
 def _find() -> Path:
     names = {"win32": "ricemath_fftlog_capi.dll", "darwin": "libricemath_fftlog_capi.dylib"}
     name = names.get(sys.platform, "libricemath_fftlog_capi.so")
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / name
+    if bundled.is_file():
+        return bundled
     env = os.environ.get("RICEMATH_FFTLOG_LIB")
     if env:
         return Path(env)
-    here = Path(__file__).resolve().parent
-    for path in (here / "_lib" / name, *(p / "target" / "release" / name for p in here.parents)):
+    for path in (p / "target" / "release" / name for p in here.parents):
         if path.is_file():
             return path
     raise ImportError(f"the library {name} was not found; set RICEMATH_FFTLOG_LIB")
