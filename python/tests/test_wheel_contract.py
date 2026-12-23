@@ -56,7 +56,11 @@ class WheelContract(unittest.TestCase):
                         "os": types.SimpleNamespace(environ={"RICEMATH_FFTLOG_LIB": "override"}),
                         "__file__": str(module),
                     }
-                    exec(code, namespace)
+                    function_code = next(
+                        item for item in code.co_consts
+                        if isinstance(item, types.CodeType) and item.co_name == "_find"
+                    )
+                    namespace["_find"] = types.FunctionType(function_code, namespace)
                     self.assertEqual(namespace["_find"](), bundled)
                     bundled.unlink()
                     self.assertEqual(namespace["_find"](), Path("override"))
@@ -110,7 +114,7 @@ class WheelContract(unittest.TestCase):
                     "from setuptools.build_meta import build_wheel; "
                     f"build_wheel({str(wheelhouse)!r})"
                 )]
-            result = subprocess.run(command, cwd=copied, env=env, capture_output=True, text=True, timeout=40)
+            result = subprocess.run(command, check=False, cwd=copied, env=env, capture_output=True, text=True, timeout=40)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             wheels = list(wheelhouse.glob("*.whl"))
             self.assertEqual(len(wheels), 1)
@@ -129,7 +133,7 @@ class WheelContract(unittest.TestCase):
                 "assert api.hypot(3.0, 4.0) == 5.0"
             )
             result = subprocess.run(
-                [sys.executable, "-I", "-c", check], cwd=unpacked, env=env,
+                [sys.executable, "-I", "-c", check], check=False, cwd=unpacked, env=env,
                 capture_output=True, text=True, timeout=10,
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
