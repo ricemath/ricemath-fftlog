@@ -90,6 +90,49 @@ dotnet restore csharp/tests/RiceMath.Fftlog.Tests.csproj -p:RestoreSources= --no
 dotnet build csharp/tests/RiceMath.Fftlog.Tests.csproj --no-restore --nologo -v q
 dotnet format csharp/tests/RiceMath.Fftlog.Tests.csproj --verify-no-changes --no-restore
 RICEMATH_FFTLOG_LIB="$PWD/target/release/$cs_native" dotnet target/csharp/bin/RiceMath.Fftlog.Tests/Debug/net10.0/RiceMath.Fftlog.Tests.dll
+step "C# NuGet package: pack for this platform, replay against the package only"
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) cs_rid=linux-x64 ;;
+  Linux-aarch64|Linux-arm64) cs_rid=linux-arm64 ;;
+  Darwin-x86_64) cs_rid=osx-x64 ;;
+  Darwin-arm64) cs_rid=osx-arm64 ;;
+  MINGW*-aarch64|MINGW*-arm64) cs_rid=win-arm64 ;;
+  MINGW*|MSYS*|CYGWIN*) cs_rid=win-x64 ;;
+  *) echo "REQUIRED: unknown platform for the NuGet package check" >&2; exit 1 ;;
+esac
+cs_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+rm -rf target/nuget-stage target/nupkg target/nuget-packages target/csharp/obj/RiceMath.Fftlog.PackageTests target/csharp/bin/RiceMath.Fftlog.PackageTests
+mkdir -p "target/nuget-stage/runtimes/$cs_rid/native"
+cp "target/release/$cs_native" "target/nuget-stage/runtimes/$cs_rid/native/"
+python3 - "$cs_version" <<'PY'
+import re, sys
+text = open("csharp/src/RiceMath.Fftlog.csproj").read()
+cargo = sys.argv[1]
+assert re.search(r"<Version>" + re.escape(cargo) + "</Version>", text), "csproj Version differs from Cargo.toml"
+for tag in ("PackageLicenseExpression", "PackageReadmeFile", "RepositoryUrl", "PackageId", "PackageProjectUrl"):
+    assert re.search("<" + tag + ">[^<]+</" + tag + ">", text), "csproj lacks " + tag
+assert "PackageReference" not in text, "package must have no dependency"
+print("csproj ok, version " + cargo)
+PY
+dotnet pack csharp/src/RiceMath.Fftlog.csproj -c Release -p:NativeStage="$PWD/target/nuget-stage" --nologo -v q
+test -f "target/nupkg/RiceMath.Fftlog.$cs_version.nupkg"
+python3 - "target/nupkg/RiceMath.Fftlog.$cs_version.nupkg" "$cs_rid" "$cs_native" "$cs_version" <<'PY'
+import re, sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+names = z.namelist()
+assert f"runtimes/{sys.argv[2]}/native/{sys.argv[3]}" in names, "library missing from the package"
+assert "README.md" in names, "readme missing from the package"
+nuspec = z.read([n for n in names if n.endswith(".nuspec")][0]).decode()
+assert f"<version>{sys.argv[4]}</version>" in nuspec, "package version differs from Cargo.toml"
+assert "MIT OR Apache-2.0" in nuspec and "<repository " in nuspec and "<readme>" in nuspec, "nuspec fields"
+assert "<dependency " not in nuspec, "package has a dependency"
+print("nupkg ok")
+PY
+export NUGET_PACKAGES="$PWD/target/nuget-packages"
+env -u RICEMATH_FFTLOG_LIB dotnet restore csharp/package-tests -p:RestoreSources="$PWD/target/nupkg" -p:FftlogPackageVersion="$cs_version" --nologo -v q
+env -u RICEMATH_FFTLOG_LIB dotnet build csharp/package-tests --no-restore -p:FftlogPackageVersion="$cs_version" --nologo -v q
+env -u RICEMATH_FFTLOG_LIB dotnet target/csharp/bin/RiceMath.Fftlog.PackageTests/Debug/net10.0/RiceMath.Fftlog.PackageTests.dll
+unset NUGET_PACKAGES
 step "Python package: tests over the C library, ruff, mypy"
 if have python3; then
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
