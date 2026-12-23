@@ -12,3 +12,7 @@ __pycache__/
 /python/build/
 /python/dist/
 /python/*.egg-info/
+
+/r/src/*.o
+/r/src/*.so
+/r/*.Rcheck/
