@@ -56,6 +56,24 @@ else
 fi
 step "Java binding: compile, direct C replay, fixtures and Javadoc"
 bash java/test.sh
+python3 -I - <<'PY'
+import re
+import xml.etree.ElementTree as ET
+ns = "{http://maven.apache.org/POM/4.0.0}"
+root = ET.parse("java/pom.xml").getroot()
+def field(path):
+    node = root.find(path)
+    assert node is not None and (node.text or "").strip(), "pom.xml lacks " + path
+    return node.text.strip()
+for path in ("groupId", "artifactId", "version", "name", "description", "url",
+             "licenses/" + "license/name", "developers/developer/name", "scm/url", "scm/connection"):
+    field("/".join(ns + part for part in path.split("/")))
+assert len(root.findall(ns + "licenses/" + ns + "license")) == 2, "pom.xml needs two licences"
+assert root.find(ns + "dependencies") is None, "pom.xml must have no dependency"
+cargo = re.search(r'^version = "([^"]*)"', open("Cargo.toml").read(), re.M).group(1)
+assert field(ns + "version") == cargo, "pom.xml version differs from Cargo.toml"
+print("pom.xml ok, version " + cargo)
+PY
 step "Python package: tests over the C library, ruff, mypy"
 if have python3; then
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -73,6 +91,12 @@ if have Rscript && Rscript -e 'quit(status = !requireNamespace("testthat", quiet
   rm -rf "$R_LIB"
 else
   echo "SKIPPED: Rscript or the R package testthat is not installed"
+fi
+step "Fortran package: build over the C library, fixture replay with fpm"
+if have gfortran && have fpm; then
+  bash fortran/test.sh
+else
+  echo "SKIPPED: gfortran or fpm is not installed"
 fi
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
