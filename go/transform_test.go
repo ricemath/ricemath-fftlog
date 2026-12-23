@@ -141,8 +141,13 @@ func TestFhtInvalidArgumentsAndShortBuffersDoNotWrite(t *testing.T) {
 			mu, dln, offset, bias float64
 			name                  string
 		}{
-			{nan, 0.25, 0, 0, "mu"}, {0, 0, 0, 0, "dln"}, {0, -1, 0, 0, "dln"}, {0, nan, 0, 0, "dln"},
-			{0, 0x1p-1022, 0, 0, "dln"}, {0, 0.25, inf, 0, "offset"}, {0, 0.25, 0, nan, "bias"},
+			{nan, 0.25, 0, 0, "mu"},
+			{0, 0, 0, 0, "dln"},
+			{0, -1, 0, 0, "dln"},
+			{0, nan, 0, 0, "dln"},
+			{0, 0x1p-1022, 0, 0, "dln"},
+			{0, 0.25, inf, 0, "offset"},
+			{0, 0.25, 0, nan, "bias"},
 			{0, 0.25, 0, 1, "bias"},
 		} {
 			length, _ := FhtScratchLen(3)

@@ -109,11 +109,20 @@ func TestCoefficientsInvalidArgumentsAndShortBuffersDoNotWrite(t *testing.T) {
 		dln, off float64
 		name     string
 	}{
-		{nan, 0, 8, 0.2, 0, "mu"}, {inf, 0, 8, 0.2, 0, "mu"}, {0, nan, 8, 0.2, 0, "bias"},
-		{0, 1, 8, 0.2, 0, "bias"}, {0, -1, 8, 0.2, 0, "bias"}, {-1, 0, 8, 0.2, 0, "bias"},
-		{0, 0, 0, 0.2, 0, "n"}, {0, 0, 8, 0, 0, "dln"}, {0, 0, 8, -0.2, 0, "dln"},
-		{0, 0, 8, nan, 0, "dln"}, {0, 0, 8, inf, 0, "dln"}, {0, 0, 8, 0x1p-1022, 0, "dln"},
-		{0, 0, 8, 0.2, nan, "offset"}, {0, 0, 8, 0.2, math.MaxFloat64, "offset"},
+		{nan, 0, 8, 0.2, 0, "mu"},
+		{inf, 0, 8, 0.2, 0, "mu"},
+		{0, nan, 8, 0.2, 0, "bias"},
+		{0, 1, 8, 0.2, 0, "bias"},
+		{0, -1, 8, 0.2, 0, "bias"},
+		{-1, 0, 8, 0.2, 0, "bias"},
+		{0, 0, 0, 0.2, 0, "n"},
+		{0, 0, 8, 0, 0, "dln"},
+		{0, 0, 8, -0.2, 0, "dln"},
+		{0, 0, 8, nan, 0, "dln"},
+		{0, 0, 8, inf, 0, "dln"},
+		{0, 0, 8, 0x1p-1022, 0, "dln"},
+		{0, 0, 8, 0.2, nan, "offset"},
+		{0, 0, 8, 0.2, math.MaxFloat64, "offset"},
 	} {
 		out := []Complex[float64]{{3, 4}, {3, 4}, {3, 4}, {3, 4}, {3, 4}}
 		namedErr(t, Coefficients(c.mu, c.bias, c.n, c.dln, c.off, out), c.name)
