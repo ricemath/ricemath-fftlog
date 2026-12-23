@@ -53,7 +53,7 @@ function err = status_struct(caught)
         end
         err = struct('status', status, 'kind_name', kind, 'message', caught.message);
         cut = strfind(caught.message, ': ');
-        if ! isempty(cut)
+        if ~isempty(cut)
             err.argument = caught.message(1:cut(1) - 1);
             err.reason = caught.message(cut(1) + 2:end);
         end
