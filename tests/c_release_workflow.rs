@@ -3,8 +3,11 @@
 use std::fs;
 
 fn workflow() -> String {
-    fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/.github/workflows/c-release.yml"))
-        .expect("workflow file")
+    fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/.github/workflows/c-release.yml"
+    ))
+    .expect("workflow file")
 }
 
 fn is_hex40(s: &str) -> bool {
@@ -19,7 +22,7 @@ fn every_action_has_a_full_commit_id() {
     for line in text.lines() {
         let t = line.trim_start().trim_start_matches("- ");
         if let Some(rest) = t.strip_prefix("uses:") {
-            let spec = rest.trim().split_whitespace().next().unwrap();
+            let spec = rest.split_whitespace().next().unwrap();
             let (name, id) = spec.split_once('@').expect("action has @");
             assert!(is_hex40(id), "not a full commit id: {spec}");
             assert!(!name.starts_with("ricemath/"), "forbidden action: {name}");
@@ -44,7 +47,10 @@ fn no_retired_runner() {
         "x86_64-pc-windows-msvc",
         "aarch64-pc-windows-msvc",
     ] {
-        assert!(text.contains(&format!("target: {target}")), "missing {target}");
+        assert!(
+            text.contains(&format!("target: {target}")),
+            "missing {target}"
+        );
     }
 }
 
@@ -55,7 +61,10 @@ fn only_a_tag_publishes() {
     assert!(text.contains("tags: ['v*', 'c-v*']"));
     assert!(text.contains("workflow_dispatch:"));
     let release = text.split("\n  release:\n").nth(1).expect("release job");
-    assert!(release.contains("if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v')"));
+    assert!(
+        release
+            .contains("if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v')")
+    );
     assert!(release.contains("refs/tags/c-v"));
     // The build job holds no write permission and no release command.
     let build = text.split("\n  release:\n").next().unwrap();
@@ -77,6 +86,9 @@ fn names_match_cargo_toml() {
     assert!(text.contains("LIB_CAPI_FILE: ricemath_fftlog_capi"));
     assert!(text.contains("LIB_HEADER: ricemath_fftlog.h"));
     assert!(!text.contains("roots"));
-    let header = concat!(env!("CARGO_MANIFEST_DIR"), "/capi/include/ricemath_fftlog.h");
+    let header = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/capi/include/ricemath_fftlog.h"
+    );
     assert!(fs::metadata(header).is_ok());
 }
