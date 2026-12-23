@@ -741,3 +741,27 @@ ok  	github.com/ricemath/ricemath-fftlog/go	0.008s
 
 == XLL: clang-tidy and cppcheck
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/src/xll.c.
+78308 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c.
+159188 warnings generated.
+excel-xll/tests/harness.c:417:21: style: Variable 'cells[1].xltype' is reassigned a value before the old one has been used. [redundantAssignment]
+    cells[1].xltype = xltypeNum;
+                    ^
+excel-xll/tests/harness.c:414:21: note: cells[1].xltype is assigned
+    cells[1].xltype = xltypeErr;
+                    ^
+excel-xll/tests/harness.c:417:21: note: cells[1].xltype is overwritten
+    cells[1].xltype = xltypeNum;
+                    ^
+excel-xll/tests/replay.c:249:10: style: The scope of the variable 'size' can be reduced. [variableScope]
+  size_t size = 0U;
+         ^
+excel-xll/tests/replay.c:96:14: style: Variable 'token' can be declared as pointer to const [constVariablePointer]
+  for (char *token = replay_next(&cursor, ','); token != NULL; token = replay_next(&cursor, ',')) {
+             ^
+excel-xll/tests/replay.c:104:14: style: Variable 'token' can be declared as pointer to const [constVariablePointer]
+  for (char *token = replay_next(&cursor, ','); token != NULL; token = replay_next(&cursor, ',')) {
+             ^
+excel-xll/tests/replay.c:249:15: style: Variable 'size' is assigned a value that is never used. [unreadVariable]
+  size_t size = 0U;
+              ^
