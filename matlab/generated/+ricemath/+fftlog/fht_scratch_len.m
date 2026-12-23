@@ -1,0 +1,19 @@
+function out = fht_scratch_len(n)
+% FHT_SCRATCH_LEN  C library function rm_fftlog_fht_scratch_len and its single form.
+%
+% Usage:
+%   out = ricemath.fftlog.fht_scratch_len(n)
+%
+% Inputs (arrays; a scalar is broadcast; the input shape is kept):
+%   n  non-negative integer count; number of points
+% A single input calls the single-precision export and gives single.
+%
+% Output: out, non-negative integer count, same shape as the inputs.
+%
+% Errors: a C status throws ricemath:fftlog:<kind>, with kind one of
+% invalid, length, overflow, null, internal, and the detail text.
+%
+% Copyright (c) 2026 Kevin J. Rice
+
+  out = ricemath_fftlog_call('fht_scratch_len', n);
+end
