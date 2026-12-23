@@ -95,7 +95,7 @@ func Mellin[T Float](a []T, dln T, c T, out []Complex[T], scratch []Complex[T]) 
 		data[i] = Complex[T]{w, 0}
 		index++
 	}
-	if !fftTransform(data, work, false) {
+	if !fftTransform(data, work, true) {
 		return overflowError()
 	}
 	scale := size * float64(dln)
@@ -140,7 +140,7 @@ func InverseMellin[T Float](m []Complex[T], dln T, c T, out []T, scratch []Compl
 	for i, input := range m {
 		data[i] = input.mul(phase[T](signedIndex(i, n), size, 1.0))
 	}
-	if !fftTransform(data, work, true) {
+	if !fftTransform(data, work, false) {
 		return overflowError()
 	}
 	scale := 1.0 / (size * float64(dln))
