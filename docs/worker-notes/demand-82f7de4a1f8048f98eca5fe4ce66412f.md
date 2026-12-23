@@ -1,1 +1,2 @@
 Port mellin/ogata/spherical/uncertainty to go/*.go with tests ported from tests/spherical_mellin_ogata.rs and tests/uncertainty.rs; no values.tsv rows exist for these functions.
+- 2026-12-23T15:00:13Z launcher: no commit for 60 s; 305 s elapsed. Files changed so far: docs/worker-notes/demand-82f7de4a1f8048f98eca5fe4ce66412f.md, go/mellin.go, go/mellin_test.go, go/ogata.go, go/ogata_test.go, go/spherical.go, go/spherical_test.go, go/uncertainty.go, go/uncertainty_test.go.
