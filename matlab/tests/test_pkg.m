@@ -1,13 +1,26 @@
-function test_pkg()
+function test_pkg(work, old_prefix, old_arch, old_list, old_path)
     % TEST_PKG  Octave test: build the package, install it in a temporary prefix, call it.
     %
     % Usage:
     %   test('test_pkg')
+    %   test_pkg(work, old_prefix, old_arch, old_list, old_path)
     %
     % The test is the %!test block below this function. It needs the MEX file on the path.
+    % With five inputs the function is the clean-up of the test: it restores the pkg
+    % settings and the path, and removes the temporary folder work.
     %
     % Copyright (c) 2026 Kevin J. Rice
-    disp('run the tests with test(''test_pkg'') or run_tests()');
+    if nargin < 5
+        disp('run the tests with test(''test_pkg'') or run_tests()');
+        return
+    end
+    pkg('prefix', old_prefix, old_arch);
+    pkg('local_list', old_list);
+    path(old_path);
+    if isfolder(work)
+        confirm_recursive_rmdir(false, 'local');
+        rmdir(work, 's');
+    end
 end
 
 %!test
@@ -20,7 +33,7 @@ end
 %! old_list = pkg('local_list');
 %! work = tempname();
 %! mkdir(work);
-%! undo = @cleanup_pkg;
+%! undo = @test_pkg;
 %! cleanup = onCleanup(@() undo(work, old_prefix, old_arch, old_list, old_path));
 %! tarball = build_pkg(fullfile(work, 'out'), mex_file);
 %! assert(isfile(tarball));
@@ -35,13 +48,3 @@ end
 %! evalc('pkg(''unload'', ''ricemath-fftlog'')');
 %! evalc('pkg(''uninstall'', ''ricemath-fftlog'')');
 %! assert(! isfolder(fullfile(prefix, 'ricemath-fftlog-0.0.0')));
-
-%!function cleanup_pkg(work, old_prefix, old_arch, old_list, old_path)
-%!  pkg('prefix', old_prefix, old_arch);
-%!  pkg('local_list', old_list);
-%!  path(old_path);
-%!  if isfolder(work)
-%!    confirm_recursive_rmdir(false, 'local');
-%!    rmdir(work, 's');
-%!  end
-%!endfunction
