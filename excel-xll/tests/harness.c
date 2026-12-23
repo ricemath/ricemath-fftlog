@@ -294,7 +294,7 @@ static size_t count_lines(const char *path) {
   return lines;
 }
 
-#define SAMPLES 8U
+#define SAMPLES ((size_t)8U)
 
 typedef XLOPER12 *(*FnMellin)(XLOPER12 *, double, double, double, double);
 typedef XLOPER12 *(*FnUncert)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double, double, double);

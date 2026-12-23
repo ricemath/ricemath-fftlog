@@ -11,7 +11,7 @@
 #define XLL_EXPORT __declspec(dllexport)
 
 /* Most rows of an Excel sheet; a result column never exceeds it. */
-#define XLL_MAX_ROWS 1048576U
+#define XLL_MAX_ROWS ((size_t)1048576U)
 /* Largest whole number that an Excel number holds exactly. */
 #define XLL_MAX_EXACT 9007199254740992.0
 #define XLL_MAX_COUNT 2147483647.0
@@ -172,7 +172,7 @@ static XLOPER12 *run_coeff(CoeffFn fn, const double *in, double n) {
 
 /* ---- slices and the shapes of part 2 ---- */
 
-#define XLL_MAX_SCRATCH (4U * XLL_MAX_ROWS)
+#define XLL_MAX_SCRATCH ((size_t)4U * XLL_MAX_ROWS)
 #define XLL_TYPE_MASK 0x0FFFU
 
 typedef struct {
@@ -344,7 +344,7 @@ typedef struct {
 static XLOPER12 *make_work(Work *work, const double counts[3], size_t pairs_len) {
   memset(work, 0, sizeof *work);
   if (!to_len(counts[0], XLL_MAX_ROWS, &work->out_len) ||
-      !to_len(counts[1], XLL_MAX_ROWS * 3U, &work->out_std_len) ||
+      !to_len(counts[1], XLL_MAX_ROWS * (size_t)3U, &work->out_std_len) ||
       !to_len(counts[2], XLL_MAX_SCRATCH, &work->scratch_len)) {
     return set_err(xlerrNum);
   }
