@@ -741,3 +741,113 @@ ok  	github.com/ricemath/ricemath-fftlog/go	0.008s
 
 == XLL: clang-tidy and cppcheck
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/src/xll.c.
+78310 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c.
+159197 warnings generated.
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/src/xll.c:347:26: error: performing an implicit widening conversion to type 'size_t' (aka 'unsigned long long') of a multiplication performed in type 'unsigned int' [bugprone-implicit-widening-of-multiplication-result,-warnings-as-errors]
+  347 |       !to_len(counts[1], XLL_MAX_ROWS * 3U, &work->out_std_len) ||
+      |                          ^
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/src/xll.c:14:22: note: expanded from macro 'XLL_MAX_ROWS'
+   14 | #define XLL_MAX_ROWS 1048576U
+      |                      ^
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/src/xll.c:347:26: note: make conversion explicit to silence this warning
+  347 |       !to_len(counts[1], XLL_MAX_ROWS * 3U, &work->out_std_len) ||
+      |                          ^                
+      |                          (size_t)(        )
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/src/xll.c:14:22: note: expanded from macro 'XLL_MAX_ROWS'
+   14 | #define XLL_MAX_ROWS 1048576U
+      |                      ^
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/src/xll.c:347:26: note: perform multiplication in a wider type
+  347 |       !to_len(counts[1], XLL_MAX_ROWS * 3U, &work->out_std_len) ||
+      |                          ^
+      |                          (size_t)
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/src/xll.c:14:22: note: expanded from macro 'XLL_MAX_ROWS'
+   14 | #define XLL_MAX_ROWS 1048576U
+      |                      ^~~~~~~~
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/src/xll.c:348:26: error: performing an implicit widening conversion to type 'size_t' (aka 'unsigned long long') of a multiplication performed in type 'unsigned int' [bugprone-implicit-widening-of-multiplication-result,-warnings-as-errors]
+  348 |       !to_len(counts[2], XLL_MAX_SCRATCH, &work->scratch_len)) {
+      |                          ^
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/src/xll.c:175:26: note: expanded from macro 'XLL_MAX_SCRATCH'
+  175 | #define XLL_MAX_SCRATCH (4U * XLL_MAX_ROWS)
+      |                          ^
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/src/xll.c:348:26: note: make conversion explicit to silence this warning
+  348 |       !to_len(counts[2], XLL_MAX_SCRATCH, &work->scratch_len)) {
+      |                          ^
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/src/xll.c:175:26: note: expanded from macro 'XLL_MAX_SCRATCH'
+  175 | #define XLL_MAX_SCRATCH (4U * XLL_MAX_ROWS)
+      |                          ^~~~~~~~~~~~~~~~~
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/src/xll.c:348:26: note: perform multiplication in a wider type
+  348 |       !to_len(counts[2], XLL_MAX_SCRATCH, &work->scratch_len)) {
+      |                          ^
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/src/xll.c:175:26: note: expanded from macro 'XLL_MAX_SCRATCH'
+  175 | #define XLL_MAX_SCRATCH (4U * XLL_MAX_ROWS)
+      |                          ^~
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c:450:85: error: performing an implicit widening conversion to type 'size_t' (aka 'unsigned long long') of a multiplication performed in type 'unsigned int' [bugprone-implicit-widening-of-multiplication-result,-warnings-as-errors]
+  450 |   check(column_is(forward(&multi, 0.1, 0.0, (double)SAMPLES, (double)length), flat, 2U * SAMPLES),
+      |                                                                                     ^
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c:450:85: note: make conversion explicit to silence this warning
+    4 |   check(column_is(forward(&multi, 0.1, 0.0, (double)SAMPLES, (double)length), flat, 2U * SAMPLES),
+      |                                                                                     ^~~~~~~~~~~~
+      |                                                                                     (size_t)(   )
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c:450:85: note: perform multiplication in a wider type
+  450 |   check(column_is(forward(&multi, 0.1, 0.0, (double)SAMPLES, (double)length), flat, 2U * SAMPLES),
+      |                                                                                     ^~
+      |                                                                                     (size_t)
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c:453:39: error: performing an implicit widening conversion to type 'size_t' (aka 'unsigned long long') of a multiplication performed in type 'unsigned int' [bugprone-implicit-widening-of-multiplication-result,-warnings-as-errors]
+  453 |   make_multi(back_cells, &back, flat, 2U * SAMPLES);
+      |                                       ^
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c:453:39: note: make conversion explicit to silence this warning
+  453 |   make_multi(back_cells, &back, flat, 2U * SAMPLES);
+      |                                       ^~~~~~~~~~~~
+      |                                       (size_t)(   )
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c:453:39: note: perform multiplication in a wider type
+  453 |   make_multi(back_cells, &back, flat, 2U * SAMPLES);
+      |                                       ^~
+      |                                       (size_t)
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c:498:64: error: performing an implicit widening conversion to type 'size_t' (aka 'unsigned long long') of a multiplication performed in type 'unsigned int' [bugprone-implicit-widening-of-multiplication-result,-warnings-as-errors]
+  498 |     check(column_is(udf(&a, &sigma, &params, n, n, len), want, 2U * SAMPLES), "uncertainty transform bits");
+      |                                                                ^
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c:498:64: note: make conversion explicit to silence this warning
+  498 |     check(column_is(udf(&a, &sigma, &params, n, n, len), want, 2U * SAMPLES), "uncertainty transform bits");
+      |                                                                ^~~~~~~~~~~~
+      |                                                                (size_t)(   )
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c:498:64: note: perform multiplication in a wider type
+  498 |     check(column_is(udf(&a, &sigma, &params, n, n, len), want, 2U * SAMPLES), "uncertainty transform bits");
+      |                                                                ^~
+      |                                                                (size_t)
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c:529:28: error: result of multiplication in type 'unsigned int' is used as a pointer offset after an implicit widening conversion to type 'size_t' [bugprone-implicit-widening-of-multiplication-result,-warnings-as-errors]
+  529 |                            want + 2U * SAMPLES, 3U * SAMPLES, scratch, length, &detail) == RM_FFTLOG_OK,
+      |                            ^
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c:529:35: note: make conversion explicit to silence this warning
+  529 |                            want + 2U * SAMPLES, 3U * SAMPLES, scratch, length, &detail) == RM_FFTLOG_OK,
+      |                                   ^~~~~~~~~~~~
+      |                                   (size_t)(   )
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c:529:35: note: perform multiplication in a wider type
+  529 |                            want + 2U * SAMPLES, 3U * SAMPLES, scratch, length, &detail) == RM_FFTLOG_OK,
+      |                                   ^~
+      |                                   (size_t)
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c:529:49: error: performing an implicit widening conversion to type 'size_t' (aka 'unsigned long long') of a multiplication performed in type 'unsigned int' [bugprone-implicit-widening-of-multiplication-result,-warnings-as-errors]
+  529 |                            want + 2U * SAMPLES, 3U * SAMPLES, scratch, length, &detail) == RM_FFTLOG_OK,
+      |                                                 ^
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c:529:49: note: make conversion explicit to silence this warning
+  529 |                            want + 2U * SAMPLES, 3U * SAMPLES, scratch, length, &detail) == RM_FFTLOG_OK,
+      |                                                 ^~~~~~~~~~~~
+      |                                                 (size_t)(   )
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c:529:49: note: perform multiplication in a wider type
+  529 |                            want + 2U * SAMPLES, 3U * SAMPLES, scratch, length, &detail) == RM_FFTLOG_OK,
+      |                                                 ^~
+      |                                                 (size_t)
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c:535:80: error: performing an implicit widening conversion to type 'size_t' (aka 'unsigned long long') of a multiplication performed in type 'unsigned int' [bugprone-implicit-widening-of-multiplication-result,-warnings-as-errors]
+  535 |   check(column_is(udf(&a, &sigma, 0.1, 0.0, n, 3.0 * n, (double)length), want, 5U * SAMPLES), "mellin_u bits");
+      |                                                                                ^
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c:535:80: note: make conversion explicit to silence this warning
+  535 |   check(column_is(udf(&a, &sigma, 0.1, 0.0, n, 3.0 * n, (double)length), want, 5U * SAMPLES), "mellin_u bits");
+      |                                                                                ^~~~~~~~~~~~
+      |                                                                                (size_t)(   )
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/harness.c:535:80: note: perform multiplication in a wider type
+  535 |   check(column_is(udf(&a, &sigma, 0.1, 0.0, n, 3.0 * n, (double)length), want, 5U * SAMPLES), "mellin_u bits");
+      |                                                                                ^~
+      |                                                                                (size_t)
+/home/kevin/.cache/skybuild-keeper-runs/run-150840-37c1a8f1212d46cc98e0e5f6a95b0b71/demand-3f85715ba4dc4c6889339efc1498e0fa-20261223-081500/work/excel-xll/tests/replay.c:122:24: error: multilevel pointer conversion from 'ReplayAnyFn *' (aka 'void (**)(void)') to 'void *', please use explicit cast [bugprone-multi-level-implicit-pointer-conversion,-warnings-as-errors]
+  122 |   find_fn(xll, symbol, &slot);
+      |                        ^
