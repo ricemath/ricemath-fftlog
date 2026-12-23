@@ -36,3 +36,5 @@ note $_ for @diff[ 0 .. ( @diff > 10 ? 9 : $#diff ) ];
 is( \@diff, [], 'every R line has the same status, bits and detail field' );
 
 done_testing;
+
+1;

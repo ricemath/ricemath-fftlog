@@ -12,7 +12,10 @@ our @EXPORT_OK = qw(read_results bits_to_double double_to_bits replay_line funct
 # The functions that the results file can name.
 my %FUNCTION = map { $_ => 1 } qw(ln_gamma low_ringing_offset coefficients fht gaussian_pair);
 
-sub function_names { return sort keys %FUNCTION }
+sub function_names {
+    my @names = sort keys %FUNCTION;
+    return @names;
+}
 
 sub bits_to_double {
     my ($hex) = @_;
@@ -29,8 +32,10 @@ sub double_to_bits {
 sub read_results {
     my ($path) = @_;
     open my $fh, '<', $path or croak "$path: $OS_ERROR";
+    my @lines = <$fh>;
+    close $fh or croak "$path: $OS_ERROR";
     my ( @rows, $end );
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         chomp $line;
         my @f = split /\t/msx, $line, -1;
         if ( $f[0] eq 'R' ) {
@@ -74,7 +79,7 @@ sub _scalars {
 sub _slice {
     my ( $items, $at ) = @_;
     croak 'slice expected' if $items->[$at] !~ /\An(\d+)\z/msx;
-    my $len = $1 + 0;
+    my ($len) = $items->[$at] =~ /(\d+)/msx;
     my @v = map { bits_to_double($_) } @{$items}[ $at + 1 .. $at + $len ];
     return \@v;
 }
@@ -93,7 +98,7 @@ sub _call {
         my ( $mu, $bias, $n, $dln, $offset ) = _scalars( $a, 5 );
         my @out = map { { re => 0, im => 0 } } 0 .. int( $n / 2 );
         coefficients( $mu, $bias, $n, $dln, $offset, \@out );
-        return map { double_to_bits( $_->{re} ), double_to_bits( $_->{im} ) } @out;
+        return map { ( double_to_bits( $_->{re} ), double_to_bits( $_->{im} ) ) } @out;
     }
     croak "no public sub is known for $name" if $name ne 'fht' && $name ne 'gaussian_pair';
 
@@ -127,7 +132,6 @@ sub replay_line {
 
 1;
 
-__END__
 
 =head1 NAME
 
