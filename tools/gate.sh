@@ -227,7 +227,7 @@ gcc -std=c99 $M_WARN $M_FLAGS -c matlab/src/mex_core.c -o /dev/null
 need clang-tidy
 clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_FLAGS
 need cppcheck
-cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_FLAGS matlab/src/mex_core.c
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet --suppress=missingIncludeSystem -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c
 
 step "MATLAB: mkoctfile --mex build and Octave tests"
 need octave
