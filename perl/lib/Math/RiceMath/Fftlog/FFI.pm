@@ -31,31 +31,39 @@ our $VERSION = '0.0.0';
 
 my $ffi;
 
-sub library_path {
-    my $env = $ENV{RICEMATH_FFTLOG_LIB};
-    return $env if defined $env && length $env;
+sub default_path {
     my $dir  = dirname( File::Spec->rel2abs(__FILE__) );
     my $root = File::Spec->catdir( $dir, ( File::Spec->updir ) x 5 );
     my $ext  = $OSNAME eq 'darwin' ? 'dylib' : 'so';
     return File::Spec->catfile( $root, 'target', 'release', "libricemath_fftlog_capi.$ext" );
 }
 
-sub ffi {
-    return $ffi if $ffi;
-    my $path = library_path();
+sub library_path {
+    my $env = $ENV{RICEMATH_FFTLOG_LIB};
+    return $env if defined $env && length $env;
+    return default_path();
+}
+
+sub open_library {
+    my ($path) = @_;
     if ( !-f $path ) {
+        my $default = default_path();
         Math::RiceMath::Fftlog::Error::LibraryNotFound->throw(
             status    => 0,
             kind_name => 'library',
             field     => 'RICEMATH_FFTLOG_LIB',
-            reason    => "library not found: set RICEMATH_FFTLOG_LIB to a path, or build $path",
+            reason    => "library not found: RICEMATH_FFTLOG_LIB is $path; default is $default",
         );
     }
     my $new = FFI::Platypus->new( api => 2, lib => [$path] );
     $new->type( 'record(Math::RiceMath::Fftlog::FFI::Complex)'    => 'cx64' );
     $new->type( 'record(Math::RiceMath::Fftlog::FFI::ComplexF32)' => 'cx32' );
     $new->type( 'record(Math::RiceMath::Fftlog::FFI::Detail)'     => 'detail' );
-    $ffi = $new;
+    return $new;
+}
+
+sub ffi {
+    $ffi //= open_library( library_path() );
     return $ffi;
 }
 
@@ -87,6 +95,15 @@ macOS) under the repository root. When both are missing, it throws
 C<Math::RiceMath::Fftlog::Error::LibraryNotFound>.
 
 =head1 FUNCTIONS
+
+=head2 default_path
+
+The path of the library under the repository root.
+
+=head2 open_library
+
+Opens the library at a path and gives a new FFI::Platypus object. It throws
+C<LibraryNotFound> for a missing file. The message names both places.
 
 =head2 library_path
 
