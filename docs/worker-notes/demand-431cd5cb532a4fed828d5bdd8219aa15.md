@@ -1,6 +1,0 @@
-- Turn 1: fft.rs twiddle hoist already committed (b10d91a); remaining finding: examples/fft_bench_tmp.rs outside allowed paths. Plan: move bench to allowed path, record timings in docs/benchmarks.md, run gate.
-- Turn 2: removed examples/fft_bench_tmp.rs; added ignored bench_radix_old_vs_new in src/fft.rs. Next: run bench, write docs/benchmarks.md, gate.
-- Turn 3: bench radix n=1024 f64 old 125.4us new 56.8us ratio 2.21. Next: benchmarks.md, CHANGELOG, gate.
-- Turn 4: wrote benchmarks.md, CHANGELOG line. Running gate.
-- Turn 6: fixing clippy pedantic in fft.rs tests; rerunning gate.
-- 2026-12-23T11:10:42Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: .github/workflows/maven.yml, CHANGELOG.md, docs/benchmarks.md, docs/worker-notes/demand-431cd5cb532a4fed828d5bdd8219aa15.md, examples/fft_bench_tmp.rs, fortran/README.md, fortran/example/demo.f90, fortran/fpm.toml, fortran/ricemath_fftlog_c.mod, fortran/src/ricemath_fftlog.f90, fortran/src/ricemath_fftlog_c.f90, fortran/test.sh.
