@@ -41,6 +41,8 @@ assert!((y.re - 24.0_f64.ln()).abs() < 1e-14);
 Build `ricemath-fftlog-capi` for static and shared C libraries.
 Ogata supports `double`. Other functions support `double` and `float`. See [the C API](docs/c-api.md).
 
+A pure Go port of every function is in `go/` (package `fftlog`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Python package
 
 `python/` holds `pyrmathfftlog`, a ctypes package over the C library. See `python/README.md`.
