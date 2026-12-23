@@ -26,3 +26,20 @@ done
 java -XX:-UsePerfData -cp target/java com.ricemath.fftlog.LoaderTest "$PWD/target/release/$native_file"
 java -XX:-UsePerfData -cp target/java com.ricemath.fftlog.PageExample "$PWD/target/release/$native_file"
 javadoc -quiet --release 22 -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/fftlog/*.java
+# Jar check: classes plus native/<os>-<arch>/<file>, replay with no property and no library path.
+case "$(uname -s)" in
+  Darwin) os_name=macos ;;
+  MINGW*|MSYS*|CYGWIN*) os_name=windows ;;
+  *) os_name=linux ;;
+esac
+case "$(uname -m)" in
+  arm64|aarch64) arch_name=aarch64 ;;
+  *) arch_name=x86_64 ;;
+esac
+rm -rf target/java-jar
+mkdir -p "target/java-jar/native/$os_name-$arch_name"
+cp "target/release/$native_file" "target/java-jar/native/$os_name-$arch_name/"
+jar --create --file target/ricemath-fftlog-test.jar -C target/java com -C target/java-jar native
+env -u RICEMATH_FFTLOG_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED \
+  -cp target/ricemath-fftlog-test.jar com.ricemath.fftlog.Replay target/java-c-oracle.txt

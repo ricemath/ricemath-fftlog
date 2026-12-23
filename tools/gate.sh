@@ -56,6 +56,24 @@ else
 fi
 step "Java binding: compile, direct C replay, fixtures and Javadoc"
 bash java/test.sh
+python3 -I - <<'PY'
+import re
+import xml.etree.ElementTree as ET
+ns = "{http://maven.apache.org/POM/4.0.0}"
+root = ET.parse("java/pom.xml").getroot()
+def field(path):
+    node = root.find(path)
+    assert node is not None and (node.text or "").strip(), "pom.xml lacks " + path
+    return node.text.strip()
+for path in ("groupId", "artifactId", "version", "name", "description", "url",
+             "licenses/" + "license/name", "developers/developer/name", "scm/url", "scm/connection"):
+    field("/".join(ns + part for part in path.split("/")))
+assert len(root.findall(ns + "licenses/" + ns + "license")) == 2, "pom.xml needs two licences"
+assert root.find(ns + "dependencies") is None, "pom.xml must have no dependency"
+cargo = re.search(r'^version = "([^"]*)"', open("Cargo.toml").read(), re.M).group(1)
+assert field(ns + "version") == cargo, "pom.xml version differs from Cargo.toml"
+print("pom.xml ok, version " + cargo)
+PY
 step "Python package: tests over the C library, ruff, mypy"
 if have python3; then
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -73,6 +91,12 @@ if have Rscript && Rscript -e 'quit(status = !requireNamespace("testthat", quiet
   rm -rf "$R_LIB"
 else
   echo "SKIPPED: Rscript or the R package testthat is not installed"
+fi
+step "Fortran package: build over the C library, fixture replay with fpm"
+if have gfortran && have fpm; then
+  bash fortran/test.sh
+else
+  echo "SKIPPED: gfortran or fpm is not installed"
 fi
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
@@ -146,5 +170,35 @@ else
   RICEMATH_FFTLOG_LIB="$PWD/target/release/libricemath_fftlog_capi.so" \
     RICEMATH_FFTLOG_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
+
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+need() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: the tool $1 is missing"; exit 1; }; }
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then need node; node excel/tools/addin.mjs functions-json --check; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
+step "Excel: tsc --strict --noEmit"
+need tsc
+tsc -p excel/tsconfig.json --noEmit
+if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+  tsc --noEmit --target es2023 --lib es2023,dom --module nodenext --moduleResolution nodenext --strict \
+    --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+    --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+fi
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+need eslint
+need prettier
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || { echo "FAILED: the tool typescript-eslint is missing"; exit 1; }
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -vE 'eslint-disable-next-line [@a-z/-]+ -- .+'; then
+  echo "FAILED: an eslint-disable needs a rule and ' -- <reason>'"; exit 1
+fi
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then need node; node excel/tools/addin.mjs check-manifest; else echo "SKIPPED: excel/manifest.xml does not exist yet"; fi
+step "Excel: custom functions under Node over the wasm module"
+need node
+[ -f wasm/js/ricemath_fftlog.wasm ] || { echo "FAILED: the wasm module is missing (built by the wasm step)"; exit 1; }
+RICEMATH_FFTLOG_WASM="$PWD/wasm/js/ricemath_fftlog.wasm" node --experimental-strip-types --test excel/tests/*.test.ts
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then need tsc; node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
 
 printf '\nGATE GREEN\n'

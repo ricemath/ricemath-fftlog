@@ -1,0 +1,187 @@
+name: Maven jar
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LIB_CAPI_PACKAGE: ricemath-fftlog-capi
+  LIB_CAPI_FILE: ricemath_fftlog_capi
+  CARGO_BUILD_JOBS: '2'
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+  CARGO_TERM_COLOR: never
+
+concurrency:
+  group: maven-${{ github.ref }}
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            platform: linux-x86_64
+            file: libricemath_fftlog_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            platform: linux-aarch64
+            file: libricemath_fftlog_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            platform: macos-x86_64
+            file: libricemath_fftlog_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            platform: macos-aarch64
+            file: libricemath_fftlog_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            platform: windows-x86_64
+            file: ricemath_fftlog_capi.dll
+          - target: aarch64-pc-windows-msvc
+            os: windows-11-arm
+            platform: windows-aarch64
+            file: ricemath_fftlog_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Fetch locked dependencies before the offline build
+        run: cargo fetch --locked --target "${{ matrix.target }}"
+      - name: Build the C library
+        run: cargo build --offline --locked --release --target "${{ matrix.target }}" -p "$LIB_CAPI_PACKAGE"
+      - name: Stage the file under native/<os>-<arch>
+        run: |
+          mkdir -p "stage/native/${{ matrix.platform }}"
+          cp "target/${{ matrix.target }}/release/${{ matrix.file }}" "stage/native/${{ matrix.platform }}/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-${{ matrix.platform }}
+          path: stage/native
+          if-no-files-found: error
+
+  jar:
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: java/target/native-resources/native
+      - name: Check the version and build the jars
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          pom=$(sed -n 's|^  <version>\(.*\)</version>|\1|p' java/pom.xml | head -n 1)
+          test "$version" = "$pom"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then test "${GITHUB_REF_NAME#v}" = "$version"; fi
+          for platform in linux-x86_64 linux-aarch64 macos-x86_64 macos-aarch64 windows-x86_64 windows-aarch64; do
+            ls java/target/native-resources/native/"$platform"/* > /dev/null
+          done
+          # The runner image holds a JDK of version 22 or later in a JAVA_HOME_<n> variable.
+          jdk=$(env | sed -n 's/^JAVA_HOME_\(2[2-9]\)_X64=\(.*\)/\2/p' | head -n 1)
+          test -n "$jdk" || { echo "no JDK 22 or later on the runner" >&2; exit 1; }
+          export JAVA_HOME="$jdk" PATH="$jdk/bin:$PATH"
+          cd java && mvn --batch-mode --no-transfer-progress package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maven-jars
+          path: java/target/*.jar
+          if-no-files-found: error
+
+  replay:
+    needs: jar
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+          - os: ubuntu-24.04-arm
+          - os: macos-15-intel
+          - os: macos-15
+          - os: windows-2025
+          - os: windows-11-arm
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: maven-jars
+          path: jars
+      - name: Run the Java replay from the jar, with no library property and no library path
+        run: |
+          jdk=$(env | sed -n 's/^JAVA_HOME_\(2[2-9]\)_\(X64\|ARM64\)=\(.*\)/\3/p' | head -n 1)
+          test -n "$jdk" || { echo "no JDK 22 or later on the runner" >&2; exit 1; }
+          export PATH="$jdk/bin:$PATH"
+          jar_file=$(ls jars/ricemath-fftlog-*.jar | grep -v -e sources -e javadoc | head -n 1)
+          mkdir -p classes
+          javac --release 22 -cp "$jar_file" -d classes $(find java/src/test/java -name '*.java' | sort)
+          unset RICEMATH_FFTLOG_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+          sep=":"; if [[ "$RUNNER_OS" == Windows ]]; then sep=";"; fi
+          java --enable-native-access=ALL-UNNAMED -cp "$jar_file${sep}classes" com.ricemath.fftlog.Replay
+
+  publish:
+    needs: replay
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: maven-central
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: maven-jars
+          path: jars
+      - name: Publish to Maven Central
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          for name in CENTRAL_USERNAME CENTRAL_PASSWORD GPG_PRIVATE_KEY GPG_PASSPHRASE; do
+            if [ -z "${!name}" ]; then
+              echo "ERROR: the secret $name is not set in the environment maven-central; nothing is published." >&2
+              exit 1
+            fi
+          done
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          status=$(curl -s -o /dev/null -w '%{http_code}' "https://repo1.maven.org/maven2/com/ricemath/ricemath-fftlog/${version}/ricemath-fftlog-${version}.pom")
+          if [ "$status" = 200 ]; then
+            echo "Version $version is already on Maven Central; nothing to do."
+            exit 0
+          fi
+          echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+          bundle=$(mktemp -d)
+          group_path="$bundle/com/ricemath/ricemath-fftlog/$version"
+          mkdir -p "$group_path"
+          cp jars/*.jar "$group_path/"
+          sed "s|<version>0.0.0</version>|<version>$version</version>|" java/pom.xml > "$group_path/ricemath-fftlog-$version.pom"
+          cd "$group_path"
+          for f in *; do
+            gpg --batch --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" --armor --detach-sign "$f"
+            for algorithm in md5 sha1; do "${algorithm}sum" "$f" | cut -d' ' -f1 > "$f.$algorithm"; done
+          done
+          cd "$bundle"
+          zip -r ../bundle.zip com
+          curl --fail --user "$CENTRAL_USERNAME:$CENTRAL_PASSWORD" --form bundle=@../bundle.zip \
+            "https://central.sonatype.com/api/v1/publisher/upload?publishingType=AUTOMATIC"

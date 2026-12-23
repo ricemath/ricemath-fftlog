@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add a Java jar with the C library for each platform under `native/<os>-<arch>/`, a `pom.xml`
+  for Maven Central and the `maven.yml` workflow. A `v*` tag publishes it.
+
 - Add prebuilt C library archives for Linux, macOS and Windows (x86_64 and aarch64).
   A `v*` or `c-v*` tag publishes them with a `SHA256SUMS` file.
 
