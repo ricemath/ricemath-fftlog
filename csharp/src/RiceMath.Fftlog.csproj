@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.Fftlog</AssemblyName>
+    <RootNamespace>RiceMath.Fftlog</RootNamespace>
+    <Version>0.0.0</Version>
+    <Description>Fast Hankel transforms on a logarithmic grid (FFTLog), over the ricemath_fftlog_capi C library.</Description>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+  </PropertyGroup>
+</Project>
