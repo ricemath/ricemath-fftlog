@@ -33,6 +33,9 @@ package body Ricemath_Fftlog.Transform with SPARK_Mode => Off is
    --  The unit complex number with the angle A.
    function Cis (A : Long_Float) return Complex;
 
+   --  The input rule: A is nonempty and finite.
+   function Check_Input (A : Real_Array) return Outcome;
+
    --  A named input error.
    function Invalid (Name, Reason : String) return Outcome;
 
@@ -62,6 +65,9 @@ package body Ricemath_Fftlog.Transform with SPARK_Mode => Off is
       Work    : in out Complex_Array;
       Inverse : Boolean;
       Ok      : out Boolean);
+
+   --  Swap the items of Data end for end.
+   procedure Reverse_Items (Data : in out Complex_Array);
 
    --  The weight exp (Exponent) applied to Value in Long_Float.
    procedure Weighted
@@ -143,6 +149,20 @@ package body Ricemath_Fftlog.Transform with SPARK_Mode => Off is
       end;
       Ok := True;
    end Bluestein;
+
+   function Check_Input (A : Real_Array) return Outcome is
+   begin
+      if A'Length = 0 then
+         return Invalid ("a", "must be nonempty and contain finite values");
+      end if;
+      for V of A loop
+         if not Ops.Is_Finite (V) then
+            return
+              Invalid ("a", "must be nonempty and contain finite values");
+         end if;
+      end loop;
+      return Success;
+   end Check_Input;
 
    function Cis (A : Long_Float) return Complex
    is (Re => Ops.From_F64 (Ops64.Cos (A)),
