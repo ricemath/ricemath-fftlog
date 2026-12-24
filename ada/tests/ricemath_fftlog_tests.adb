@@ -504,7 +504,7 @@ package body Ricemath_Fftlog_Tests is
          end loop;
          Gr.Log_Grid (F (1.0), F (0.1), Empty, St);
          Assert (Is_Named (St, Length, "out"), "empty out");
-         Gr.Log_Grid (F (1.0), F (200.0), R, St);
+         Gr.Log_Grid (F (1.0), F (800.0), R, St);
          Assert (Is_Named (St, Overflow, "log_grid"), "overflow");
          Assert (R = [1.0, 1.0, 1.0], "overflow leaves the buffer");
          Gr.Reciprocal_Center (F (2.0), F (0.75), K, St);
