@@ -21,6 +21,31 @@ is
    function Ln (X : Real) return Real
    is (Fn.Log (X));
 
+   function Exp (X : Real) return Real
+   is (Fn.Exp (X));
+
+   function Cos (X : Real) return Real
+   is (Fn.Cos (X));
+
+   function Sin (X : Real) return Real
+   is (Fn.Sin (X));
+
+   function Remainder (X, Y : Real) return Real
+   is (Real'Remainder (X, Y));
+
+   --  Veltkamp split and Dekker product: exact when no step overflows.
+   function Product_Error (X, Y, P : Real) return Real is
+      Factor : constant Real := 2.0**((Real'Machine_Mantissa + 1) / 2) + 1.0;
+      Cx     : constant Real := Factor * X;
+      X_Hi   : constant Real := Cx - (Cx - X);
+      X_Lo   : constant Real := X - X_Hi;
+      Cy     : constant Real := Factor * Y;
+      Y_Hi   : constant Real := Cy - (Cy - Y);
+      Y_Lo   : constant Real := Y - Y_Hi;
+   begin
+      return ((X_Hi * Y_Hi - P) + X_Hi * Y_Lo + X_Lo * Y_Hi) + X_Lo * Y_Lo;
+   end Product_Error;
+
    function Atan2 (Y, X : Real) return Real is
    begin
       if X = 0.0 and then Y = 0.0 then

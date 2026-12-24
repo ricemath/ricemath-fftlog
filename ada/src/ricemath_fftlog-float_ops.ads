@@ -22,6 +22,18 @@ package Ricemath_Fftlog.Float_Ops with SPARK_Mode => Off is
    --  The natural logarithm. X must be above 0.
    function Ln (X : Real) return Real;
 
+   --  The exponential, cosine and sine.
+   function Exp (X : Real) return Real;
+   function Cos (X : Real) return Real;
+   function Sin (X : Real) return Real;
+
+   --  The IEEE remainder of X by Y, as libm remainder.
+   function Remainder (X, Y : Real) return Real;
+
+   --  The exact error of the product: X * Y - P, where P is the rounded
+   --  product X * Y. It replaces the fused multiply-add of the Rust grid.
+   function Product_Error (X, Y, P : Real) return Real;
+
    --  The angle of the point (X, Y).
    function Atan2 (Y, X : Real) return Real;
 
