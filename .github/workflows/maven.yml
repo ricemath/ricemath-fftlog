@@ -175,7 +175,7 @@ jobs:
           group_path="$bundle/com/ricemath/ricemath-fftlog/$version"
           mkdir -p "$group_path"
           cp jars/*.jar "$group_path/"
-          sed "s|<version>0.0.0</version>|<version>$version</version>|" java/pom.xml > "$group_path/ricemath-fftlog-$version.pom"
+          sed "s|<version>0.1.0</version>|<version>$version</version>|" java/pom.xml > "$group_path/ricemath-fftlog-$version.pom"
           cd "$group_path"
           for f in *; do
             gpg --batch --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" --armor --detach-sign "$f"

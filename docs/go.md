@@ -15,7 +15,7 @@ The package is not published. Use it from a clone of the repository.
 - In your `go.mod`, add a `replace` line that points to the `go` folder of your clone:
 
 ```text
-require ricemath.com/fftlog v0.0.0
+require ricemath.com/fftlog v0.1.0
 replace ricemath.com/fftlog => ../ricemath-fftlog/go
 ```
 

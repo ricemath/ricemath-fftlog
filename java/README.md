@@ -16,12 +16,12 @@ Dependency lines (available after the first release on Maven Central):
 <dependency>
   <groupId>com.ricemath</groupId>
   <artifactId>ricemath-fftlog</artifactId>
-  <version>0.0.0</version>
+  <version>0.1.0</version>
 </dependency>
 ```
 
 ```groovy
-implementation 'com.ricemath:ricemath-fftlog:0.0.0'
+implementation 'com.ricemath:ricemath-fftlog:0.1.0'
 ```
 
 The jar holds the C library at `native/<os>-<arch>/<file>`. The loader extracts it to a private

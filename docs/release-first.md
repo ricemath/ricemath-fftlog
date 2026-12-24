@@ -1,7 +1,7 @@
 # First release: the steps of the owner
 
 The files for the first release are in this repository. The owner does each step by hand. No
-workflow stores a secret. The version is `0.0.0` and `publish = false` in `Cargo.toml` stays until step 1 of
+workflow stores a secret. The version is `0.1.0` and `publish = false` in `Cargo.toml` stays until step 1 of
 crates.io is done. Do the steps in this order: crates.io, npm, CPAN, Go.
 
 ## crates.io
