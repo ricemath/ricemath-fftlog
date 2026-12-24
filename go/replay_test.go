@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-fftlog/go/internal/fixture"
+	"ricemath.com/fftlog/internal/fixture"
 )
 
 // fixtureRow is one row of tests/fixtures/values.tsv, as the Row of tests/common/mod.rs.
