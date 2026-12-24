@@ -46,7 +46,7 @@
 
 - Seed: `ln_gamma`, type `Complex`, the error type, the fixtures and the gate.
 
-## Unreleased
+## 0.1.0 - 2026-12-24
 
 - Add Java 22 bindings over the C library. Include both precisions, uncertainty
   methods, Ogata callbacks, C error details, fixture replay and a user page.

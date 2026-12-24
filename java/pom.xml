@@ -5,7 +5,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.ricemath</groupId>
   <artifactId>ricemath-fftlog</artifactId>
-  <version>0.0.0</version>
+  <version>0.1.0</version>
   <packaging>jar</packaging>
   <name>ricemath-fftlog</name>
   <description>Fast Hankel transforms on a logarithmic grid, with the native library for each platform in the jar.</description>
