@@ -724,7 +724,8 @@ package body Ricemath_Fftlog_Tests is
 
       procedure Check_Buffers is
          A     : constant Real_Array (1 .. 3) := [others => 1.0];
-         Empty : Real_Array (1 .. 0);
+         Empty : constant Real_Array (1 .. 0) := [];
+         Void  : Real_Array (1 .. 0);
          Bad   : constant Real_Array (1 .. 1) := [1 => F (Fixture.Nan)];
          Out_A : Real_Array (1 .. 3) := [others => 7.0];
          Out_B : Real_Array (1 .. 2) := [others => 7.0];
@@ -733,7 +734,7 @@ package body Ricemath_Fftlog_Tests is
          Two   : Complex_Array (1 .. 2) := [others => Zero];
          St    : Outcome;
       begin
-         Tr.Fht (Empty, 0.0, F (0.25), 0.0, 0.0, Empty, None, St);
+         Tr.Fht (Empty, 0.0, F (0.25), 0.0, 0.0, Void, None, St);
          Assert (Is_Named (St, Invalid_Input, "a"), "empty a");
          Tr.Ifht (Bad, 0.0, F (0.25), 0.0, 0.0, One, Two, St);
          Assert (Is_Named (St, Invalid_Input, "a"), "nan a");
