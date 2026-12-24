@@ -350,7 +350,7 @@ export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr"
 export RICEMATH_FFTLOG_OBJ="$PWD/target/ada"
 ada_need() {
   for tool in gnat gprbuild gnatformat gnatcheck gnatprove; do need "$tool"; done
-  gprls -P ada/tests/ricemath_fftlog_tests.gpr >/dev/null 2>&1 || { echo "FAILED: the tool AUnit is missing"; exit 1; }
+  gprls -P aunit >/dev/null 2>&1 || { echo "FAILED: the tool AUnit is missing"; exit 1; }
 }
 step "Ada: build with warnings as errors"
 ada_need
