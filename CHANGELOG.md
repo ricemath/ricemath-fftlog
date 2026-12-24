@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add COBOL bindings (GnuCOBOL, `cobol/`) over the C library, with copybooks, replay tests and a user page.
+
 - Add C# bindings (`RiceMath.Fftlog`, `net10.0`) over the C library, with replay tests and a user page.
 
 - Faster radix-two transforms: the sine and cosine values are computed once per block of
