@@ -20,7 +20,7 @@ function block(kind: string, after: string): string {
   return doc.slice(body, doc.indexOf("\n```", body));
 }
 
-test("the example output equals the block of the document", async () => {
+await test("the example output equals the block of the document", () => {
   const run = execFileSync(
     process.execPath,
     ["--experimental-strip-types", "--no-warnings", `${root}excel/examples/example.ts`, wasm],
@@ -30,17 +30,21 @@ test("the example output equals the block of the document", async () => {
   const got = run.replace(/\n$/, "").split("\n");
   assert.ok(got.length >= 7, "the example prints too few lines");
   for (let i = 0; i < Math.max(want.length, got.length); i += 1) {
-    assert.equal(got[i], want[i], `line ${i + 1} of the example output differs from docs/excel.md`);
+    assert.equal(
+      got[i],
+      want[i],
+      `line ${String(i + 1)} of the example output differs from docs/excel.md`,
+    );
   }
   assert.ok(got.some((line) => line.includes("#NUM! (")));
   assert.ok(got.some((line) => line.includes("#VALUE! (")));
 });
 
-test("the ts block equals the source", async () => {
+await test("the ts block equals the source", () => {
   assert.equal(block("ts", "The source:"), source.replace(/\n$/, ""));
 });
 
-test("the document names every id of functions.json", async () => {
+await test("the document names every id of functions.json", () => {
   const json: unknown = JSON.parse(readFileSync(`${root}excel/generated/functions.json`, "utf8"));
   const list = (json as { functions: { id: string }[] }).functions;
   assert.ok(list.length > 0);
@@ -49,7 +53,7 @@ test("the document names every id of functions.json", async () => {
   }
 });
 
-test("the document has its sections and no TODO", async () => {
+await test("the document has its sections and no TODO", () => {
   for (const title of [
     "Install",
     "Build and sideload",
