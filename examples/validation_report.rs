@@ -7,7 +7,14 @@
 //! standard output.
 
 #[path = "../tests/common/mod.rs"]
+#[expect(
+    clippy::indexing_slicing,
+    clippy::unwrap_used,
+    reason = "the shared fixture reader is test code; the fixture file is checked by the gate"
+)]
 mod common;
+
+use std::io::Write;
 
 use ricemath_fftlog::{
     Complex, Float, coefficients, fht, fht_scratch_len, ln_gamma, low_ringing_offset,
@@ -63,10 +70,8 @@ fn fold(record: &mut Record, worst: f64) {
     record.worst = record.worst.max(worst);
 }
 
-/// Replay all functions in the type `T`.
-fn replay<T: Float>() -> Result<Vec<Record>, String> {
-    let mut all = Vec::new();
-
+/// Replay the fixture rows of `coefficients` in the type `T`.
+fn replay_coefficients<T: Float>() -> Result<Record, String> {
     let mut r = Record {
         name: "coefficients",
         rows: 0,
@@ -99,8 +104,11 @@ fn replay<T: Float>() -> Result<Vec<Record>, String> {
             fold(&mut r, scaled(got, w, scale));
         }
     }
-    all.push(r);
+    Ok(r)
+}
 
+/// Replay the fixture rows of `fht` in the type `T`.
+fn replay_fht<T: Float>() -> Result<Record, String> {
     let mut r = Record {
         name: "fht",
         rows: 0,
@@ -132,10 +140,11 @@ fn replay<T: Float>() -> Result<Vec<Record>, String> {
             fold(&mut r, scaled(*got, w, scale));
         }
     }
-    all.push(r);
+    Ok(r)
+}
 
-    // The test file `tests/transform.rs` compares the outputs for 0.1 < k < 5 on a grid
-    // x_j = (j - 127.5) dln, and its limit is (1.6e-6 + 8 eps) * scale for the largest difference.
+/// Replay the fixture rows of `gaussian_pair` in the type `T`.
+fn replay_gaussian_pair<T: Float>() -> Result<Record, String> {
     let mut r = Record {
         name: "gaussian_pair",
         rows: 0,
@@ -184,8 +193,11 @@ fn replay<T: Float>() -> Result<Vec<Record>, String> {
             fold(&mut r, scaled(got, w, scale));
         }
     }
-    all.push(r);
+    Ok(r)
+}
 
+/// Replay the fixture rows of `ln_gamma` in the type `T`.
+fn replay_ln_gamma<T: Float>() -> Result<Record, String> {
     let mut r = Record {
         name: "ln_gamma",
         rows: 0,
@@ -205,8 +217,11 @@ fn replay<T: Float>() -> Result<Vec<Record>, String> {
             fold(&mut r, scaled(g, w, scale));
         }
     }
-    all.push(r);
+    Ok(r)
+}
 
+/// Replay the fixture rows of `low_ringing_offset` in the type `T`.
+fn replay_low_ringing_offset<T: Float>() -> Result<Record, String> {
     let mut r = Record {
         name: "low_ringing_offset",
         rows: 0,
@@ -228,8 +243,18 @@ fn replay<T: Float>() -> Result<Vec<Record>, String> {
         let want: f64 = row.value.parse().map_err(|_| "bad value")?;
         fold(&mut r, scaled(got, want, scale_of(&row)?));
     }
-    all.push(r);
-    Ok(all)
+    Ok(r)
+}
+
+/// Replay all functions in the type `T`.
+fn replay<T: Float>() -> Result<Vec<Record>, String> {
+    Ok(vec![
+        replay_coefficients::<T>()?,
+        replay_fht::<T>()?,
+        replay_gaussian_pair::<T>()?,
+        replay_ln_gamma::<T>()?,
+        replay_low_ringing_offset::<T>()?,
+    ])
 }
 
 /// Write the records of one type as JSON items.
@@ -248,18 +273,18 @@ fn run() -> Result<(), String> {
     items("f64", &replay::<f64>()?, &mut lines);
     items("f32", &replay::<f32>()?, &mut lines);
     let text = format!("[\n{}\n]\n", lines.join(",\n"));
-    match std::env::args().nth(1) {
-        Some(path) => std::fs::write(&path, text).map_err(|e| format!("{path}: {e}")),
-        None => {
-            print!("{text}");
-            Ok(())
-        }
+    if let Some(path) = std::env::args().nth(1) {
+        std::fs::write(&path, text).map_err(|e| format!("{path}: {e}"))
+    } else {
+        std::io::stdout()
+            .write_all(text.as_bytes())
+            .map_err(|e| format!("standard output: {e}"))
     }
 }
 
 fn main() {
     if let Err(message) = run() {
-        eprintln!("validation_report: {message}");
+        let _ = writeln!(std::io::stderr(), "validation_report: {message}");
         std::process::exit(1);
     }
 }
