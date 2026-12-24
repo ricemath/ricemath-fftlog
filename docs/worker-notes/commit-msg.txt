@@ -1,0 +1,5 @@
+FFTLOG-ADA-2: Ada float helpers, fixture reader and replay helper
+
+Float_Ops (library), Fixture reader and replay (tests), AUnit tests.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
