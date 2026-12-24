@@ -48,6 +48,23 @@ is
       end case;
    end record;
 
+   --  The Rust Result<(), Error>: an error is a value, not an exception.
+   type Outcome (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            null;
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
+   Success : constant Outcome := (Ok => True);
+
+   --  The outcome that holds the error E.
+   function Failed (E : Error) return Outcome
+   is (Ok => False, Failure => E);
+
    --  The Rust Display text of an error.
    function Error_Text (E : Error) return String
    with Post => Error_Text'Result'First = 1;
