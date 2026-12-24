@@ -8,14 +8,14 @@ It is a pure Go port of every function of the Rust crate. It uses the Go standar
 
 ## Install
 
-The package is not published. Use it from a clone of the repository.
+The crate is public as version 0.1.0. Get this package from a tag of the repository.
 
 - Module path: `ricemath.com/fftlog`. Package name: `fftlog`.
 - Use Go 1.24 or newer.
 - In your `go.mod`, add a `replace` line that points to the `go` folder of your clone:
 
 ```text
-require ricemath.com/fftlog v0.0.0
+require ricemath.com/fftlog v0.1.0
 replace ricemath.com/fftlog => ../ricemath-fftlog/go
 ```
 

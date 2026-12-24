@@ -9,7 +9,7 @@ go get ricemath.com/fftlog@latest
 Until the first release, use the module from a clone. In your `go.mod` add:
 
 ```text
-require ricemath.com/fftlog v0.0.0
+require ricemath.com/fftlog v0.1.0
 replace ricemath.com/fftlog => ../ricemath-fftlog/go
 ```
 

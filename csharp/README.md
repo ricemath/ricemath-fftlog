@@ -159,7 +159,7 @@ The method that takes a `Func<double, double>` calls it before the C call. An ex
 
 ## Release notes
 
-- 0.0.0: first version. All 56 functions of the C header, both precisions, the uncertainty methods and the Ogata integral.
+- 0.1.0: first version. All 56 functions of the C header, both precisions, the uncertainty methods and the Ogata integral.
 
 [Source and release history](https://github.com/ricemath/ricemath-fftlog/tree/main/csharp).
 

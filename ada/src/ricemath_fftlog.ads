@@ -5,7 +5,7 @@ package Ricemath_Fftlog
   with SPARK_Mode => On
 is
 
-   Version : constant String := "0.0.0";
+   Version : constant String := "0.1.0";
 
    type Error_Kind is (Invalid_Input, Length, Overflow, Write);
 

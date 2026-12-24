@@ -9,7 +9,7 @@ An error is a value, not an exception. Each unit is generic over a floating-poin
 
 Read the user page and the examples at https://ricemath.com/fftlog
 """
-version = "0.0.0"
+version = "0.1.0"
 licenses = "MIT OR Apache-2.0"
 website = "https://ricemath.com/fftlog"
 authors = ["Kevin J. Rice"]
