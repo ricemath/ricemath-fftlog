@@ -11,8 +11,8 @@ import (
 	"sync"
 	"testing"
 
-	fftlog "github.com/ricemath/ricemath-fftlog/go"
-	"github.com/ricemath/ricemath-fftlog/go/internal/fixture"
+	fftlog "ricemath.com/fftlog"
+	"ricemath.com/fftlog/internal/fixture"
 )
 
 // api holds the functions of one implementation (cgo or pure Go) in one precision.

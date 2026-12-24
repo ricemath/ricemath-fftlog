@@ -1,0 +1,49 @@
+# Builds and tests the CPAN distribution Math-RiceMath-Fftlog from perl/. PAUSE has no trusted
+# publishing, and this repository stores no secret, so this workflow never uploads. A manual run
+# (workflow_dispatch) and a tag perl-v<version> both build and test, and keep the tarball as an
+# artifact. The owner uploads that tarball by hand (see docs/release-first.md).
+name: CPAN
+
+on:
+  push:
+    tags: ["perl-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-fftlog-capi
+      - name: Install Perl test dependencies
+        run: cpanm --notest FFI::Platypus Test2::V0
+      - name: Build the CPAN distribution
+        working-directory: perl
+        run: perl Makefile.PL && make distcheck && make dist
+      - name: Test the unpacked distribution
+        shell: bash
+        run: |
+          dist=$(mktemp -d)
+          tarball=$(find perl -maxdepth 1 -name 'Math-RiceMath-Fftlog-*.tar.gz' -print -quit)
+          tar -xzf "$tarball" -C "$dist"
+          cd "$dist"/Math-RiceMath-Fftlog-*
+          perl Makefile.PL
+          RICEMATH_FFTLOG_LIB="$GITHUB_WORKSPACE/target/release/libricemath_fftlog_capi.so" make test
+      - name: The tag is perl-v plus the version of the distribution
+        if: startsWith(github.ref, 'refs/tags/perl-v')
+        shell: bash
+        run: |
+          want="${GITHUB_REF_NAME#perl-v}"
+          tarball=$(find perl -maxdepth 1 -name 'Math-RiceMath-Fftlog-*.tar.gz' -print -quit)
+          have=$(basename "$tarball" | sed -E 's/^Math-RiceMath-Fftlog-(.*)\.tar\.gz$/\1/')
+          test -n "$tarball" && test "$have" = "$want"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: perl-dist
+          path: perl/Math-RiceMath-Fftlog-*.tar.gz
