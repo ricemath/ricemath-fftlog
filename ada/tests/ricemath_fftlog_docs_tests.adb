@@ -1,5 +1,4 @@
 with AUnit.Assertions;
-with AUnit.Test_Cases.Registration;
 with Ada.Characters.Latin_1;
 with Ada.Directories;
 with Ada.Strings.Fixed;
