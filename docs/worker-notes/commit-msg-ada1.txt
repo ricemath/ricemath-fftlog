@@ -1,0 +1,5 @@
+FFTLOG-ADA-1: remove the duplicated Ada block from tools/gate.sh
+
+The merge left two copies of the Ada steps. The second copy ran gnatprove
+without --mode=silver. Keep one copy. The no-new-file check now looks for
+untracked files under ada/.
