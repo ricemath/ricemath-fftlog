@@ -1,5 +1,4 @@
 with AUnit.Assertions; use AUnit.Assertions;
-with AUnit.Test_Cases.Registration;
 with Ricemath_Fftlog;  use Ricemath_Fftlog;
 with Ricemath_Fftlog.Coefficient;
 with Ricemath_Fftlog.Complex_Types;
@@ -529,11 +528,12 @@ package body Ricemath_Fftlog_Ports_Tests is
       end Amplitude_Phase;
 
       procedure Uncertainty_Ports is
+         Sizes : constant array (1 .. 3) of Positive := [8, 9, 16];
       begin
          Variance_Matches_Direct_Sum;
          Std_Dev_Rules;
          Scratch_Len;
-         for N of [8, 9, 16] loop
+         for N of Sizes loop
             Mellin_Direct (N);
          end loop;
          Mellin_U_Rules;
@@ -595,7 +595,7 @@ package body Ricemath_Fftlog_Ports_Tests is
       function X_Gauss (X : Long_Float) return Long_Float
       is (X * Gauss (X));
       function Slow (X : Long_Float) return Long_Float
-      is ((1.0 + X * X) ** (-1.5));
+      is (LEF."**" (1.0 + X * X, -1.5));
       procedure H0 is new Ricemath_Fftlog.Ogata.Hankel_Ogata (Gauss);
       procedure H1 is new Ricemath_Fftlog.Ogata.Hankel_Ogata (X_Gauss);
       procedure H2 is new Ricemath_Fftlog.Ogata.Hankel_Ogata (Slow);
