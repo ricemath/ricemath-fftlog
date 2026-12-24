@@ -1,0 +1,42 @@
+name: mellin
+module: src/mellin.rs
+status: implemented
+functions:
+  - mellin_scratch_len
+  - mellin
+  - inverse_mellin
+signatures: |
+  pub fn mellin_scratch_len(n: usize) -> Option<usize>
+  pub fn mellin<T: Float>(
+      a: &[T],
+      dln: T,
+      c: T,
+      out: &mut [Complex<T>],
+      scratch: &mut [Complex<T>],
+  ) -> Result<(), Error>
+  pub fn inverse_mellin<T: Float>(
+      m: &[Complex<T>],
+      dln: T,
+      c: T,
+      out: &mut [T],
+      scratch: &mut [Complex<T>],
+  ) -> Result<(), Error>
+summary: "Mellin transform of samples on a log grid, on the line with real part c, and its inverse."
+fixture: "none"
+formula: "M(c + i t) = integral a(x) x^(c - 1) dx with x = exp(u), as the sum dln sum_j a_j exp(c u_j) exp(i t_m u_j), u_j = (j - (n - 1)/2) dln, t_m = 2 pi m / (n dln); the output is in Fourier order. inverse_mellin returns the real part. mellin_scratch_len is n plus the work length of the private FFT."
+range_note: "a nonempty and finite; dln finite and positive; c finite; out and scratch long enough; mellin_scratch_len returns None for zero or on overflow. A weight exp(c u) or a result that does not fit gives Overflow."
+citations:
+  - source: "Mellin transform (link in the doc comment)"
+    locator: "missing"
+    read: none
+validation:
+  - route: S
+    what: "closed-form Mellin pair evaluated in the test file"
+    test: tests/spherical_mellin_ogata.rs
+  - route: P
+    what: "mellin followed by inverse_mellin recovers the samples"
+    test: tests/spherical_mellin_ogata.rs
+  - route: P
+    what: "input rules of mellin"
+    test: tests/spherical_mellin_ogata.rs
+types: "Generic over the Float trait: f64 and f32. Output is Complex<T>."

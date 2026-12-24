@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add `spec/*.yaml`, one spec file for the public functions of each module, `tools/check_specs.py`, the example `validation_report` and `docs/validation-report.json`. The gate checks the specs and makes the report again.
 - Own copy of the build workflows: wheels.yml and release-ci.yml call platform-wheels.yml and platform-tests.yml of this repository.
 - Add COBOL bindings (GnuCOBOL, `cobol/`) over the C library, with copybooks, replay tests and a user page.
 - Add the first release files: the workflows release.yml, npm.yml and cpan.yml (a tag publishes, a manual

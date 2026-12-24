@@ -1,0 +1,25 @@
+name: grid
+module: src/grid.rs
+status: implemented
+functions:
+  - log_grid
+  - reciprocal_center
+signatures: |
+  pub fn log_grid<T: Float>(center: T, dln: T, out: &mut [T]) -> Result<(), Error>
+  pub fn reciprocal_center<T: Float>(center: T, offset: T) -> Result<T, Error>
+summary: "Make a logarithmic grid and find the center of its partner grid."
+fixture: "none"
+formula: "Point j is center * exp((j - (n - 1)/2) dln) with n = out.len(), computed in f64 and rounded once to T; neighbours have the ratio exp(dln). The partner center is exp(offset) / center."
+range_note: "center finite and positive; dln finite and positive; out not empty; offset finite; a result that is not finite and positive in T gives Overflow. An error leaves out unchanged."
+citations:
+  - source: "Logarithmic scale (link in the doc comment)"
+    locator: "missing"
+    read: none
+validation:
+  - route: P
+    what: "neighbours have the ratio e^dln; the grid is symmetric; the partner centers have the product exp(offset)"
+    test: tests/grid.rs
+  - route: P
+    what: "errors name the argument"
+    test: tests/grid.rs
+types: "Generic over the Float trait: f64 and f32."

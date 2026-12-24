@@ -1,0 +1,17 @@
+name: complex
+module: src/complex.rs
+status: implemented
+functions:
+  - new
+signatures: |
+      pub const fn new(re: T, im: T) -> Self
+summary: "The complex number of the crate: two floats, real part first, with its constructor."
+fixture: "none"
+formula: "new(re, im) is the number re + i im. The layout is that of a C struct with the real part first (repr(C))."
+range_note: "No range: any pair of floats of type T."
+citations: []
+validation:
+  - route: P
+    what: "used by every fixture replay and round trip in the test files"
+    test: tests/coefficient.rs
+types: "Generic over the Float trait: f64 and f32. Complex::new is the method new of Complex<T>."
