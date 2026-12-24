@@ -1,6 +1,0 @@
-FFTLOG-ADA-1: probe the AUnit project in the gate
-
-The AUnit check ran gprls on the test project and failed on hosts that have AUnit.
-It now probes the aunit project itself. tools/gate.sh ends with GATE GREEN.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
