@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add the first release files: `release.yml` (crates.io), `npm.yml`, `cpan.yml`, `wasm/build-npm.sh`,
+  the licence files in `go/`, the Go module path `ricemath.com/fftlog` and `docs/release-first.md`.
+
 - Add C# bindings (`RiceMath.Fftlog`, `net10.0`) over the C library, with replay tests and a user page.
 
 - Faster radix-two transforms: the sine and cosine values are computed once per block of
