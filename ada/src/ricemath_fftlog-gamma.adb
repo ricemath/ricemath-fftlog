@@ -19,28 +19,13 @@ package body Ricemath_Fftlog.Gamma with SPARK_Mode => Off is
       (1.0, 156.0)];
 
    --  The principal logarithm of Z, which is not 0.
-   function Ln (Z : Complex) return Complex
-   is (Re => Ops.Ln (Ops.Hypot (Z.Re, Z.Im)), Im => Ops.Atan2 (Z.Im, Z.Re));
+   function Ln (Z : Complex) return Complex;
 
    --  Stirling's series of 1 / z, for |z| >= 10.
-   function Series (Z : Complex) return Complex is
-      Square  : constant Real := Z.Re * Z.Re + Z.Im * Z.Im;
-      Inverse : constant Complex :=
-        (Re => Z.Re / Square, Im => -Z.Im / Square);
-      Step    : constant Complex := Inverse * Inverse;
-      Power   : Complex := Inverse;
-      Sum     : Complex := Zero;
-   begin
-      for T of Series_Terms loop
-         declare
-            C : constant Real := Ops.From_F64 (T.Over / T.Under);
-         begin
-            Sum := Sum + (Re => Power.Re * C, Im => Power.Im * C);
-         end;
-         Power := Power * Step;
-      end loop;
-      return Sum;
-   end Series;
+   function Series (Z : Complex) return Complex;
+
+   function Ln (Z : Complex) return Complex
+   is (Re => Ops.Ln (Ops.Hypot (Z.Re, Z.Im)), Im => Ops.Atan2 (Z.Im, Z.Re));
 
    procedure Ln_Gamma
      (Z : Complex; Value : in out Complex; Status : out Outcome)
@@ -69,16 +54,34 @@ package body Ricemath_Fftlog.Gamma with SPARK_Mode => Off is
          Zc.Re := Zc.Re + 1.0;
       end loop;
       declare
-         Sum      : constant Complex := Series (Zc);
-         Half     : constant Real := Ops.From_F64 (0.5);
-         Constant_Term : constant Real :=
-           Ops.From_F64 (0.918_938_533_204_672_8);
-         Main     : constant Complex :=
+         Sum  : constant Complex := Series (Zc);
+         Half : constant Real := Ops.From_F64 (0.5);
+         Pad  : constant Real := Ops.From_F64 (0.918_938_533_204_672_8);
+         Main : constant Complex :=
            (Re => Zc.Re - Half, Im => Zc.Im) * Ln (Zc) - Zc;
       begin
-         Value := Main + Sum + (Re => Constant_Term, Im => 0.0) - Shift;
+         Value := Main + Sum + (Re => Pad, Im => 0.0) - Shift;
       end;
       Status := Success;
    end Ln_Gamma;
+
+   function Series (Z : Complex) return Complex is
+      Square  : constant Real := Z.Re * Z.Re + Z.Im * Z.Im;
+      Inverse : constant Complex :=
+        (Re => Z.Re / Square, Im => -Z.Im / Square);
+      Step    : constant Complex := Inverse * Inverse;
+      Power   : Complex := Inverse;
+      Sum     : Complex := Zero;
+   begin
+      for T of Series_Terms loop
+         declare
+            C : constant Real := Ops.From_F64 (T.Over / T.Under);
+         begin
+            Sum := Sum + (Re => Power.Re * C, Im => Power.Im * C);
+         end;
+         Power := Power * Step;
+      end loop;
+      return Sum;
+   end Series;
 
 end Ricemath_Fftlog.Gamma;

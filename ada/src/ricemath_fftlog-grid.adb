@@ -1,31 +1,23 @@
-with Ricemath_Fftlog.Float_Ops;
-
 package body Ricemath_Fftlog.Grid with SPARK_Mode => Off is
 
    package Ops64 is new Ricemath_Fftlog.Float_Ops (Long_Float);
+
+   --  A named input error.
+   function Invalid (Name, Reason : String) return Outcome;
+
+   --  The overflow error of a function.
+   function Overflow (Name : String) return Outcome;
+
+   --  The grid point at position X (in steps from the middle), rounded once
+   --  to Real. Ok is false when it is not finite and positive.
+   procedure Point
+     (Center, Step, X : Long_Float; V : out Real; Ok : out Boolean);
 
    function Invalid (Name, Reason : String) return Outcome
    is (Failed
          ((Kind         => Invalid_Input,
            Input_Name   => To_Text (Name),
            Input_Reason => To_Text (Reason))));
-
-   function Overflow (Name : String) return Outcome
-   is (Failed ((Kind => Overflow, Function_Name => To_Text (Name))));
-
-   --  The grid point at position X (in steps from the middle), rounded once
-   --  to Real. Ok is false when it is not finite and positive.
-   procedure Point
-     (Center, Step, X : Long_Float; V : out Real; Ok : out Boolean)
-   is
-      --  Split X * Step into a rounded part and its exact error, so that a
-      --  large exponent does not lose digits.
-      Hi : constant Long_Float := X * Step;
-      Lo : constant Long_Float := Ops64.Product_Error (X, Step, Hi);
-   begin
-      V := Ops.From_F64 (Center * Ops64.Exp (Hi) * (1.0 + Lo));
-      Ok := Ops.Is_Finite (V) and then V > 0.0;
-   end Point;
 
    procedure Log_Grid
      (Center : Real;
@@ -78,6 +70,21 @@ package body Ricemath_Fftlog.Grid with SPARK_Mode => Off is
       end loop;
       Status := Success;
    end Log_Grid;
+
+   function Overflow (Name : String) return Outcome
+   is (Failed ((Kind => Overflow, Function_Name => To_Text (Name))));
+
+   procedure Point
+     (Center, Step, X : Long_Float; V : out Real; Ok : out Boolean)
+   is
+      --  Split X * Step into a rounded part and its exact error, so that a
+      --  large exponent does not lose digits.
+      Hi : constant Long_Float := X * Step;
+      Lo : constant Long_Float := Ops64.Product_Error (X, Step, Hi);
+   begin
+      V := Ops.From_F64 (Center * Ops64.Exp (Hi) * (1.0 + Lo));
+      Ok := Ops.Is_Finite (V) and then V > 0.0;
+   end Point;
 
    procedure Reciprocal_Center
      (Center : Real;
