@@ -66,7 +66,7 @@ fn publish_jobs_need_their_tag() {
 fn go_has_licence_files_and_path() {
     for name in ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"] {
         let mine = read(&format!("go/{name}"));
-        assert!(!mine.is_empty());
+        assert_ne!(mine, "");
         assert_eq!(mine, read(name), "go/{name}");
     }
     assert!(read("go/go.mod").starts_with("module ricemath.com/fftlog\n"));
