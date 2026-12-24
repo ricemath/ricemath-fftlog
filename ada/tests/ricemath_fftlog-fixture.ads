@@ -9,6 +9,8 @@ with Ada.Strings.Unbounded;
 
 package Ricemath_Fftlog.Fixture is
 
+   use type Ada.Strings.Unbounded.Unbounded_String;
+
    Fixture_Error : exception;
    --  The message names the file and the line: "path:line: text".
 
