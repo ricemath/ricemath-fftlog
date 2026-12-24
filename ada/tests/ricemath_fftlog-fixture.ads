@@ -29,10 +29,10 @@ package Ricemath_Fftlog.Fixture is
 
    --  One row of the file, as the Row of tests/common/mod.rs.
    type Fixture_Row is record
-      Args        : Text_Vectors.Vector;
-      Error_Text  : Ada.Strings.Unbounded.Unbounded_String;
-      Value       : Ada.Strings.Unbounded.Unbounded_String;
-      Scale       : Ada.Strings.Unbounded.Unbounded_String;
+      Args       : Text_Vectors.Vector;
+      Error_Text : Ada.Strings.Unbounded.Unbounded_String;
+      Value      : Ada.Strings.Unbounded.Unbounded_String;
+      Scale      : Ada.Strings.Unbounded.Unbounded_String;
    end record;
 
    package Fixture_Row_Vectors is new
@@ -58,8 +58,8 @@ package Ricemath_Fftlog.Fixture is
 
    --  The rows of one function. Raise Fixture_Error when the function has no
    --  row, or a row has no argument, or has both an error and a value.
-   function Rows (T : Table; Function_Name : String)
-     return Fixture_Row_Vectors.Vector;
+   function Rows
+     (T : Table; Function_Name : String) return Fixture_Row_Vectors.Vector;
 
    --  The result of a replay.
    type Report is record
@@ -80,13 +80,12 @@ package Ricemath_Fftlog.Fixture is
    --  Replay all rows of Function_Name. Run gives the values of a row, and
    --  false when the function gave an error.
    generic
-      with function Run
-        (Args : Text_Vectors.Vector; Values : out Float_Vectors.Vector)
-         return Boolean;
+      with
+        function Run
+          (Args : Text_Vectors.Vector; Values : out Float_Vectors.Vector)
+           return Boolean;
    function Replay
-     (T             : Table;
-      Function_Name : String;
-      Factor        : Long_Float;
-      Eps           : Long_Float) return Report;
+     (T : Table; Function_Name : String; Factor : Long_Float; Eps : Long_Float)
+      return Report;
 
 end Ricemath_Fftlog.Fixture;

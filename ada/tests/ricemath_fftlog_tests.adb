@@ -65,12 +65,14 @@ package body Ricemath_Fftlog_Tests is
    begin
       Assert (Natural (Tab.Rows.Length) = 146, "row count");
       Assert (Natural (Tab.Columns.Length) = 5, "column count");
-      Assert (Natural (Fixture.Rows (Tab, "ln_gamma").Length) = 72, "ln_gamma");
+      Assert
+        (Natural (Fixture.Rows (Tab, "ln_gamma").Length) = 72, "ln_gamma");
       Assert
         (Natural (Fixture.Rows (Tab, "low_ringing_offset").Length) = 18,
          "low_ringing_offset");
       Assert (Natural (Fixture.Rows (Tab, "fht").Length) = 18, "fht");
-      Assert (Natural (Fixture.Rows (Tab, "coefficients").Length) = 36, "coef");
+      Assert
+        (Natural (Fixture.Rows (Tab, "coefficients").Length) = 36, "coef");
       Assert
         (Natural (Fixture.Rows (Tab, "gaussian_pair").Length) = 2, "gauss");
    end Test_Fixture_Rows;
@@ -106,12 +108,12 @@ package body Ricemath_Fftlog_Tests is
    --  The number syntax of the fixtures.
    procedure Test_Parse (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      List : constant Fixture.Float_Vectors.Vector :=
-        Fixture.List ("1,,2.5,");
+      List : constant Fixture.Float_Vectors.Vector := Fixture.List ("1,,2.5,");
    begin
       Assert (Natural (List.Length) = 2 and then List (2) = 2.5, "list");
       Assert (Fixture.Parse_Float ("-inf") = -Fixture.Inf, "-inf");
-      Assert (Fixture.Parse_Float ("nan") /= Fixture.Parse_Float ("nan"), "nan");
+      Assert
+        (Fixture.Parse_Float ("nan") /= Fixture.Parse_Float ("nan"), "nan");
       Assert (Fixture.Parse_Float ("1e-3") = 1.0E-3, "exponent");
       begin
          declare
@@ -137,10 +139,11 @@ package body Ricemath_Fftlog_Tests is
       Assert (Ops.Epsilon = Eps, "epsilon");
       Assert (Ops.Hypot (3.0, 4.0) = 5.0, "hypot");
       Assert (Ops.Hypot (-3.0, 0.0) = 3.0, "hypot axis");
-      Assert (Ops.Hypot (Real'Last / 2.0, Real'Last / 2.0) > Real'Last / 2.0,
-              "hypot no overflow");
-      Assert (abs (Ops.Atan2 (0.0, -1.0) - 3.14159265358979) < 8.0 * Eps,
-              "atan2");
+      Assert
+        (Ops.Hypot (Real'Last / 2.0, Real'Last / 2.0) > Real'Last / 2.0,
+         "hypot no overflow");
+      Assert
+        (abs (Ops.Atan2 (0.0, -1.0) - 3.14159265358979) < 8.0 * Eps, "atan2");
       Assert (Ops.Atan2 (0.0, 0.0) = 0.0, "atan2 origin");
       Assert (Ops.Ln (1.0) = 0.0, "ln");
       Assert (abs (Ops.Ln (2.0) - 0.693147180559945) < 8.0 * Eps, "ln 2");
@@ -150,8 +153,8 @@ package body Ricemath_Fftlog_Tests is
       Assert (Ops.To_F64 (Ops.From_F64 (0.5)) = 0.5, "round trip");
    end Check_Helpers;
 
-   procedure Check_Single is new Check_Helpers (Float, 2.0 ** (-23));
-   procedure Check_Double is new Check_Helpers (Long_Float, 2.0 ** (-52));
+   procedure Check_Single is new Check_Helpers (Float, 2.0**(-23));
+   procedure Check_Double is new Check_Helpers (Long_Float, 2.0**(-52));
 
    procedure Test_Float_Ops (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -165,8 +168,9 @@ package body Ricemath_Fftlog_Tests is
 
    --  The replay accepts the right values and rejects a wrong value.
    function Right
-     (Args : Fixture.Text_Vectors.Vector;
-      Values : out Fixture.Float_Vectors.Vector) return Boolean is
+     (Args   : Fixture.Text_Vectors.Vector;
+      Values : out Fixture.Float_Vectors.Vector) return Boolean
+   is
       pragma Unreferenced (Args);
    begin
       Values := Fixture.List ("");
@@ -177,11 +181,11 @@ package body Ricemath_Fftlog_Tests is
 
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Tab : constant Fixture.Table := Fixture.Read (Fixture.Values_Path);
-      Rep : Fixture.Report;
+      Tab  : constant Fixture.Table := Fixture.Read (Fixture.Values_Path);
+      Rep  : Fixture.Report;
       Seen : Boolean := False;
    begin
-      Rep := Replay_Right (Tab, "ln_gamma", 64.0, 2.0 ** (-52));
+      Rep := Replay_Right (Tab, "ln_gamma", 64.0, 2.0**(-52));
       Assert (Rep.Rows = 72, "rows");
       Assert (not Rep.Failed.Is_Empty, "empty answers must fail");
       begin
@@ -197,7 +201,9 @@ package body Ricemath_Fftlog_Tests is
    procedure Register_Tests (T : in out Test_Case) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Fixture_Rows'Access, "Fixture row counts equal the Go reader");
+        (T,
+         Test_Fixture_Rows'Access,
+         "Fixture row counts equal the Go reader");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Bad_Row'Access, "A bad row names its line");
       AUnit.Test_Cases.Registration.Register_Routine

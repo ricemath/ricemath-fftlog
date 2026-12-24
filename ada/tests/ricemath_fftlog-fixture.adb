@@ -59,8 +59,8 @@ package body Ricemath_Fftlog.Fixture is
    end List;
 
    function Read (Path : String) return Table is
-      File   : Ada.Text_IO.File_Type;
-      Result : Table;
+      File    : Ada.Text_IO.File_Type;
+      Result  : Table;
       Line_No : Natural := 0;
 
       function Where return String
@@ -112,15 +112,15 @@ package body Ricemath_Fftlog.Fixture is
       return Result;
    end Read;
 
-   function Rows (T : Table; Function_Name : String)
-     return Fixture_Row_Vectors.Vector
+   function Rows
+     (T : Table; Function_Name : String) return Fixture_Row_Vectors.Vector
    is
       Result : Fixture_Row_Vectors.Vector;
    begin
       for Fields of T.Rows loop
          if To_String (Fields (1)) = Function_Name then
             declare
-               Row : constant Fixture_Row :=
+               Row   : constant Fixture_Row :=
                  (Args       => Split (To_String (Fields (2)), ';'),
                   Error_Text => Fields (3),
                   Value      => Fields (4),
@@ -158,8 +158,7 @@ package body Ricemath_Fftlog.Fixture is
    begin
       if Got.Length /= Want.Length then
          R.Failed.Append
-           (To_Unbounded_String
-              (Name & ": wrong number of values"));
+           (To_Unbounded_String (Name & ": wrong number of values"));
          return;
       end if;
       for I in 1 .. Positive (Got.Length) loop
@@ -178,10 +177,8 @@ package body Ricemath_Fftlog.Fixture is
    end Compare;
 
    function Replay
-     (T             : Table;
-      Function_Name : String;
-      Factor        : Long_Float;
-      Eps           : Long_Float) return Report
+     (T : Table; Function_Name : String; Factor : Long_Float; Eps : Long_Float)
+      return Report
    is
       Result : Report;
       Found  : constant Fixture_Row_Vectors.Vector := Rows (T, Function_Name);
@@ -198,7 +195,8 @@ package body Ricemath_Fftlog.Fixture is
                if Ok then
                   Result.Failed.Append
                     (To_Unbounded_String
-                       (Name & ": no error, want "
+                       (Name
+                        & ": no error, want "
                         & To_String (Row.Error_Text)));
                end if;
             elsif not Ok then
