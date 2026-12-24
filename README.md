@@ -43,6 +43,8 @@ Ogata supports `double`. Other functions support `double` and `float`. See [the 
 
 A pure Go port of every function is in `go/` (package `fftlog`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+A native Ada 2022 port of every function is in `ada/` (Alire crate `ricemath_fftlog`, generic over the number type); see [docs/ada.md](docs/ada.md).
+
 - [Excel XLL](docs/excel-xll.md)
 - [Excel add-in](docs/excel.md)
 ## Python package
