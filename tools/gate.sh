@@ -157,6 +157,12 @@ if have gfortran && have fpm; then
 else
   echo "SKIPPED: gfortran or fpm is not installed"
 fi
+step "COBOL package: build over the C library, fixture replay with GnuCOBOL"
+if ! have cobc; then
+  echo "REQUIRED: cobc (GnuCOBOL 3 or later) is not installed; COBOL checks cannot run" >&2
+  exit 1
+fi
+bash cobol/test.sh
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
 step "shell lint v1"

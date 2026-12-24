@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add COBOL bindings (GnuCOBOL, `cobol/`) over the C library, with copybooks, replay tests and a user page.
 - Add the first release files: the workflows release.yml, npm.yml and cpan.yml (a tag publishes, a manual
   start is a dry run), the licence files and the changelog in go/, the Go module path
   ricemath.com/fftlog, and docs/release-first.md.
