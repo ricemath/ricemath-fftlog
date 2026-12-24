@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # The gate calls this script from the repository root: build the C library, then build and run the COBOL tests.
 set -euo pipefail
+# The R toolchain on the gate path has its own gcc without gmp.h: cobc must use the system compiler.
+PATH=$(printf %s "$PATH" | tr ':' '\n' | grep -v rlang | paste -sd: -)
+export PATH
 if ! command -v cobc >/dev/null 2>&1; then
   echo "REQUIRED: cobc is not installed; COBOL checks cannot run" >&2
   exit 1
