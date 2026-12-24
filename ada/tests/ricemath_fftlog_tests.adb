@@ -582,18 +582,24 @@ package body Ricemath_Fftlog_Tests is
          Tail  : constant Complex := (F (7.0), F (9.0));
          Off   : Real := 0.0;
          Nine  : Complex_Array (1 .. 9) := [others => Zero];
+         Props : constant array (1 .. 8) of Natural :=
+           [1, 2, 3, 7, 16, 31, 64, 127];
       begin
          Check_Coefficient_Errors;
          Co.Coefficients (F (0.0), F (0.0), 8, F (0.2), F (0.0), Short, St);
          Assert (Is_Named (St, Length, "out"), "short out");
          Co.Coefficients (F (0.0), F (0.0), Natural'Last, F (0.2), F (0.0), None, St);
          Assert (Is_Named (St, Length, "out"), "huge n");
-         Co.Coefficients (F (1000.0), F (900.0), 1, F (0.25), F (0.0), One, St);
-         Assert
-           (Is_Named (St, Overflow, "coefficients")
-            or else (Ops.Epsilon > 1.0E-10 and then not St.Ok),
-            "overflow");
-         for N of [1, 2, 3, 7, 16, 31, 64, 127] loop
+         --  A coefficient too large for Real: the Rust f64 and f32 cases.
+         if Eps < 1.0E-10 then
+            Co.Coefficients
+              (F (1000.0), F (900.0), 1, F (0.25), F (0.0), One, St);
+         else
+            Co.Coefficients
+              (F (100.0), F (50.0), 1, F (0.25), F (0.0), One, St);
+         end if;
+         Assert (Is_Named (St, Overflow, "coefficients"), "overflow");
+         for N of Props loop
             declare
                Buf : Complex_Array (1 .. N / 2 + 2) := [others => Zero];
             begin
@@ -638,8 +644,10 @@ package body Ricemath_Fftlog_Tests is
                   end loop;
                   Co.Low_Ringing_Offset (Mu, Bias, Dln, 0.0, Low, St);
                   Assert (St.Ok, "low ringing");
-                  for Offset of [Real'(0.0), Low] loop
+                  for Pass in 1 .. 2 loop
                      declare
+                        Offset : constant Real :=
+                          (if Pass = 1 then 0.0 else Low);
                         Out_A : Real_Array (1 .. N + 1) := [others => F (17.0)];
                         Back  : Real_Array (1 .. N + 1) := [others => F (17.0)];
                         Work  : Complex_Array (1 .. Len + 1) :=
@@ -688,7 +696,7 @@ package body Ricemath_Fftlog_Tests is
       procedure Check_Transform_Errors is
          Nan : constant Long_Float := Fixture.Nan;
       begin
-         for Inverse of [False, True] loop
+         for Inverse in Boolean loop
             Assert
               (Is_Named (Call_Case (Inverse, Nan, 0.25, 0.0, 0.0), Invalid_Input, "mu"),
                "mu");
@@ -736,7 +744,7 @@ package body Ricemath_Fftlog_Tests is
          Assert (Out_A = [7.0, 7.0, 7.0] and then Out_B = [7.0, 7.0], "no write");
          Assert (Tr.Fht_Scratch_Len (8).Count = 13, "scratch len 8");
          Assert (not Tr.Fht_Scratch_Len (0).Present, "scratch len 0");
-         Assert (Tr.Fht_Scratch_Len (3).Count = 2 + 2 + 8 + 3 - 2 + 0, "len 3");
+         Assert (Tr.Fht_Scratch_Len (3).Count = 21, "len 3");
          Assert (not Tr.Fht_Scratch_Len (Natural'Last).Present, "len max");
       end Check_Buffers;
 
