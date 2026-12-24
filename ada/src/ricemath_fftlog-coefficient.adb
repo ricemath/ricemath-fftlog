@@ -122,7 +122,6 @@ package body Ricemath_Fftlog.Coefficient with SPARK_Mode => Off is
       Value             : out Cx64.Complex;
       Status            : out Outcome)
    is
-      use type Cx64.Complex;
       Numerator   : Cx64.Complex := Cx64.Zero;
       Denominator : Cx64.Complex := Cx64.Zero;
    begin
