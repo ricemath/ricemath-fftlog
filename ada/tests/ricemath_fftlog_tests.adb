@@ -143,10 +143,11 @@ package body Ricemath_Fftlog_Tests is
         (Ops.Hypot (Real'Last / 2.0, Real'Last / 2.0) > Real'Last / 2.0,
          "hypot no overflow");
       Assert
-        (abs (Ops.Atan2 (0.0, -1.0) - 3.14159265358979) < 8.0 * Eps, "atan2");
+        (abs (Ops.Atan2 (0.0, -1.0) - 3.14159265358979323846) < 8.0 * Eps,
+         "atan2");
       Assert (Ops.Atan2 (0.0, 0.0) = 0.0, "atan2 origin");
       Assert (Ops.Ln (1.0) = 0.0, "ln");
-      Assert (abs (Ops.Ln (2.0) - 0.693147180559945) < 8.0 * Eps, "ln 2");
+      Assert (abs (Ops.Ln (2.0) - 0.69314718055994530942) < 8.0 * Eps, "ln 2");
       Assert (Ops.Is_Finite (1.0), "finite");
       Assert (not Ops.Is_Finite (Ops.From_F64 (Fixture.Inf)), "inf");
       Assert (not Ops.Is_Finite (Ops.From_F64 (Fixture.Nan)), "nan");
