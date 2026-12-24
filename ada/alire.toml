@@ -1,6 +1,6 @@
 name = "ricemath_fftlog"
 description = "FFTLog and Hankel transforms: Ada 2022 port of the ricemath-fftlog crate"
-version = "0.0.0"
+version = "0.1.0"
 licenses = "MIT OR Apache-2.0"
 project-files = ["ricemath_fftlog.gpr"]
 

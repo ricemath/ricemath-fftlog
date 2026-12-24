@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 - 2026-12-24
 
 - Add COBOL bindings (GnuCOBOL, `cobol/`) over the C library, with copybooks, replay tests and a user page.
 - Add the first release files: the workflows release.yml, npm.yml and cpan.yml (a tag publishes, a manual
@@ -45,8 +45,6 @@
 - Add `coefficients` and `low_ringing_offset`. Both support f32 and f64.
 
 - Seed: `ln_gamma`, type `Complex`, the error type, the fixtures and the gate.
-
-## Unreleased
 
 - Add Java 22 bindings over the C library. Include both precisions, uncertainty
   methods, Ogata callbacks, C error details, fixture replay and a user page.
