@@ -1,7 +1,21 @@
 name = "ricemath_fftlog"
-description = "FFTLog and Hankel transforms: Ada 2022 port of the ricemath-fftlog crate"
+description = "FFTLog and Hankel transforms on log grids, with uncertainty"
+long-description = """
+Ricemath_fftlog turns function values on a logarithmic grid into values on a partner grid. It uses the FFTLog method. It is a native Ada 2022 port of the Rust crate ricemath-fftlog.
+
+The main functions are the Hankel transform (Fht) and its inverse (Ifht), the Mellin transform (Mellin) and its inverse (Inverse_Mellin), the spherical Bessel transform (Spherical_Bessel), the Hankel integral for one value of k (Hankel_Ogata), the standard uncertainty of each output (Fht_U and the other U procedures), and the logarithm of the gamma function of a complex number (Ln_Gamma).
+
+An error is a value, not an exception. Each unit is generic over a floating-point type.
+
+Read the user page and the examples at https://ricemath.com/fftlog
+"""
 version = "0.0.0"
 licenses = "MIT OR Apache-2.0"
+website = "https://ricemath.com/fftlog"
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice <info@ricemath.com>"]
+maintainers-logins = ["justanyone"]
+tags = ["fftlog", "hankel", "mellin", "transform", "math"]
 project-files = ["ricemath_fftlog.gpr"]
 
 [build-switches]
