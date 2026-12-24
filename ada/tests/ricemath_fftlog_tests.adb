@@ -245,11 +245,9 @@ package body Ricemath_Fftlog_Tests is
 
       Tab : constant Fixture.Table := Fixture.Read (Fixture.Values_Path);
 
-      function F (V : Long_Float) return Real
-      renames Ops.From_F64;
+      function F (V : Long_Float) return Real renames Ops.From_F64;
 
-      function D (V : Real) return Long_Float
-      renames Ops.To_F64;
+      function D (V : Real) return Long_Float renames Ops.To_F64;
 
       function Arg
         (Args : Fixture.Text_Vectors.Vector; I : Positive) return Real
@@ -355,7 +353,13 @@ package body Ricemath_Fftlog_Tests is
          St : Outcome;
       begin
          Transform_Row
-           (A, Arg (Args, 1), Arg (Args, 3), Arg (Args, 4), Arg (Args, 2), R, St);
+           (A,
+            Arg (Args, 1),
+            Arg (Args, 3),
+            Arg (Args, 4),
+            Arg (Args, 2),
+            R,
+            St);
          if not St.Ok then
             return False;
          end if;
@@ -380,8 +384,7 @@ package body Ricemath_Fftlog_Tests is
          Assert
            (Rep.Rows = 36 and then Rep.Failed.Is_Empty, "coefficients rows");
          Rep := Replay_Offset (Tab, "low_ringing_offset", 128.0, Eps);
-         Assert
-           (Rep.Rows = 18 and then Rep.Failed.Is_Empty, "offset rows");
+         Assert (Rep.Rows = 18 and then Rep.Failed.Is_Empty, "offset rows");
          Rep := Replay_Fht (Tab, "fht", 512.0, Eps);
          Assert (Rep.Rows = 18 and then Rep.Failed.Is_Empty, "fht rows");
       end Replay_Rows;
@@ -409,8 +412,7 @@ package body Ricemath_Fftlog_Tests is
                Worst  : Long_Float := 0.0;
                Picked : Natural := 0;
             begin
-               Transform_Row
-                 (A, Arg (Row.Args, 1), F (Dln), 0.0, 0.0, R, St);
+               Transform_Row (A, Arg (Row.Args, 1), F (Dln), 0.0, 0.0, R, St);
                Assert (St.Ok, "gaussian transform");
                for V of R loop
                   declare
@@ -421,8 +423,7 @@ package body Ricemath_Fftlog_Tests is
                      if K > 0.1 and then K < 5.0 then
                         Picked := Picked + 1;
                         Worst :=
-                          Long_Float'Max
-                            (Worst, abs (D (V) - Want (Picked)));
+                          Long_Float'Max (Worst, abs (D (V) - Want (Picked)));
                      end if;
                   end;
                end loop;
@@ -473,14 +474,14 @@ package body Ricemath_Fftlog_Tests is
       end Check_Ratios;
 
       procedure Check_Grid is
-         Sizes   : constant array (1 .. 8) of Natural :=
+         Sizes : constant array (1 .. 8) of Natural :=
            [1, 2, 3, 5, 8, 31, 100, 256];
-         R       : Real_Array (1 .. 3) := [others => 1.0];
-         Eight   : Real_Array (1 .. 8) := [others => 0.0];
-         Empty   : Real_Array (1 .. 0);
-         K       : Real := 0.0;
-         St      : Outcome;
-         Bad     : constant array (1 .. 4) of Long_Float :=
+         R     : Real_Array (1 .. 3) := [others => 1.0];
+         Eight : Real_Array (1 .. 8) := [others => 0.0];
+         Empty : Real_Array (1 .. 0);
+         K     : Real := 0.0;
+         St    : Outcome;
+         Bad   : constant array (1 .. 4) of Long_Float :=
            [0.0, -1.0, Fixture.Nan, Fixture.Inf];
       begin
          for N of Sizes loop
@@ -508,8 +509,11 @@ package body Ricemath_Fftlog_Tests is
          Assert (R = [1.0, 1.0, 1.0], "overflow leaves the buffer");
          Gr.Reciprocal_Center (F (2.0), F (0.75), K, St);
          Assert
-           (abs (D (K) * 2.0 / Ada.Numerics.Long_Elementary_Functions.Exp
-                   (0.75) - 1.0) < 1.0E-5,
+           (abs (D (K)
+                 * 2.0
+                 / Ada.Numerics.Long_Elementary_Functions.Exp (0.75)
+                 - 1.0)
+            < 1.0E-5,
             "partner product");
          Gr.Reciprocal_Center (F (0.0), F (0.0), K, St);
          Assert (Is_Named (St, Invalid_Input, "center"), "rc center");
@@ -556,17 +560,27 @@ package body Ricemath_Fftlog_Tests is
                St   : Outcome;
             begin
                Co.Coefficients
-                 (F (Item.Mu), F (Item.Bias), Item.N, F (Item.Dln),
-                  F (Item.Offset), Buf, St);
+                 (F (Item.Mu),
+                  F (Item.Bias),
+                  Item.N,
+                  F (Item.Dln),
+                  F (Item.Offset),
+                  Buf,
+                  St);
                Assert (Is_Named (St, Invalid_Input, Name), "coef " & Name);
                Assert (Buf = [1 .. 5 => (3.0, 4.0)], "no write " & Name);
                if Name /= "n" then
                   Co.Low_Ringing_Offset
-                    (F (Item.Mu), F (Item.Bias), F (Item.Dln),
-                     F (Item.Offset), V, St);
+                    (F (Item.Mu),
+                     F (Item.Bias),
+                     F (Item.Dln),
+                     F (Item.Offset),
+                     V,
+                     St);
                   Assert
                     (Is_Named
-                       (St, Invalid_Input,
+                       (St,
+                        Invalid_Input,
                         (if Name = "offset" then "initial" else Name)),
                      "offset " & Name);
                end if;
@@ -588,7 +602,8 @@ package body Ricemath_Fftlog_Tests is
          Check_Coefficient_Errors;
          Co.Coefficients (F (0.0), F (0.0), 8, F (0.2), F (0.0), Short, St);
          Assert (Is_Named (St, Length, "out"), "short out");
-         Co.Coefficients (F (0.0), F (0.0), Natural'Last, F (0.2), F (0.0), None, St);
+         Co.Coefficients
+           (F (0.0), F (0.0), Natural'Last, F (0.2), F (0.0), None, St);
          Assert (Is_Named (St, Length, "out"), "huge n");
          --  A coefficient too large for Real: the Rust f64 and f32 cases.
          if Eps < 1.0E-10 then
@@ -615,7 +630,8 @@ package body Ricemath_Fftlog_Tests is
             end;
          end loop;
          Co.Low_Ringing_Offset (F (0.5), F (0.2), F (0.2), F (0.7), Off, St);
-         Assert (St.Ok and then abs (D (Off) - 0.7) <= 0.1 + 16.0 * Eps, "near");
+         Assert
+           (St.Ok and then abs (D (Off) - 0.7) <= 0.1 + 16.0 * Eps, "near");
          Co.Coefficients (F (0.5), F (0.2), 16, F (0.2), Off, Nine, St);
          Assert (abs (D (Nine (9).Im)) <= 256.0 * Eps, "Nyquist is real");
       end Check_Coefficients;
@@ -640,7 +656,8 @@ package body Ricemath_Fftlog_Tests is
                begin
                   for V of A loop
                      Phase := Phase + 0.37;
-                     V := F (Ada.Numerics.Long_Elementary_Functions.Sin (Phase));
+                     V :=
+                       F (Ada.Numerics.Long_Elementary_Functions.Sin (Phase));
                   end loop;
                   Co.Low_Ringing_Offset (Mu, Bias, Dln, 0.0, Low, St);
                   Assert (St.Ok, "low ringing");
@@ -648,18 +665,28 @@ package body Ricemath_Fftlog_Tests is
                      declare
                         Offset : constant Real :=
                           (if Pass = 1 then 0.0 else Low);
-                        Out_A : Real_Array (1 .. N + 1) := [others => F (17.0)];
-                        Back  : Real_Array (1 .. N + 1) := [others => F (17.0)];
-                        Work  : Complex_Array (1 .. Len + 1) :=
+                        Out_A  : Real_Array (1 .. N + 1) :=
+                          [others => F (17.0)];
+                        Back   : Real_Array (1 .. N + 1) :=
+                          [others => F (17.0)];
+                        Work   : Complex_Array (1 .. Len + 1) :=
                           [others => Sentinel];
                      begin
                         Tr.Fht (A, Mu, Dln, Offset, Bias, Out_A, Work, St);
                         Assert (St.Ok, "fht");
                         Tr.Ifht
-                          (Out_A (1 .. N), Mu, Dln, Offset, Bias, Back, Work, St);
+                          (Out_A (1 .. N),
+                           Mu,
+                           Dln,
+                           Offset,
+                           Bias,
+                           Back,
+                           Work,
+                           St);
                         Assert (St.Ok, "ifht");
                         Assert
-                          (Out_A (N + 1) = F (17.0) and then Back (N + 1) = F (17.0)
+                          (Out_A (N + 1) = F (17.0)
+                           and then Back (N + 1) = F (17.0)
                            and then Work (Len + 1) = Sentinel,
                            "extra items stay");
                         for J in A'Range loop
@@ -685,9 +712,11 @@ package body Ricemath_Fftlog_Tests is
          St      : Outcome;
       begin
          if Inverse then
-            Tr.Ifht (A, F (Mu), F (Dln), F (Offset), F (Bias), Out_A, Scratch, St);
+            Tr.Ifht
+              (A, F (Mu), F (Dln), F (Offset), F (Bias), Out_A, Scratch, St);
          else
-            Tr.Fht (A, F (Mu), F (Dln), F (Offset), F (Bias), Out_A, Scratch, St);
+            Tr.Fht
+              (A, F (Mu), F (Dln), F (Offset), F (Bias), Out_A, Scratch, St);
          end if;
          Assert (Out_A = [7.0, 7.0, 7.0] or else St.Ok, "error leaves out");
          return St;
@@ -698,26 +727,46 @@ package body Ricemath_Fftlog_Tests is
       begin
          for Inverse in Boolean loop
             Assert
-              (Is_Named (Call_Case (Inverse, Nan, 0.25, 0.0, 0.0), Invalid_Input, "mu"),
+              (Is_Named
+                 (Call_Case (Inverse, Nan, 0.25, 0.0, 0.0),
+                  Invalid_Input,
+                  "mu"),
                "mu");
             Assert
-              (Is_Named (Call_Case (Inverse, 0.0, 0.0, 0.0, 0.0), Invalid_Input, "dln"),
+              (Is_Named
+                 (Call_Case (Inverse, 0.0, 0.0, 0.0, 0.0),
+                  Invalid_Input,
+                  "dln"),
                "dln 0");
             Assert
-              (Is_Named (Call_Case (Inverse, 0.0, -1.0, 0.0, 0.0), Invalid_Input, "dln"),
+              (Is_Named
+                 (Call_Case (Inverse, 0.0, -1.0, 0.0, 0.0),
+                  Invalid_Input,
+                  "dln"),
                "dln -1");
             Assert
-              (Is_Named (Call_Case (Inverse, 0.0, Nan, 0.0, 0.0), Invalid_Input, "dln"),
+              (Is_Named
+                 (Call_Case (Inverse, 0.0, Nan, 0.0, 0.0),
+                  Invalid_Input,
+                  "dln"),
                "dln nan");
             Assert
               (Is_Named
-                 (Call_Case (Inverse, 0.0, 0.25, Fixture.Inf, 0.0), Invalid_Input, "offset"),
+                 (Call_Case (Inverse, 0.0, 0.25, Fixture.Inf, 0.0),
+                  Invalid_Input,
+                  "offset"),
                "offset");
             Assert
-              (Is_Named (Call_Case (Inverse, 0.0, 0.25, 0.0, Nan), Invalid_Input, "bias"),
+              (Is_Named
+                 (Call_Case (Inverse, 0.0, 0.25, 0.0, Nan),
+                  Invalid_Input,
+                  "bias"),
                "bias nan");
             Assert
-              (Is_Named (Call_Case (Inverse, 0.0, 0.25, 0.0, 1.0), Invalid_Input, "bias"),
+              (Is_Named
+                 (Call_Case (Inverse, 0.0, 0.25, 0.0, 1.0),
+                  Invalid_Input,
+                  "bias"),
                "bias 1");
          end loop;
       end Check_Transform_Errors;
@@ -742,7 +791,8 @@ package body Ricemath_Fftlog_Tests is
          Assert (Is_Named (St, Length, "out"), "short out");
          Tr.Fht (A, 0.0, F (0.25), 0.0, 0.0, Out_A, None, St);
          Assert (Is_Named (St, Length, "scratch"), "short scratch");
-         Assert (Out_A = [7.0, 7.0, 7.0] and then Out_B = [7.0, 7.0], "no write");
+         Assert
+           (Out_A = [7.0, 7.0, 7.0] and then Out_B = [7.0, 7.0], "no write");
          Assert (Tr.Fht_Scratch_Len (8).Count = 13, "scratch len 8");
          Assert (not Tr.Fht_Scratch_Len (0).Present, "scratch len 0");
          Assert (Tr.Fht_Scratch_Len (3).Count = 21, "len 3");
@@ -761,15 +811,18 @@ package body Ricemath_Fftlog_Tests is
    end Check_Library;
 
    procedure Check_Library_Single is new Check_Library (Float, 2.0**(-23));
-   procedure Check_Library_Double is new Check_Library (Long_Float, 2.0**(-52));
+   procedure Check_Library_Double is new
+     Check_Library (Long_Float, 2.0**(-52));
 
-   procedure Test_Library_Single (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   procedure Test_Library_Single (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
       pragma Unreferenced (T);
    begin
       Check_Library_Single;
    end Test_Library_Single;
 
-   procedure Test_Library_Double (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   procedure Test_Library_Double (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
       pragma Unreferenced (T);
    begin
       Check_Library_Double;
