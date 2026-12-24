@@ -1,7 +1,9 @@
 --  The Hankel integral at one point by the rule of Ogata (2005). This unit
 --  ports src/ogata.rs. It works in Long_Float, as the Rust function does.
 
-package Ricemath_Fftlog.Ogata with SPARK_Mode => Off is
+package Ricemath_Fftlog.Ogata
+  with SPARK_Mode => Off
+is
    --  SPARK_Mode is Off: this unit does float arithmetic.
 
    --  The Bessel function J_n (X) of integer order N, for X >= 0.

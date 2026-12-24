@@ -45,8 +45,7 @@ is
       end if;
       for S of Sigma loop
          if not Ops.Is_Finite (S) or else S < 0.0 then
-            return
-              Tr.Invalid ("std_dev", "must be finite and not negative");
+            return Tr.Invalid ("std_dev", "must be finite and not negative");
          end if;
       end loop;
       return Success;
@@ -57,7 +56,8 @@ is
    function Square (Sigma : Real_Array; I : Natural) return Real is
       S : constant Long_Float :=
         Ops.To_F64
-          (if Sigma'Length = 1 then Sigma (Sigma'First)
+          (if Sigma'Length = 1
+           then Sigma (Sigma'First)
            else Sigma (Sigma'First + I));
    begin
       return Ops.From_F64 (S * S);
@@ -67,7 +67,8 @@ is
    function Deviation (V : Real) return Real
    is (if V > 0.0
        then
-         Ops.From_F64 (Ada.Numerics.Long_Elementary_Functions.Sqrt (Ops.To_F64 (V)))
+         Ops.From_F64
+           (Ada.Numerics.Long_Elementary_Functions.Sqrt (Ops.To_F64 (V)))
        else 0.0);
 
    --  The kernel of the convolution: the squared Fourier transform of the
@@ -99,7 +100,8 @@ is
          for I in 0 .. Half - 1 loop
             if H (H'First + I).Re = 0.0 and then H (H'First + I).Im = 0.0 then
                Status :=
-                 Tr.Invalid ("offset", "must give nonzero inverse coefficients");
+                 Tr.Invalid
+                   ("offset", "must give nonzero inverse coefficients");
                return;
             end if;
          end loop;
@@ -255,7 +257,8 @@ is
       declare
          First : constant Integer := Scratch'First;
          H     : Complex_Array renames Scratch (First .. First + N - 1);
-         V     : Complex_Array renames Scratch (First + N .. First + 2 * N - 1);
+         V     : Complex_Array renames
+           Scratch (First + N .. First + 2 * N - 1);
          Work  : Complex_Array renames
            Scratch (First + 2 * N .. First + Needed.Count - 1);
       begin
@@ -311,9 +314,11 @@ is
          return;
       end if;
       if Spher and then P.Inverse then
-         Sph.Ispherical_Bessel (A, L, Dln, Offset, Bias, Out_Buf, Scratch, Status);
+         Sph.Ispherical_Bessel
+           (A, L, Dln, Offset, Bias, Out_Buf, Scratch, Status);
       elsif Spher then
-         Sph.Spherical_Bessel (A, L, Dln, Offset, Bias, Out_Buf, Scratch, Status);
+         Sph.Spherical_Bessel
+           (A, L, Dln, Offset, Bias, Out_Buf, Scratch, Status);
       elsif P.Inverse then
          Tr.Ifht (A, Mu, Dln, Offset, Bias, Out_Buf, Scratch, Status);
       else
@@ -334,8 +339,19 @@ is
       Status  : out Outcome) is
    begin
       Log_U
-        (A, Std_Dev, Mu, Dln, Offset, Bias, (0.0, 0.0, False), False, Mu,
-         Out_Buf, Out_Std, Scratch, Status);
+        (A,
+         Std_Dev,
+         Mu,
+         Dln,
+         Offset,
+         Bias,
+         (0.0, 0.0, False),
+         False,
+         Mu,
+         Out_Buf,
+         Out_Std,
+         Scratch,
+         Status);
    end Fht_U;
 
    procedure Ifht_U
@@ -351,8 +367,19 @@ is
       Status  : out Outcome) is
    begin
       Log_U
-        (A, Std_Dev, Mu, Dln, Offset, Bias, (0.0, 0.0, True), False, Mu,
-         Out_Buf, Out_Std, Scratch, Status);
+        (A,
+         Std_Dev,
+         Mu,
+         Dln,
+         Offset,
+         Bias,
+         (0.0, 0.0, True),
+         False,
+         Mu,
+         Out_Buf,
+         Out_Std,
+         Scratch,
+         Status);
    end Ifht_U;
 
    procedure Spherical_Bessel_U
@@ -368,9 +395,19 @@ is
       Status  : out Outcome) is
    begin
       Log_U
-        (A, Std_Dev, Sph.Order (L), Dln, Offset, Bias,
-         (Sph.Tilt, Sph.Log_Scale, False), True, L,
-         Out_Buf, Out_Std, Scratch, Status);
+        (A,
+         Std_Dev,
+         Sph.Order (L),
+         Dln,
+         Offset,
+         Bias,
+         (Sph.Tilt, Sph.Log_Scale, False),
+         True,
+         L,
+         Out_Buf,
+         Out_Std,
+         Scratch,
+         Status);
    end Spherical_Bessel_U;
 
    procedure Ispherical_Bessel_U
@@ -386,9 +423,19 @@ is
       Status  : out Outcome) is
    begin
       Log_U
-        (A, Std_Dev, Sph.Order (L), Dln, Offset, Bias,
-         (Sph.Tilt, Sph.Log_Scale, True), True, L,
-         Out_Buf, Out_Std, Scratch, Status);
+        (A,
+         Std_Dev,
+         Sph.Order (L),
+         Dln,
+         Offset,
+         Bias,
+         (Sph.Tilt, Sph.Log_Scale, True),
+         True,
+         L,
+         Out_Buf,
+         Out_Std,
+         Scratch,
+         Status);
    end Ispherical_Bessel_U;
 
    --  Write the variances of the Mellin values from the Fourier sum V.
@@ -500,19 +547,21 @@ is
       Phase     : out Real;
       Status    : out Outcome)
    is
-      X  : constant Long_Float := Ops.To_F64 (Re);
-      Y  : constant Long_Float := Ops.To_F64 (Im);
-      Vr : constant Long_Float := Ops.To_F64 (Var_Re);
-      Vi : constant Long_Float := Ops.To_F64 (Var_Im);
-      Cv : constant Long_Float := Ops.To_F64 (Cov);
-      R2 : Long_Float;
+      X         : constant Long_Float := Ops.To_F64 (Re);
+      Y         : constant Long_Float := Ops.To_F64 (Im);
+      Vr        : constant Long_Float := Ops.To_F64 (Var_Re);
+      Vi        : constant Long_Float := Ops.To_F64 (Var_Im);
+      Cv        : constant Long_Float := Ops.To_F64 (Cov);
+      R2        : Long_Float;
       Amp_Var   : Long_Float;
       Phase_Var : Long_Float;
    begin
       Amplitude := 0.0;
       Phase := 0.0;
-      if not (Ops64.Is_Finite (X) and then Ops64.Is_Finite (Y)
-              and then Ops64.Is_Finite (Vr) and then Ops64.Is_Finite (Vi)
+      if not (Ops64.Is_Finite (X)
+              and then Ops64.Is_Finite (Y)
+              and then Ops64.Is_Finite (Vr)
+              and then Ops64.Is_Finite (Vi)
               and then Ops64.Is_Finite (Cv))
         or else Vr < 0.0
         or else Vi < 0.0

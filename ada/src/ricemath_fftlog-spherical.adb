@@ -4,7 +4,8 @@ is
 
    package Ops64 is new Ricemath_Fftlog.Float_Ops (Long_Float);
 
-   Half_Pi : constant Long_Float := 1.57079_63267_94896_61923_13216_91639_75144;
+   Half_Pi : constant Long_Float :=
+     1.57079_63267_94896_61923_13216_91639_75144;
 
    function Log_Scale return Long_Float
    is (0.5 * Ops64.Ln (Half_Pi));
@@ -23,8 +24,17 @@ is
       Status  : out Outcome) is
    begin
       Tr.Run
-        (A, Order (L), Dln, Offset, Bias, Tilt, Log_Scale,
-         Out_Buf, Scratch, False, Status);
+        (A,
+         Order (L),
+         Dln,
+         Offset,
+         Bias,
+         Tilt,
+         Log_Scale,
+         Out_Buf,
+         Scratch,
+         False,
+         Status);
    end Spherical_Bessel;
 
    procedure Ispherical_Bessel
@@ -38,8 +48,17 @@ is
       Status  : out Outcome) is
    begin
       Tr.Run
-        (A, Order (L), Dln, Offset, Bias, Tilt, Log_Scale,
-         Out_Buf, Scratch, True, Status);
+        (A,
+         Order (L),
+         Dln,
+         Offset,
+         Bias,
+         Tilt,
+         Log_Scale,
+         Out_Buf,
+         Scratch,
+         True,
+         Status);
    end Ispherical_Bessel;
 
 end Ricemath_Fftlog.Spherical;

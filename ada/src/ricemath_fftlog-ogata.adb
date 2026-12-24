@@ -56,17 +56,17 @@ is
       for K in 1 .. 60 loop
          Term :=
            Term
-           * (Mu - (2.0 * Long_Float (K) - 1.0) ** 2)
+           * (Mu - (2.0 * Long_Float (K) - 1.0)**2)
            / (Long_Float (K) * 8.0 * X);
          exit when abs Term > abs Prev;
          case K mod 4 is
-            when 1 =>
+            when 1      =>
                Q := Q + Term;
 
-            when 2 =>
+            when 2      =>
                P := P - Term;
 
-            when 3 =>
+            when 3      =>
                Q := Q - Term;
 
             when others =>
@@ -75,8 +75,7 @@ is
          exit when abs Term < 1.0E-18;
          Prev := Term;
       end loop;
-      Angle :=
-        X - (Long_Float (N) / 2.0 + 0.25) * Pi;
+      Angle := X - (Long_Float (N) / 2.0 + 0.25) * Pi;
       return
         Fn.Sqrt (Odd / (Pi * X)) * (P * Fn.Cos (Angle) - Q * Fn.Sin (Angle));
    end Asymptotic;
@@ -98,12 +97,15 @@ is
    --  The first zero of J_nu above Start, found from a point after the
    --  previous zero. Found is False when there is none within 16 steps.
    procedure Next_Zero
-     (Nu : Natural; Start : Long_Float; Zero : out Long_Float; Found : out Boolean)
+     (Nu    : Natural;
+      Start : Long_Float;
+      Zero  : out Long_Float;
+      Found : out Boolean)
    is
-      Lo   : Long_Float := Start;
-      F_Lo : Long_Float := Bessel_J (Nu, Lo);
-      Hi   : Long_Float;
-      F_Hi : Long_Float;
+      Lo                : Long_Float := Start;
+      F_Lo              : Long_Float := Bessel_J (Nu, Lo);
+      Hi                : Long_Float;
+      F_Hi              : Long_Float;
       A, B, Fa, Mid, Fm : Long_Float;
    begin
       Zero := 0.0;
@@ -148,8 +150,9 @@ is
    end Psi;
 
    --  The argument check of Hankel_Ogata, in the order of the Rust function.
-   function Check (Nu : Integer; K : Long_Float; N : Natural; H : Long_Float)
-      return Outcome is
+   function Check
+     (Nu : Integer; K : Long_Float; N : Natural; H : Long_Float) return Outcome
+   is
    begin
       if Nu < 0 then
          return
@@ -195,15 +198,16 @@ is
       Estimate : out Long_Float;
       Status   : out Outcome)
    is
-      Overflow : constant Outcome :=
-        Failed ((Kind => Ricemath_Fftlog.Overflow,
-                 Function_Name => To_Text ("hankel_ogata")));
-      Half     : constant Natural := N / 2;
-      Sum      : Long_Float := 0.0;
-      Half_Sum : Long_Float := 0.0;
-      Zero     : Long_Float;
-      Start    : Long_Float;
-      Found    : Boolean;
+      Overflow        : constant Outcome :=
+        Failed
+          ((Kind          => Ricemath_Fftlog.Overflow,
+            Function_Name => To_Text ("hankel_ogata")));
+      Half            : constant Natural := N / 2;
+      Sum             : Long_Float := 0.0;
+      Half_Sum        : Long_Float := 0.0;
+      Zero            : Long_Float;
+      Start           : Long_Float;
+      Found           : Boolean;
       P, Slope, Y, Fx : Long_Float;
    begin
       Value := 0.0;
@@ -231,7 +235,8 @@ is
                   Input_Reason => To_Text ("must return finite values")));
             return;
          end if;
-         Sum := Sum + Pi * Weight (Nu, Zero) * Fx * Y * Bessel_J (Nu, Y) * Slope;
+         Sum :=
+           Sum + Pi * Weight (Nu, Zero) * Fx * Y * Bessel_J (Nu, Y) * Slope;
          if M = Half then
             Half_Sum := Sum;
          end if;

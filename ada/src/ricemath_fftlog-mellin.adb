@@ -43,9 +43,7 @@ is
    function Scratch_Len (N : Natural) return Tr.Length_Result is
       Work : constant Tr.Length_Result := Tr.Work_Length (N);
    begin
-      if not Work.Present
-        or else Work.Count > Natural'Last - N
-      then
+      if not Work.Present or else Work.Count > Natural'Last - N then
          return (Present => False);
       end if;
       return (Present => True, Count => N + Work.Count);
@@ -225,7 +223,8 @@ is
             declare
                U : constant Long_Float := (Index - Center) * Ops.To_F64 (Dln);
             begin
-               G := Ops.From_F64 (Ops.To_F64 (Data (Data'First + J).Re) * Scale);
+               G :=
+                 Ops.From_F64 (Ops.To_F64 (Data (Data'First + J).Re) * Scale);
                Tr.Weighted
                  (G, -Ops.To_F64 (C) * U, Out_Buf (Out_Buf'First + J), Status);
                if not Status.Ok then
