@@ -38,3 +38,47 @@ fn version_is_0_1_0() {
     assert!(read("CHANGELOG.md").contains("## 0.1.0 - 2026-12-24"));
     assert!(!read("Cargo.lock").contains("0.0.0"));
 }
+
+/// Given each file in .github/workflows/, when its `uses:` lines are read, then none names a ricemath repository
+/// and each action has a 40-character commit id.
+#[test]
+fn uses_lines_are_local_or_pinned() {
+    let dir = format!("{}/.github/workflows", env!("CARGO_MANIFEST_DIR"));
+    let mut seen = 0;
+    for entry in std::fs::read_dir(dir).expect("dir") {
+        let path = entry.expect("entry").path();
+        let text = std::fs::read_to_string(&path).expect("file");
+        for line in text.lines() {
+            let t = line.trim_start().trim_start_matches("- ");
+            let Some(value) = t.strip_prefix("uses:") else {
+                continue;
+            };
+            let value = value.split('#').next().unwrap_or("").trim();
+            seen += 1;
+            assert!(!value.contains("ricemath"), "{}: {value}", path.display());
+            if value.starts_with("./") {
+                continue;
+            }
+            let (_, id) = value.split_once('@').expect("commit id");
+            assert!(
+                id.len() == 40 && id.bytes().all(|b| b.is_ascii_hexdigit()),
+                "{}: {value}",
+                path.display()
+            );
+        }
+    }
+    assert!(seen > 0);
+}
+
+/// Given wheels.yml and release-ci.yml, when read, then they call the files of this repository.
+#[test]
+fn callers_use_own_workflows() {
+    assert!(
+        read(".github/workflows/wheels.yml")
+            .contains("uses: ./.github/workflows/platform-wheels.yml")
+    );
+    assert!(
+        read(".github/workflows/release-ci.yml")
+            .contains("uses: ./.github/workflows/platform-tests.yml")
+    );
+}
