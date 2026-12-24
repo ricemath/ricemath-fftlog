@@ -19,14 +19,14 @@ package body Ricemath_Fftlog_Ports_Tests is
    Pi : constant Long_Float := Ada.Numerics.Pi;
 
    --  The input or buffer name of an error, "none" for no error.
-   function Name_Of (St : Outcome) return String is
-     (if St.Ok
-      then "none"
-      else
-        (case St.Failure.Kind is
-           when Invalid_Input => To_String (St.Failure.Input_Name),
-           when Length => To_String (St.Failure.Length_Name),
-           when others => "other"));
+   function Name_Of (St : Outcome) return String
+   is (if St.Ok
+       then "none"
+       else
+         (case St.Failure.Kind is
+            when Invalid_Input => To_String (St.Failure.Input_Name),
+            when Length        => To_String (St.Failure.Length_Name),
+            when others        => "other"));
 
    --  The position of sample J on the grid.
    function Position (J, N : Natural; Dln : Long_Float) return Long_Float
@@ -77,8 +77,10 @@ package body Ricemath_Fftlog_Ports_Tests is
       procedure Exact (C, T : Long_Float; Re, Im : out Long_Float) is
          A  : constant Long_Float := Pi * C / 2.0;
          B  : constant Long_Float := Pi * T / 2.0;
-         Xr : constant Long_Float := LEF.Sin (A) * ((LEF.Exp (B) + LEF.Exp (-B)) / 2.0);
-         Xi : constant Long_Float := LEF.Cos (A) * ((LEF.Exp (B) - LEF.Exp (-B)) / 2.0);
+         Xr : constant Long_Float :=
+           LEF.Sin (A) * ((LEF.Exp (B) + LEF.Exp (-B)) / 2.0);
+         Xi : constant Long_Float :=
+           LEF.Cos (A) * ((LEF.Exp (B) - LEF.Exp (-B)) / 2.0);
          Q  : constant Long_Float := Xr * Xr + Xi * Xi;
       begin
          Re := Pi / 2.0 * Xr / Q;
@@ -96,22 +98,24 @@ package body Ricemath_Fftlog_Ports_Tests is
       end Mellin_Scratch_Len;
 
       procedure Mellin_Exact_Pair is
-         N   : constant := 512;
-         Dln : constant Long_Float := 0.1;
-         C   : constant Long_Float := 1.0;
-         A   : Real_Array (1 .. N);
-         Out_B : Complex_Array (1 .. N) := [others => Zero];
-         Scr : Complex_Array (1 .. 2 * N) := [others => Zero];
-         St  : Outcome;
+         N      : constant := 512;
+         Dln    : constant Long_Float := 0.1;
+         C      : constant Long_Float := 1.0;
+         A      : Real_Array (1 .. N);
+         Out_B  : Complex_Array (1 .. N) := [others => Zero];
+         Scr    : Complex_Array (1 .. 2 * N) := [others => Zero];
+         St     : Outcome;
          Re, Im : Long_Float;
       begin
          for J in A'Range loop
-            A (J) := F (1.0 / (1.0 + LEF.Exp (2.0 * Position (J - 1, N, Dln))));
+            A (J) :=
+              F (1.0 / (1.0 + LEF.Exp (2.0 * Position (J - 1, N, Dln))));
          end loop;
          Mel.Mellin (A, F (Dln), F (C), Out_B, Scr, St);
          Assert (St.Ok, "mellin");
          for M in 0 .. N / 4 - 1 loop
-            Exact (C, 2.0 * Pi * Long_Float (M) / (Long_Float (N) * Dln), Re, Im);
+            Exact
+              (C, 2.0 * Pi * Long_Float (M) / (Long_Float (N) * Dln), Re, Im);
             Near (D (Out_B (M + 1).Re), Re, Lim (1.0E-9), "re");
             Near (D (Out_B (M + 1).Im), Im, Lim (1.0E-9), "im");
             if M > 0 then
@@ -211,7 +215,7 @@ package body Ricemath_Fftlog_Ports_Tests is
             declare
                R : constant Long_Float := LEF.Exp (Position (J - 1, N, Dln));
             begin
-               A (J) := F (R ** Integer (L + 2.0) * LEF.Exp (-0.5 * R * R));
+               A (J) := F (R**Integer (L + 2.0) * LEF.Exp (-0.5 * R * R));
             end;
          end loop;
          Sph.Spherical_Bessel (A, F (L), F (Dln), 0.0, 0.0, Out_B, Scr, St);
@@ -225,8 +229,9 @@ package body Ricemath_Fftlog_Ports_Tests is
                   Picked := Picked + 1;
                   Near
                     (D (Out_B (J)),
-                     LEF.Sqrt (Pi / 2.0) * K ** Integer (L + 1.0)
-                       * LEF.Exp (-0.5 * K * K),
+                     LEF.Sqrt (Pi / 2.0)
+                     * K**Integer (L + 1.0)
+                     * LEF.Exp (-0.5 * K * K),
                      Lim (1.0E-5),
                      "gaussian");
                end if;
@@ -236,16 +241,18 @@ package body Ricemath_Fftlog_Ports_Tests is
       end Spherical_Gaussian;
 
       procedure Spherical_Round_Trip is
-         Sizes : constant array (1 .. 3) of Natural := [16, 17, 64];
+         Sizes  : constant array (1 .. 3) of Natural := [16, 17, 64];
          Orders : constant array (1 .. 3) of Long_Float := [0.0, 1.0, 3.0];
       begin
          for N of Sizes loop
             declare
-               Len  : constant Tr.Length_Result := Tr.Fht_Scratch_Len (N);
-               A    : Real_Array (1 .. N);
+               Len         : constant Tr.Length_Result :=
+                 Tr.Fht_Scratch_Len (N);
+               A           : Real_Array (1 .. N);
                Out_B, Back : Real_Array (1 .. N) := [others => 0.0];
-               Scr  : Complex_Array (1 .. Len.Count) := [others => Zero];
-               St   : Outcome;
+               Scr         : Complex_Array (1 .. Len.Count) :=
+                 [others => Zero];
+               St          : Outcome;
             begin
                for J in A'Range loop
                   A (J) := F (1.0 + LEF.Sin (Long_Float (J - 1) * 0.7));
@@ -258,7 +265,8 @@ package body Ricemath_Fftlog_Ports_Tests is
                     (Out_B, F (L), F (0.1), F (0.2), F (0.1), Back, Scr, St);
                   Assert (St.Ok, "ispherical");
                   for J in A'Range loop
-                     Near (D (Back (J)), D (A (J)), Lim (1.0E-9), "round trip");
+                     Near
+                       (D (Back (J)), D (A (J)), Lim (1.0E-9), "round trip");
                   end loop;
                end loop;
             end;
@@ -305,11 +313,16 @@ package body Ricemath_Fftlog_Ports_Tests is
          St    : out Outcome) is
       begin
          case W is
-            when 1 => Tr.Fht (A, P (1), P (2), P (3), P (4), Out_B, Scr, St);
-            when 2 => Tr.Ifht (A, P (1), P (2), P (3), P (4), Out_B, Scr, St);
+            when 1 =>
+               Tr.Fht (A, P (1), P (2), P (3), P (4), Out_B, Scr, St);
+
+            when 2 =>
+               Tr.Ifht (A, P (1), P (2), P (3), P (4), Out_B, Scr, St);
+
             when 3 =>
                Sph.Spherical_Bessel
                  (A, P (1), P (2), P (3), P (4), Out_B, Scr, St);
+
             when 4 =>
                Sph.Ispherical_Bessel
                  (A, P (1), P (2), P (3), P (4), Out_B, Scr, St);
@@ -327,12 +340,17 @@ package body Ricemath_Fftlog_Ports_Tests is
       begin
          case W is
             when 1 =>
-               Unc.Fht_U (A, Sd, P (1), P (2), P (3), P (4), Out_B, Out_S, Scr, St);
+               Unc.Fht_U
+                 (A, Sd, P (1), P (2), P (3), P (4), Out_B, Out_S, Scr, St);
+
             when 2 =>
-               Unc.Ifht_U (A, Sd, P (1), P (2), P (3), P (4), Out_B, Out_S, Scr, St);
+               Unc.Ifht_U
+                 (A, Sd, P (1), P (2), P (3), P (4), Out_B, Out_S, Scr, St);
+
             when 3 =>
                Unc.Spherical_Bessel_U
                  (A, Sd, P (1), P (2), P (3), P (4), Out_B, Out_S, Scr, St);
+
             when 4 =>
                Unc.Ispherical_Bessel_U
                  (A, Sd, P (1), P (2), P (3), P (4), Out_B, Out_S, Scr, St);
@@ -342,13 +360,17 @@ package body Ricemath_Fftlog_Ports_Tests is
       --  Fht_U and the others: same output as the plain function, variance
       --  equal to the direct sum over unit vectors, one value for all.
       procedure Check_Case (W : Which; N : Positive; P : Params) is
-         Len : constant Tr.Length_Result := Unc.Fht_U_Scratch_Len (N);
-         A, Sd : Real_Array (1 .. N);
-         Out_B, Base, Std, Std_One, Col : Real_Array (1 .. N) := [others => 0.0];
-         Direct : array (1 .. N) of Long_Float := [others => 0.0];
-         Scr : Complex_Array (1 .. Len.Count) := [others => Zero];
-         St  : Outcome;
-         Top : Long_Float := 0.0;
+         Len                            : constant Tr.Length_Result :=
+           Unc.Fht_U_Scratch_Len (N);
+         A, Sd                          : Real_Array (1 .. N);
+         Out_B, Base, Std, Std_One, Col : Real_Array (1 .. N) :=
+           [others => 0.0];
+         Direct                         : array (1 .. N) of Long_Float :=
+           [others => 0.0];
+         Scr                            : Complex_Array (1 .. Len.Count) :=
+           [others => Zero];
+         St                             : Outcome;
+         Top                            : Long_Float := 0.0;
       begin
          for J in A'Range loop
             A (J) := F (1.0 + LEF.Sin (Long_Float (J - 1) * 0.9));
@@ -367,8 +389,7 @@ package body Ricemath_Fftlog_Ports_Tests is
                Plain (W, Unit, P, Col, Scr, St);
                Assert (St.Ok, "unit");
                for I in Col'Range loop
-                  Direct (I) :=
-                    Direct (I) + (D (Col (I)) * D (Sd (J))) ** 2;
+                  Direct (I) := Direct (I) + (D (Col (I)) * D (Sd (J)))**2;
                end loop;
             end;
          end loop;
@@ -376,7 +397,7 @@ package body Ricemath_Fftlog_Ports_Tests is
             Top := Long_Float'Max (Top, V);
          end loop;
          for I in Std'Range loop
-            Near (D (Std (I)) ** 2, Direct (I), Lim (1.0E-9) * Top, "variance");
+            Near (D (Std (I))**2, Direct (I), Lim (1.0E-9) * Top, "variance");
          end loop;
          With_Std (W, A, [1 => F (0.1)], P, Out_B, Std_One, Scr, St);
          Assert (St.Ok, "one value");
@@ -402,16 +423,16 @@ package body Ricemath_Fftlog_Ports_Tests is
       end Variance_Matches_Direct_Sum;
 
       procedure Std_Dev_Rules is
-         N     : constant := 8;
-         Len   : constant Tr.Length_Result := Unc.Fht_U_Scratch_Len (N);
-         A     : constant Real_Array (1 .. N) := [others => 1.0];
+         N          : constant := 8;
+         Len        : constant Tr.Length_Result := Unc.Fht_U_Scratch_Len (N);
+         A          : constant Real_Array (1 .. N) := [others => 1.0];
          Out_B, Std : Real_Array (1 .. N) := [others => 0.0];
-         Scr   : Complex_Array (1 .. Len.Count) := [others => Zero];
-         P     : constant Params := [0.5, 0.2, 0.0, 0.0];
-         St    : Outcome;
-         Neg   : constant Real_Array (1 .. N) := [others => -0.1];
-         Nans  : constant Real_Array (1 .. N) := [others => Nan];
-         Short : constant Real_Array (1 .. N - 1) := [others => 0.1];
+         Scr        : Complex_Array (1 .. Len.Count) := [others => Zero];
+         P          : constant Params := [0.5, 0.2, 0.0, 0.0];
+         St         : Outcome;
+         Neg        : constant Real_Array (1 .. N) := [others => -0.1];
+         Nans       : constant Real_Array (1 .. N) := [others => Nan];
+         Short      : constant Real_Array (1 .. N - 1) := [others => 0.1];
       begin
          for W in Which loop
             With_Std (W, A, Neg, P, Out_B, Std, Scr, St);
@@ -423,7 +444,8 @@ package body Ricemath_Fftlog_Ports_Tests is
             With_Std (W, A, Short, P, Out_B, Std, Scr, St);
             Is_Name (St, "std_dev", "short");
          end loop;
-         Unc.Fht_U (A, [1 => 0.1], 0.5, 0.2, 0.0, 0.0, Out_B, Std (1 .. 2), Scr, St);
+         Unc.Fht_U
+           (A, [1 => 0.1], 0.5, 0.2, 0.0, 0.0, Out_B, Std (1 .. 2), Scr, St);
          Is_Name (St, "out_std", "out_std");
       end Std_Dev_Rules;
 
@@ -440,16 +462,18 @@ package body Ricemath_Fftlog_Ports_Tests is
       end Scratch_Len;
 
       procedure Mellin_Direct (N : Positive) is
-         Dln : constant Real := F (0.2);
-         C   : constant Real := F (0.4);
-         Len : constant Tr.Length_Result := Mel.Scratch_Len (N);
-         A, Sd : Real_Array (1 .. N);
+         Dln              : constant Real := F (0.2);
+         C                : constant Real := F (0.4);
+         Len              : constant Tr.Length_Result := Mel.Scratch_Len (N);
+         A, Sd            : Real_Array (1 .. N);
          Out_B, Base, Col : Complex_Array (1 .. N) := [others => Zero];
-         Var : Unc.Variance_Array (1 .. N) := [others => (0.0, 0.0, 0.0)];
-         Direct : array (1 .. N, 1 .. 3) of Long_Float := [others => [others => 0.0]];
-         Scr : Complex_Array (1 .. Len.Count) := [others => Zero];
-         St  : Outcome;
-         Top : Long_Float := 0.0;
+         Var              : Unc.Variance_Array (1 .. N) :=
+           [others => (0.0, 0.0, 0.0)];
+         Direct           : array (1 .. N, 1 .. 3) of Long_Float :=
+           [others => [others => 0.0]];
+         Scr              : Complex_Array (1 .. Len.Count) := [others => Zero];
+         St               : Outcome;
+         Top              : Long_Float := 0.0;
       begin
          for J in A'Range loop
             A (J) := F (1.0 + LEF.Sin (Long_Float (J - 1) * 0.9));
@@ -467,26 +491,37 @@ package body Ricemath_Fftlog_Ports_Tests is
                Unit (J) := 1.0;
                Mel.Mellin (Unit, Dln, C, Col, Scr, St);
                for I in Col'Range loop
-                  Direct (I, 1) := Direct (I, 1) + (D (Col (I).Re) * S) ** 2;
-                  Direct (I, 2) := Direct (I, 2) + (D (Col (I).Im) * S) ** 2;
+                  Direct (I, 1) := Direct (I, 1) + (D (Col (I).Re) * S)**2;
+                  Direct (I, 2) := Direct (I, 2) + (D (Col (I).Im) * S)**2;
                   Direct (I, 3) :=
                     Direct (I, 3) + D (Col (I).Re) * D (Col (I).Im) * S * S;
                end loop;
             end;
          end loop;
          for I in 1 .. N loop
-            Top := Long_Float'Max (Top, Long_Float'Max (Direct (I, 1), Direct (I, 2)));
+            Top :=
+              Long_Float'Max
+                (Top, Long_Float'Max (Direct (I, 1), Direct (I, 2)));
          end loop;
          for I in 1 .. N loop
-            Near (D (Var (I).Var_Re), Direct (I, 1), Lim (1.0E-9) * Top, "var re");
-            Near (D (Var (I).Var_Im), Direct (I, 2), Lim (1.0E-9) * Top, "var im");
+            Near
+              (D (Var (I).Var_Re),
+               Direct (I, 1),
+               Lim (1.0E-9) * Top,
+               "var re");
+            Near
+              (D (Var (I).Var_Im),
+               Direct (I, 2),
+               Lim (1.0E-9) * Top,
+               "var im");
             Near (D (Var (I).Cov), Direct (I, 3), Lim (1.0E-9) * Top, "cov");
          end loop;
          Unc.Mellin_U (A, [1 => 0.0], Dln, C, Out_B, Var, Scr, St);
          Assert (St.Ok, "zero std");
          for V of Var loop
             Assert
-              (abs D (V.Var_Re) < 1.0E-30 and then abs D (V.Var_Im) < 1.0E-30
+              (abs D (V.Var_Re) < 1.0E-30
+               and then abs D (V.Var_Im) < 1.0E-30
                and then abs D (V.Cov) < 1.0E-30,
                "zero uncertainty gave a value");
          end loop;
@@ -544,13 +579,15 @@ package body Ricemath_Fftlog_Ports_Tests is
    package Single is new Checks (Float, 1.0E-3);
    package Double is new Checks (Long_Float, 0.0);
 
-   procedure Test_Mellin_Double (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   procedure Test_Mellin_Double (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
       pragma Unreferenced (T);
    begin
       Double.Mellin_Ports;
    end Test_Mellin_Double;
 
-   procedure Test_Mellin_Single (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   procedure Test_Mellin_Single (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
       pragma Unreferenced (T);
    begin
       Single.Mellin_Ports;
@@ -599,7 +636,7 @@ package body Ricemath_Fftlog_Ports_Tests is
       procedure H0 is new Ricemath_Fftlog.Ogata.Hankel_Ogata (Gauss);
       procedure H1 is new Ricemath_Fftlog.Ogata.Hankel_Ogata (X_Gauss);
       procedure H2 is new Ricemath_Fftlog.Ogata.Hankel_Ogata (Slow);
-      Ks : constant array (1 .. 3) of Long_Float := [0.3, 1.0, 2.5];
+      Ks   : constant array (1 .. 3) of Long_Float := [0.3, 1.0, 2.5];
       V, E : Long_Float;
       St   : Outcome;
    begin
@@ -618,9 +655,10 @@ package body Ricemath_Fftlog_Ports_Tests is
    end Gauss_Pairs;
 
    procedure Ogata_Rules is
-      function Id (X : Long_Float) return Long_Float is (X);
-      function Nan_F (X : Long_Float) return Long_Float is
-        (X - X + Fixture.Nan);
+      function Id (X : Long_Float) return Long_Float
+      is (X);
+      function Nan_F (X : Long_Float) return Long_Float
+      is (X - X + Fixture.Nan);
       procedure Ok is new Ricemath_Fftlog.Ogata.Hankel_Ogata (Id);
       procedure Bad is new Ricemath_Fftlog.Ogata.Hankel_Ogata (Nan_F);
       V, E : Long_Float;
@@ -641,10 +679,13 @@ package body Ricemath_Fftlog_Ports_Tests is
    procedure Bessel_Values is
       use Ricemath_Fftlog.Ogata;
    begin
-      Assert (abs (Bessel_J (0, 1.0) - 0.7651976865579666) <= 1.0E-12, "J0(1)");
-      Assert (abs (Bessel_J (1, 1.0) - 0.4400505857449335) <= 1.0E-12, "J1(1)");
       Assert
-        (abs (Bessel_J (0, 10.0) - (-0.2459357644513483)) <= 1.0E-12, "J0(10)");
+        (abs (Bessel_J (0, 1.0) - 0.7651976865579666) <= 1.0E-12, "J0(1)");
+      Assert
+        (abs (Bessel_J (1, 1.0) - 0.4400505857449335) <= 1.0E-12, "J1(1)");
+      Assert
+        (abs (Bessel_J (0, 10.0) - (-0.2459357644513483)) <= 1.0E-12,
+         "J0(10)");
       Assert
         (abs (Bessel_J (1, 10.0) - 0.04347274616886144) <= 1.0E-12, "J1(10)");
    end Bessel_Values;
