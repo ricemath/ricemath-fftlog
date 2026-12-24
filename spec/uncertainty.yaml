@@ -1,0 +1,83 @@
+name: uncertainty
+module: src/uncertainty.rs
+status: implemented
+functions:
+  - fht_u_scratch_len
+  - fht_u
+  - ifht_u
+  - spherical_bessel_u
+  - ispherical_bessel_u
+  - mellin_u
+  - amplitude_phase_std
+signatures: |
+  pub fn fht_u_scratch_len(n: usize) -> Option<usize>
+  pub fn fht_u<T: Float>(
+      a: &[T],
+      std_dev: &[T],
+      parameters: [T; 4],
+      out: &mut [T],
+      out_std: &mut [T],
+      scratch: &mut [Complex<T>],
+  ) -> Result<(), Error>
+  pub fn ifht_u<T: Float>(
+      a: &[T],
+      std_dev: &[T],
+      parameters: [T; 4],
+      out: &mut [T],
+      out_std: &mut [T],
+      scratch: &mut [Complex<T>],
+  ) -> Result<(), Error>
+  pub fn spherical_bessel_u<T: Float>(
+      a: &[T],
+      std_dev: &[T],
+      parameters: [T; 4],
+      out: &mut [T],
+      out_std: &mut [T],
+      scratch: &mut [Complex<T>],
+  ) -> Result<(), Error>
+  pub fn ispherical_bessel_u<T: Float>(
+      a: &[T],
+      std_dev: &[T],
+      parameters: [T; 4],
+      out: &mut [T],
+      out_std: &mut [T],
+      scratch: &mut [Complex<T>],
+  ) -> Result<(), Error>
+  pub fn mellin_u<T: Float>(
+      a: &[T],
+      std_dev: &[T],
+      dln: T,
+      c: T,
+      out: &mut [Complex<T>],
+      out_var: &mut [[T; 3]],
+      scratch: &mut [Complex<T>],
+  ) -> Result<(), Error>
+  pub fn amplitude_phase_std<T: Float>(
+      re: T,
+      im: T,
+      var_re: T,
+      var_im: T,
+      cov: T,
+  ) -> Result<(T, T), Error>
+summary: "Standard uncertainty of the outputs of the transforms: exact variances of linear maps."
+fixture: "none"
+formula: "Each transform is linear, y = A x, so var(y_k) = sum_j (A_kj std_dev_j)^2, found with one circular convolution of the squared kernel. For mellin_u, with phi = t_m u_j, var(Re y) = dln^2 sum_j (g_j s_j)^2 cos^2 phi, and so on. amplitude_phase_std turns the variances and covariance of re + i im into the uncertainty of the size and of the angle, to first order. fht_u_scratch_len is 2n plus the work length of the private FFT."
+range_note: "std_dev has one value for all samples or one for each, finite and not negative. parameters is [mu or l, dln, offset, bias]. amplitude_phase_std returns an error where re^2 + im^2 <= var_re + var_im. out has the same bits as the plain transform."
+citations:
+  - source: "Propagation of uncertainty (link in the doc comment)"
+    locator: "missing"
+    read: none
+validation:
+  - route: S
+    what: "a direct sum over the kernel in the test file gives the variances of fht_u, ifht_u, spherical_bessel_u, ispherical_bessel_u"
+    test: tests/uncertainty.rs
+  - route: S
+    what: "direct sum for the variances of mellin_u"
+    test: tests/uncertainty.rs
+  - route: P
+    what: "std_dev rules name std_dev"
+    test: tests/uncertainty.rs
+  - route: P
+    what: "amplitude and phase uncertainty at known inputs"
+    test: tests/uncertainty.rs
+types: "Generic over the Float trait: f64 and f32. parameters is an array [T; 4]; mellin_u gives variances as [[T; 3]]."

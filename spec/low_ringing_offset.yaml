@@ -1,0 +1,23 @@
+name: low_ringing_offset
+module: src/coefficient.rs
+status: implemented
+functions:
+  - low_ringing_offset
+signatures: |
+  pub fn low_ringing_offset<T: Float>(mu: T, bias: T, dln: T, initial: T) -> Result<T, Error>
+summary: "Find the offset nearest to an initial value that gives little ringing at the grid ends."
+fixture: "tests/fixtures/values.tsv function=low_ringing_offset"
+formula: "At y = pi / dln choose offset so that Im(log U(bias + i y)) - y offset is an integer multiple of pi, with U the gamma ratio of the coefficients. Valid offsets are spaced by dln. An exact tie uses an even multiple of dln. Computation uses f64, then rounds to T."
+range_note: "mu finite; both gamma real parts in (0, 1e6]; dln finite and positive with pi / (2 dln) at most 1e6; initial and initial / dln finite. The result is within dln / 2 of initial, apart from rounding."
+citations:
+  - source: "Talman 1978 and Hamilton 2000 (the FFTLog method)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "18 fixture rows from the generator, replayed in f64 and f32 with limit 128 eps scale"
+    test: tests/coefficient.rs
+  - route: P
+    what: "the Nyquist coefficient is real at the returned offset"
+    test: tests/coefficient.rs
+types: "Generic over the Float trait: f64 and f32. Errors: InvalidInput, Overflow."

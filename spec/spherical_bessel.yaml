@@ -1,0 +1,44 @@
+name: spherical_bessel
+module: src/spherical.rs
+status: implemented
+functions:
+  - spherical_bessel
+  - ispherical_bessel
+signatures: |
+  pub fn spherical_bessel<T: Float>(
+      a: &[T],
+      l: T,
+      dln: T,
+      offset: T,
+      bias: T,
+      out: &mut [T],
+      scratch: &mut [Complex<T>],
+  ) -> Result<(), Error>
+  pub fn ispherical_bessel<T: Float>(
+      a: &[T],
+      l: T,
+      dln: T,
+      offset: T,
+      bias: T,
+      out: &mut [T],
+      scratch: &mut [Complex<T>],
+  ) -> Result<(), Error>
+summary: "Spherical Bessel transform on a log grid and its inverse, by the rule of fht with order l + 1/2."
+fixture: "none"
+formula: "A(k) = k integral a(r) j_l(k r) dr, using j_l(x) = sqrt(pi / (2 x)) J_(l+1/2)(x): the input carries r^(-1/2) and the output sqrt(pi / 2) k^(-1/2). For a(r) = r^(l+2) exp(-r^2 / 2) the exact result is sqrt(pi / 2) k^(l+1) exp(-k^2 / 2)."
+range_note: "The rules of fht and ifht apply, with l + 1/2 as the order mu."
+citations:
+  - source: "Talman 1978 and Hamilton 2000 (the FFTLog method)"
+    locator: "missing"
+    read: none
+validation:
+  - route: S
+    what: "the Gaussian pair with a closed-form result, computed in the test file"
+    test: tests/spherical_mellin_ogata.rs
+  - route: P
+    what: "spherical_bessel followed by ispherical_bessel recovers the samples"
+    test: tests/spherical_mellin_ogata.rs
+  - route: P
+    what: "input rules"
+    test: tests/spherical_mellin_ogata.rs
+types: "Generic over the Float trait: f64 and f32."
