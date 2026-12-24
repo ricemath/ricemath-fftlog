@@ -38,43 +38,19 @@ is
    --  The input rule: A is nonempty and finite.
    function Check_Input (A : Real_Array) return Outcome;
 
-   --  A named input error.
-   function Invalid (Name, Reason : String) return Outcome;
-
    --  True when N is a power of two.
    function Is_Power_Of_Two (N : Natural) return Boolean;
-
-   --  A slice length check, as the length function of the Rust module.
-   function Length_Check
-     (Name : String; Found, Expected : Natural) return Outcome;
 
    --  Multiply the spectrum by the coefficients, or divide for Inverse.
    procedure Multiply
      (Data : in out Complex_Array; C : Complex_Array; P : Plan);
 
-   --  The overflow error of the transform.
-   function Overflow return Outcome;
-
    --  The radix two transform of Data. The inverse one scales by 1 / n.
    procedure Radix
      (Data : in out Complex_Array; Inverse : Boolean; Ok : out Boolean);
 
-   --  The Fourier transform of Data, for any length.
-   procedure Transform
-     (Data    : in out Complex_Array;
-      Work    : in out Complex_Array;
-      Inverse : Boolean;
-      Ok      : out Boolean);
-
    --  Swap the items of Data end for end.
    procedure Reverse_Items (Data : in out Complex_Array);
-
-   --  The weight exp (Exponent) applied to Value in Long_Float.
-   procedure Weighted
-     (Value    : Real;
-      Exponent : Long_Float;
-      Result   : out Real;
-      Status   : out Outcome);
 
    --  Weight the input samples into the real parts of Data.
    procedure Weigh_Input
@@ -86,9 +62,6 @@ is
    --  Weight the real parts of Data after the transform.
    procedure Weigh_Output
      (Data : in out Complex_Array; P : Plan; Status : out Outcome);
-
-   --  The smallest power of two at least M, or 0 when it is above Limit.
-   function Work_Length (N : Natural) return Length_Result;
 
    procedure Bluestein
      (Data : in out Complex_Array;

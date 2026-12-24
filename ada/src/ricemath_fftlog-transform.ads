@@ -32,6 +32,39 @@ package Ricemath_Fftlog.Transform with SPARK_Mode => Off is
    --  Errors: the result is absent for N = 0 or when the size overflows.
    function Fht_Scratch_Len (N : Natural) return Length_Result;
 
+   --  The work length of the private Fourier transform of length N: 0 for
+   --  radix two, else twice the smallest power of two that is at least
+   --  2 n - 1. Absent for N = 0 or on overflow. Rust: fft::work_len.
+   function Work_Length (N : Natural) return Length_Result;
+
+   --  The Fourier transform of Data for any nonzero length. An inverse one
+   --  includes the division by the length. Work needs Work_Length items.
+   --  Ok is False when a value does not fit. Rust: fft::transform.
+   procedure Transform
+     (Data    : in out Cx.Complex_Array;
+      Work    : in out Cx.Complex_Array;
+      Inverse : Boolean;
+      Ok      : out Boolean);
+
+   --  A named input error. Rust: transform::invalid.
+   function Invalid (Name, Reason : String) return Outcome;
+
+   --  A slice length check. Rust: transform::length.
+   function Length_Check
+     (Name : String; Found, Expected : Natural) return Outcome;
+
+   --  The overflow error of the transforms, named "fht/ifht".
+   function Overflow return Outcome;
+
+   --  The weight exp (Exponent) applied to Value in Long_Float, rounded once
+   --  to Real. Invalid_Input named "bias" for a weight that is not finite;
+   --  Overflow when the result does not fit. Rust: transform::weighted.
+   procedure Weighted
+     (Value    : Real;
+      Exponent : Long_Float;
+      Result   : out Real;
+      Status   : out Outcome);
+
    --  The shared transform, with the parameters in the order mu, dln,
    --  offset, bias. Tilt and Log_Scale are the shape of the weights. Other
    --  rows of the crate (Mellin, spherical) call it.
