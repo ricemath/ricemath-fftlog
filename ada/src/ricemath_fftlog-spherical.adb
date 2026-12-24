@@ -7,6 +7,30 @@ is
    Half_Pi : constant Long_Float :=
      1.57079_63267_94896_61923_13216_91639_75144;
 
+   procedure Ispherical_Bessel
+     (A       : Cx.Real_Array;
+      L       : Real;
+      Dln     : Real;
+      Offset  : Real;
+      Bias    : Real;
+      Out_Buf : in out Cx.Real_Array;
+      Scratch : in out Cx.Complex_Array;
+      Status  : out Outcome) is
+   begin
+      Tr.Run
+        (A,
+         Order (L),
+         Dln,
+         Offset,
+         Bias,
+         Tilt,
+         Log_Scale,
+         Out_Buf,
+         Scratch,
+         True,
+         Status);
+   end Ispherical_Bessel;
+
    function Log_Scale return Long_Float
    is (0.5 * Ops64.Ln (Half_Pi));
 
@@ -36,29 +60,5 @@ is
          False,
          Status);
    end Spherical_Bessel;
-
-   procedure Ispherical_Bessel
-     (A       : Cx.Real_Array;
-      L       : Real;
-      Dln     : Real;
-      Offset  : Real;
-      Bias    : Real;
-      Out_Buf : in out Cx.Real_Array;
-      Scratch : in out Cx.Complex_Array;
-      Status  : out Outcome) is
-   begin
-      Tr.Run
-        (A,
-         Order (L),
-         Dln,
-         Offset,
-         Bias,
-         Tilt,
-         Log_Scale,
-         Out_Buf,
-         Scratch,
-         True,
-         Status);
-   end Ispherical_Bessel;
 
 end Ricemath_Fftlog.Spherical;

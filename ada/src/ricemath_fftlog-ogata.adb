@@ -9,39 +9,35 @@ is
 
    Pi : constant Long_Float := Ada.Numerics.Pi;
 
-   function Is_Finite (X : Long_Float) return Boolean
-   is (X = X and then X >= -Long_Float'Last and then X <= Long_Float'Last);
+   --  The Hankel asymptotic series of J_n for a large X.
+   function Asymptotic (N : Natural; X : Long_Float) return Long_Float;
+
+   --  The argument check of Hankel_Ogata, in the order of the Rust function.
+   function Check
+     (Nu : Integer; K : Long_Float; N : Natural; H : Long_Float)
+      return Outcome;
+
+   function Is_Finite (X : Long_Float) return Boolean;
+
+   --  The first zero of J_nu above Start, found from a point after the
+   --  previous zero. Found is False when there is none within 16 steps.
+   procedure Next_Zero
+     (Nu    : Natural;
+      Start : Long_Float;
+      Zero  : out Long_Float;
+      Found : out Boolean);
+
+   --  The map psi(t) = t tanh ((pi / 2) sinh t) and its derivative.
+   procedure Psi (T : Long_Float; Value, Slope : out Long_Float);
 
    --  The power series of J_n for a small X.
-   function Series (N : Natural; X : Long_Float) return Long_Float is
-      Half  : constant Long_Float := X / 2.0;
-      Term  : Long_Float := 1.0;
-      Total : Long_Float;
-   begin
-      for I in 1 .. N loop
-         Term := Term * Half / Long_Float (I);
-      end loop;
-      Total := Term;
-      for K in 1 .. 40 loop
-         Term := -Term * Half * Half / (Long_Float (K) * Long_Float (K + N));
-         Total := Total + Term;
-      end loop;
-      return Total;
-   end Series;
+   function Series (N : Natural; X : Long_Float) return Long_Float;
 
    --  The trapezoid rule on the period of the integral of Bessel.
-   function Trapezoid (N : Natural; X : Long_Float) return Long_Float is
-      Points : constant Natural := 2 * (Natural (X) + N) + 64;
-      Step   : constant Long_Float := 2.0 * Pi / Long_Float (Points);
-      Total  : Long_Float := 0.0;
-      T      : Long_Float;
-   begin
-      for K in 0 .. Points - 1 loop
-         T := Step * Long_Float (K);
-         Total := Total + Fn.Cos (Long_Float (N) * T - X * Fn.Sin (T));
-      end loop;
-      return Total / Long_Float (Points);
-   end Trapezoid;
+   function Trapezoid (N : Natural; X : Long_Float) return Long_Float;
+
+   --  The weight w = Y_nu(j) / J_(nu+1)(j) at the zero J of J_nu.
+   function Weight (Nu : Natural; J : Long_Float) return Long_Float;
 
    --  The Hankel asymptotic series of J_n for a large X.
    function Asymptotic (N : Natural; X : Long_Float) return Long_Float is
@@ -94,61 +90,6 @@ is
       return Asymptotic (N, X);
    end Bessel_J;
 
-   --  The first zero of J_nu above Start, found from a point after the
-   --  previous zero. Found is False when there is none within 16 steps.
-   procedure Next_Zero
-     (Nu    : Natural;
-      Start : Long_Float;
-      Zero  : out Long_Float;
-      Found : out Boolean)
-   is
-      Lo                : Long_Float := Start;
-      F_Lo              : Long_Float := Bessel_J (Nu, Lo);
-      Hi                : Long_Float;
-      F_Hi              : Long_Float;
-      A, B, Fa, Mid, Fm : Long_Float;
-   begin
-      Zero := 0.0;
-      Found := False;
-      for Step in 1 .. 16 loop
-         Hi := Lo + 1.0;
-         F_Hi := Bessel_J (Nu, Hi);
-         if F_Lo * F_Hi <= 0.0 then
-            A := Lo;
-            B := Hi;
-            Fa := F_Lo;
-            for Bisect in 1 .. 64 loop
-               Mid := (A + B) / 2.0;
-               Fm := Bessel_J (Nu, Mid);
-               if Fa * Fm <= 0.0 then
-                  B := Mid;
-               else
-                  A := Mid;
-                  Fa := Fm;
-               end if;
-            end loop;
-            Zero := (A + B) / 2.0;
-            Found := True;
-            return;
-         end if;
-         Lo := Hi;
-         F_Lo := F_Hi;
-      end loop;
-   end Next_Zero;
-
-   --  The map psi(t) = t tanh ((pi / 2) sinh t) and its derivative.
-   procedure Psi (T : Long_Float; Value, Slope : out Long_Float) is
-      A : constant Long_Float := Pi * Fn.Sinh (T);
-   begin
-      if A > 300.0 then
-         Value := T;
-         Slope := 1.0;
-         return;
-      end if;
-      Value := T * Fn.Tanh (0.5 * A);
-      Slope := (Pi * T * Fn.Cosh (T) + Fn.Sinh (A)) / (1.0 + Fn.Cosh (A));
-   end Psi;
-
    --  The argument check of Hankel_Ogata, in the order of the Rust function.
    function Check
      (Nu : Integer; K : Long_Float; N : Natural; H : Long_Float) return Outcome
@@ -181,13 +122,6 @@ is
       end if;
       return Success;
    end Check;
-
-   --  The weight w = Y_nu(j) / J_(nu+1)(j) at the zero J of J_nu.
-   function Weight (Nu : Natural; J : Long_Float) return Long_Float is
-      Next : constant Long_Float := Bessel_J (Nu + 1, J);
-   begin
-      return 2.0 / (Pi * J * Next * Next);
-   end Weight;
 
    procedure Hankel_Ogata
      (Nu       : Integer;
@@ -254,5 +188,101 @@ is
       end;
       Status := Success;
    end Hankel_Ogata;
+
+   function Is_Finite (X : Long_Float) return Boolean
+   is (X = X and then X >= -Long_Float'Last and then X <= Long_Float'Last);
+
+   --  The first zero of J_nu above Start, found from a point after the
+   --  previous zero. Found is False when there is none within 16 steps.
+   procedure Next_Zero
+     (Nu    : Natural;
+      Start : Long_Float;
+      Zero  : out Long_Float;
+      Found : out Boolean)
+   is
+      Lo                : Long_Float := Start;
+      F_Lo              : Long_Float := Bessel_J (Nu, Lo);
+      Hi                : Long_Float;
+      F_Hi              : Long_Float;
+      A, B, Fa, Mid, Fm : Long_Float;
+   begin
+      Zero := 0.0;
+      Found := False;
+      for Step in 1 .. 16 loop
+         Hi := Lo + 1.0;
+         F_Hi := Bessel_J (Nu, Hi);
+         if F_Lo * F_Hi <= 0.0 then
+            A := Lo;
+            B := Hi;
+            Fa := F_Lo;
+            for Bisect in 1 .. 64 loop
+               Mid := (A + B) / 2.0;
+               Fm := Bessel_J (Nu, Mid);
+               if Fa * Fm <= 0.0 then
+                  B := Mid;
+               else
+                  A := Mid;
+                  Fa := Fm;
+               end if;
+            end loop;
+            Zero := (A + B) / 2.0;
+            Found := True;
+            return;
+         end if;
+         Lo := Hi;
+         F_Lo := F_Hi;
+      end loop;
+   end Next_Zero;
+
+   --  The map psi(t) = t tanh ((pi / 2) sinh t) and its derivative.
+   procedure Psi (T : Long_Float; Value, Slope : out Long_Float) is
+      A : constant Long_Float := Pi * Fn.Sinh (T);
+   begin
+      if A > 300.0 then
+         Value := T;
+         Slope := 1.0;
+         return;
+      end if;
+      Value := T * Fn.Tanh (0.5 * A);
+      Slope := (Pi * T * Fn.Cosh (T) + Fn.Sinh (A)) / (1.0 + Fn.Cosh (A));
+   end Psi;
+
+   --  The power series of J_n for a small X.
+   function Series (N : Natural; X : Long_Float) return Long_Float is
+      Half  : constant Long_Float := X / 2.0;
+      Term  : Long_Float := 1.0;
+      Total : Long_Float;
+   begin
+      for I in 1 .. N loop
+         Term := Term * Half / Long_Float (I);
+      end loop;
+      Total := Term;
+      for K in 1 .. 40 loop
+         Term := -Term * Half * Half / (Long_Float (K) * Long_Float (K + N));
+         Total := Total + Term;
+      end loop;
+      return Total;
+   end Series;
+
+   --  The trapezoid rule on the period of the integral of Bessel.
+   function Trapezoid (N : Natural; X : Long_Float) return Long_Float is
+      Points : constant Natural := 2 * (Natural (X) + N) + 64;
+      Step   : constant Long_Float := 2.0 * Pi / Long_Float (Points);
+      Total  : Long_Float := 0.0;
+      T      : Long_Float;
+   begin
+      for K in 0 .. Points - 1 loop
+         T := Step * Long_Float (K);
+         Total := Total + Fn.Cos (Long_Float (N) * T - X * Fn.Sin (T));
+      end loop;
+      return Total / Long_Float (Points);
+   end Trapezoid;
+
+   --  The weight w = Y_nu(j) / J_(nu+1)(j) at the zero J of J_nu.
+   function Weight (Nu : Natural; J : Long_Float) return Long_Float is
+      Next : constant Long_Float := Bessel_J (Nu + 1, J);
+   begin
+      return 2.0 / (Pi * J * Next * Next);
+   end Weight;
 
 end Ricemath_Fftlog.Ogata;
