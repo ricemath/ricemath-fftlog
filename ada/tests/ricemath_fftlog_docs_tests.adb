@@ -46,6 +46,15 @@ package body Ricemath_Fftlog_Docs_Tests is
       new String'("**Example:**"),
       new String'("**Method:**")];
 
+   Fields : constant array (1 .. 7) of access constant String :=
+     [new String'("long-description = "),
+      new String'("website = ""https://ricemath.com/fftlog"""),
+      new String'("authors = [""Kevin J. Rice""]"),
+      new String'("maintainers = [""Kevin J. Rice <info@ricemath.com>""]"),
+      new String'("maintainers-logins = [""justanyone""]"),
+      new String'("licenses = "),
+      new String'("tags = [")];
+
    --  The whole text of a file of the repository, with a line feed after
    --  each line. The tests run from the root or from ada/tests.
    function Read (Path : String) return String is
@@ -136,20 +145,12 @@ package body Ricemath_Fftlog_Docs_Tests is
       Stop  : constant Natural :=
         Ada.Strings.Fixed.Index (Text, """" & LF, Start + 15);
    begin
-      for Field of
-        [new String'("long-description = "),
-         new String'("website = ""https://ricemath.com/fftlog"""),
-         new String'("authors = [""Kevin J. Rice""]"),
-         new String'
-           ("maintainers = [""Kevin J. Rice <info@ricemath.com>""]"),
-         new String'("maintainers-logins = [""justanyone""]"),
-         new String'("licenses = "),
-         new String'("tags = [")]
-      loop
+      for Field of Fields loop
          AUnit.Assertions.Assert
            (Has (Text, Field.all), "ada/alire.toml lacks " & Field.all);
       end loop;
-      AUnit.Assertions.Assert (Start > 0 and then Stop > Start, "no description");
+      AUnit.Assertions.Assert
+        (Start > 0 and then Stop > Start, "no description");
       AUnit.Assertions.Assert
         (Stop - (Start + 15) <= 72, "the description is longer than 72");
    end Test_Alire;
