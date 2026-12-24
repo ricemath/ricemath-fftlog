@@ -344,6 +344,37 @@ if have_go "no Go cross builds"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+# Ada: the tools are required; a missing tool fails the gate with its name.
+[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ] && export PATH="$PATH:$HOME/.local/opt/gnatcheck/gate-bin"
+export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr"
+export RICEMATH_FFTLOG_OBJ="$PWD/target/ada"
+ada_need() {
+  for tool in gnat gprbuild gnatformat gnatcheck gnatprove; do need "$tool"; done
+  gprls -P aunit >/dev/null 2>&1 || { echo "FAILED: the tool AUnit is missing"; exit 1; }
+}
+step "Ada: build with warnings as errors"
+ada_need
+mkdir -p target/ada/lib target/ada/tests
+gprbuild -q -P ada/ricemath_fftlog.gpr
+step "Ada: gnatformat --check"
+ada_need
+gnatformat --check -P ada/ricemath_fftlog.gpr
+gnatformat --check -P ada/tests/ricemath_fftlog_tests.gpr
+step "Ada: gnatcheck"
+ada_need
+gnatcheck -q -P ada/ricemath_fftlog.gpr -rules -from="$PWD/ada/gnatcheck.rules"
+step "Ada: gnatprove level 2 (silver)"
+ada_need
+gnatprove -P ada/ricemath_fftlog.gpr --level=2 --mode=silver -j2 --warnings=error
+step "Ada: AUnit tests"
+ada_need
+gprbuild -q -P ada/tests/ricemath_fftlog_tests.gpr
+target/ada/tests/test_runner | tee target/ada/tests/result.txt
+grep -q 'Failed Assertions: 0' target/ada/tests/result.txt
+grep -q 'Unexpected Errors: 0' target/ada/tests/result.txt
+step "Ada: the build left no file under ada/"
+test -z "$(git status --porcelain --untracked-files=all -- ada | grep '^??' || true)"
+
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
 # Fails and names the missing tool or Rust target (gate tools are required).

@@ -1,0 +1,18 @@
+project Ricemath_Fftlog is
+   Obj := external ("RICEMATH_FFTLOG_OBJ", "obj");
+
+   for Languages use ("Ada");
+   for Source_Dirs use ("src");
+   for Object_Dir use Obj & "/lib";
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-ffp-contract=off", "-O1",
+         "-gnatyaAbcdefhiklmnoOprstux", "-gnaty3", "-gnatyM100");
+   end Compiler;
+
+   package Builder is
+      for Switches ("Ada") use ("-j2");
+   end Builder;
+end Ricemath_Fftlog;
