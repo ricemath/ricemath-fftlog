@@ -35,9 +35,6 @@ package Ricemath_Fftlog.Grid with SPARK_Mode => Off is
    --  positive, "offset" when it is not finite; Overflow named
    --  "reciprocal_center" when the result is not finite and positive.
    procedure Reciprocal_Center
-     (Center : Real;
-      Offset : Real;
-      Value  : in out Real;
-      Status : out Outcome);
+     (Center : Real; Offset : Real; Value : in out Real; Status : out Outcome);
 
 end Ricemath_Fftlog.Grid;

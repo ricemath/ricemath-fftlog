@@ -37,17 +37,17 @@ package Ricemath_Fftlog.Transform with SPARK_Mode => Off is
    --  rows of the crate (Mellin, spherical) call it.
    --  Errors: see Fht. Errors leave Out_Buf unchanged.
    procedure Run
-     (A          : Cx.Real_Array;
-      Mu         : Real;
-      Dln        : Real;
-      Offset     : Real;
-      Bias       : Real;
-      Tilt       : Long_Float;
-      Log_Scale  : Long_Float;
-      Out_Buf    : in out Cx.Real_Array;
-      Scratch    : in out Cx.Complex_Array;
-      Inverse    : Boolean;
-      Status     : out Outcome);
+     (A         : Cx.Real_Array;
+      Mu        : Real;
+      Dln       : Real;
+      Offset    : Real;
+      Bias      : Real;
+      Tilt      : Long_Float;
+      Log_Scale : Long_Float;
+      Out_Buf   : in out Cx.Real_Array;
+      Scratch   : in out Cx.Complex_Array;
+      Inverse   : Boolean;
+      Status    : out Outcome);
 
    --  Compute the Hankel transform of A on a logarithmic grid, for all k.
    --

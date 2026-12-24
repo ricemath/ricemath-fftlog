@@ -1,4 +1,6 @@
-package body Ricemath_Fftlog.Gamma with SPARK_Mode => Off is
+package body Ricemath_Fftlog.Gamma
+  with SPARK_Mode => Off
+is
 
    use Cx;
 

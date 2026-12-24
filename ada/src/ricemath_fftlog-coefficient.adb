@@ -1,6 +1,8 @@
 with Ricemath_Fftlog.Gamma;
 
-package body Ricemath_Fftlog.Coefficient with SPARK_Mode => Off is
+package body Ricemath_Fftlog.Coefficient
+  with SPARK_Mode => Off
+is
 
    package Ops64 is new Ricemath_Fftlog.Float_Ops (Long_Float);
    package Cx64 is new Ricemath_Fftlog.Complex_Types (Long_Float);
@@ -22,9 +24,7 @@ package body Ricemath_Fftlog.Coefficient with SPARK_Mode => Off is
 
    --  Check the real parts of both gamma arguments.
    procedure Real_Parts
-     (Mu, Bias : Long_Float;
-      Up, Down : out Long_Float;
-      Status   : out Outcome);
+     (Mu, Bias : Long_Float; Up, Down : out Long_Float; Status : out Outcome);
 
    --  Check the grid spacing.
    function Spacing (Dln : Long_Float) return Outcome;
@@ -101,7 +101,8 @@ package body Ricemath_Fftlog.Coefficient with SPARK_Mode => Off is
             if not Ops.Is_Finite (Re) or else not Ops.Is_Finite (Im) then
                Status :=
                  Failed
-                   ((Kind => Overflow, Function_Name => To_Text ("coefficients")));
+                   ((Kind          => Overflow,
+                     Function_Name => To_Text ("coefficients")));
                return;
             end if;
             Out_Buf (I) := (Re => Re, Im => Im);
@@ -179,8 +180,7 @@ package body Ricemath_Fftlog.Coefficient with SPARK_Mode => Off is
          return;
       end if;
       Result :=
-        Ops.From_F64
-          (Start + Ops64.Remainder (Phase.Im / Y - Start, D));
+        Ops.From_F64 (Start + Ops64.Remainder (Phase.Im / Y - Start, D));
       if Ops.Is_Finite (Result) then
          Value := Result;
          Status := Success;
@@ -193,9 +193,8 @@ package body Ricemath_Fftlog.Coefficient with SPARK_Mode => Off is
    end Low_Ringing_Offset;
 
    procedure Real_Parts
-     (Mu, Bias : Long_Float;
-      Up, Down : out Long_Float;
-      Status   : out Outcome) is
+     (Mu, Bias : Long_Float; Up, Down : out Long_Float; Status : out Outcome)
+   is
    begin
       Up := 0.0;
       Down := 0.0;

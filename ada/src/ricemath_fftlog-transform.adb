@@ -1,6 +1,8 @@
 with Ricemath_Fftlog.Coefficient;
 
-package body Ricemath_Fftlog.Transform with SPARK_Mode => Off is
+package body Ricemath_Fftlog.Transform
+  with SPARK_Mode => Off
+is
 
    use Cx;
 
@@ -48,9 +50,7 @@ package body Ricemath_Fftlog.Transform with SPARK_Mode => Off is
 
    --  Multiply the spectrum by the coefficients, or divide for Inverse.
    procedure Multiply
-     (Data : in out Complex_Array;
-      C    : Complex_Array;
-      P    : Plan);
+     (Data : in out Complex_Array; C : Complex_Array; P : Plan);
 
    --  The overflow error of the transform.
    function Overflow return Outcome;
@@ -85,9 +85,7 @@ package body Ricemath_Fftlog.Transform with SPARK_Mode => Off is
 
    --  Weight the real parts of Data after the transform.
    procedure Weigh_Output
-     (Data   : in out Complex_Array;
-      P      : Plan;
-      Status : out Outcome);
+     (Data : in out Complex_Array; P : Plan; Status : out Outcome);
 
    --  The smallest power of two at least M, or 0 when it is above Limit.
    function Work_Length (N : Natural) return Length_Result;
@@ -108,8 +106,7 @@ package body Ricemath_Fftlog.Transform with SPARK_Mode => Off is
       end if;
       declare
          M : constant Natural := Needed.Count / 2;
-         A : Complex_Array renames
-           Work (Work'First .. Work'First + M - 1);
+         A : Complex_Array renames Work (Work'First .. Work'First + M - 1);
          B : Complex_Array renames
            Work (Work'First + M .. Work'First + 2 * M - 1);
       begin
@@ -157,16 +154,14 @@ package body Ricemath_Fftlog.Transform with SPARK_Mode => Off is
       end if;
       for V of A loop
          if not Ops.Is_Finite (V) then
-            return
-              Invalid ("a", "must be nonempty and contain finite values");
+            return Invalid ("a", "must be nonempty and contain finite values");
          end if;
       end loop;
       return Success;
    end Check_Input;
 
    function Cis (A : Long_Float) return Complex
-   is (Re => Ops.From_F64 (Ops64.Cos (A)),
-       Im => Ops.From_F64 (Ops64.Sin (A)));
+   is (Re => Ops.From_F64 (Ops64.Cos (A)), Im => Ops.From_F64 (Ops64.Sin (A)));
 
    procedure Fht
      (A       : Real_Array;
@@ -178,7 +173,8 @@ package body Ricemath_Fftlog.Transform with SPARK_Mode => Off is
       Scratch : in out Complex_Array;
       Status  : out Outcome) is
    begin
-      Run (A, Mu, Dln, Offset, Bias, 0.0, 0.0, Out_Buf, Scratch, False, Status);
+      Run
+        (A, Mu, Dln, Offset, Bias, 0.0, 0.0, Out_Buf, Scratch, False, Status);
    end Fht;
 
    function Fht_Scratch_Len (N : Natural) return Length_Result is
@@ -241,15 +237,14 @@ package body Ricemath_Fftlog.Transform with SPARK_Mode => Off is
    end Length_Check;
 
    procedure Multiply
-     (Data : in out Complex_Array;
-      C    : Complex_Array;
-      P    : Plan)
+     (Data : in out Complex_Array; C : Complex_Array; P : Plan)
    is
       N : constant Natural := Data'Length;
    begin
       for J in 0 .. N - 1 loop
          declare
-            Frequency   : constant Natural := (if J <= N / 2 then J else N - J);
+            Frequency   : constant Natural :=
+              (if J <= N / 2 then J else N - J);
             Coefficient : Complex := C (C'First + Frequency);
             V           : Complex renames Data (Data'First + J);
          begin
@@ -378,17 +373,17 @@ package body Ricemath_Fftlog.Transform with SPARK_Mode => Off is
    end Reverse_Items;
 
    procedure Run
-     (A          : Real_Array;
-      Mu         : Real;
-      Dln        : Real;
-      Offset     : Real;
-      Bias       : Real;
-      Tilt       : Long_Float;
-      Log_Scale  : Long_Float;
-      Out_Buf    : in out Real_Array;
-      Scratch    : in out Complex_Array;
-      Inverse    : Boolean;
-      Status     : out Outcome)
+     (A         : Real_Array;
+      Mu        : Real;
+      Dln       : Real;
+      Offset    : Real;
+      Bias      : Real;
+      Tilt      : Long_Float;
+      Log_Scale : Long_Float;
+      Out_Buf   : in out Real_Array;
+      Scratch   : in out Complex_Array;
+      Inverse   : Boolean;
+      Status    : out Outcome)
    is
       N      : constant Natural := A'Length;
       Needed : constant Length_Result := Fht_Scratch_Len (N);
@@ -436,7 +431,8 @@ package body Ricemath_Fftlog.Transform with SPARK_Mode => Off is
             for V of C loop
                if V.Re = 0.0 and then V.Im = 0.0 then
                   Status :=
-                    Invalid ("offset", "must give nonzero inverse coefficients");
+                    Invalid
+                      ("offset", "must give nonzero inverse coefficients");
                   return;
                end if;
             end loop;
@@ -514,7 +510,8 @@ package body Ricemath_Fftlog.Transform with SPARK_Mode => Off is
          declare
             X        : constant Long_Float := (Index - P.Center) * P.Spacing;
             Exponent : constant Long_Float :=
-              (if P.Inverse then P.Q * (X + P.Shift) - P.Log_Scale
+              (if P.Inverse
+               then P.Q * (X + P.Shift) - P.Log_Scale
                else -P.Q * X);
             W        : Real;
          begin
@@ -530,9 +527,7 @@ package body Ricemath_Fftlog.Transform with SPARK_Mode => Off is
    end Weigh_Input;
 
    procedure Weigh_Output
-     (Data   : in out Complex_Array;
-      P      : Plan;
-      Status : out Outcome)
+     (Data : in out Complex_Array; P : Plan; Status : out Outcome)
    is
       Index : Long_Float := 0.0;
    begin
@@ -540,7 +535,8 @@ package body Ricemath_Fftlog.Transform with SPARK_Mode => Off is
          declare
             X        : constant Long_Float := (Index - P.Center) * P.Spacing;
             Exponent : constant Long_Float :=
-              (if P.Inverse then P.Q * X
+              (if P.Inverse
+               then P.Q * X
                else -P.Q * (X + P.Shift) + P.Log_Scale);
          begin
             Weighted

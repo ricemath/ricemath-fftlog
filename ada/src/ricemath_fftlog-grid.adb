@@ -1,4 +1,6 @@
-package body Ricemath_Fftlog.Grid with SPARK_Mode => Off is
+package body Ricemath_Fftlog.Grid
+  with SPARK_Mode => Off
+is
 
    package Ops64 is new Ricemath_Fftlog.Float_Ops (Long_Float);
 
@@ -87,10 +89,7 @@ package body Ricemath_Fftlog.Grid with SPARK_Mode => Off is
    end Point;
 
    procedure Reciprocal_Center
-     (Center : Real;
-      Offset : Real;
-      Value  : in out Real;
-      Status : out Outcome)
+     (Center : Real; Offset : Real; Value : in out Real; Status : out Outcome)
    is
       V : Real;
    begin
