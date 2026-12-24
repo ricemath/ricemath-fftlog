@@ -26,7 +26,7 @@ package body Ricemath_Fftlog_Tests is
    begin
       --  The version of Cargo.toml.
       Assert
-        (To_String (To_Text (Version)) = "0.0.0",
+        (To_String (To_Text (Version)) = "0.1.0",
          "Version differs from Cargo.toml");
    end Test_Version;
 

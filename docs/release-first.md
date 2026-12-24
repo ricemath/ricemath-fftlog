@@ -1,14 +1,13 @@
 # First release: the steps of the owner
 
 The files for the first release are in this repository. The owner does each step by hand. No
-workflow stores a secret. The version is `0.0.0` and `publish = false` in `Cargo.toml` stays until step 1 of
-crates.io is done. Do the steps in this order: crates.io, npm, CPAN, Go.
+workflow stores a secret. The version is `0.1.0`. `Cargo.toml` has no `publish = false`. Do the steps in this order: crates.io, npm, CPAN, Go.
 
 ## crates.io
 
 Tag: `v<version>`, for example `v0.1.0`. Workflow: `.github/workflows/release.yml`.
 
-1. Set the version in `Cargo.toml` and remove `publish = false`. Merge the change.
+1. Check that the version in `Cargo.toml` is the tag version.
 2. On crates.io, add the crate `ricemath-fftlog` with a trusted publisher: repository
    `ricemath/ricemath-fftlog`, workflow `release.yml`, environment `crates-io`. For a new name, the
    first upload is made by hand with `cargo publish`; then add the trusted publisher.
