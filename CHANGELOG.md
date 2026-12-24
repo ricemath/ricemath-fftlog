@@ -2,4 +2,54 @@
 
 ## Unreleased
 
+- Add the first release files: the workflows release.yml, npm.yml and cpan.yml (a tag publishes, a manual
+  start is a dry run), the licence files and the changelog in go/, the Go module path
+  ricemath.com/fftlog, and docs/release-first.md.
+
+- Add C# bindings (`RiceMath.Fftlog`, `net10.0`) over the C library, with replay tests and a user page.
+
+- Faster radix-two transforms: the sine and cosine values are computed once per block of
+  up to 64 and not for every butterfly. The results are the same bits. 1,024 points run about
+  2.2 times faster.
+
+- Add a Java jar with the C library for each platform under `native/<os>-<arch>/`, a `pom.xml`
+  for Maven Central and the `maven.yml` workflow. A `v*` tag publishes it.
+
+- Add prebuilt C library archives for Linux, macOS and Windows (x86_64 and aarch64).
+  A `v*` or `c-v*` tag publishes them with a `SHA256SUMS` file.
+
+- Add Java 22 bindings over the C library. Include both precisions, uncertainty
+  methods, Ogata callbacks, C error details, fixture replay and a user page.
+
+- Put the Python package beside the library folder used by the wheel workflow.
+  Load the bundled library first. Test wheel contents and an isolated call offline.
+
+- Expose spherical Bessel, Mellin, inverse Mellin and Ogata transforms in C,
+  JavaScript and Python. Add scratch size and amplitude/phase uncertainty helpers.
+- Add C `_u` exports in both precisions. Add optional Python `std_dev` and
+  JavaScript `stdDev`. Test exact variance sums, value bits and input errors.
+- Add language examples with sample uncertainties and document their units.
+
+- Add the Python package `pyrmathfftlog` in `python/`: ctypes over the C library,
+  typed functions, `FftlogError` with kind, name and reason, and tests that replay the fixtures.
+
+- Add the C library in `capi/`, a generated header, and C99 tests.
+  Cover both precisions, fixture bits, errors, and concurrent calls.
+
+- Add `log_grid` and `reciprocal_center` for both float types.
+
+- Add `fht_scratch_len`, `fht`, and `ifht` for both float types.
+  Use radix two and Bluestein transforms with caller-owned scratch.
+
+- Add `coefficients` and `low_ringing_offset`. Both support f32 and f64.
+
 - Seed: `ln_gamma`, type `Complex`, the error type, the fixtures and the gate.
+
+## Unreleased
+
+- Add Java 22 bindings over the C library. Include both precisions, uncertainty
+  methods, Ogata callbacks, C error details, fixture replay and a user page.
+
+- Add `spherical_bessel`, `ispherical_bessel`, `mellin`, `inverse_mellin`, `hankel_ogata` (integer order).
+- Add `fht_u`, `ifht_u`, `spherical_bessel_u`, `ispherical_bessel_u`, `mellin_u` and `amplitude_phase_std`.
+- Add `docs/spectral-methods.md` with the measured error of the two methods.
