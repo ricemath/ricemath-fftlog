@@ -1,13 +1,14 @@
 with Ada.Text_IO;
 with Interfaces;
-with Unchecked_Conversion;
+with Ada.Unchecked_Conversion;
 
 package body Ricemath_Fftlog.Fixture is
 
    use Ada.Strings.Unbounded;
+   use type Ada.Containers.Count_Type;
 
    function To_Float is new
-     Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
+     Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
 
    function Nan return Long_Float
    is (To_Float (16#7FF8_0000_0000_0000#));
