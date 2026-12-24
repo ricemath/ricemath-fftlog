@@ -12,10 +12,11 @@ esac
 root="$PWD"
 cargo build --offline --locked -j 2 --release --manifest-path capi/Cargo.toml
 mkdir -p "$root/target/cobol"
-lib="$root/target/release/libricemath_fftlog_capi.a"
+libdir="$root/target/release"
 for prog in test/check example/demo; do
-  cobc -x -free -fstatic-call -I cobol/copy -o "$root/target/cobol/$(basename "$prog")" "cobol/$prog.cob" \
-    "$lib" -ldl -lpthread -lm
+  cobc -x -free -I cobol/copy -o "$root/target/cobol/$(basename "$prog")" "cobol/$prog.cob" \
+    -L"$libdir" -Q -Wl,--no-as-needed -lricemath_fftlog_capi
 done
+export LD_LIBRARY_PATH="$libdir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 RM_FIXTURES="$root/tests/fixtures/values.tsv" "$root/target/cobol/check"
 "$root/target/cobol/demo" | tee "$root/target/cobol-example.txt"
