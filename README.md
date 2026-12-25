@@ -45,6 +45,8 @@ A pure Go port of every function is in `go/` (package `fftlog`, standard library
 
 A native Ada 2022 port of every function is in `ada/` (Alire crate `ricemath_fftlog`, generic over the number type); see [docs/ada.md](docs/ada.md).
 
+A Perl binding of the C library is in `perl/` (module `Math::RiceMath::Fftlog`, FFI::Platypus); see [docs/perl.md](docs/perl.md).
+
 - [Excel XLL](docs/excel-xll.md)
 - [Excel add-in](docs/excel.md)
 ## Python package
