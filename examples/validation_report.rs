@@ -17,7 +17,7 @@ mod common;
 use std::io::Write;
 
 use ricemath_fftlog::{
-    Complex, Float, coefficients, fht, fht_scratch_len, ln_gamma, low_ringing_offset,
+    Complex, Float, coefficients, fht, fht_scratch_len, ifht, ln_gamma, low_ringing_offset,
 };
 
 /// The result of one function in one type.
@@ -246,6 +246,49 @@ fn replay_low_ringing_offset<T: Float>() -> Result<Record, String> {
     Ok(r)
 }
 
+/// Replay the fixture rows of `fht` in reverse through `ifht` in the type `T`.
+fn replay_ifht<T: Float>() -> Result<Record, String> {
+    let mut r = Record {
+        name: "ifht",
+        rows: 0,
+        error_rows: 0,
+        worst: 0.0,
+    };
+    for row in common::rows("fht") {
+        r.rows += 1;
+        let transformed: Vec<T> = common::list::<f64>(row.value)
+            .into_iter()
+            .map(T::from_f64)
+            .collect();
+        let mut out = vec![T::ZERO; transformed.len()];
+        let len = fht_scratch_len(transformed.len()).ok_or("no scratch length")?;
+        let mut scratch = vec![Complex::ZERO; len];
+        let status = ifht(
+            &transformed,
+            arg::<T>(&row, 0)?,
+            arg::<T>(&row, 2)?,
+            arg::<T>(&row, 3)?,
+            arg::<T>(&row, 1)?,
+            &mut out,
+            &mut scratch,
+        );
+        if status.is_err() {
+            r.error_rows += 1;
+            continue;
+        }
+        let want_text = row.args.get(4).ok_or("a row has too few arguments")?;
+        let want: Vec<f64> = common::list(want_text);
+        if out.len() != want.len() {
+            return Err("ifht: the output length differs".into());
+        }
+        let scale = scale_of(&row)?;
+        for (got, w) in out.iter().zip(want) {
+            fold(&mut r, scaled(*got, w, scale));
+        }
+    }
+    Ok(r)
+}
+
 /// Replay all functions in the type `T`.
 fn replay<T: Float>() -> Result<Vec<Record>, String> {
     Ok(vec![
@@ -254,6 +297,7 @@ fn replay<T: Float>() -> Result<Vec<Record>, String> {
         replay_gaussian_pair::<T>()?,
         replay_ln_gamma::<T>()?,
         replay_low_ringing_offset::<T>()?,
+        replay_ifht::<T>()?,
     ])
 }
 
