@@ -205,7 +205,7 @@ pub(crate) fn run<T: Float>(
 ///
 /// - The algorithm is described in `talman1978` (Talman 1978); not read.
 /// - The algorithm is described in `hamilton2000` (Hamilton 2000); not read.
-/// - The constants are published in `scipy-fht` (SciPy developers 2026); not read.
+/// - The constants are published in `scipy-fht` (scipy developers 2026); not read.
 /// - See also `wiki-chirp-z` (Wikipedia contributors 2026); not read.
 /// - Incomplete: Talman 1978 and Hamilton 2000 not read (read: none); no derivation.
 /// - Method: `docs/methods/transform.md#fht`.

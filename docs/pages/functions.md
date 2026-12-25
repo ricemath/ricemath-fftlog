@@ -232,7 +232,7 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 
 **How it fits:** Make the grids with [log_grid](#log_grid) and [reciprocal_center](#reciprocal_center). Pick the offset with [low_ringing_offset](#low_ringing_offset). Undo it with [ifht](#ifht). For one `k`, use [hankel_ogata](#hankel_ogata). For an uncertainty, use [fht_u](#fht_u).
 
-**Sources:** The algorithm is described in `talman1978` (Talman 1978); not read; the algorithm is described in `hamilton2000` (Hamilton 2000); not read; the constants are published in `scipy-fht` (SciPy developers 2026); not read; see also `wiki-chirp-z` (Wikipedia contributors 2026); not read; incomplete: Talman 1978 and Hamilton 2000 not read (read: none); no derivation. Method: [docs/methods/transform.md#fht](../../docs/methods/transform.md#fht).
+**Sources:** The algorithm is described in `talman1978` (Talman 1978); not read; the algorithm is described in `hamilton2000` (Hamilton 2000); not read; the constants are published in `scipy-fht` (scipy developers 2026); not read; see also `wiki-chirp-z` (Wikipedia contributors 2026); not read; incomplete: Talman 1978 and Hamilton 2000 not read (read: none); no derivation. Method: [docs/methods/transform.md#fht](../../docs/methods/transform.md#fht).
 
 ### ifht
 

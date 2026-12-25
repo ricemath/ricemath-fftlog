@@ -64,6 +64,11 @@ def discover(root: Path) -> tuple[dict[str, tuple[Path, int]], set[str]]:
     return found, types
 
 
+def capital(text: str) -> str:
+    """Return the text with its first letter in capitals."""
+    return text[:1].upper() + text[1:]
+
+
 def slug(heading: str) -> str:
     """Return the anchor of a heading as the repository host makes it."""
     text = re.sub(r"[^\w\- ]", "", heading.strip().lower())
@@ -84,6 +89,7 @@ class Register:
     """The works, the function entries and the gap list of one tree."""
 
     def __init__(self, root: Path) -> None:
+        """Read the register files and the public functions of the tree under `root`."""
         self.root = root
         self.works = load_toml(root / "docs/bibliography/works.toml")
         self.funcs = load_toml(root / "docs/bibliography/functions.toml")
@@ -118,31 +124,36 @@ class Register:
 
     def check(self) -> list[str]:
         """Return the faults, each with the name and what to write."""
-        faults: list[str] = []
-        for name in self.public:
-            if self.entry(name) is None and name not in self.gaps:
-                faults.append(
-                    f'{name}: no entry; add ["{name}"] to docs/bibliography/functions.toml with its method section'
-                )
+        faults = [
+            f'{name}: no entry; add ["{name}"] to docs/bibliography/functions.toml '
+            "with its method section"
+            for name in self.public
+            if self.entry(name) is None and name not in self.gaps
+        ]
         for name, entry in self.funcs.items():
             faults += self.check_entry(name, entry)
         for name in self.gaps:
-            if name not in self.first:
-                faults.append(
-                    f"{name}: not in docs/bibliography/first-gaps.txt; the gap list may only get shorter, so close the gap"
-                )
-            if not self.exists(name):
-                faults.append(f"{name}: in docs/missing-citations.txt but not in src/")
-            elif name in self.funcs and self.complete(name):
-                faults.append(f"{name}: complete, so remove it from docs/missing-citations.txt")
-        for name in self.funcs:
-            if name in self.public or (name.endswith("::*") and name[:-3] in self.types):
-                if not self.complete(name) and name not in self.gaps:
-                    faults.append(
-                        f"{name}: incomplete; add a line 'name<TAB>reason' to docs/missing-citations.txt"
-                    )
-        faults += self.check_specs()
-        return faults
+            faults += self.check_gap(name)
+        faults += [
+            f"{name}: incomplete; add a line 'name<TAB>reason' to docs/missing-citations.txt"
+            for name in self.funcs
+            if self.exists(name) and not self.complete(name) and name not in self.gaps
+        ]
+        return faults + self.check_specs()
+
+    def check_gap(self, name: str) -> list[str]:
+        """Return the faults of one line of the gap list."""
+        out = []
+        if name not in self.first:
+            out.append(
+                f"{name}: not in docs/bibliography/first-gaps.txt; "
+                "the gap list may only get shorter, so close the gap"
+            )
+        if not self.exists(name):
+            out.append(f"{name}: in docs/missing-citations.txt but not in src/")
+        elif name in self.funcs and self.complete(name):
+            out.append(f"{name}: complete, so remove it from docs/missing-citations.txt")
+        return out
 
     def exists(self, name: str) -> bool:
         """Say whether a name is a public function or the accessor entry of a public type."""
@@ -170,7 +181,8 @@ class Register:
                 or heading not in headings(self.root / path)
             ):
                 out.append(
-                    f'{name}: write a section in docs/methods/<module>.md and set method = "docs/methods/<module>.md#<heading>"'
+                    f"{name}: write a section in docs/methods/<module>.md and set "
+                    'method = "docs/methods/<module>.md#<heading>"'
                 )
         for ref in entry.get("refs", []):
             out += self.check_ref(name, ref)
@@ -210,7 +222,8 @@ class Register:
         """Return the faults of `work:` keys in the spec files."""
         out = []
         for path in sorted((self.root / "spec").glob("*.yaml")):
-            blocks = re.split(r"^  - source:", path.read_text(encoding="utf-8"), flags=re.MULTILINE)[1:]
+            text = path.read_text(encoding="utf-8")
+            blocks = re.split(r"^  - source:", text, flags=re.MULTILINE)[1:]
             for block in blocks:
                 work = re.search(r"^\s+work:\s*(.+)$", block, re.MULTILINE)
                 read = re.search(r"^\s+read:\s*(\w+)", block, re.MULTILINE)
@@ -223,7 +236,8 @@ class Register:
                         )
                     elif read and RANK.get(read.group(1), 0) > self.register_read(key):
                         out.append(
-                            f"{path.name}: read {read.group(1)} for {key} says more than the register; lower it"
+                            f"{path.name}: read {read.group(1)} for {key} says more "
+                            "than the register; lower it"
                         )
         return out
 
@@ -260,8 +274,7 @@ class Register:
     def doc_block(self, name: str, indent: str) -> list[str]:
         """Return the generated `# References` lines for one function."""
         lines = ["", "# References", ""]
-        for text in self.sources(name):
-            lines.append("- " + text[0].upper() + text[1:] + ".")
+        lines += [f"- {capital(text)}." for text in self.sources(name)]
         if self.funcs[name].get("method"):
             lines.append(f"- Method: `{self.funcs[name]['method']}`.")
         return [(indent + "///" + (" " + x if x else "")).rstrip() for x in lines]
@@ -344,15 +357,16 @@ class Register:
             method = self.funcs[name].get("method", "")
             link = f" Method: [{method}](../../{method})." if method else ""
             text = "; ".join(self.sources(name)) + "."
-            out += body + ["", "**Sources:** " + text[0].upper() + text[1:] + link, ""]
+            out += [*body, "", f"**Sources:** {capital(text)}{link}", ""]
         return "\n".join(out)
 
     def with_readme(self, path: Path) -> str:
         """Return the README with one line of true counts and a link."""
         total, done = self.counts()
         line = (
-            f"Sources and methods: {done} of {total} public functions have a complete source entry; "
-            f"{total - done} are in the gap list. See [the bibliography](docs/pages/bibliography.md)."
+            f"Sources and methods: {done} of {total} public functions have a complete "
+            f"source entry; {total - done} are in the gap list. "
+            "See [the bibliography](docs/pages/bibliography.md)."
         )
         lines = path.read_text(encoding="utf-8").split("\n")
         for i, x in enumerate(lines):
@@ -447,7 +461,8 @@ def main(argv: list[str]) -> int:
     for path, text in reg.expected().items():
         if not path.exists() or path.read_text(encoding="utf-8") != text:
             faults.append(
-                f"{path.relative_to(root)}: differs from the generated text; run python3 -I tools/bibliography.py --write"
+                f"{path.relative_to(root)}: differs from the generated text; "
+                "run python3 -I tools/bibliography.py --write"
             )
     for fault in faults:
         print(fault)

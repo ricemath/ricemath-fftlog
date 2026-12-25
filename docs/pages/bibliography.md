@@ -25,7 +25,7 @@ Checked: no.
 
 ## scipy-fht
 
-SciPy developers (2026). scipy.fft.fht. <https://docs.scipy.org/doc/scipy/reference/generated/scipy.fft.fht.html>
+scipy developers (2026). scipy.fft.fht. <https://docs.scipy.org/doc/scipy/reference/generated/scipy.fft.fht.html>
 
 Checked: no.
 
