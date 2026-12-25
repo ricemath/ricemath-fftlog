@@ -4,9 +4,11 @@
   {"name":"gaussian_pair","type":"f64","rows":2,"error_rows":0,"worst":6.771325842875e9},
   {"name":"ln_gamma","type":"f64","rows":72,"error_rows":0,"worst":1.49375e1},
   {"name":"low_ringing_offset","type":"f64","rows":18,"error_rows":0,"worst":2e0},
+  {"name":"ifht","type":"f64","rows":18,"error_rows":0,"worst":2.1792781221131616e1},
   {"name":"coefficients","type":"f32","rows":36,"error_rows":0,"worst":3.494857544890381e-1},
   {"name":"fht","type":"f32","rows":18,"error_rows":0,"worst":3.5652603002633483e0},
   {"name":"gaussian_pair","type":"f32","rows":2,"error_rows":0,"worst":1.2553688520216383e1},
   {"name":"ln_gamma","type":"f32","rows":72,"error_rows":0,"worst":1.8844884919119067e1},
-  {"name":"low_ringing_offset","type":"f32","rows":18,"error_rows":0,"worst":2.31252983212471e-2}
+  {"name":"low_ringing_offset","type":"f32","rows":18,"error_rows":0,"worst":2.31252983212471e-2},
+  {"name":"ifht","type":"f32","rows":18,"error_rows":0,"worst":4.1528248471557e0}
 ]
