@@ -1,0 +1,83 @@
+# One table for each work. `checked` says where the data were checked and the date, or "no".
+# No work in this file was read for the repository: see PROVENANCE.md.
+
+[talman1978]
+kind = "paper"
+authors = ["Talman, J. D."]
+title = "Numerical Fourier and Bessel transforms in logarithmic variables"
+year = 1978
+container = "Journal of Computational Physics"
+volume = "29"
+issue = "1"
+pages = "35-48"
+checked = "no"
+
+[hamilton2000]
+kind = "paper"
+authors = ["Hamilton, A. J. S."]
+title = "Uncorrelated modes of the non-linear power spectrum"
+year = 2000
+container = "Monthly Notices of the Royal Astronomical Society"
+volume = "312"
+issue = "2"
+pages = "257-284"
+checked = "no"
+
+[ogata2005]
+kind = "paper"
+authors = ["Ogata, Hidenori"]
+title = "A numerical integration formula based on the Bessel functions"
+year = 2005
+container = "Publications of the Research Institute for Mathematical Sciences, Kyoto University"
+volume = "41"
+issue = "4"
+pages = "949-970"
+checked = "no"
+
+[scipy-fht]
+kind = "web"
+authors = ["SciPy developers"]
+title = "scipy.fft.fht"
+year = 2026
+url = "https://docs.scipy.org/doc/scipy/reference/generated/scipy.fft.fht.html"
+checked = "no"
+
+[wiki-stirling]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Stirling's approximation"
+year = 2026
+url = "https://en.wikipedia.org/wiki/Stirling%27s_approximation"
+checked = "no"
+
+[wiki-convolution]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Convolution"
+year = 2026
+url = "https://en.wikipedia.org/wiki/Convolution"
+checked = "no"
+
+[wiki-chirp-z]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Chirp Z-transform"
+year = 2026
+url = "https://en.wikipedia.org/wiki/Chirp_Z-transform"
+checked = "no"
+
+[wiki-tanh-sinh]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Tanh-sinh quadrature"
+year = 2026
+url = "https://en.wikipedia.org/wiki/Tanh-sinh_quadrature"
+checked = "no"
+
+[wiki-uncertainty]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Propagation of uncertainty"
+year = 2026
+url = "https://en.wikipedia.org/wiki/Propagation_of_uncertainty"
+checked = "no"
