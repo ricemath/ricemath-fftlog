@@ -10,27 +10,31 @@ Nothing is published yet. The first release publishes the package `RiceMath.Fftl
 
 ## Install
 
-Add the package to your project. It holds the C library, so you install nothing else:
+Until then, build it from the source. Rust, Cargo and the .NET 10 SDK are required. Run these commands in a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-fftlog-capi
+dotnet build csharp/src/RiceMath.Fftlog.csproj
+dotnet add reference csharp/src/RiceMath.Fftlog.csproj
+```
+
+Run the last command in the folder of your own project, and give it the full path of the project file.
+Then set the environment variable `RICEMATH_FFTLOG_LIB` to the full path of the C library.
+The C library file is in `target/release/`. Its name is
+`libricemath_fftlog_capi.so` on Linux, `libricemath_fftlog_capi.dylib` on macOS and
+`ricemath_fftlog_capi.dll` on Windows.
+
+When the package is on NuGet, this command installs it:
 
 ```sh
 dotnet add package RiceMath.Fftlog
 ```
 
-The package has the C library in `runtimes/<rid>/native/` for these platforms:
+The package will have the C library in `runtimes/<rid>/native/` for these platforms:
 `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` and `win-arm64`.
-Every platform that the release builds is in the package. No platform is left out.
-The package has no package dependency. The tag `v*` starts the publish workflow `nuget.yml`.
+It will have no package dependency.
 
-To build from the source tree instead, build both parts. Rust, Cargo and the .NET 10 SDK are required.
-
-```sh
-cargo build --release --manifest-path capi/Cargo.toml
-dotnet build csharp/src
-```
-
-Then reference `RiceMath.Fftlog.dll` from your project. The C library file is
-`libricemath_fftlog_capi.so` on Linux, `libricemath_fftlog_capi.dylib` on macOS and
-`ricemath_fftlog_capi.dll` on Windows. The loader uses the first source that works:
+The loader uses the first source that works:
 
 1. The file named by the environment variable `RICEMATH_FFTLOG_LIB`.
 2. The library of the package, in `runtimes/<rid>/native/` or next to the assembly.
