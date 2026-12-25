@@ -16,6 +16,10 @@ python3 -I tools/check_fixtures.py
 step "spec files cover every public function (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "each language folder has each function of the C header (standard-library check)"
+python3 -I tools/check_language_functions.py
+python3 -I tools/check_language_functions.py --self-test
+
 step "C header and documented example source"
 python3 -I tools/gen_capi.py --check
 
