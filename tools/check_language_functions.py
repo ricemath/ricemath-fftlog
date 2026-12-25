@@ -9,7 +9,6 @@ The exceptions are in docs/language-coverage.md (one table).
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 

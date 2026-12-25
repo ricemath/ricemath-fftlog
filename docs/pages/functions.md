@@ -485,3 +485,7 @@ Each language folder has each function of the C header, except the ones in this 
 | excel-xll | `hankel_ogata_nodes` | The Ogata functions have no XLL form (a callback cannot be a cell); see docs/excel-xll.md. |
 | excel-xll | `hankel_ogata` | The function takes a callback and has no XLL form; see docs/excel-xll.md. |
 | cobol | `ln_gamma` | It takes a complex number by value as a C struct; COBOL cannot pass a struct by value. |
+| wasm | `ln` | JavaScript has Math.log built in; the wrapper adds no copy. |
+| perl | `ln` | Perl has log built in; the dist adds no copy. |
+| excel | `ln` | The worksheet has LN built in; the add-in adds no copy. |
+| excel-xll | `ln` | The worksheet has LN built in; the XLL adds no copy. |
