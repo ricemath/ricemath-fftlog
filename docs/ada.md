@@ -8,13 +8,19 @@ It is a native Ada 2022 port of every public function of the Rust crate. An erro
 
 ## Install
 
-With Alire:
+The crate is not in the Alire index yet. Make a copy of this repository first:
 
 ```text
-alr with ricemath_fftlog
+git clone https://github.com/ricemath/ricemath-fftlog
 ```
 
-From a clone of the repository: add the project file to your own project file.
+With Alire: in your own crate, add the crate of `ada/alire.toml` from the copy.
+
+```text
+alr with ricemath_fftlog --use=<path of the copy>/ada
+```
+
+With `gprbuild`: add the project file of the copy to your own project file.
 
 ```text
 with "../ricemath-fftlog/ada/ricemath_fftlog.gpr";
