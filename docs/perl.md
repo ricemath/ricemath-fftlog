@@ -53,6 +53,8 @@ Each function has a twin with the suffix `_f32` for single precision, for exampl
 | `amplitude_phase_std` | Uncertainty of amplitude and phase |
 | `hankel_ogata` | Hankel integral for one k |
 
+The single precision names are: `ln_gamma_f32`, `coefficients_f32`, `low_ringing_offset_f32`, `log_grid_f32`, `reciprocal_center_f32`, `fht_scratch_len_f32`, `fht_f32`, `ifht_f32`, `mellin_scratch_len_f32`, `mellin_f32`, `inverse_mellin_f32`, `spherical_bessel_f32`, `ispherical_bessel_f32`, `fht_u_scratch_len_f32`, `fht_u_f32`, `ifht_u_f32`, `spherical_bessel_u_f32`, `ispherical_bessel_u_f32`, `mellin_u_f32`, `amplitude_phase_std_f32`.
+
 ### `ln_gamma`
 
 **In plain words:** It gives the logarithm of the gamma function of a complex number.
