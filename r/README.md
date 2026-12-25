@@ -1,7 +1,7 @@
 <!-- user-page -->
 # ricemathfftlog for R
 
-Languages: R (this page), Python, JavaScript, C
+Languages: R (this page), Python, JavaScript, C | [C# and .NET](https://github.com/ricemath/ricemath-fftlog/tree/main/csharp)
 
 This package computes the fast Hankel transform on a logarithmic grid (FFTLog).
 It also gives the spherical Bessel transform, the Mellin transform, the low-ringing offset and the complex log-gamma function.

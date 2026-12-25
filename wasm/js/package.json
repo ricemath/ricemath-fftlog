@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/fftlog",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Fast Hankel transform on a logarithmic grid (FFTLog) for JavaScript and TypeScript, built from Rust to WebAssembly.",
   "license": "MIT OR Apache-2.0",
   "type": "module",

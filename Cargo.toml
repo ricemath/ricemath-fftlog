@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-fftlog"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Fast Hankel transform on a logarithmic grid (FFTLog) for f32 and f64, with the low-ringing offset, a power-law bias and the complex log-gamma function. no_std, no allocation, bit-identical on every platform through libm."
@@ -9,8 +9,7 @@ readme = "README.md"
 keywords = ["fftlog", "hankel-transform", "log-gamma", "cosmology", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-fftlog"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
+include = ["/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md", "/CITATION.cff", "/Cargo.toml"]
 
 [lib]
 name = "ricemath_fftlog"

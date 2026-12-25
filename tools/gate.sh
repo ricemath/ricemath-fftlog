@@ -13,6 +13,9 @@ step() { printf '\n== %s\n' "$*"; }
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "spec files cover every public function (standard-library check)"
+python3 -I tools/check_specs.py
+
 step "C header and documented example source"
 python3 -I tools/gen_capi.py --check
 
@@ -74,6 +77,65 @@ cargo = re.search(r'^version = "([^"]*)"', open("Cargo.toml").read(), re.M).grou
 assert field(ns + "version") == cargo, "pom.xml version differs from Cargo.toml"
 print("pom.xml ok, version " + cargo)
 PY
+step "C# binding: build without a package source, format check, tests over the C library"
+if ! command -v dotnet >/dev/null 2>&1; then
+  echo "REQUIRED: dotnet is not installed; the C# checks cannot run" >&2
+  exit 1
+fi
+cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+case "$(uname -s)" in
+  Darwin) cs_native=libricemath_fftlog_capi.dylib ;;
+  MINGW*|MSYS*|CYGWIN*) cs_native=ricemath_fftlog_capi.dll ;;
+  *) cs_native=libricemath_fftlog_capi.so ;;
+esac
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+dotnet restore csharp/tests/RiceMath.Fftlog.Tests.csproj -p:RestoreSources= --nologo -v q
+dotnet build csharp/tests/RiceMath.Fftlog.Tests.csproj --no-restore --nologo -v q
+dotnet format csharp/tests/RiceMath.Fftlog.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_FFTLOG_LIB="$PWD/target/release/$cs_native" dotnet target/csharp/bin/RiceMath.Fftlog.Tests/Debug/net10.0/RiceMath.Fftlog.Tests.dll
+step "C# NuGet package: pack for this platform, replay against the package only"
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) cs_rid=linux-x64 ;;
+  Linux-aarch64|Linux-arm64) cs_rid=linux-arm64 ;;
+  Darwin-x86_64) cs_rid=osx-x64 ;;
+  Darwin-arm64) cs_rid=osx-arm64 ;;
+  MINGW*-aarch64|MINGW*-arm64) cs_rid=win-arm64 ;;
+  MINGW*|MSYS*|CYGWIN*) cs_rid=win-x64 ;;
+  *) echo "REQUIRED: unknown platform for the NuGet package check" >&2; exit 1 ;;
+esac
+cs_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+rm -rf target/nuget-stage target/nupkg target/nuget-packages target/csharp/obj/RiceMath.Fftlog.PackageTests target/csharp/bin/RiceMath.Fftlog.PackageTests
+mkdir -p "target/nuget-stage/runtimes/$cs_rid/native"
+cp "target/release/$cs_native" "target/nuget-stage/runtimes/$cs_rid/native/"
+python3 - "$cs_version" <<'PY'
+import re, sys
+text = open("csharp/src/RiceMath.Fftlog.csproj").read()
+cargo = sys.argv[1]
+assert re.search(r"<Version>" + re.escape(cargo) + "</Version>", text), "csproj Version differs from Cargo.toml"
+for tag in ("PackageLicenseExpression", "PackageReadmeFile", "RepositoryUrl", "PackageId", "PackageProjectUrl"):
+    assert re.search("<" + tag + ">[^<]+</" + tag + ">", text), "csproj lacks " + tag
+assert "PackageReference" not in text, "package must have no dependency"
+print("csproj ok, version " + cargo)
+PY
+dotnet pack csharp/src/RiceMath.Fftlog.csproj -c Release -p:NativeStage="$PWD/target/nuget-stage" --nologo -v q
+test -f "target/nupkg/RiceMath.Fftlog.$cs_version.nupkg"
+python3 - "target/nupkg/RiceMath.Fftlog.$cs_version.nupkg" "$cs_rid" "$cs_native" "$cs_version" <<'PY'
+import re, sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+names = z.namelist()
+assert f"runtimes/{sys.argv[2]}/native/{sys.argv[3]}" in names, "library missing from the package"
+assert "README.md" in names, "readme missing from the package"
+nuspec = z.read([n for n in names if n.endswith(".nuspec")][0]).decode()
+assert f"<version>{sys.argv[4]}</version>" in nuspec, "package version differs from Cargo.toml"
+assert "MIT OR Apache-2.0" in nuspec and "<repository " in nuspec and "<readme>" in nuspec, "nuspec fields"
+assert "<dependency " not in nuspec, "package has a dependency"
+print("nupkg ok")
+PY
+export NUGET_PACKAGES="$PWD/target/nuget-packages"
+env -u RICEMATH_FFTLOG_LIB dotnet restore csharp/package-tests -p:RestoreSources="$PWD/target/nupkg" -p:FftlogPackageVersion="$cs_version" --nologo -v q
+env -u RICEMATH_FFTLOG_LIB dotnet build csharp/package-tests --no-restore -p:FftlogPackageVersion="$cs_version" --nologo -v q
+env -u RICEMATH_FFTLOG_LIB dotnet target/csharp/bin/RiceMath.Fftlog.PackageTests/Debug/net10.0/RiceMath.Fftlog.PackageTests.dll
+unset NUGET_PACKAGES
 step "Python package: tests over the C library, ruff, mypy"
 if have python3; then
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -98,6 +160,12 @@ if have gfortran && have fpm; then
 else
   echo "SKIPPED: gfortran or fpm is not installed"
 fi
+step "COBOL package: build over the C library, fixture replay with GnuCOBOL"
+if ! have cobc; then
+  echo "REQUIRED: cobc (GnuCOBOL 3 or later) is not installed; COBOL checks cannot run" >&2
+  exit 1
+fi
+bash cobol/test.sh
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
 step "shell lint v1"
@@ -105,6 +173,10 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+
+step "validation report: the example output equals docs/validation-report.json"
+cargo run --offline --locked $J --quiet --example validation_report -- target/validation-report.json
+cmp docs/validation-report.json target/validation-report.json
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
@@ -201,6 +273,48 @@ RICEMATH_FFTLOG_WASM="$PWD/wasm/js/ricemath_fftlog.wasm" node --experimental-str
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then need tsc; node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
 
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style -- .+'; then
+  echo "FAILED: mh:ignore_style needs ' -- <reason>'"; exit 1
+fi
+if grep -rnE 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\(mh_metric, "[a-z_]+", ".+"\)'; then
+  echo "FAILED: pragma Justify needs a metric and a reason"; exit 1
+fi
+need mh_style
+need mh_lint
+need mh_metric
+mh_style matlab
+mh_lint matlab
+mh_metric --ci matlab
+
+step "MATLAB: MEX gateway C lint"
+need mkoctfile
+need gcc
+M_FLAGS="-U_FORTIFY_SOURCE -Icapi/include -Imatlab/src -Imatlab/generated -isystem $(mkoctfile -p OCTINCLUDEDIR)"
+M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
+gcc -std=c99 $M_WARN $M_FLAGS -c matlab/src/mex_core.c -o /dev/null
+need clang-tidy
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_FLAGS
+need cppcheck
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet --suppress=missingIncludeSystem -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+need octave
+need mkoctfile
+cargo build --offline --locked $J --release -p ricemath-fftlog-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -O2 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_fftlog_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_fftlog_mex.mex
+if [ -f wasm/examples/fixture_results.rs ]; then
+  cargo run --offline --locked $J --quiet -p ricemath-fftlog-wasm --example fixture_results > target/matlab/fixture_results.tsv
+else
+  echo "NOTE: wasm/examples/fixture_results.rs is not on this base; the results file is empty"
+  : > target/matlab/fixture_results.tsv
+fi
+RICEMATH_FFTLOG_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 have_go() { command -v go >/dev/null 2>&1 && return 0; echo "SKIPPED: go is not installed; $1"; return 1; }
@@ -242,6 +356,37 @@ if have_go "no Go cross builds"; then
   done
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
+
+# Ada: the tools are required; a missing tool fails the gate with its name.
+[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ] && export PATH="$PATH:$HOME/.local/opt/gnatcheck/gate-bin"
+export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr"
+export RICEMATH_FFTLOG_OBJ="$PWD/target/ada"
+ada_need() {
+  for tool in gnat gprbuild gnatformat gnatcheck gnatprove; do need "$tool"; done
+  gprls -P aunit >/dev/null 2>&1 || { echo "FAILED: the tool AUnit is missing"; exit 1; }
+}
+step "Ada: build with warnings as errors"
+ada_need
+mkdir -p target/ada/lib target/ada/tests
+gprbuild -q -P ada/ricemath_fftlog.gpr
+step "Ada: gnatformat --check"
+ada_need
+gnatformat --check -P ada/ricemath_fftlog.gpr
+gnatformat --check -P ada/tests/ricemath_fftlog_tests.gpr
+step "Ada: gnatcheck"
+ada_need
+gnatcheck -q -P ada/ricemath_fftlog.gpr -rules -from="$PWD/ada/gnatcheck.rules"
+step "Ada: gnatprove level 2 (silver)"
+ada_need
+gnatprove -P ada/ricemath_fftlog.gpr --level=2 --mode=silver -j2 --warnings=error
+step "Ada: AUnit tests"
+ada_need
+gprbuild -q -P ada/tests/ricemath_fftlog_tests.gpr
+target/ada/tests/test_runner | tee target/ada/tests/result.txt
+grep -q 'Failed Assertions: 0' target/ada/tests/result.txt
+grep -q 'Unexpected Errors: 0' target/ada/tests/result.txt
+step "Ada: the build left no file under ada/"
+test -z "$(git status --porcelain --untracked-files=all -- ada | grep '^??' || true)"
 
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu

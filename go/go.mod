@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-fftlog/go
+module ricemath.com/fftlog
 
 go 1.24

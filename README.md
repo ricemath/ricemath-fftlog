@@ -1,6 +1,6 @@
 # ricemath-fftlog
 
-Languages: [Rust](https://github.com/ricemath/ricemath-fftlog) | [C](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/c-api.md) | [Python](https://github.com/ricemath/ricemath-fftlog/tree/main/python) | [JavaScript](https://github.com/ricemath/ricemath-fftlog/tree/main/wasm/js) | [Java](https://github.com/ricemath/ricemath-fftlog/tree/main/java)
+Languages: [Rust](https://github.com/ricemath/ricemath-fftlog) | [C](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/c-api.md) | [Python](https://github.com/ricemath/ricemath-fftlog/tree/main/python) | [JavaScript](https://github.com/ricemath/ricemath-fftlog/tree/main/wasm/js) | [Java](https://github.com/ricemath/ricemath-fftlog/tree/main/java) | [C# and .NET](https://github.com/ricemath/ricemath-fftlog/tree/main/csharp) | [COBOL](https://github.com/ricemath/ricemath-fftlog/tree/main/cobol)
 
 This library turns a list of function values on a logarithmic grid into a new list on a partner grid. The rule it uses is the [Hankel transform](https://en.wikipedia.org/wiki/Hankel_transform), and the fast method is called FFTLog. It works for `f32` and `f64`, needs no allocation (`no_std`), and gives the same bits on every platform through `libm`.
 
@@ -41,6 +41,14 @@ assert!((y.re - 24.0_f64.ln()).abs() < 1e-14);
 Build `ricemath-fftlog-capi` for static and shared C libraries.
 Ogata supports `double`. Other functions support `double` and `float`. See [the C API](docs/c-api.md).
 
+A pure Go port of every function is in `go/` (package `fftlog`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
+A native Ada 2022 port of every function is in `ada/` (Alire crate `ricemath_fftlog`, generic over the number type); see [docs/ada.md](docs/ada.md).
+
+A Perl binding of the C library is in `perl/` (module `Math::RiceMath::Fftlog`, FFI::Platypus); see [docs/perl.md](docs/perl.md).
+
+- [Excel XLL](docs/excel-xll.md)
+- [Excel add-in](docs/excel.md)
 ## Python package
 
 `python/` holds `pyrmathfftlog`, a ctypes package over the C library. See `python/README.md`.

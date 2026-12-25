@@ -1,6 +1,6 @@
 # ricemath-fftlog for Java
 
-Languages: [Rust](https://github.com/ricemath/ricemath-fftlog) | [C](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/c-api.md) | [Python](https://github.com/ricemath/ricemath-fftlog/tree/main/python) | [JavaScript](https://github.com/ricemath/ricemath-fftlog/tree/main/wasm/js) | [Java](https://github.com/ricemath/ricemath-fftlog/tree/main/java)
+Languages: [Rust](https://github.com/ricemath/ricemath-fftlog) | [C](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/c-api.md) | [Python](https://github.com/ricemath/ricemath-fftlog/tree/main/python) | [JavaScript](https://github.com/ricemath/ricemath-fftlog/tree/main/wasm/js) | [Java](https://github.com/ricemath/ricemath-fftlog/tree/main/java) | [C# and .NET](https://github.com/ricemath/ricemath-fftlog/tree/main/csharp)
 
 Fast Hankel transforms on a logarithmic grid, in single or double precision.
 Use a spherical kernel, a Mellin transform, or an Ogata integral for one point.
@@ -16,12 +16,12 @@ Dependency lines (available after the first release on Maven Central):
 <dependency>
   <groupId>com.ricemath</groupId>
   <artifactId>ricemath-fftlog</artifactId>
-  <version>0.0.0</version>
+  <version>0.1.0</version>
 </dependency>
 ```
 
 ```groovy
-implementation 'com.ricemath:ricemath-fftlog:0.0.0'
+implementation 'com.ricemath:ricemath-fftlog:0.1.0'
 ```
 
 The jar holds the C library at `native/<os>-<arch>/<file>`. The loader extracts it to a private
