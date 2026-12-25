@@ -12,3 +12,4 @@ tests+README done; waiting gate
 - 2026-12-25T03:09:02Z launcher: no commit for 60 s; 698 s elapsed. Files changed so far: README.md, docs/perl.md, docs/worker-notes/demand-4badd637d4a6480d9ddca1ea65a37dbd.md, perl/MANIFEST, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
 - 2026-12-25T03:10:02Z launcher: no commit for 60 s; 759 s elapsed. Files changed so far: README.md, docs/perl.md, docs/worker-notes/demand-4badd637d4a6480d9ddca1ea65a37dbd.md, perl/MANIFEST, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
 - 2026-12-25T03:11:03Z launcher: no commit for 60 s; 819 s elapsed. Files changed so far: README.md, docs/perl.md, docs/worker-notes/demand-4badd637d4a6480d9ddca1ea65a37dbd.md, perl/MANIFEST, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
+gate green; done
