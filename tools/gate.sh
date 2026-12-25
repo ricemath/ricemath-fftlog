@@ -379,7 +379,22 @@ gnatformat --check -P ada/ricemath_fftlog.gpr
 gnatformat --check -P ada/tests/ricemath_fftlog_tests.gpr
 step "Ada: gnatcheck"
 ada_need
-gnatcheck -q -P ada/ricemath_fftlog.gpr -rules -from="$PWD/ada/gnatcheck.rules"
+# gnatcheck -q prints nothing on a finding; its findings are in gnatcheck.out in the object folder.
+gnatcheck_out="$RICEMATH_FFTLOG_OBJ/lib/gnatcheck.out"
+gnatcheck_log="$RICEMATH_FFTLOG_OBJ/lib/gnatcheck.stdout"
+rm -f "$gnatcheck_out" "$gnatcheck_log"
+if ! gnatcheck -q -P ada/ricemath_fftlog.gpr -rules -from="$PWD/ada/gnatcheck.rules" >"$gnatcheck_log" 2>&1; then
+  if [ -f "$gnatcheck_out" ] && grep -Eq ':[0-9]+:[0-9]+:' "$gnatcheck_out"; then
+    echo "FAILED: gnatcheck found a broken rule. Each finding (file:line:column: rule):"
+    grep -E ':[0-9]+:[0-9]+:' "$gnatcheck_out"
+  else
+    echo "FAILED: gnatcheck found a broken rule, but no finding with a file, line and column."
+    echo "It looked for: $gnatcheck_out"
+    echo "gnatcheck output:"
+    cat "$gnatcheck_log"
+  fi
+  exit 1
+fi
 step "Ada: gnatprove level 2 (silver)"
 ada_need
 gnatprove -P ada/ricemath_fftlog.gpr --level=2 --mode=silver -j2 --warnings=error
