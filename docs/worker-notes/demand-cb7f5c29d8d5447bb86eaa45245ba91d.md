@@ -3,3 +3,4 @@ tool written; ~60 absences found; next: cobol README, exceptions table, gate ste
 done: tool, table, gate step, docs, changelog; check+self-test pass
 - 2026-12-25T14:43:43Z launcher: no commit for 62 s; 248 s elapsed. Files changed so far: CHANGELOG.md, docs/language-coverage.md, docs/pages/functions.md, docs/worker-notes/demand-cb7f5c29d8d5447bb86eaa45245ba91d.md, tools/check_language_functions.py, tools/gate.sh.
 rewrote tool for strict ruff; running gate
+- 2026-12-25T14:45:21Z launcher: no commit for 60 s; 346 s elapsed. Files changed so far: CHANGELOG.md, docs/language-coverage.md, docs/pages/functions.md, docs/worker-notes/demand-cb7f5c29d8d5447bb86eaa45245ba91d.md, tools/check_language_functions.py, tools/gate.sh.
