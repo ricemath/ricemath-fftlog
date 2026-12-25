@@ -1,0 +1,157 @@
+# One table for each public function. See docs/bibliography/README.md.
+
+["Complex::new"]
+kind = "definition"
+method = "docs/methods/complex.md#complexnew"
+note = "Builds re + i im; no arithmetic."
+
+["Complex::*"]
+kind = "definition"
+method = "docs/methods/complex.md#complex-accessors"
+note = "The fields re and im, and the constant ZERO."
+
+["ln_gamma"]
+kind = "algorithm"
+method = "docs/methods/gamma.md#ln_gamma"
+refs = [
+  { work = "wiki-stirling", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "The recurrence and the Stirling series are as the code does them; the seven series terms are not traced to a read source."
+
+["coefficients"]
+kind = "published"
+method = "docs/methods/coefficient.md#coefficients"
+refs = [
+  { work = "talman1978", locator = "missing", read = "none", role = "formula" },
+  { work = "hamilton2000", locator = "missing", read = "none", role = "formula" },
+  { work = "wiki-convolution", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Fixtures are checked against mpmath, not against the papers."
+
+["low_ringing_offset"]
+kind = "published"
+method = "docs/methods/coefficient.md#low_ringing_offset"
+refs = [
+  { work = "talman1978", locator = "missing", read = "none", role = "formula" },
+  { work = "hamilton2000", locator = "missing", read = "none", role = "formula" },
+]
+note = "The code rounds the offset to the grid spacing nearest to the initial value; the papers were not read, so this is not compared with them."
+
+["log_grid"]
+kind = "definition"
+method = "docs/methods/grid.md#log_grid"
+
+["reciprocal_center"]
+kind = "definition"
+method = "docs/methods/grid.md#reciprocal_center"
+
+["fht_scratch_len"]
+kind = "definition"
+method = "docs/methods/transform.md#fht_scratch_len"
+
+["fht"]
+kind = "published"
+method = "docs/methods/transform.md#fht"
+refs = [
+  { work = "talman1978", locator = "missing", read = "none", role = "algorithm" },
+  { work = "hamilton2000", locator = "missing", read = "none", role = "algorithm" },
+  { work = "scipy-fht", locator = "missing", read = "none", role = "constants" },
+  { work = "wiki-chirp-z", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The scipy.fft.fht convention is the one that the fixtures use; its page was not read."
+
+["ifht"]
+kind = "published"
+method = "docs/methods/transform.md#ifht"
+refs = [
+  { work = "talman1978", locator = "missing", read = "none", role = "algorithm" },
+  { work = "hamilton2000", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Same method as fht with the coefficients divided out."
+
+["mellin_scratch_len"]
+kind = "definition"
+method = "docs/methods/mellin.md#mellin_scratch_len"
+
+["mellin"]
+kind = "derived"
+method = "docs/methods/mellin.md#mellin"
+
+["inverse_mellin"]
+kind = "derived"
+method = "docs/methods/mellin.md#inverse_mellin"
+
+["hankel_ogata"]
+kind = "published"
+method = "docs/methods/ogata.md#hankel_ogata"
+refs = [
+  { work = "ogata2005", locator = "missing", read = "none", role = "formula" },
+  { work = "wiki-tanh-sinh", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Closed-form Hankel pairs in tests/ check the result; the paper was not read."
+
+["spherical_bessel"]
+kind = "derived"
+method = "docs/methods/spherical.md#spherical_bessel"
+refs = [
+  { work = "talman1978", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived from the relation of j_l to J_(l+1/2) and from fht, which is itself a gap."
+
+["ispherical_bessel"]
+kind = "derived"
+method = "docs/methods/spherical.md#ispherical_bessel"
+refs = [
+  { work = "talman1978", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived from the relation of j_l to J_(l+1/2) and from ifht, which is itself a gap."
+
+["fht_u_scratch_len"]
+kind = "definition"
+method = "docs/methods/uncertainty.md#fht_u_scratch_len"
+
+["fht_u"]
+kind = "algorithm"
+method = "docs/methods/uncertainty.md#fht_u"
+refs = [
+  { work = "wiki-uncertainty", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The squared kernel by circular convolution is not derived here: it needs the structure of the transform, which is a gap."
+
+["ifht_u"]
+kind = "algorithm"
+method = "docs/methods/uncertainty.md#ifht_u"
+refs = [
+  { work = "wiki-uncertainty", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The squared kernel by circular convolution is not derived here: it needs the structure of the transform, which is a gap."
+
+["spherical_bessel_u"]
+kind = "algorithm"
+method = "docs/methods/uncertainty.md#spherical_bessel_u"
+refs = [
+  { work = "wiki-uncertainty", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The squared kernel by circular convolution is not derived here: it needs the structure of the transform, which is a gap."
+
+["ispherical_bessel_u"]
+kind = "algorithm"
+method = "docs/methods/uncertainty.md#ispherical_bessel_u"
+refs = [
+  { work = "wiki-uncertainty", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The squared kernel by circular convolution is not derived here: it needs the structure of the transform, which is a gap."
+
+["mellin_u"]
+kind = "derived"
+method = "docs/methods/uncertainty.md#mellin_u"
+refs = [
+  { work = "wiki-uncertainty", locator = "missing", read = "none", role = "see-also" },
+]
+
+["amplitude_phase_std"]
+kind = "derived"
+method = "docs/methods/uncertainty.md#amplitude_phase_std"
+refs = [
+  { work = "wiki-uncertainty", locator = "missing", read = "none", role = "see-also" },
+]

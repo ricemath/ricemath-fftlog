@@ -30,6 +30,11 @@ use crate::{
 /// assert_eq!(fht_u_scratch_len(8), Some(16));
 /// assert_eq!(fht_u_scratch_len(0), None);
 /// ```
+///
+/// # References
+///
+/// - A definition; see the method page.
+/// - Method: `docs/methods/uncertainty.md#fht_u_scratch_len`.
 #[must_use]
 pub fn fht_u_scratch_len(n: usize) -> Option<usize> {
     n.checked_mul(2)?.checked_add(fft::work_len(n)?)
@@ -214,6 +219,12 @@ fn variance<T: Float>(
 /// assert!(std.iter().all(|v| *v > 0.0));
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - See also `wiki-uncertainty` (Wikipedia contributors 2026); not read.
+/// - Incomplete: squared-kernel step not derived; depends on fht, a gap.
+/// - Method: `docs/methods/uncertainty.md#fht_u`.
 pub fn fht_u<T: Float>(
     a: &[T],
     std_dev: &[T],
@@ -249,6 +260,12 @@ pub fn fht_u<T: Float>(
 /// assert!(std.iter().all(|v| *v > 0.0));
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - See also `wiki-uncertainty` (Wikipedia contributors 2026); not read.
+/// - Incomplete: squared-kernel step not derived; depends on ifht, a gap.
+/// - Method: `docs/methods/uncertainty.md#ifht_u`.
 pub fn ifht_u<T: Float>(
     a: &[T],
     std_dev: &[T],
@@ -285,6 +302,12 @@ pub fn ifht_u<T: Float>(
 /// assert!(std.iter().all(|v| *v > 0.0));
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - See also `wiki-uncertainty` (Wikipedia contributors 2026); not read.
+/// - Incomplete: squared-kernel step not derived; depends on fht, a gap.
+/// - Method: `docs/methods/uncertainty.md#spherical_bessel_u`.
 pub fn spherical_bessel_u<T: Float>(
     a: &[T],
     std_dev: &[T],
@@ -324,6 +347,12 @@ pub fn spherical_bessel_u<T: Float>(
 /// assert!(std.iter().all(|v| *v > 0.0));
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - See also `wiki-uncertainty` (Wikipedia contributors 2026); not read.
+/// - Incomplete: squared-kernel step not derived; depends on ifht, a gap.
+/// - Method: `docs/methods/uncertainty.md#ispherical_bessel_u`.
 pub fn ispherical_bessel_u<T: Float>(
     a: &[T],
     std_dev: &[T],
@@ -371,6 +400,12 @@ pub fn ispherical_bessel_u<T: Float>(
 /// assert!((var[0][0] - 4.0 * 0.01 * 0.25).abs() < 1e-12);
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - See also `wiki-uncertainty` (Wikipedia contributors 2026); not read.
+/// - Derived in the method page from stated starting equations.
+/// - Method: `docs/methods/uncertainty.md#mellin_u`.
 pub fn mellin_u<T: Float>(
     a: &[T],
     std_dev: &[T],
@@ -442,6 +477,12 @@ pub fn mellin_u<T: Float>(
 /// assert!(amplitude_phase_std(0.01_f64, 0.0, 0.01, 0.01, 0.0).is_err());
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - See also `wiki-uncertainty` (Wikipedia contributors 2026); not read.
+/// - Derived in the method page from stated starting equations.
+/// - Method: `docs/methods/uncertainty.md#amplitude_phase_std`.
 pub fn amplitude_phase_std<T: Float>(
     re: T,
     im: T,

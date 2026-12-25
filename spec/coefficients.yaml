@@ -18,6 +18,7 @@ formula: "For y = 2 pi m / (n dln), item m is 2^(bias + i y) gamma((mu + 1 + bia
 range_note: "mu and offset finite; both gamma real parts (mu + 1 +- bias)/2 in (0, 1e6]; n > 0; dln finite and positive; gamma imaginary part at most 1e6; out has at least n/2+1 items. Input and length errors leave out unchanged."
 citations:
   - source: "Talman 1978 and Hamilton 2000 (the FFTLog method)"
+    work: talman1978, hamilton2000
     locator: "missing"
     read: none
   - source: "Convolution (link in the doc comment)"

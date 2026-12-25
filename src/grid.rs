@@ -56,6 +56,11 @@ fn point<T: Float>(center: f64, step: f64, x: f64) -> Result<T, Error> {
 /// assert!((r[2] / r[1] - 0.5_f64.exp()).abs() < 1e-14);
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - A definition; see the method page.
+/// - Method: `docs/methods/grid.md#log_grid`.
 pub fn log_grid<T: Float>(center: T, dln: T, out: &mut [T]) -> Result<(), Error> {
     if !(center.is_finite() && center > T::ZERO) {
         return Err(invalid("center", "must be finite and positive"));
@@ -110,6 +115,11 @@ pub fn log_grid<T: Float>(center: T, dln: T, out: &mut [T]) -> Result<(), Error>
 /// assert!((k - 0.5).abs() < 1e-15);
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - A definition; see the method page.
+/// - Method: `docs/methods/grid.md#reciprocal_center`.
 pub fn reciprocal_center<T: Float>(center: T, offset: T) -> Result<T, Error> {
     if !(center.is_finite() && center > T::ZERO) {
         return Err(invalid("center", "must be finite and positive"));

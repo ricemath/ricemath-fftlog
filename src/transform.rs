@@ -22,6 +22,11 @@ use crate::{Complex, Error, Float, coefficients, fft};
 /// assert_eq!(fht_scratch_len(8), Some(13));
 /// assert_eq!(fht_scratch_len(0), None);
 /// ```
+///
+/// # References
+///
+/// - A definition; see the method page.
+/// - Method: `docs/methods/transform.md#fht_scratch_len`.
 #[must_use]
 pub fn fht_scratch_len(n: usize) -> Option<usize> {
     n.checked_add(n / 2 + 1)?.checked_add(fft::work_len(n)?)
@@ -195,6 +200,15 @@ pub(crate) fn run<T: Float>(
 /// assert!(out.iter().all(|v| (*v - 1.0).abs() < 1e-14));
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - The algorithm is described in `talman1978` (Talman 1978); not read.
+/// - The algorithm is described in `hamilton2000` (Hamilton 2000); not read.
+/// - The constants are published in `scipy-fht` (scipy developers 2026); not read.
+/// - See also `wiki-chirp-z` (Wikipedia contributors 2026); not read.
+/// - Incomplete: Talman 1978 and Hamilton 2000 not read (read: none); no derivation.
+/// - Method: `docs/methods/transform.md#fht`.
 pub fn fht<T: Float>(
     a: &[T],
     mu: T,
@@ -235,6 +249,13 @@ pub fn fht<T: Float>(
 /// assert!(back.iter().zip(a).all(|(v, a)| (*v - a).abs() < 1e-12));
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - The algorithm is described in `talman1978` (Talman 1978); not read.
+/// - The algorithm is described in `hamilton2000` (Hamilton 2000); not read.
+/// - Incomplete: Talman 1978 and Hamilton 2000 not read (read: none); no derivation.
+/// - Method: `docs/methods/transform.md#ifht`.
 pub fn ifht<T: Float>(
     a: &[T],
     mu: T,

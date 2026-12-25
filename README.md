@@ -57,6 +57,8 @@ A Perl binding of the C library is in `perl/` (module `Math::RiceMath::Fftlog`, 
 
 The internal FFT is private. Ogata supports nonnegative integer orders in f64.
 
+Sources and methods: 12 of 22 public functions have a complete source entry; 10 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
+
 ## Licence
 
 MIT OR Apache-2.0. See `PROVENANCE.md` for the sources.

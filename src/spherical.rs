@@ -49,6 +49,12 @@ pub(crate) fn order<T: Float>(l: T) -> T {
 /// assert!(out.iter().all(|v| v.is_finite()));
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - See also `talman1978` (Talman 1978); not read.
+/// - Derived in the method page from stated starting equations.
+/// - Method: `docs/methods/spherical.md#spherical_bessel`.
 pub fn spherical_bessel<T: Float>(
     a: &[T],
     l: T,
@@ -91,6 +97,12 @@ pub fn spherical_bessel<T: Float>(
 /// assert!(back.iter().zip(a).all(|(v, a)| (*v - a).abs() < 1e-12));
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - See also `talman1978` (Talman 1978); not read.
+/// - Derived in the method page from stated starting equations.
+/// - Method: `docs/methods/spherical.md#ispherical_bessel`.
 pub fn ispherical_bessel<T: Float>(
     a: &[T],
     l: T,
