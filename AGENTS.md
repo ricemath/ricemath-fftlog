@@ -7,7 +7,10 @@ Read `PLAN.md` first.
 1. Read only the sources that `PROVENANCE.md` permits. Before you add a source, check its licence and add it.
 2. `mcfit` (GPL-3.0): do not read, run or copy it. The Fortran code of FFTLog and the Python package `hankel`: their licences are not checked, so do not read them.
 3. Write the code new from the mathematics. The Rust library depends on `libm` only.
-4. Code, comments and documents name no build machine, no development branch and no person other than the
+4. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
+5. A function whose only named source is a paid standard stays in the gap list `docs/missing-citations.txt` with the reason "only a paid standard; closed by the owner's decision of 2026-12-25". Put a comment with the same words beside its code. Do not extend it. Write "the formula is published in ...", never that a paper makes a work public domain.
+6. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in `docs/methods/`. `python3 -I tools/bibliography.py --write` makes the generated files; `--check` runs in the gate. See `docs/bibliography/README.md`.
+7. Code, comments and documents name no build machine, no development branch and no person other than the
    copyright holder and the authors of cited sources.
 
 ## 2. Fixtures

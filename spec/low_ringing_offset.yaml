@@ -11,6 +11,7 @@ formula: "At y = pi / dln choose offset so that Im(log U(bias + i y)) - y offset
 range_note: "mu finite; both gamma real parts in (0, 1e6]; dln finite and positive with pi / (2 dln) at most 1e6; initial and initial / dln finite. The result is within dln / 2 of initial, apart from rounding."
 citations:
   - source: "Talman 1978 and Hamilton 2000 (the FFTLog method)"
+    work: talman1978, hamilton2000
     locator: "missing"
     read: none
 validation:

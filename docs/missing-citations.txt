@@ -1,0 +1,10 @@
+ln_gamma	no read source for the Stirling series coefficients; no derivation
+coefficients	Talman 1978 and Hamilton 2000 not read (read: none); no derivation
+low_ringing_offset	Talman 1978 and Hamilton 2000 not read (read: none); no derivation
+fht	Talman 1978 and Hamilton 2000 not read (read: none); no derivation
+ifht	Talman 1978 and Hamilton 2000 not read (read: none); no derivation
+hankel_ogata	Ogata 2005 not read (read: none); no derivation
+fht_u	squared-kernel step not derived; depends on fht, a gap
+ifht_u	squared-kernel step not derived; depends on ifht, a gap
+spherical_bessel_u	squared-kernel step not derived; depends on fht, a gap
+ispherical_bessel_u	squared-kernel step not derived; depends on ifht, a gap

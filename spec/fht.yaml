@@ -31,6 +31,7 @@ formula: "A(k) = k integral a(r) J_mu(k r) dr (the scipy.fft.fht convention). Gr
 range_note: "a nonempty and finite; parameters as for coefficients; out at least a.len(); scratch at least fht_scratch_len(n). fht_scratch_len returns None for zero or on overflow. Errors leave out unchanged. Doc comment: on the 256-point Gaussian fixtures at offset zero, for 0.1 < k < 5, the largest error for orders 0 and 1 is below 1.51e-6 and 3.1e-10 in f64."
 citations:
   - source: "Talman 1978 and Hamilton 2000 (the FFTLog method)"
+    work: talman1978, hamilton2000
     locator: "missing"
     read: none
   - source: "scipy.fft.fht (documentation; called by the generator for values)"

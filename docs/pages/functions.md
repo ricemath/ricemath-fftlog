@@ -118,6 +118,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 
 **How it fits:** [coefficients](#coefficients) and [low_ringing_offset](#low_ringing_offset) call it for every transform.
 
+**Sources:** The algorithm is described in `wiki-stirling` (Wikipedia contributors 2026); not read; incomplete: no read source for the Stirling series coefficients; no derivation. Method: [docs/methods/gamma.md#ln_gamma](../../docs/methods/gamma.md#ln_gamma).
+
 ## Coefficients
 
 ### coefficients
@@ -136,6 +138,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 
 **How it fits:** [fht](#fht) and [ifht](#ifht) call it. [low_ringing_offset](#low_ringing_offset) picks the `offset` for it. It uses [ln_gamma](#ln_gamma).
 
+**Sources:** The formula is published in `talman1978` (Talman 1978); not read; the formula is published in `hamilton2000` (Hamilton 2000); not read; see also `wiki-convolution` (Wikipedia contributors 2026); not read; incomplete: Talman 1978 and Hamilton 2000 not read (read: none); no derivation. Method: [docs/methods/coefficient.md#coefficients](../../docs/methods/coefficient.md#coefficients).
+
 ### low_ringing_offset
 
 **In plain words:** Finds the best offset between the two grids. With it the transform has little ringing at the grid ends.
@@ -151,6 +155,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 **More detail:** The valid offsets are spaced by `dln`. At each of them, the last coefficient (the [Nyquist](https://en.wikipedia.org/wiki/Nyquist_frequency) one) is real. This lowers the [ringing](https://en.wikipedia.org/wiki/Ringing_(signal)), the unwanted wiggles in the result. The example test with `mu = 0`, `bias = 0` and `dln = 0.25` gives an offset of size at most 0.125, and the imaginary part of the last coefficient is below 1e-13.
 
 **How it fits:** Pass the result as `offset` to [fht](#fht), [coefficients](#coefficients) and [reciprocal_center](#reciprocal_center). It uses [ln_gamma](#ln_gamma).
+
+**Sources:** The formula is published in `talman1978` (Talman 1978); not read; the formula is published in `hamilton2000` (Hamilton 2000); not read; incomplete: Talman 1978 and Hamilton 2000 not read (read: none); no derivation. Method: [docs/methods/coefficient.md#low_ringing_offset](../../docs/methods/coefficient.md#low_ringing_offset).
 
 ## Grids
 
@@ -170,6 +176,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 
 **How it fits:** Use the grid as `r` for [fht](#fht). The partner grid has the centre from [reciprocal_center](#reciprocal_center).
 
+**Sources:** A definition; see the method page. Method: [docs/methods/grid.md#log_grid](../../docs/methods/grid.md#log_grid).
+
 ### reciprocal_center
 
 **In plain words:** Gives the centre of the partner grid `k` when you know the centre of the grid `r`. Use it after [log_grid](#log_grid).
@@ -185,6 +193,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 **More detail:** The transform keeps the relation `k_c r_c = exp(offset)` between the two grids. The step `dln` is the same on both. So you make the second grid with [log_grid](#log_grid), the same `dln` and this centre. The example test gives `0.5` for `center = 2` and `offset = 0`.
 
 **How it fits:** The `offset` can come from [low_ringing_offset](#low_ringing_offset). The result is the `center` of a second call to [log_grid](#log_grid).
+
+**Sources:** A definition; see the method page. Method: [docs/methods/grid.md#reciprocal_center](../../docs/methods/grid.md#reciprocal_center).
 
 ## Hankel transform on a log grid
 
@@ -204,6 +214,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 
 **How it fits:** The buffer goes to [fht](#fht), [ifht](#ifht) and [spherical_bessel](#spherical_bessel). The `_u` functions need [fht_u_scratch_len](#fht_u_scratch_len) and the Mellin functions need [mellin_scratch_len](#mellin_scratch_len).
 
+**Sources:** A definition; see the method page. Method: [docs/methods/transform.md#fht_scratch_len](../../docs/methods/transform.md#fht_scratch_len).
+
 ### fht
 
 **In plain words:** Computes the Hankel transform of a list of values on a logarithmic grid, for all `k` at once. Use it when you have many samples of a smooth function.
@@ -220,6 +232,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 
 **How it fits:** Make the grids with [log_grid](#log_grid) and [reciprocal_center](#reciprocal_center). Pick the offset with [low_ringing_offset](#low_ringing_offset). Undo it with [ifht](#ifht). For one `k`, use [hankel_ogata](#hankel_ogata). For an uncertainty, use [fht_u](#fht_u).
 
+**Sources:** The algorithm is described in `talman1978` (Talman 1978); not read; the algorithm is described in `hamilton2000` (Hamilton 2000); not read; the constants are published in `scipy-fht` (scipy developers 2026); not read; see also `wiki-chirp-z` (Wikipedia contributors 2026); not read; incomplete: Talman 1978 and Hamilton 2000 not read (read: none); no derivation. Method: [docs/methods/transform.md#fht](../../docs/methods/transform.md#fht).
+
 ### ifht
 
 **In plain words:** Undoes [fht](#fht): it goes from the transformed values back to the original samples.
@@ -235,6 +249,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 **More detail:** The forward step multiplies each frequency by a coefficient. The inverse step divides by it, so a coefficient of zero cannot work. The example test sends `[1, 2, 3]` through `fht` and `ifht` with `mu = 0.5` and `dln = 0.25`. The result matches the input within 1e-12.
 
 **How it fits:** It takes the output of [fht](#fht) and returns its input. [ifht_u](#ifht_u) adds an uncertainty.
+
+**Sources:** The algorithm is described in `talman1978` (Talman 1978); not read; the algorithm is described in `hamilton2000` (Hamilton 2000); not read; incomplete: Talman 1978 and Hamilton 2000 not read (read: none); no derivation. Method: [docs/methods/transform.md#ifht](../../docs/methods/transform.md#ifht).
 
 ## Spherical Bessel transform
 
@@ -254,6 +270,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 
 **How it fits:** It is the spherical sibling of [fht](#fht). Undo it with [ispherical_bessel](#ispherical_bessel). [spherical_bessel_u](#spherical_bessel_u) adds an uncertainty.
 
+**Sources:** See also `talman1978` (Talman 1978); not read; derived in the method page from stated starting equations. Method: [docs/methods/spherical.md#spherical_bessel](../../docs/methods/spherical.md#spherical_bessel).
+
 ### ispherical_bessel
 
 **In plain words:** Undoes [spherical_bessel](#spherical_bessel).
@@ -269,6 +287,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 **More detail:** It gives back the input of [spherical_bessel](#spherical_bessel). The example test sends `[1, 2, 3]` forward and back with `l = 1` and gets the input within 1e-12.
 
 **How it fits:** It pairs with [spherical_bessel](#spherical_bessel), as [ifht](#ifht) pairs with [fht](#fht). [ispherical_bessel_u](#ispherical_bessel_u) adds an uncertainty.
+
+**Sources:** See also `talman1978` (Talman 1978); not read; derived in the method page from stated starting equations. Method: [docs/methods/spherical.md#ispherical_bessel](../../docs/methods/spherical.md#ispherical_bessel).
 
 ## Mellin transform
 
@@ -288,6 +308,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 
 **How it fits:** The buffer goes to [mellin](#mellin), [inverse_mellin](#inverse_mellin) and [mellin_u](#mellin_u). The Hankel functions use [fht_scratch_len](#fht_scratch_len).
 
+**Sources:** A definition; see the method page. Method: [docs/methods/mellin.md#mellin_scratch_len](../../docs/methods/mellin.md#mellin_scratch_len).
+
 ### mellin
 
 **In plain words:** Computes the Mellin transform of samples on a log grid, on a line `c + i t` in the complex plane.
@@ -304,6 +326,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 
 **How it fits:** Undo it with [inverse_mellin](#inverse_mellin). Get the buffer size from [mellin_scratch_len](#mellin_scratch_len). For uncertainties, use [mellin_u](#mellin_u).
 
+**Sources:** Derived in the method page from stated starting equations. Method: [docs/methods/mellin.md#mellin](../../docs/methods/mellin.md#mellin).
+
 ### inverse_mellin
 
 **In plain words:** Undoes [mellin](#mellin): it goes from the transform values back to the samples.
@@ -319,6 +343,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 **More detail:** It must use the same `dln` and `c` as the forward call. The example test sends `[1, 2, 3]` through both functions with `dln = 0.5` and `c = 0.3` and gets the input within 1e-12.
 
 **How it fits:** It pairs with [mellin](#mellin).
+
+**Sources:** Derived in the method page from stated starting equations. Method: [docs/methods/mellin.md#inverse_mellin](../../docs/methods/mellin.md#inverse_mellin).
 
 ## One point: the rule of Ogata
 
@@ -338,6 +364,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 
 **How it fits:** It is the single-point alternative to [fht](#fht). See [the spectral methods note](../spectral-methods.md) for the measured errors.
 
+**Sources:** The formula is published in `ogata2005` (Ogata 2005); not read; see also `wiki-tanh-sinh` (Wikipedia contributors 2026); not read; incomplete: Ogata 2005 not read (read: none); no derivation. Method: [docs/methods/ogata.md#hankel_ogata](../../docs/methods/ogata.md#hankel_ogata).
+
 ## Uncertainty of the outputs
 
 ### fht_u_scratch_len
@@ -356,6 +384,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 
 **How it fits:** Use it with [fht_u](#fht_u), [ifht_u](#ifht_u), [spherical_bessel_u](#spherical_bessel_u) and [ispherical_bessel_u](#ispherical_bessel_u). [mellin_u](#mellin_u) takes [mellin_scratch_len](#mellin_scratch_len).
 
+**Sources:** A definition; see the method page. Method: [docs/methods/uncertainty.md#fht_u_scratch_len](../../docs/methods/uncertainty.md#fht_u_scratch_len).
+
 ### fht_u
 
 **In plain words:** Computes [fht](#fht) and also the standard uncertainty of each output. Use it when your samples have error bars.
@@ -371,6 +401,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 **More detail:** The transform is linear, so [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) is exact for independent errors, not only to first order. The kernel depends only on the difference of grid positions, so one [convolution](https://en.wikipedia.org/wiki/Convolution) gives every output. The example test with eight ones and `std_dev = 0.1` gives positive `out_std` values.
 
 **How it fits:** It adds an uncertainty to [fht](#fht). The inverse version is [ifht_u](#ifht_u). The spherical versions are [spherical_bessel_u](#spherical_bessel_u) and [ispherical_bessel_u](#ispherical_bessel_u).
+
+**Sources:** See also `wiki-uncertainty` (Wikipedia contributors 2026); not read; incomplete: squared-kernel step not derived; depends on fht, a gap. Method: [docs/methods/uncertainty.md#fht_u](../../docs/methods/uncertainty.md#fht_u).
 
 ### ifht_u
 
@@ -388,6 +420,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 
 **How it fits:** It pairs with [fht_u](#fht_u), as [ifht](#ifht) pairs with [fht](#fht).
 
+**Sources:** See also `wiki-uncertainty` (Wikipedia contributors 2026); not read; incomplete: squared-kernel step not derived; depends on ifht, a gap. Method: [docs/methods/uncertainty.md#ifht_u](../../docs/methods/uncertainty.md#ifht_u).
+
 ### spherical_bessel_u
 
 **In plain words:** Computes [spherical_bessel](#spherical_bessel) and also the standard uncertainty of each output.
@@ -403,6 +437,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 **More detail:** The example test uses `l = 1`, `dln = 0.25` and four ones with `std_dev = 0.1`. The `out_std` values are positive.
 
 **How it fits:** It is the spherical sibling of [fht_u](#fht_u). The inverse version is [ispherical_bessel_u](#ispherical_bessel_u).
+
+**Sources:** See also `wiki-uncertainty` (Wikipedia contributors 2026); not read; incomplete: squared-kernel step not derived; depends on fht, a gap. Method: [docs/methods/uncertainty.md#spherical_bessel_u](../../docs/methods/uncertainty.md#spherical_bessel_u).
 
 ### ispherical_bessel_u
 
@@ -420,6 +456,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 
 **How it fits:** It pairs with [spherical_bessel_u](#spherical_bessel_u).
 
+**Sources:** See also `wiki-uncertainty` (Wikipedia contributors 2026); not read; incomplete: squared-kernel step not derived; depends on ifht, a gap. Method: [docs/methods/uncertainty.md#ispherical_bessel_u](../../docs/methods/uncertainty.md#ispherical_bessel_u).
+
 ### mellin_u
 
 **In plain words:** Computes [mellin](#mellin) and also the variances of each complex output.
@@ -435,6 +473,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 **More detail:** The real part and the imaginary part of a complex output share some error, so the result has three numbers: two [variances](https://en.wikipedia.org/wiki/Variance) and one [covariance](https://en.wikipedia.org/wiki/Covariance). The squares form a transform at twice the frequency, so one FFT gives all outputs. The example test with four ones, `dln = 0.5` and `std_dev = 0.1` gives `var(Re y)` of `4 * 0.01 * 0.25` at `m = 0`.
 
 **How it fits:** It adds an uncertainty to [mellin](#mellin). Pass its output to [amplitude_phase_std](#amplitude_phase_std) to get an uncertainty of amplitude and phase.
+
+**Sources:** See also `wiki-uncertainty` (Wikipedia contributors 2026); not read; derived in the method page from stated starting equations. Method: [docs/methods/uncertainty.md#mellin_u](../../docs/methods/uncertainty.md#mellin_u).
 
 ### amplitude_phase_std
 
@@ -453,6 +493,8 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 **How it fits:** Feed it the `out` and `out_var[m]` of [mellin_u](#mellin_u).
 
 <!-- user-page -->
+
+**Sources:** See also `wiki-uncertainty` (Wikipedia contributors 2026); not read; derived in the method page from stated starting equations. Method: [docs/methods/uncertainty.md#amplitude_phase_std](../../docs/methods/uncertainty.md#amplitude_phase_std).
 
 ## Language coverage
 
