@@ -88,6 +88,14 @@ fn log_u(up: f64, down: f64, bias: f64, y: f64) -> Result<Complex<f64>, Error> {
 /// assert!((out[1].re.hypot(out[1].im) - 1.0).abs() < 1e-14);
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - The formula is published in `talman1978` (Talman 1978); not read.
+/// - The formula is published in `hamilton2000` (Hamilton 2000); not read.
+/// - See also `wiki-convolution` (Wikipedia contributors 2026); not read.
+/// - Incomplete: Talman 1978 and Hamilton 2000 not read (read: none); no derivation.
+/// - Method: `docs/methods/coefficient.md#coefficients`.
 pub fn coefficients<T: Float>(
     mu: T,
     bias: T,
@@ -176,6 +184,13 @@ pub fn coefficients<T: Float>(
 /// assert!(out[4].im.abs() < 1e-13);
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - The formula is published in `talman1978` (Talman 1978); not read.
+/// - The formula is published in `hamilton2000` (Hamilton 2000); not read.
+/// - Incomplete: Talman 1978 and Hamilton 2000 not read (read: none); no derivation.
+/// - Method: `docs/methods/coefficient.md#low_ringing_offset`.
 pub fn low_ringing_offset<T: Float>(mu: T, bias: T, dln: T, initial: T) -> Result<T, Error> {
     let (up, down) = real_parts(mu.to_f64(), bias.to_f64())?;
     let dln = dln.to_f64();

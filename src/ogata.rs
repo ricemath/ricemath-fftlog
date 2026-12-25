@@ -78,6 +78,13 @@ fn psi(t: f64) -> (f64, f64) {
 /// assert!(error < 1e-5);
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - The formula is published in `ogata2005` (Ogata 2005); not read.
+/// - See also `wiki-tanh-sinh` (Wikipedia contributors 2026); not read.
+/// - Incomplete: Ogata 2005 not read (read: none); no derivation.
+/// - Method: `docs/methods/ogata.md#hankel_ogata`.
 pub fn hankel_ogata<F: Fn(f64) -> f64>(
     f: F,
     nu: i32,

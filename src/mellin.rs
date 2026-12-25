@@ -22,6 +22,11 @@ use crate::{Complex, Error, Float, fft};
 /// assert_eq!(mellin_scratch_len(8), Some(8));
 /// assert_eq!(mellin_scratch_len(0), None);
 /// ```
+///
+/// # References
+///
+/// - A definition; see the method page.
+/// - Method: `docs/methods/mellin.md#mellin_scratch_len`.
 #[must_use]
 pub fn mellin_scratch_len(n: usize) -> Option<usize> {
     n.checked_add(fft::work_len(n)?)
@@ -95,6 +100,11 @@ pub(crate) fn prepare<T: Float>(
 /// assert!((out[0].re - 5.0).abs() < 1e-12);
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Derived in the method page from stated starting equations.
+/// - Method: `docs/methods/mellin.md#mellin`.
 pub fn mellin<T: Float>(
     a: &[T],
     dln: T,
@@ -158,6 +168,11 @@ pub fn mellin<T: Float>(
 /// assert!(back.iter().zip(a).all(|(v, a)| (*v - a).abs() < 1e-12));
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Derived in the method page from stated starting equations.
+/// - Method: `docs/methods/mellin.md#inverse_mellin`.
 pub fn inverse_mellin<T: Float>(
     m: &[Complex<T>],
     dln: T,

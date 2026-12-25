@@ -44,6 +44,12 @@ fn ln<T: Float>(z: Complex<T>) -> Complex<T> {
 /// assert_eq!(y.im, 0.0);
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - The algorithm is described in `wiki-stirling` (Wikipedia contributors 2026); not read.
+/// - Incomplete: no read source for the Stirling series coefficients; no derivation.
+/// - Method: `docs/methods/gamma.md#ln_gamma`.
 pub fn ln_gamma<T: Float>(z: Complex<T>) -> Result<Complex<T>, Error> {
     let most = T::from_f64(1e6);
     if !(z.re > T::ZERO && z.re <= most && z.im >= -most && z.im <= most) {
