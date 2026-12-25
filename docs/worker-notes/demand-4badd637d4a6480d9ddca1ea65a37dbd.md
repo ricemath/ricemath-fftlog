@@ -3,3 +3,4 @@ example.pl done, clean; next docs, tests
 docs done, committed; next tests + README
 - 2026-12-25T03:00:56Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: README.md, docs/perl.md, docs/worker-notes/demand-4badd637d4a6480d9ddca1ea65a37dbd.md, perl/MANIFEST, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
 tests+README done; waiting gate
+- 2026-12-25T03:02:57Z launcher: no commit for 60 s; 334 s elapsed. Files changed so far: README.md, docs/perl.md, docs/worker-notes/demand-4badd637d4a6480d9ddca1ea65a37dbd.md, perl/MANIFEST, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
