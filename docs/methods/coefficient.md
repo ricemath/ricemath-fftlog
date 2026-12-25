@@ -22,7 +22,7 @@
 
 **Calculates:** an offset near `initial` that makes the transform ring little.
 
-**Equation:** at `y = pi / dln`, let `phi = Im ln U(bias + i y)`. The offset `d` is chosen so that `phi - y d` is a multiple of `pi`... the code uses `base = phi / y` and returns `initial + remainder(base - initial, dln)`. Valid offsets are spaced by `dln`.
+**Equation:** at `y = pi / dln`, let `phi = Im ln U(bias + i y)`, with `U` the gamma ratio of `coefficients`. The code returns `initial + remainder(phi / y - initial, dln)`. The result differs from `phi / y` by a multiple of `dln`, and it is the one nearest to `initial`. Valid offsets are spaced by `dln`.
 
 **Steps the code does:** check the arguments as in `coefficients`; compute `phi` by the same log of `U` at `y = pi / dln`; compute `base = phi / y`; return `initial + remainder(base - initial, dln)` (the IEEE remainder, so a tie goes to an even multiple), rounded to the float type.
 

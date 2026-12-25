@@ -19,11 +19,9 @@
 **Steps the code does:**
 1. Check that `a` is nonempty and finite, `dln` finite and above 0, `c` finite, and the lengths of `out` and `scratch`.
 2. Put `a_j exp(c u_j)` (imaginary part 0) in `out`.
-3. Run the FFT with the sign `+` (the `true` argument of the private routine).
-4. For each `m` in Fourier order (index above `n/2` means negative `m`), multiply by `exp(-i pi turns)` with `turns = remainder(m (n - 1) / n, 2)` and by `n dln`.
+3. Run the inverse FFT of the private routine. It uses the positive exponent `exp(+2 pi i m j / n)` and divides by `n`.
+4. For each `m` in Fourier order (an index above `n/2` means a negative `m`), multiply by `exp(-i pi turns)` with `turns = remainder(m (n - 1) / n, 2)`, and by `n dln`. The factor `n` cancels the division of step 3, so the result is `dln` times the sum above.
 5. Return `Error::Overflow` when a result is not finite.
-
-Note: the FFT sign and the scale `n dln` are as the code does them; step 4 uses `n dln` as the scale, as the sum above has `dln` and the code's FFT is unnormalised in the sense that the sign flag `true` is the transform used here.
 
 **Range and errors:** `Error::InvalidInput` (`a`, `dln`, `c`), `Error::Length` (`out`, `scratch`), `Error::Overflow`.
 
@@ -35,7 +33,7 @@ Note: the FFT sign and the scale `n dln` are as the code does them; step 4 uses 
 
 **Derivation:** the inverse of the sum above is `a_j exp(c u_j) = (1 / (n dln)) * Re sum_m M_m exp(+i pi turns_m) exp(-2 pi i m j / n)`.
 
-**Steps the code does:** multiply `M_m` by `exp(+i pi turns_m)` (the same `turns` as `mellin`); run the FFT with the opposite sign; scale by `1 / (n dln)`; multiply item `j` by `exp(-c u_j)` and keep the real part.
+**Steps the code does:** multiply `M_m` by `exp(+i pi turns_m)` (the same `turns` as `mellin`); run the forward FFT (negative exponent, no division); scale by `1 / (n dln)`; multiply item `j` by `exp(-c u_j)` and keep the real part.
 
 **Range and errors:** as `mellin`, with `InvalidInput` naming `m`.
 
