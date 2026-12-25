@@ -27,11 +27,11 @@ NOT_CALLED = {"fht_scratch_len", "fht_u_scratch_len", "mellin_scratch_len", "sta
 # (lower case, no "_"). Key: base name of the header; value: other accepted names.
 ALIASES = {
     "new": ["complex", "newcomplex", "cnew", "fftlogcomplex"],
-    "from_f64": ["fromf64", "fromfloat64", "tofloat32"],
+    "from_f64": ["fromf64", "fromfloat64"],
     "to_f64": ["tof64", "tofloat64"],
-    "ln": ["log", "ln"],
-    "is_finite": ["isfinite", "finite"],
-    "log_grid": ["loggrid", "grid"],
+    "ln": [],
+    "is_finite": ["finite"],
+    "log_grid": ["grid"],
     "coefficients": ["coefficient", "coefficients"],
 }
 SOURCE_EXT = {".go", ".py", ".rs", ".js", ".mjs", ".ts", ".d.ts", ".r", ".R", ".c", ".h", ".pm", ".pl",
