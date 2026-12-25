@@ -41,7 +41,8 @@ SKIP_DIRS = {"node_modules", "target", ".git", "tests", "test", "example", "exam
 
 
 def norm(name):
-    return re.sub(r"[_\W]", "", name).lower()
+    out = re.sub(r"[_\W]", "", name).lower()
+    return out[len("rmfftlog"):] if out.startswith("rmfftlog") and len(out) > 8 else out
 
 
 def header_functions(root):
@@ -76,17 +77,23 @@ def source_idents(root, lang):
     top = os.path.join(root, lang)
     found = set()
     for d, dirs, files in os.walk(top):
-        dirs[:] = [x for x in dirs if x not in SKIP_DIRS or x == "test" and False]
+        dirs[:] = [x for x in dirs if x not in SKIP_DIRS or lang == "cobol" and x in ("test", "example")]
         for f in files:
             if f.lower().startswith("readme") and lang != "cobol":
                 continue
-            if f.endswith(".md") and lang != "cobol":
-                continue
-            if not (os.path.splitext(f)[1] in SOURCE_EXT or f in ("NAMESPACE",)):
+            if not (os.path.splitext(f)[1] in SOURCE_EXT or f in ("NAMESPACE",)
+                    or lang == "cobol" and f.endswith(".md")):
                 continue
             try:
                 text = open(os.path.join(d, f), encoding="utf-8").read()
             except (UnicodeDecodeError, OSError):
+                continue
+            if lang == "cobol":
+                # A program calls the C function by its literal; the page documents the call in a table row.
+                for m in re.findall(r'CALL\s+"rm_fftlog_([a-z0-9_]+)"', text):
+                    found.add(norm(m))
+                for m in re.findall(r"^\|\s*`([a-z0-9_]+)\(", text, re.M):
+                    found.add(norm(m))
                 continue
             # Split camelCase / PascalCase words into one normalised identifier each.
             for ident in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text):
