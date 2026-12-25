@@ -16,6 +16,9 @@ python3 -I tools/check_fixtures.py
 step "spec files cover every public function (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "bibliography register: every public function has its entry and method section"
+python3 -I tools/bibliography.py --check
+
 step "C header and documented example source"
 python3 -I tools/gen_capi.py --check
 

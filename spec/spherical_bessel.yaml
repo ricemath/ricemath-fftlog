@@ -29,6 +29,7 @@ formula: "A(k) = k integral a(r) j_l(k r) dr, using j_l(x) = sqrt(pi / (2 x)) J_
 range_note: "The rules of fht and ifht apply, with l + 1/2 as the order mu."
 citations:
   - source: "Talman 1978 and Hamilton 2000 (the FFTLog method)"
+    work: talman1978, hamilton2000
     locator: "missing"
     read: none
 validation:

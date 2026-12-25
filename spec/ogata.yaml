@@ -17,6 +17,7 @@ formula: "integral_0^inf f(x) J_nu(k x) x dx = k^-2 integral g(y) J_nu(y) dy for
 range_note: "nu a non-negative integer; k finite and positive; n > 0; h finite and positive (for example 0.005); f finite for x > 0. Bessel functions come from libm. The estimate is not a bound."
 citations:
   - source: "Ogata 2005 (the Hankel rule at one point)"
+    work: ogata2005
     locator: "missing"
     read: none
   - source: "Tanh-sinh quadrature (link in the doc comment)"
