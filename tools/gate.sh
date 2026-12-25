@@ -19,6 +19,10 @@ python3 -I tools/check_specs.py
 step "bibliography register: every public function has its entry and method section"
 python3 -I tools/bibliography.py --check
 
+step "each language folder has each function of the C header (standard-library check)"
+python3 -I tools/check_language_functions.py
+python3 -I tools/check_language_functions.py --self-test
+
 step "C header and documented example source"
 python3 -I tools/gen_capi.py --check
 
