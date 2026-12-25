@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add the bibliography register (`docs/bibliography/`, `docs/methods/`, `docs/missing-citations.txt`) for the public functions, `tools/bibliography.py` with its check in the gate, and a `# References` part in each rustdoc. No result changes.
 - Add `spec/*.yaml`, one spec file for the public functions of each module, `tools/check_specs.py`, the example `validation_report` and `docs/validation-report.json`. The gate checks the specs and makes the report again.
 - Own copy of the build workflows: wheels.yml and release-ci.yml call platform-wheels.yml and platform-tests.yml of this repository.
 - Add COBOL bindings (GnuCOBOL, `cobol/`) over the C library, with copybooks, replay tests and a user page.
