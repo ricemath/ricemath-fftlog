@@ -137,6 +137,11 @@ def check(root):
             errors.append("%s: exception for %s has no real reason (%r)" % (lang, fn, reason))
         excepted[(lang, fn)] = reason
     used = set()
+    page = os.path.join(root, "docs", "pages", "functions.md")
+    page_text = open(page, encoding="utf-8").read() if os.path.exists(page) else ""
+    for (lang, fn), reason in excepted.items():
+        if "| %s | `%s` | %s |" % (lang, fn, reason) not in page_text and lang in LANGUAGES:
+            errors.append("docs/pages/functions.md does not say the same as the table for %s %s" % (lang, fn))
     for lang in LANGUAGES:
         if not os.path.isdir(os.path.join(root, lang)):
             errors.append("%s: language folder is missing" % lang)
@@ -172,7 +177,7 @@ def self_test():
     fn = "hankel_ogata_nodes" if "hankel_ogata_nodes" in bases else bases[-1]
     lang = "python"
     with tempfile.TemporaryDirectory() as tmp:
-        for part in ("capi", "docs"):
+        for part in ("capi", "docs"):  # docs holds the table and the page
             shutil.copytree(os.path.join(root, part), os.path.join(tmp, part),
                             ignore=shutil.ignore_patterns("target", "node_modules"))
         shutil.copytree(os.path.join(root, lang), os.path.join(tmp, lang),
@@ -196,7 +201,15 @@ def self_test():
         if want not in errs:
             print("SELF-TEST FAIL: the check did not name %s in %s" % (fn, lang))
             return 1
-    print("SELF-TEST OK: the check names %s in %s" % (fn, lang))
+        # a bad reason and an unnecessary exception must fail too
+        table = os.path.join(tmp, "docs", "language-coverage.md")
+        with open(table, "a", encoding="utf-8") as fh:
+            fh.write("| python | `ln` | Not written yet |\n| python | `fht` | A reason that is long enough |\n")
+        errs, _ = check_one(tmp, lang)
+        if not any("no real reason" in e for e in errs) or not any("not necessary" in e and "fht" in e for e in errs):
+            print("SELF-TEST FAIL: a bad exception was not refused")
+            return 1
+    print("SELF-TEST OK: the check names %s in %s and refuses bad exceptions" % (fn, lang))
     return 0
 
 
