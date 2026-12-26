@@ -48,6 +48,7 @@ A native Ada 2022 port of every function is in `ada/` (Alire crate `ricemath_fft
 A Perl binding of the C library is in `perl/` (module `Math::RiceMath::Fftlog`, FFI::Platypus); see [docs/perl.md](docs/perl.md).
 
 - [Excel XLL](docs/excel-xll.md)
+- MATLAB and Octave functions (`ricemath.fftlog`, over the C library, with an Octave package): [docs/matlab.md](docs/matlab.md)
 - [Excel add-in](docs/excel.md)
 ## Python package
 
