@@ -430,7 +430,9 @@ fn error_write_variant_is_reachable_through_display() {
 #[test]
 #[ignore = "SVERIF F3: wasm/js/index.d.ts lacks the five uncertainty (_u) functions"]
 fn finding_f3_wasm_exports_uncertainty_functions() {
-    let text = include_str!("../wasm/js/index.d.ts");
+    // Read at run time: the wasm folder is not part of the published package.
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("wasm/js/index.d.ts");
+    let text = std::fs::read_to_string(path).expect("wasm/js/index.d.ts");
     for name in [
         "fhtU",
         "ifhtU",
