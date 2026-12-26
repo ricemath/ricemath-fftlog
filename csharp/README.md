@@ -6,27 +6,35 @@ Fast Hankel transforms on a logarithmic grid, in single or double precision.
 Use a spherical kernel, a Mellin transform, or an Ogata integral for one point.
 The uncertainty methods give output error bars from independent sample errors.
 The assembly is `RiceMath.Fftlog` for `net10.0`. It has no third-party package.
-Nothing is published yet.
+Nothing is published yet. The first release publishes the package `RiceMath.Fftlog` on NuGet.
 
 ## Install
 
-After the first release, add the package to your project:
+Until then, build it from the source. Rust, Cargo and the .NET 10 SDK are required. Run these commands in a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-fftlog-capi
+dotnet build csharp/src/RiceMath.Fftlog.csproj
+dotnet add reference csharp/src/RiceMath.Fftlog.csproj
+```
+
+Run the last command in the folder of your own project, and give it the full path of the project file.
+Then set the environment variable `RICEMATH_FFTLOG_LIB` to the full path of the C library.
+The C library file is in `target/release/`. Its name is
+`libricemath_fftlog_capi.so` on Linux, `libricemath_fftlog_capi.dylib` on macOS and
+`ricemath_fftlog_capi.dll` on Windows.
+
+When the package is on NuGet, this command installs it:
 
 ```sh
 dotnet add package RiceMath.Fftlog
 ```
 
-The package holds the C library for each platform. Until then, build both parts from the source tree.
-Rust, Cargo and the .NET 10 SDK are required.
+The package will have the C library in `runtimes/<rid>/native/` for these platforms:
+`linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` and `win-arm64`.
+It will have no package dependency.
 
-```sh
-cargo build --release --manifest-path capi/Cargo.toml
-dotnet build csharp/src
-```
-
-Then reference `RiceMath.Fftlog.dll` from your project. The C library file is
-`libricemath_fftlog_capi.so` on Linux, `libricemath_fftlog_capi.dylib` on macOS and
-`ricemath_fftlog_capi.dll` on Windows. The loader uses the first source that works:
+The loader uses the first source that works:
 
 1. The file named by the environment variable `RICEMATH_FFTLOG_LIB`.
 2. The library of the package, in `runtimes/<rid>/native/` or next to the assembly.
@@ -155,7 +163,7 @@ The method that takes a `Func<double, double>` calls it before the C call. An ex
 
 ## Release notes
 
-- 0.0.0: first version. All 56 functions of the C header, both precisions, the uncertainty methods and the Ogata integral.
+- 0.1.0: first version. All 56 functions of the C header, both precisions, the uncertainty methods and the Ogata integral.
 
 [Source and release history](https://github.com/ricemath/ricemath-fftlog/tree/main/csharp).
 

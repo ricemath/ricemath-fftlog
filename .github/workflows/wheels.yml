@@ -3,7 +3,7 @@ name: wheels
 on:
   push:
     tags:
-      - 'v*'
+      - 'py-v*'
   workflow_dispatch:
 
 permissions:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@cf8d8115f098bbce09c3b430c688cb653932723a
+    uses: ./.github/workflows/platform-wheels.yml
     with:
       python-package: pyrmathfftlog
       package-kind: ctypes
@@ -21,3 +21,21 @@ jobs:
       replay-results-variable: FFTLOG_REPLAY_RESULTS
       library-stem: ricemath_fftlog_capi
       test-command: python -I -m unittest discover -s python/tests -v
+
+  publish:
+    name: publish
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/py-v')
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: wheels-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e # v1.13.0
+        with:
+          packages-dir: dist

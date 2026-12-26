@@ -9,7 +9,7 @@ use FFI::Platypus::Buffer qw(scalar_to_pointer);
 use Math::RiceMath::Fftlog::Error;
 use Math::RiceMath::Fftlog::FFI;
 
-our $VERSION = '0.0.0';
+our $VERSION = '0.1.0';
 
 # One line per public function: Perl name, C name, then (argument, type) pairs
 # in the order of the Rust function, then the kind of the result.

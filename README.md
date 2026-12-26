@@ -1,6 +1,6 @@
 # ricemath-fftlog
 
-Languages: [Rust](https://github.com/ricemath/ricemath-fftlog) | [C](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/c-api.md) | [Python](https://github.com/ricemath/ricemath-fftlog/tree/main/python) | [JavaScript](https://github.com/ricemath/ricemath-fftlog/tree/main/wasm/js) | [Java](https://github.com/ricemath/ricemath-fftlog/tree/main/java) | [C# and .NET](https://github.com/ricemath/ricemath-fftlog/tree/main/csharp)
+Languages: [Rust](https://github.com/ricemath/ricemath-fftlog) | [C](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/c-api.md) | [Python](https://github.com/ricemath/ricemath-fftlog/tree/main/python) | [JavaScript](https://github.com/ricemath/ricemath-fftlog/tree/main/wasm/js) | [Java](https://github.com/ricemath/ricemath-fftlog/tree/main/java) | [C# and .NET](https://github.com/ricemath/ricemath-fftlog/tree/main/csharp) | [COBOL](https://github.com/ricemath/ricemath-fftlog/tree/main/cobol)
 
 This library turns a list of function values on a logarithmic grid into a new list on a partner grid. The rule it uses is the [Hankel transform](https://en.wikipedia.org/wiki/Hankel_transform), and the fast method is called FFTLog. It works for `f32` and `f64`, needs no allocation (`no_std`), and gives the same bits on every platform through `libm`.
 
@@ -43,8 +43,13 @@ Ogata supports `double`. Other functions support `double` and `float`. See [the 
 
 A pure Go port of every function is in `go/` (package `fftlog`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+A native Ada 2022 port of every function is in `ada/` (Alire crate `ricemath_fftlog`, generic over the number type); see [docs/ada.md](docs/ada.md).
+
+A Perl binding of the C library is in `perl/` (module `Math::RiceMath::Fftlog`, FFI::Platypus); see [docs/perl.md](docs/perl.md).
+
 - [Excel XLL](docs/excel-xll.md)
 - MATLAB and Octave functions (`ricemath.fftlog`, over the C library, with an Octave package): [docs/matlab.md](docs/matlab.md)
+- [Excel add-in](docs/excel.md)
 ## Python package
 
 `python/` holds `pyrmathfftlog`, a ctypes package over the C library. See `python/README.md`.
@@ -52,6 +57,8 @@ A pure Go port of every function is in `go/` (package `fftlog`, standard library
 ## Limits
 
 The internal FFT is private. Ogata supports nonnegative integer orders in f64.
+
+Sources and methods: 12 of 22 public functions have a complete source entry; 10 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
 
 ## Licence
 

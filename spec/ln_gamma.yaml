@@ -1,0 +1,26 @@
+name: ln_gamma
+module: src/gamma.rs
+status: implemented
+functions:
+  - ln_gamma
+signatures: |
+  pub fn ln_gamma<T: Float>(z: Complex<T>) -> Result<Complex<T>, Error>
+summary: "The continuous logarithm of the gamma function of a complex number with real part above 0."
+fixture: "tests/fixtures/values.tsv function=ln_gamma"
+formula: "The recurrence ln gamma(z) = ln gamma(z + 1) - ln z until the size of z is at least 10, then Stirling's series with the coefficients B(2k) / (2k (2k - 1)) for k = 1 to 7. The imaginary part is the continuous one, not reduced to -pi..=pi."
+range_note: "Real part greater than 0; every part at most 1e6 in size and not NaN. Other input gives InvalidInput."
+citations:
+  - source: "Stirling's approximation (link in the doc comment)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "72 fixture rows, mpmath loggamma values from the generator, replayed in f64 and f32 with limit 64 eps scale"
+    test: tests/gamma.rs
+  - route: P
+    what: "the conjugate input gives the conjugate result"
+    test: tests/gamma.rs
+  - route: P
+    what: "input rules: zero or negative real part, NaN and parts above 1e6 are rejected"
+    test: tests/gamma.rs
+types: "Generic over the Float trait: f64 and f32. Takes and returns Complex<T>."

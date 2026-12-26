@@ -1,7 +1,7 @@
 # PLAN: ricemath-fftlog
 
 Status: seeded. The seed holds the error type, `ln_gamma`, type `Complex`, the fixtures of every planned function and
-the gate. The other functions come row by row. Nothing is published (`publish = false`).
+the gate. The other functions come row by row. The crate has version 0.1.0.
 
 Fast Hankel transform on a logarithmic grid (FFTLog) for f32 and f64, with the low-ringing offset, a power-law bias and the complex log-gamma function. no_std, no allocation, bit-identical on every platform through libm.
 

@@ -1,0 +1,37 @@
+name: coefficients
+module: src/coefficient.rs
+status: implemented
+functions:
+  - coefficients
+signatures: |
+  pub fn coefficients<T: Float>(
+      mu: T,
+      bias: T,
+      n: usize,
+      dln: T,
+      offset: T,
+      out: &mut [Complex<T>],
+  ) -> Result<(), Error>
+summary: "Fill the first n/2+1 items with the FFTLog coefficients that the transform multiplies in."
+fixture: "tests/fixtures/values.tsv function=coefficients"
+formula: "For y = 2 pi m / (n dln), item m is 2^(bias + i y) gamma((mu + 1 + bias + i y)/2) / gamma((mu + 1 - bias - i y)/2) * exp(-i y offset). The gamma ratio uses ln_gamma. Computation uses f64, then rounds to T."
+range_note: "mu and offset finite; both gamma real parts (mu + 1 +- bias)/2 in (0, 1e6]; n > 0; dln finite and positive; gamma imaginary part at most 1e6; out has at least n/2+1 items. Input and length errors leave out unchanged."
+citations:
+  - source: "Talman 1978 and Hamilton 2000 (the FFTLog method)"
+    work: talman1978, hamilton2000
+    locator: "missing"
+    read: none
+  - source: "Convolution (link in the doc comment)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "36 fixture rows, mpmath loggamma values from the generator, replayed in f64 and f32 with limit 128 eps scale"
+    test: tests/coefficient.rs
+  - route: P
+    what: "each coefficient has unit magnitude at bias 0 and the Nyquist item is real; extra items stay unchanged"
+    test: tests/coefficient.rs
+  - route: P
+    what: "invalid arguments and short buffers do not write; extreme inputs return without panics"
+    test: tests/coefficient.rs
+types: "Generic over the Float trait: f64 and f32. Uses Complex<T>. Errors: InvalidInput, Length, Overflow."

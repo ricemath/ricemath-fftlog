@@ -7,7 +7,10 @@ Read `PLAN.md` first.
 1. Read only the sources that `PROVENANCE.md` permits. Before you add a source, check its licence and add it.
 2. `mcfit` (GPL-3.0): do not read, run or copy it. The Fortran code of FFTLog and the Python package `hankel`: their licences are not checked, so do not read them.
 3. Write the code new from the mathematics. The Rust library depends on `libm` only.
-4. Code, comments and documents name no build machine, no development branch and no person other than the
+4. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
+5. A function whose only named source is a paid standard stays in the gap list `docs/missing-citations.txt` with the reason "only a paid standard; closed by the owner's decision of 2026-12-25". Put a comment with the same words beside its code. Do not extend it. Write "the formula is published in ...", never that a paper makes a work public domain.
+6. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in `docs/methods/`. `python3 -I tools/bibliography.py --write` makes the generated files; `--check` runs in the gate. See `docs/bibliography/README.md`.
+7. Code, comments and documents name no build machine, no development branch and no person other than the
    copyright holder and the authors of cited sources.
 
 ## 2. Fixtures
@@ -39,6 +42,8 @@ Read `PLAN.md` first.
 9. The Go module `go/` ports the public API with the Go standard library only (no `require`, no `go.sum`); Go rows edit only `go/` (the document row also `docs/go.md` and `README.md`), may add up to 30 new files, keep the Go steps of `tools/gate.sh` green, write a lint exception only as `//nolint:<linter> // reason`, and write `T(x*y) + z` where a product feeds a sum.
 10. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 30 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 11. The C# binding `csharp/` is the assembly `RiceMath.Fftlog` (`net10.0`, no third-party package, source-generated P/Invoke over the C library); C# rows edit only `csharp/`, its page and the Languages lines, keep nullable on and warnings as errors, add at most 30 new files, and keep the C# steps of `tools/gate.sh` green.
+12. The Ada crate `ada/` (Alire crate `ricemath_fftlog`, Ada 2022, generic over `type Real is digits <>`) returns an error as a value, never as an exception; Ada rows edit only `ada/` (the document row also its page and the Languages lines), may add up to 8 new files (one spec and one body for each package), keep the Ada steps of `tools/gate.sh` green and do not edit that file, and write a lint exception only as `pragma Warnings (Off, "<text>", Reason => "<reason>");` or `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>");` with its `Exempt_Off`. Units with float arithmetic use `SPARK_Mode => Off` with a one-line reason.
+
 ## 5. C boundary
 
 `capi/` uses `unsafe` only at the C boundary. Each use has a `// SAFETY:` comment.

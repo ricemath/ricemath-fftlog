@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	fftlog "github.com/ricemath/ricemath-fftlog/go"
+	fftlog "ricemath.com/fftlog"
 )
 
 func ExampleLnGamma() {

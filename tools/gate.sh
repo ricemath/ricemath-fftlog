@@ -13,6 +13,16 @@ step() { printf '\n== %s\n' "$*"; }
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "spec files cover every public function (standard-library check)"
+python3 -I tools/check_specs.py
+
+step "bibliography register: every public function has its entry and method section"
+python3 -I tools/bibliography.py --check
+
+step "each language folder has each function of the C header (standard-library check)"
+python3 -I tools/check_language_functions.py
+python3 -I tools/check_language_functions.py --self-test
+
 step "C header and documented example source"
 python3 -I tools/gen_capi.py --check
 
@@ -90,6 +100,49 @@ dotnet restore csharp/tests/RiceMath.Fftlog.Tests.csproj -p:RestoreSources= --no
 dotnet build csharp/tests/RiceMath.Fftlog.Tests.csproj --no-restore --nologo -v q
 dotnet format csharp/tests/RiceMath.Fftlog.Tests.csproj --verify-no-changes --no-restore
 RICEMATH_FFTLOG_LIB="$PWD/target/release/$cs_native" dotnet target/csharp/bin/RiceMath.Fftlog.Tests/Debug/net10.0/RiceMath.Fftlog.Tests.dll
+step "C# NuGet package: pack for this platform, replay against the package only"
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) cs_rid=linux-x64 ;;
+  Linux-aarch64|Linux-arm64) cs_rid=linux-arm64 ;;
+  Darwin-x86_64) cs_rid=osx-x64 ;;
+  Darwin-arm64) cs_rid=osx-arm64 ;;
+  MINGW*-aarch64|MINGW*-arm64) cs_rid=win-arm64 ;;
+  MINGW*|MSYS*|CYGWIN*) cs_rid=win-x64 ;;
+  *) echo "REQUIRED: unknown platform for the NuGet package check" >&2; exit 1 ;;
+esac
+cs_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+rm -rf target/nuget-stage target/nupkg target/nuget-packages target/csharp/obj/RiceMath.Fftlog.PackageTests target/csharp/bin/RiceMath.Fftlog.PackageTests
+mkdir -p "target/nuget-stage/runtimes/$cs_rid/native"
+cp "target/release/$cs_native" "target/nuget-stage/runtimes/$cs_rid/native/"
+python3 - "$cs_version" <<'PY'
+import re, sys
+text = open("csharp/src/RiceMath.Fftlog.csproj").read()
+cargo = sys.argv[1]
+assert re.search(r"<Version>" + re.escape(cargo) + "</Version>", text), "csproj Version differs from Cargo.toml"
+for tag in ("PackageLicenseExpression", "PackageReadmeFile", "RepositoryUrl", "PackageId", "PackageProjectUrl"):
+    assert re.search("<" + tag + ">[^<]+</" + tag + ">", text), "csproj lacks " + tag
+assert "PackageReference" not in text, "package must have no dependency"
+print("csproj ok, version " + cargo)
+PY
+dotnet pack csharp/src/RiceMath.Fftlog.csproj -c Release -p:NativeStage="$PWD/target/nuget-stage" --nologo -v q
+test -f "target/nupkg/RiceMath.Fftlog.$cs_version.nupkg"
+python3 - "target/nupkg/RiceMath.Fftlog.$cs_version.nupkg" "$cs_rid" "$cs_native" "$cs_version" <<'PY'
+import re, sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+names = z.namelist()
+assert f"runtimes/{sys.argv[2]}/native/{sys.argv[3]}" in names, "library missing from the package"
+assert "README.md" in names, "readme missing from the package"
+nuspec = z.read([n for n in names if n.endswith(".nuspec")][0]).decode()
+assert f"<version>{sys.argv[4]}</version>" in nuspec, "package version differs from Cargo.toml"
+assert "MIT OR Apache-2.0" in nuspec and "<repository " in nuspec and "<readme>" in nuspec, "nuspec fields"
+assert "<dependency " not in nuspec, "package has a dependency"
+print("nupkg ok")
+PY
+export NUGET_PACKAGES="$PWD/target/nuget-packages"
+env -u RICEMATH_FFTLOG_LIB dotnet restore csharp/package-tests -p:RestoreSources="$PWD/target/nupkg" -p:FftlogPackageVersion="$cs_version" --nologo -v q
+env -u RICEMATH_FFTLOG_LIB dotnet build csharp/package-tests --no-restore -p:FftlogPackageVersion="$cs_version" --nologo -v q
+env -u RICEMATH_FFTLOG_LIB dotnet target/csharp/bin/RiceMath.Fftlog.PackageTests/Debug/net10.0/RiceMath.Fftlog.PackageTests.dll
+unset NUGET_PACKAGES
 step "Python package: tests over the C library, ruff, mypy"
 if have python3; then
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -114,6 +167,12 @@ if have gfortran && have fpm; then
 else
   echo "SKIPPED: gfortran or fpm is not installed"
 fi
+step "COBOL package: build over the C library, fixture replay with GnuCOBOL"
+if ! have cobc; then
+  echo "REQUIRED: cobc (GnuCOBOL 3 or later) is not installed; COBOL checks cannot run" >&2
+  exit 1
+fi
+bash cobol/test.sh
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
 step "shell lint v1"
@@ -121,6 +180,10 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+
+step "validation report: the example output equals docs/validation-report.json"
+cargo run --offline --locked $J --quiet --example validation_report -- target/validation-report.json
+cmp docs/validation-report.json target/validation-report.json
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
@@ -300,6 +363,52 @@ if have_go "no Go cross builds"; then
   done
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
+
+# Ada: the tools are required; a missing tool fails the gate with its name.
+[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ] && export PATH="$PATH:$HOME/.local/opt/gnatcheck/gate-bin"
+export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr"
+export RICEMATH_FFTLOG_OBJ="$PWD/target/ada"
+ada_need() {
+  for tool in gnat gprbuild gnatformat gnatcheck gnatprove; do need "$tool"; done
+  gprls -P aunit >/dev/null 2>&1 || { echo "FAILED: the tool AUnit is missing"; exit 1; }
+}
+step "Ada: build with warnings as errors"
+ada_need
+mkdir -p target/ada/lib target/ada/tests
+gprbuild -q -P ada/ricemath_fftlog.gpr
+step "Ada: gnatformat --check"
+ada_need
+gnatformat --check -P ada/ricemath_fftlog.gpr
+gnatformat --check -P ada/tests/ricemath_fftlog_tests.gpr
+step "Ada: gnatcheck"
+ada_need
+# gnatcheck -q prints nothing on a finding; its findings are in gnatcheck.out in the object folder.
+gnatcheck_out="$RICEMATH_FFTLOG_OBJ/lib/gnatcheck.out"
+gnatcheck_log="$RICEMATH_FFTLOG_OBJ/lib/gnatcheck.stdout"
+rm -f "$gnatcheck_out" "$gnatcheck_log"
+if ! gnatcheck -q -P ada/ricemath_fftlog.gpr -rules -from="$PWD/ada/gnatcheck.rules" >"$gnatcheck_log" 2>&1; then
+  if [ -f "$gnatcheck_out" ] && grep -Eq ':[0-9]+:[0-9]+:' "$gnatcheck_out"; then
+    echo "FAILED: gnatcheck found a broken rule. Each finding (file:line:column: rule):"
+    grep -E ':[0-9]+:[0-9]+:' "$gnatcheck_out"
+  else
+    echo "FAILED: gnatcheck found a broken rule, but no finding with a file, line and column."
+    echo "It looked for: $gnatcheck_out"
+    echo "gnatcheck output:"
+    cat "$gnatcheck_log"
+  fi
+  exit 1
+fi
+step "Ada: gnatprove level 2 (silver)"
+ada_need
+gnatprove -P ada/ricemath_fftlog.gpr --level=2 --mode=silver -j2 --warnings=error
+step "Ada: AUnit tests"
+ada_need
+gprbuild -q -P ada/tests/ricemath_fftlog_tests.gpr
+target/ada/tests/test_runner | tee target/ada/tests/result.txt
+grep -q 'Failed Assertions: 0' target/ada/tests/result.txt
+grep -q 'Unexpected Errors: 0' target/ada/tests/result.txt
+step "Ada: the build left no file under ada/"
+test -z "$(git status --porcelain --untracked-files=all -- ada | grep '^??' || true)"
 
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- The gate's Ada gnatcheck step now prints each finding (file, line, column and rule) from gnatcheck.out when it fails, and removes an old gnatcheck.out before it runs.
+- Add the bibliography register (`docs/bibliography/`, `docs/methods/`, `docs/missing-citations.txt`) for the public functions, `tools/bibliography.py` with its check in the gate, and a `# References` part in each rustdoc. No result changes.
+- Add `tools/check_language_functions.py` and `docs/language-coverage.md`: the gate fails when a language folder lacks a function of the C header.
+- Add `spec/*.yaml`, one spec file for the public functions of each module, `tools/check_specs.py`, the example `validation_report` and `docs/validation-report.json`. The gate checks the specs and makes the report again.
+- Own copy of the build workflows: wheels.yml and release-ci.yml call platform-wheels.yml and platform-tests.yml of this repository.
+- Add COBOL bindings (GnuCOBOL, `cobol/`) over the C library, with copybooks, replay tests and a user page.
+- Add the first release files: the workflows release.yml, npm.yml and cpan.yml (a tag publishes, a manual
+  start is a dry run), the licence files and the changelog in go/, the Go module path
+  ricemath.com/fftlog, and docs/release-first.md.
+
 - Add C# bindings (`RiceMath.Fftlog`, `net10.0`) over the C library, with replay tests and a user page.
 
 - Faster radix-two transforms: the sine and cosine values are computed once per block of
@@ -41,7 +51,7 @@
 
 - Seed: `ln_gamma`, type `Complex`, the error type, the fixtures and the gate.
 
-## Unreleased
+## 0.1.0 - 2026-12-24
 
 - Add Java 22 bindings over the C library. Include both precisions, uncertainty
   methods, Ogata callbacks, C error details, fixture replay and a user page.

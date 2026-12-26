@@ -40,7 +40,7 @@ class WheelContract(unittest.TestCase):
         find = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "_find")
         code = compile(ast.Module(body=[find], type_ignores=[]), str(source), "exec")
         with tempfile.TemporaryDirectory() as folder:
-            base = Path(folder)
+            base = Path(folder).resolve()
             module = base / "python" / PACKAGE / "_native.py"
             module.parent.mkdir(parents=True)
             for platform, name in NAMES.items():

@@ -1,0 +1,56 @@
+name: fht
+module: src/transform.rs
+status: implemented
+functions:
+  - fht_scratch_len
+  - fht
+  - ifht
+signatures: |
+  pub fn fht_scratch_len(n: usize) -> Option<usize>
+  pub fn fht<T: Float>(
+      a: &[T],
+      mu: T,
+      dln: T,
+      offset: T,
+      bias: T,
+      out: &mut [T],
+      scratch: &mut [Complex<T>],
+  ) -> Result<(), Error>
+  pub fn ifht<T: Float>(
+      a: &[T],
+      mu: T,
+      dln: T,
+      offset: T,
+      bias: T,
+      out: &mut [T],
+      scratch: &mut [Complex<T>],
+  ) -> Result<(), Error>
+summary: "Forward and inverse logarithmic Hankel transform of samples on a log grid (FFTLog), with the scratch length."
+fixture: "tests/fixtures/values.tsv function=fht"
+formula: "A(k) = k integral a(r) J_mu(k r) dr (the scipy.fft.fht convention). Grid centers obey k_c r_c = exp(offset); the spacing is dln for both grids. The input uses the weight exp(-bias x) and the output exp(-bias (x + offset)), with x = (j - (n - 1)/2) dln. For even n only the real part of the Nyquist coefficient is used. ifht reverses the weights, divides by the coefficients and applies the inverse Fourier normalization. fht_scratch_len is n + n/2 + 1 for radix two, otherwise it also adds twice the smallest power of two at least 2n - 1 (Bluestein)."
+range_note: "a nonempty and finite; parameters as for coefficients; out at least a.len(); scratch at least fht_scratch_len(n). fht_scratch_len returns None for zero or on overflow. Errors leave out unchanged. Doc comment: on the 256-point Gaussian fixtures at offset zero, for 0.1 < k < 5, the largest error for orders 0 and 1 is below 1.51e-6 and 3.1e-10 in f64."
+citations:
+  - source: "Talman 1978 and Hamilton 2000 (the FFTLog method)"
+    work: talman1978, hamilton2000
+    locator: "missing"
+    read: none
+  - source: "scipy.fft.fht (documentation; called by the generator for values)"
+    locator: "missing"
+    read: none
+  - source: "Bluestein method / Chirp Z-transform (link in the doc comment)"
+    locator: "missing"
+    read: none
+validation:
+  - route: X
+    what: "18 fht fixture rows, values of scipy.fft.fht from the generator, replayed in f64 and f32 with limit 512 eps scale"
+    test: tests/transform.rs
+  - route: X
+    what: "2 gaussian_pair fixture rows (scipy.fft.fht on a Gaussian whose transform is itself), limit (1.6e-6 + 8 eps) scale"
+    test: tests/transform.rs
+  - route: P
+    what: "ifht recovers the input at listed and unlisted sizes"
+    test: tests/transform.rs
+  - route: P
+    what: "invalid arguments, short buffers and extreme inputs return errors without writing or panicking"
+    test: tests/transform.rs
+types: "Generic over the Float trait: f64 and f32. scratch is a slice of Complex<T>."

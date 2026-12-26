@@ -2,7 +2,7 @@
 #ifndef RICEMATH_FFTLOG_MEX_TABLE_H
 #define RICEMATH_FFTLOG_MEX_TABLE_H
 #include "ricemath_fftlog.h"
-#define RM_MEX_VERSION "0.0.0"
+#define RM_MEX_VERSION "0.1.0"
 typedef int32_t (*rm_mex_fn)(const double *in, double *out, rm_fftlog_detail *detail);
 typedef struct {
     const char *name;

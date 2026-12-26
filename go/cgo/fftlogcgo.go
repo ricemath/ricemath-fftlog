@@ -13,7 +13,7 @@ import (
 	"math"
 	"unsafe"
 
-	fftlog "github.com/ricemath/ricemath-fftlog/go"
+	fftlog "ricemath.com/fftlog"
 )
 
 type (

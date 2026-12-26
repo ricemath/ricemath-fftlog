@@ -8,15 +8,15 @@ It is a pure Go port of every function of the Rust crate. It uses the Go standar
 
 ## Install
 
-The package is not published. Use it from a clone of the repository.
+The crate is public as version 0.1.0. Get this package from a tag of the repository.
 
-- Module path: `github.com/ricemath/ricemath-fftlog/go`. Package name: `fftlog`.
+- Module path: `ricemath.com/fftlog`. Package name: `fftlog`.
 - Use Go 1.24 or newer.
 - In your `go.mod`, add a `replace` line that points to the `go` folder of your clone:
 
 ```text
-require github.com/ricemath/ricemath-fftlog/go v0.0.0
-replace github.com/ricemath/ricemath-fftlog/go => ../ricemath-fftlog/go
+require ricemath.com/fftlog v0.1.0
+replace ricemath.com/fftlog => ../ricemath-fftlog/go
 ```
 
 ## Quick start
@@ -365,7 +365,7 @@ The Go tests hold every result within the tolerance of each fixture row. These a
 
 ## cgo package
 
-Import path: `github.com/ricemath/ricemath-fftlog/go/cgo` (package `fftlogcgo`).
+Import path: `ricemath.com/fftlog/cgo` (package `fftlogcgo`).
 
 The package calls the Rust code itself through the C library of `capi/`. Use it when you need the exact Rust results. It needs cgo, a C compiler, and the static library. Build the library first:
 

@@ -1,0 +1,33 @@
+name: ogata
+module: src/ogata.rs
+status: implemented
+functions:
+  - hankel_ogata
+signatures: |
+  pub fn hankel_ogata<F: Fn(f64) -> f64>(
+      f: F,
+      nu: i32,
+      k: f64,
+      n: usize,
+      h: f64,
+  ) -> Result<(f64, f64), Error>
+summary: "The Hankel integral at one point k by the double-exponential rule of Ogata."
+fixture: "none"
+formula: "integral_0^inf f(x) J_nu(k x) x dx = k^-2 integral g(y) J_nu(y) dy for g(y) = y f(y / k). The rule is pi sum_(m=1)^n w_m g(pi psi(h xi_m) / h) J_nu(pi psi(h xi_m) / h) psi'(h xi_m), with psi(t) = t tanh((pi / 2) sinh t), xi_m = j_(nu,m) / pi for the zeros of J_nu, and w_m = Y_nu(j_(nu,m)) / J_(nu+1)(j_(nu,m)). The error estimate is the difference between the sum of n terms and the sum of the first n/2 terms."
+range_note: "nu a non-negative integer; k finite and positive; n > 0; h finite and positive (for example 0.005); f finite for x > 0. Bessel functions come from libm. The estimate is not a bound."
+citations:
+  - source: "Ogata 2005 (the Hankel rule at one point)"
+    work: ogata2005
+    locator: "missing"
+    read: none
+  - source: "Tanh-sinh quadrature (link in the doc comment)"
+    locator: "missing"
+    read: none
+validation:
+  - route: S
+    what: "closed-form Hankel pairs evaluated in the test file"
+    test: tests/spherical_mellin_ogata.rs
+  - route: P
+    what: "input rules of hankel_ogata"
+    test: tests/spherical_mellin_ogata.rs
+types: "f is a closure over f64; the result is a pair (value, error estimate) in f64."
