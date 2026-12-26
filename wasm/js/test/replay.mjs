@@ -54,6 +54,66 @@ for (const line of read('tests/fixtures/values.tsv').split('\n').slice(2)) {
 }
 assert.deepEqual(counts, { ln_gamma: 72, low_ringing_offset: 18, coefficients: 36, fht: 18, gaussian_pair: 2 });
 
+// Bit replay: the native Rust results (written by the example fixture_results into
+// target/wasm/native_results.tsv) are compared with the same calls through the .wasm file.
+// There is no tolerance. Each result is compared as its 16 hex digits of bits; a NaN is compared
+// as "NaN" because its payload is not a part of the promise.
+const view = new DataView(new ArrayBuffer(8));
+const floatOf = (hex) => {
+  view.setBigUint64(0, BigInt(`0x${hex}`));
+  return view.getFloat64(0);
+};
+const textOf = (v) => {
+  if (Number.isNaN(v)) return 'NaN';
+  view.setFloat64(0, v);
+  return view.getBigUint64(0).toString(16).padStart(16, '0');
+};
+const nativeText = (path) => readFileSync(path, 'utf8');
+const nativePath = process.env.RICEMATH_FFTLOG_NATIVE ?? new URL('target/wasm/native_results.tsv', root);
+const rows = nativeText(nativePath).split('\n').filter((line) => line !== '');
+const end = rows.pop() ?? '';
+assert.ok(end.startsWith('END\t'), 'the native results lack their END line');
+const nativeCount = Number(end.split('\t')[1]);
+assert.equal(rows.length, nativeCount, 'native rows are missing or extra');
+const fixtureCount = Object.values(counts).reduce((sum, n) => sum + n, 0);
+assert.equal(nativeCount, fixtureCount, 'native rows do not cover every fixture row');
+const flat = (out) => (typeof out === 'number' ? [out] : Array.from(out));
+const seen = new Set();
+let bitRows = 0;
+for (const row of rows) {
+  const [tag, , , key, argText, resultText, status] = row.split('\t');
+  assert.equal(tag, 'R', row);
+  assert.ok(!seen.has(key), `${key} appears twice`);
+  seen.add(key);
+  const name = key.split(':')[0];
+  const args = argText === '-' ? [] : argText.split(',');
+  const f = (i) => floatOf(args[i]);
+  const slice = (start) => {
+    const n = Number(args[start].slice(1));
+    return args.slice(start + 1, start + 1 + n).map(floatOf);
+  };
+  let out;
+  try {
+    if (name === 'ln_gamma') out = api.lnGamma(f(0), f(1));
+    else if (name === 'low_ringing_offset') out = api.lowRingingOffset(f(0), f(1), f(2), f(3));
+    else if (name === 'coefficients') out = api.coefficients(f(0), f(1), Number(args[2].slice(1)), f(3), f(4));
+    else if (name === 'fht') out = api.fht(slice(4), f(0), f(2), f(3), f(1));
+    else if (name === 'gaussian_pair') out = api.fht(slice(2), f(0), f(1), 0, 0);
+    else assert.fail(`no call for ${name}`);
+  } catch (e) {
+    assert.ok(e instanceof api.FftlogError, `${key}: ${e}`);
+    assert.notEqual(status, '0', `${key}: the wasm call failed but the native call did not`);
+    bitRows += 1;
+    continue;
+  }
+  assert.equal(status, '0', `${key}: the native call failed with status ${status} but the wasm call did not`);
+  const want = resultText === '-' ? [] : resultText.split(',').map((h) => textOf(floatOf(h)));
+  assert.deepEqual(flat(out).map(textOf), want, `${key} differs in bits`);
+  bitRows += 1;
+}
+assert.equal(bitRows, fixtureCount, 'some rows were not compared');
+console.log(`bit replay ok: ${bitRows} rows, no tolerance`);
+
 // Round trip, grid and big integers.
 const a = [1, 2, 3, 4, 5, 6, 7, 8];
 const back = api.ifht(api.fht(a, 0.5, 0.25, 0, 0), 0.5, 0.25, 0, 0);
