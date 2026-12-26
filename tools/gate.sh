@@ -196,6 +196,50 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "crate package: unpack the .crate file and run its tests with no python3, node or git"
+rm -rf target/package
+cargo package --no-verify --allow-dirty --offline $J
+PKG_CRATES=(target/package/ricemath-fftlog-*.crate)
+if [ "${#PKG_CRATES[@]}" -ne 1 ] || [ ! -f "${PKG_CRATES[0]}" ]; then
+  echo "FAILED: expected exactly one .crate file of ricemath-fftlog" >&2
+  exit 1
+fi
+PKG_TMP=$(python3 -I -c 'import tempfile; print(tempfile.mkdtemp(prefix="fftlog-package-"))')
+PKG_BIN="$PKG_TMP/bin"
+mkdir -p "$PKG_BIN" "$PKG_TMP/unpacked"
+for tool in cargo rustc cc gcc ld as ar; do
+  if tool_path=$(type -P "$tool"); then ln -s "$tool_path" "$PKG_BIN/$tool"; fi
+done
+for tool in python3 node git; do
+  printf '#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' "$tool" >"$PKG_BIN/$tool"
+  chmod +x "$PKG_BIN/$tool"
+done
+python3 -I -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2], filter="data")' "${PKG_CRATES[0]}" "$PKG_TMP/unpacked"
+PKG_TARGET="$PWD/target/package-test"
+PKG_LOG="$PKG_TMP/test.log"
+pkg_status=0
+(
+  cd "$PKG_TMP"/unpacked/ricemath-fftlog-*
+  PATH="$PKG_BIN" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" \
+    CARGO_TARGET_DIR="$PKG_TARGET" cargo test --offline
+) >"$PKG_LOG" 2>&1 || pkg_status=$?
+if [ "$pkg_status" -ne 0 ]; then
+  cat "$PKG_LOG" >&2
+  rm -rf "$PKG_TMP"
+  echo "FAILED: tests of the unpacked package" >&2
+  exit 1
+fi
+PKG_SUM=$(python3 -I -c '
+import re, sys
+print(sum(int(n) for n in re.findall(r"^test result: ok\. (\d+) passed", open(sys.argv[1]).read(), re.M)))
+' "$PKG_LOG")
+rm -rf "$PKG_TMP"
+echo "package tests passed: $PKG_SUM"
+if [ "$PKG_SUM" -eq 0 ]; then
+  echo "FAILED: the unpacked package ran no test" >&2
+  exit 1
+fi
+
 step "validation report: the example output equals docs/validation-report.json"
 cargo run --offline --locked $J --quiet --example validation_report -- target/validation-report.json
 cmp docs/validation-report.json target/validation-report.json
