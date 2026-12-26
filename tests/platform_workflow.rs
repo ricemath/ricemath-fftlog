@@ -28,7 +28,7 @@ fn alpine_finder_lines(text: &str) -> Vec<String> {
         .position(|l| l.contains("expected exactly one .crate file"))
         .expect("exit line")
         + start;
-    lines[start..=end].iter().map(|s| s.to_string()).collect()
+    lines[start..=end].iter().map(ToString::to_string).collect()
 }
 
 /// Given n `.crate` files in target/package, when the Alpine finder lines run with sh, then the exit code is 0 only for one file.
@@ -61,7 +61,7 @@ fn alpine_finder_accepts_exactly_one_crate() {
     assert_eq!(run_finder(2, "two").code(), Some(1));
 }
 
-/// Given the Alpine script, when `set -f` is used to split EXTRA_ARGS, then `set +f` follows before the package search.
+/// Given the Alpine script, when `set -f` is used to split `EXTRA_ARGS`, then `set +f` follows before the package search.
 #[test]
 fn alpine_star_expansion_is_on_before_the_package_search() {
     let text = workflow();
@@ -88,11 +88,11 @@ fn emulator_is_registered_before_the_tests() {
     let install = emulated
         .find("tonistiigi/binfmt --install all")
         .expect("binfmt install step");
-    let test = emulated
+    let test_step = emulated
         .find("cross test --release")
         .expect("cross test step");
     assert!(
-        install < test,
+        install < test_step,
         "the emulator step must come before the tests"
     );
 }
