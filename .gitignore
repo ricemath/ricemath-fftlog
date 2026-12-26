@@ -12,3 +12,8 @@ __pycache__/
 /python/build/
 /python/dist/
 /python/*.egg-info/
+
+# Fortran module files and build output (made by fpm and the gate; never tracked)
+/fortran/**/*.mod
+/fortran/**/*.smod
+/fortran/build/
