@@ -165,7 +165,8 @@ class Maker:
 
     def transforms(self) -> None:
         """Add fht: scipy.fft.fht, sizes on each side of the power-of-two branch."""
-        sizes = (1, 2, 3, 4, 5, 31, 255, 256, 257, 6, 7, 8, 9, 16, 17, 33, 63, 64, 65, 100, 127, 128)
+        sizes = (1, 2, 3, 4, 5, 31, 255, 256, 257, 6, 7, 8, 9)
+        sizes += (16, 17, 33, 63, 64, 65, 100, 127, 128)
         for n in sizes:
             mu, dln = self.pick(0, 2), self.pick(0.02, 0.2)
             bias = (0.0, f32(0.25), f32(-0.2))[int(self.unit() * 3)]
