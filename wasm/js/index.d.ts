@@ -42,3 +42,8 @@ export function fhtUScratchLen(n: number | bigint): bigint;
 export function mellinScratchLen(n: number | bigint): bigint;
 export function amplitudePhaseStd(re: number, im: number, varRe: number, varIm: number, cov: number): [number, number];
 export function hankelOgata(fn: (x: number) => number, nu: number, k: number, n: number | bigint, h: number): [number, number];
+export function fhtU(a: ArrayLike<number>, mu: number, dln: number, offset: number, bias: number, stdDev: number | ArrayLike<number>): RealUncertainty;
+export function ifhtU(a: ArrayLike<number>, mu: number, dln: number, offset: number, bias: number, stdDev: number | ArrayLike<number>): RealUncertainty;
+export function sphericalBesselU(a: ArrayLike<number>, mu: number, dln: number, offset: number, bias: number, stdDev: number | ArrayLike<number>): RealUncertainty;
+export function isphericalBesselU(a: ArrayLike<number>, mu: number, dln: number, offset: number, bias: number, stdDev: number | ArrayLike<number>): RealUncertainty;
+export function mellinU(a: ArrayLike<number>, dln: number, c: number, stdDev: number | ArrayLike<number>): ComplexUncertainty;
