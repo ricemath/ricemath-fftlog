@@ -16,7 +16,9 @@ fn version_step_lines() -> Vec<String> {
     let lines: Vec<String> = text.lines().map(|l| l.trim().to_string()).collect();
     let start = lines
         .iter()
-        .position(|l| l.starts_with("out=\"$(docker run --rm --privileged tonistiigi/binfmt --version"))
+        .position(|l| {
+            l.starts_with("out=\"$(docker run --rm --privileged tonistiigi/binfmt --version")
+        })
         .expect("version line");
     let end = lines[start..]
         .iter()
@@ -36,11 +38,7 @@ fn scratch_dir(name: &str) -> PathBuf {
 /// Writes a `docker` stand-in that prints `message` to standard error and nothing to standard output.
 fn write_docker(dir: &Path, message: &str) {
     let stub = dir.join("docker");
-    fs::write(
-        &stub,
-        format!("#!/bin/sh\necho '{message}' >&2\nexit 0\n"),
-    )
-    .expect("stand-in");
+    fs::write(&stub, format!("#!/bin/sh\necho '{message}' >&2\nexit 0\n")).expect("stand-in");
     let mut perms = fs::metadata(&stub).expect("meta").permissions();
     std::os::unix::fs::PermissionsExt::set_mode(&mut perms, 0o755);
     fs::set_permissions(&stub, perms).expect("chmod");
@@ -78,7 +76,10 @@ fn silent_docker_makes_the_step_fail() {
     let dir = scratch_dir("silent");
     write_docker(&dir, "");
     let out = run_step(&dir);
-    assert!(!out.status.success(), "step must fail when no version is printed");
+    assert!(
+        !out.status.success(),
+        "step must fail when no version is printed"
+    );
 }
 
 /// Given a docker stand-in that writes a version below 8, when the step runs, then it fails.
@@ -87,5 +88,8 @@ fn old_version_makes_the_step_fail() {
     let dir = scratch_dir("old");
     write_docker(&dir, "binfmt version 7.0.0");
     let out = run_step(&dir);
-    assert!(!out.status.success(), "step must fail below major version 8");
+    assert!(
+        !out.status.success(),
+        "step must fail below major version 8"
+    );
 }

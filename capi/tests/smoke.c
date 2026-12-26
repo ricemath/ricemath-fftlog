@@ -2,9 +2,13 @@
 #include "ricemath_fftlog.h"
 #include <assert.h>
 #include <math.h>
-#include <pthread.h>
 #include <stdio.h>
 #include <string.h>
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <pthread.h>
+#endif
 
 static void check_helpers_f64(void) {
     double value = 0;
@@ -291,6 +295,36 @@ static void *worker(void *argument) {
     return NULL;
 }
 
+#ifdef _WIN32
+typedef HANDLE smoke_thread;
+
+static DWORD WINAPI smoke_entry(LPVOID argument) {
+    worker(argument);
+    return 0;
+}
+
+static int smoke_start(smoke_thread *thread, int *result) {
+    *thread = CreateThread(NULL, 0, smoke_entry, result, 0, NULL);
+    return *thread == NULL ? 1 : 0;
+}
+
+static int smoke_wait(smoke_thread thread) {
+    const int waited = WaitForSingleObject(thread, INFINITE) == WAIT_OBJECT_0;
+    CloseHandle(thread);
+    return waited ? 0 : 1;
+}
+#else
+typedef pthread_t smoke_thread;
+
+static int smoke_start(smoke_thread *thread, int *result) {
+    return pthread_create(thread, NULL, worker, result);
+}
+
+static int smoke_wait(smoke_thread thread) {
+    return pthread_join(thread, NULL);
+}
+#endif
+
 int main(void) {
     check_spectral_f64();
     check_spectral_f32();
@@ -298,16 +332,16 @@ int main(void) {
     check_sigma_f32();
     check_ogata();
     uncertainty_example();
-    pthread_t threads[4];
+    smoke_thread threads[4];
     int results[4] = {0};
     check_f64();
     check_f32();
     for (size_t i = 0; i < 4; ++i) {
-        const int status = pthread_create(&threads[i], NULL, worker, &results[i]);
+        const int status = smoke_start(&threads[i], &results[i]);
         assert(status == 0);
     }
     for (size_t i = 0; i < 4; ++i) {
-        const int status = pthread_join(threads[i], NULL);
+        const int status = smoke_wait(threads[i]);
         assert(status == 0);
         assert(results[i] == 1);
     }
