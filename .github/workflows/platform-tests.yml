@@ -126,6 +126,7 @@ jobs:
               # Split optional flags into arguments without evaluating shell code or globs.
               set -f
               set -- $EXTRA_ARGS
+              set +f
               cargo test --release --locked -j 2 --workspace --exclude "$CRATE_NAME" --exclude "$WASM_PACKAGE" "$@"
               cargo package --no-verify --allow-dirty --locked
               package_root="${CARGO_TARGET_DIR:-target}/package"
@@ -133,7 +134,9 @@ jobs:
               if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "expected exactly one .crate file"; exit 1; fi
               mkdir -p /tmp/unpacked
               tar -xzf "$1" -C /tmp/unpacked
+              set -f
               set -- $EXTRA_ARGS
+              set +f
               (cd /tmp/unpacked/"$CRATE_NAME"-* && CARGO_TARGET_DIR=/work/target/package-test cargo test --release "$@")
               cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
               library="target/release/lib$(printf "%s" "$C_LIBRARY_PACKAGE" | tr - _).a"
@@ -161,6 +164,17 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends qemu-user-static binfmt-support
+      - name: Register the emulators of all architectures
+        run: docker run --privileged --rm tonistiigi/binfmt --install all
+      - name: Check the emulator version for s390x and powerpc64le
+        if: matrix.target == 's390x-unknown-linux-gnu' || matrix.target == 'powerpc64le-unknown-linux-gnu'
+        run: |
+          out=$(docker run --rm --privileged tonistiigi/binfmt --version) || { echo "binfmt --version failed"; exit 1; }
+          version=$(printf "%s\n" "$out" | grep -oE '[0-9]+(\.[0-9]+)+' | head -n 1)
+          if [ -z "$version" ]; then echo "no emulator version found in: $out"; exit 1; fi
+          major="${version%%.*}"
+          if [ "$major" -lt 8 ]; then echo "emulator major version $major is below 8"; exit 1; fi
+          echo "emulator version $version"
       - name: Test the unpacked package under cross and QEMU
         shell: bash
         env:
