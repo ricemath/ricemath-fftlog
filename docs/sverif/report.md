@@ -28,6 +28,10 @@ Base commit 41ab084. Statements: docs/sverif/dod.md (129 ids). Code under src/ i
 Command: `cargo test --offline --test sverif -- --ignored`. Result: 3 tests run, 3 FAILED, as stated: `finding_f1_reciprocal_center_extreme_center` (reciprocal_center: got 22026465724958955000000000000000000 want 22026465724959100000000000000000000), `finding_f2_coefficients_large_phase` (got 0.2256444448000854 want 0.22564444480004917), `finding_f3_wasm_exports_uncertainty_functions` (wasm does not export fhtU).
 Command: `cargo test --offline --test sverif` -> 20 passed, 0 failed, 3 ignored.
 
+## Gate
+
+`tools/gate.sh` ran with run-local temporary and cache folders. The Rust, lint (standard v1, ruff on tools/sverif), C, Java, C# and Go steps passed. It stopped at the Python step: `python/tests/test_wheel_contract.py` test_loader_prefers_bundled_library_and_keeps_fallbacks failed (`ImportError not raised`, line 70). This row changes nothing under python/; the failure comes from the environment of this machine or from the base, and the steps after it did not run. GATE GREEN was not reached in this run.
+
 ## Statements
 
 | id | result | evidence |
@@ -152,7 +156,7 @@ Command: `cargo test --offline --test sverif` -> 20 passed, 0 failed, 3 ignored.
 | D6.10 | SKIPPED | not checked in this run (40-minute limit); no evidence |
 | D6.11 | yes | `grep -rn /home/ .` hits only docs/sverif/dod.md (quotes the command) and tools/check_pages.py:27 (a banned-pattern regex) |
 | D7.1 | SKIPPED | not checked in this run (40-minute limit); no evidence |
-| D7.2 | yes | gate step "fixtures match tests/fixtures/MANIFEST" (see gate result) |
+| D7.2 | yes | gate step "fixtures match tests/fixtures/MANIFEST" ran before the stop of the gate (see Gate) |
 | D7.3 | SKIPPED | not checked in this run (40-minute limit); no evidence |
 | D7.4 | yes | `grep -rn '#\[ignore' tests/ capi/tests/` has a reason string on each hit |
 | D7.5 | SKIPPED | not checked in this run (40-minute limit); no evidence |
