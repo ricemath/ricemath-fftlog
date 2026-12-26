@@ -140,10 +140,7 @@ def main() -> None:
         shift = pick(-0.5, 0.5)
         a = [f32((e := math.exp((j - (n - 1) / 2) * dln + shift)) ** (mu + 1) * math.exp(-e * e / 2)) for j in range(n)]
         offset = f32(float(fft.fhtoffset(dln, mu, initial=0.0, bias=bias)))
-        try:
-            out = [float(v) for v in fft.fht(a, dln, mu, offset=offset, bias=bias)]
-        except Exception:  # upstream refuses this size: no row
-            continue
+        out = [float(v) for v in fft.fht(a, dln, mu, offset=offset, bias=bias)]
         text = ",".join(num(v) for v in out)
         add("fht", [mu, bias, dln, offset, a], text, text, num(max(abs(v) for v in out)))
 
