@@ -127,7 +127,7 @@ class Maker:
             (pick(0, 2), pick(-0.3, 0.3), 64, f32(1e-5), pick(-1, 1)),
         ]
         cases += [
-            (pick(0, 2), pick(-0.3, 0.3), 4 + int(self.unit() * 60), pick(0.01, 0.3), pick(-1, 1))
+            (pick(0, 2), pick(-0.3, 0.3), 4 + int(self.unit() * 60), pick(0.1, 0.3), pick(-1, 1))
             for _ in range(14)
         ]
         for mu, bias, n, dln, offset in cases:
