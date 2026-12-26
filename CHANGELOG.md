@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The WebAssembly check compares bits, with no tolerance. The gate writes the native Rust results of each reference row and entry point to `target/wasm/native_results.tsv` (the example `fixture_results`), and `wasm/js/test/replay.mjs` makes the same calls through the `.wasm` file and compares the 16 hex digits of each result (a NaN is compared as "NaN"). It fails when a row is missing or extra, or when a row differs by one bit. The existing comparison with the reference values stays. The gate now fails, and no longer skips, when node or the `wasm32-unknown-unknown` target is missing. Proof of the one-bit failure: one native result of `fht:129` was changed by one bit in a copy, and the replay failed with `fht:129 differs in bits`. No result changed.
 - Stop tracking the Fortran module file `fortran/ricemath_fftlog_c.mod`: fpm makes it in the build and it stays ignored (`/fortran/**/*.mod`, `/fortran/build/`). The gate's first check fails when git tracks a Fortran module file or a compiled file (`.so`, `.dylib`, `.dll`, `.o`, `.a`, `.mex*`, `.pyd`, `.ali`).
 - The gate's Ada gnatcheck step now prints each finding (file, line, column and rule) from gnatcheck.out when it fails, and removes an old gnatcheck.out before it runs.
 - Add the bibliography register (`docs/bibliography/`, `docs/methods/`, `docs/missing-citations.txt`) for the public functions, `tools/bibliography.py` with its check in the gate, and a `# References` part in each rustdoc. No result changes.
