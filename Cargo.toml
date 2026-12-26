@@ -9,7 +9,7 @@ readme = "README.md"
 keywords = ["fftlog", "hankel-transform", "log-gamma", "cosmology", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-fftlog"
-include = ["/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md", "/CITATION.cff", "/Cargo.toml", "!/tests/bibliography.rs", "!/tests/bibliography/**", "!/tests/c_release_workflow.rs", "!/tests/maven_workflow.rs", "!/tests/nuget_workflow.rs", "!/tests/pypi_workflow.rs", "!/tests/release_files.rs", "!/tests/validation_report_coverage.rs"]
+include = ["/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md", "/CITATION.cff", "/Cargo.toml", "!/tests/bibliography.rs", "!/tests/bibliography/**", "!/tests/c_release_workflow.rs", "!/tests/maven_workflow.rs", "!/tests/nuget_workflow.rs", "!/tests/pypi_workflow.rs", "!/tests/platform_workflow.rs", "!/tests/release_files.rs", "!/tests/validation_report_coverage.rs"]
 
 [lib]
 name = "ricemath_fftlog"
