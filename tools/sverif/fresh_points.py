@@ -68,7 +68,7 @@ class Maker:
             raise SystemExit("cannot load tools/oracle/gen_fixtures.py")
         self.oracle = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.oracle)
-        setattr(self.mp.mp, "dps", 50)
+        self.mp.mp.dps = 50
         self.counter = 0
         self.seen = fixture_keys()
         self.rows: list[str] = []
