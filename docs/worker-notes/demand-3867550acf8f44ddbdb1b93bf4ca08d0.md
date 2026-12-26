@@ -1,3 +1,4 @@
 Plan: fix binfmt version read (2>&1) in CI step, add gate test with docker stand-ins, fix smoke.c for Windows via CreateThread, run tools/gate.sh.
 - binfmt step fixed (2>&1); tests/binfmt_version.rs added. Next: smoke.c Windows helpers, CHANGELOG, run cargo test.
 - smoke.c Windows helpers done; CHANGELOG done. Next: gate.
+- 2026-12-26T18:03:10Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: .github/workflows/platform-tests.yml, CHANGELOG.md, capi/tests/smoke.c, docs/worker-notes/demand-3867550acf8f44ddbdb1b93bf4ca08d0.md, tests/binfmt_version.rs.
