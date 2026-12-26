@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Stop tracking the Fortran module file `fortran/ricemath_fftlog_c.mod`: fpm makes it in the build and it stays ignored (`/fortran/**/*.mod`, `/fortran/build/`). The gate's first check fails when git tracks a Fortran module file or a compiled file (`.so`, `.dylib`, `.dll`, `.o`, `.a`, `.mex*`, `.pyd`, `.ali`).
 - The gate's Ada gnatcheck step now prints each finding (file, line, column and rule) from gnatcheck.out when it fails, and removes an old gnatcheck.out before it runs.
 - Add the bibliography register (`docs/bibliography/`, `docs/methods/`, `docs/missing-citations.txt`) for the public functions, `tools/bibliography.py` with its check in the gate, and a `# References` part in each rustdoc. No result changes.
 - Add `tools/check_language_functions.py` and `docs/language-coverage.md`: the gate fails when a language folder lacks a function of the C header.
