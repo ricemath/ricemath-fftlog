@@ -33,7 +33,7 @@ def f32(x: float) -> float:
 
 def num(x: float) -> str:
     """Write a number with 17 significant digits."""
-    return f"{float(x):.16e}"
+    return f"{x:.16e}"
 
 
 def listing(values: list[float]) -> str:
@@ -64,9 +64,11 @@ class Maker:
         self.fft = importlib.import_module("scipy.fft")
         path = ROOT / "tools/oracle/gen_fixtures.py"
         spec = importlib.util.spec_from_file_location("gen_fixtures", path)
+        if spec is None or spec.loader is None:
+            raise SystemExit("cannot load tools/oracle/gen_fixtures.py")
         self.oracle = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.oracle)
-        self.mp.mp.dps = 50
+        setattr(self.mp.mp, "dps", 50)
         self.counter = 0
         self.seen = fixture_keys()
         self.rows: list[str] = []
@@ -87,14 +89,14 @@ class Maker:
         """Add a row if its inputs are not in the fixtures (as written or rounded to f32)."""
         flat: list[float] = []
         for v in inputs:
-            flat += [float(x) for x in v] if isinstance(v, list) else [float(v)]
+            flat += v if isinstance(v, list) else [v]
         key = (name, tuple(flat))
         if key in self.seen or (name, tuple(f32(v) for v in flat)) in self.seen:
             return
         self.seen.add(key)
         cells = [listing(v) if isinstance(v, list) else num(v) for v in inputs]
         if name in ("coefficients", "log_grid"):
-            cells[2] = str(int(inputs[2]))
+            cells[2] = str(int(float(cells[2])))
         cells += [""] * (5 - len(cells))
         self.rows.append("\t".join([name, *cells, *values]))
 
