@@ -64,14 +64,21 @@ if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
 for f in $JS_FILES; do if have node; then node --check "$f"; fi; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ] && have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "wasm package: build, JavaScript types, fixture replay under Node"
-if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown && have node; then
-  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-fftlog-wasm
-  cp target/wasm32-unknown-unknown/release/ricemath_fftlog_wasm.wasm wasm/js/ricemath_fftlog.wasm
-  if have tsc; then tsc -p wasm/js; fi
-  node wasm/js/test/replay.mjs
-else
-  echo "SKIPPED: the wasm32-unknown-unknown target or node is not installed"
+if ! command -v node >/dev/null 2>&1; then
+  echo "FAILED: node is not installed; the wasm bit replay cannot run" >&2
+  exit 1
 fi
+if ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "FAILED: the wasm32-unknown-unknown target is not installed; the wasm bit replay cannot run" >&2
+  exit 1
+fi
+cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-fftlog-wasm
+cp target/wasm32-unknown-unknown/release/ricemath_fftlog_wasm.wasm wasm/js/ricemath_fftlog.wasm
+if have tsc; then tsc -p wasm/js; fi
+# The native results: the Rust calls of each reference row, as bits, for the Node replay.
+mkdir -p target/wasm
+cargo run --offline --locked $J --quiet -p ricemath-fftlog-wasm --example fixture_results > target/wasm/native_results.tsv
+node wasm/js/test/replay.mjs
 step "Java binding: compile, direct C replay, fixtures and Javadoc"
 bash java/test.sh
 python3 -I - <<'PY'
