@@ -41,43 +41,14 @@ fn size_float(n: usize) -> f64 {
         .fold(0.0, |value, byte| value * 256.0 + f64::from(*byte))
 }
 
-/// The logarithm of U(bias + i y) without the `y ln 2` part of the phase.
+/// The continuous logarithm of U(bias + i y).
 fn log_u(up: f64, down: f64, bias: f64, y: f64) -> Result<Complex<f64>, Error> {
     let numerator = ln_gamma(Complex::new(up, y / 2.0))?;
     let denominator = ln_gamma(Complex::new(down, -y / 2.0))?;
     Ok(Complex::new(
         bias * LN_2 + numerator.re - denominator.re,
-        numerator.im - denominator.im,
+        y * LN_2 + numerator.im - denominator.im,
     ))
-}
-
-/// Sum two numbers as a rounded sum and its exact error.
-fn two_sum(a: f64, b: f64) -> (f64, f64) {
-    let s = a + b;
-    let bb = s - a;
-    (s, (a - (s - bb)) + (b - bb))
-}
-
-/// Multiply two numbers as a rounded product and its exact error.
-fn two_prod(a: f64, b: f64) -> (f64, f64) {
-    let p = a * b;
-    (p, libm::fma(a, b, -p))
-}
-
-/// The low part of 2 pi after `TAU` (the next 53 bits).
-const TAU_LOW: f64 = 2.449_293_598_294_706_4e-16;
-
-/// The phase `im - y offset + y ln 2` reduced near zero by multiples of 2 pi, with the rounding
-/// errors of the large terms kept.
-fn reduced_phase(value_im: f64, y: f64, offset: f64) -> f64 {
-    let (p_hi, p_lo) = two_prod(y, offset);
-    let (l_hi, l_lo) = two_prod(y, LN_2);
-    let (s1, e1) = two_sum(value_im, -p_hi);
-    let (s2, e2) = two_sum(s1, l_hi);
-    let low = e1 + e2 + l_lo - p_lo;
-    let r = libm::remainder(s2, TAU);
-    let k = libm::rint((s2 - r) / TAU);
-    r + (low - k * TAU_LOW)
 }
 
 /// Fill a buffer with the numbers that the transform multiplies in. You rarely call it yourself,
@@ -167,7 +138,7 @@ pub fn coefficients<T: Float>(
         let y = (m / size) * frequency;
         let value = log_u(up, down, bias.to_f64(), y)?;
         let amplitude = libm::exp(value.re);
-        let phase = reduced_phase(value.im, y, offset);
+        let phase = value.im - y * offset;
         let re = T::from_f64(amplitude * libm::cos(phase));
         let im = T::from_f64(amplitude * libm::sin(phase));
         if !re.is_finite() || !im.is_finite() {
@@ -238,7 +209,7 @@ pub fn low_ringing_offset<T: Float>(mu: T, bias: T, dln: T, initial: T) -> Resul
             "must be finite and give a finite initial / dln",
         ));
     }
-    let phase = log_u(up, down, bias.to_f64(), y)?.im + y * LN_2;
+    let phase = log_u(up, down, bias.to_f64(), y)?.im;
     let base = phase / y;
     let result = T::from_f64(initial + libm::remainder(base - initial, dln));
     if !result.is_finite() {
