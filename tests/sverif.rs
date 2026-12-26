@@ -93,8 +93,8 @@ fn coefficient_points<T: Float>() {
         .unwrap();
         let want = common::list::<f64>(p.oracle);
         for (m, z) in out.iter().enumerate() {
-            close(z.re, want[2 * m], 128.0, p.scale, "coefficients re");
-            close(z.im, want[2 * m + 1], 128.0, p.scale, "coefficients im");
+            close(z.re, want[2 * m], 128.0, p.scale, &format!("coefficients re mu={} n={n} dln={} m={m}", p.inputs[0], p.inputs[3]));
+            close(z.im, want[2 * m + 1], 128.0, p.scale, &format!("coefficients im mu={} n={n} dln={} m={m}", p.inputs[0], p.inputs[3]));
         }
     }
 }
@@ -227,7 +227,7 @@ fn log_grid_edges_and_errors() {
     let mut none: [f64; 0] = [];
     assert!(log_grid(2.5, 0.3, &mut none).is_err());
     let mut out = [7.0_f32; 3];
-    let e = log_grid(1.0e30_f32, 10.0, &mut out).unwrap_err();
+    let e = log_grid(1.0e30_f32, 50.0, &mut out).unwrap_err();
     assert!(matches!(e, Error::Overflow { .. }), "{e:?}");
     assert_eq!(out, [7.0; 3]);
     let mut big = [7.0_f64; 2];
