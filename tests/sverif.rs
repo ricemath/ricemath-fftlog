@@ -420,3 +420,21 @@ fn error_write_variant_is_reachable_through_display() {
     write!(text, "{}", Error::Write).unwrap();
     assert!(!text.is_empty());
 }
+
+#[test]
+#[ignore = "SVERIF F3: wasm/js/index.d.ts lacks the five uncertainty (_u) functions"]
+fn finding_f3_wasm_exports_uncertainty_functions() {
+    let text = include_str!("../wasm/js/index.d.ts");
+    for name in [
+        "fhtU",
+        "ifhtU",
+        "sphericalBesselU",
+        "isphericalBesselU",
+        "mellinU",
+    ] {
+        assert!(
+            text.contains(&format!("function {name}(")),
+            "wasm does not export {name}"
+        );
+    }
+}
