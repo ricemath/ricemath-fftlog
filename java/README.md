@@ -1,6 +1,6 @@
 # ricemath-fftlog for Java
 
-Languages: [Rust](https://github.com/ricemath/ricemath-fftlog) | [C](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/c-api.md) | [Python](https://github.com/ricemath/ricemath-fftlog/tree/main/python) | [JavaScript](https://github.com/ricemath/ricemath-fftlog/tree/main/wasm/js) | [Java](https://github.com/ricemath/ricemath-fftlog/tree/main/java) | [C# and .NET](https://github.com/ricemath/ricemath-fftlog/tree/main/csharp)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fftlog/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fftlog/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fftlog/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fftlog/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fftlog/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fftlog/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fftlog/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-fftlog/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fftlog/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/pages/under-construction.md#vb)
 
 Fast Hankel transforms on a logarithmic grid, in single or double precision.
 Use a spherical kernel, a Mellin transform, or an Ogata integral for one point.
@@ -28,7 +28,6 @@ The jar holds the C library at `native/<os>-<arch>/<file>`. The loader extracts 
 temporary folder and removes it at exit. Platforms: linux-x86_64, linux-aarch64, macos-x86_64,
 macos-aarch64, windows-x86_64 and windows-aarch64. On another platform the error names the platform
 and the property `ricemath.fftlog.lib`; set it to a library file.
-
 
 Build the native library and a jar from this source tree. A JDK, Rust and Cargo are required.
 
@@ -224,6 +223,9 @@ The gate also compiles with `--release 22 -Xlint:all -Werror` and checks all Jav
 
 [Source and release history](https://github.com/ricemath/ricemath-fftlog/tree/main/java).
 
-MIT OR Apache-2.0.
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->

@@ -1,6 +1,6 @@
 # @ricemath/fftlog
 
-Languages: [Rust](https://github.com/ricemath/ricemath-fftlog) | [C](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/c-api.md) | [Python](https://github.com/ricemath/ricemath-fftlog/tree/main/python) | [JavaScript](https://github.com/ricemath/ricemath-fftlog/tree/main/wasm/js) | [Java](https://github.com/ricemath/ricemath-fftlog/tree/main/java) | [C# and .NET](https://github.com/ricemath/ricemath-fftlog/tree/main/csharp) | [COBOL](https://github.com/ricemath/ricemath-fftlog/tree/main/cobol)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fftlog/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fftlog/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fftlog/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fftlog/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fftlog/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fftlog/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fftlog/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-fftlog/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fftlog/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/pages/under-construction.md#vb)
 
 Fast Hankel transform on a logarithmic grid (FFTLog) for JavaScript and TypeScript.
 The code is Rust, built to WebAssembly. It runs in web pages and in Node.
@@ -86,10 +86,6 @@ A count that can be above 2^53 is a `bigint` (`fhtScratchLen` returns one). A co
 - `ifht(a, mu, dln, offset, bias)`: inverse transform, with the same parameters.
 - `memoryBytes()`: size of the module memory in bytes.
 
-## Licence
-
-MIT OR Apache-2.0.
-
 ## Spectral transforms and uncertainty
 
 | Function | Inputs | Result |
@@ -153,3 +149,14 @@ console.log(Math.hypot(spectrum.values[0], spectrum.values[1]), '+/-', amplitude
 The Node replay checks these transforms, exact variance sums, zero uncertainty,
 value bits, input errors and analytic Ogata pairs. Rust tests also compare the
 wasm exports with the Rust core for each existing transform fixture input.
+
+## Release notes
+
+Version 0.1.0: first version. See the [changelog](https://github.com/ricemath/ricemath-fftlog/blob/main/CHANGELOG.md).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

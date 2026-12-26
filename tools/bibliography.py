@@ -371,7 +371,7 @@ class Register:
             if x.startswith("Sources and methods:"):
                 del lines[i : i + 2]
                 break
-        at = next((i for i, x in enumerate(lines) if x.startswith("## Licence")), len(lines))
+        at = next((i for i, x in enumerate(lines) if x.startswith("## Release notes")), len(lines))
         lines[at:at] = [line, ""]
         return "\n".join(lines)
 
