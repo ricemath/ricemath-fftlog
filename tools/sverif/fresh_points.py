@@ -11,17 +11,20 @@ For `fht` the oracle value is the upstream value (route X): mpmath has no Hankel
 """
 
 import argparse
-import datetime
+import datetime as dt
+import importlib
 import importlib.util
 import math
 import random
 import struct
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 FIXTURES = ROOT / "tests" / "fixtures" / "values.tsv"
+COLUMNS = "function\tin1\tin2\tin3\tin4\tin5\toracle\tupstream\tscale"
 
 
 def f32(x: float) -> float:
@@ -29,136 +32,169 @@ def f32(x: float) -> float:
     return struct.unpack("f", struct.pack("f", x))[0]
 
 
-def load_oracle():
-    """Import tools/oracle/gen_fixtures.py as a module without running its main."""
-    spec = importlib.util.spec_from_file_location("gen_fixtures", ROOT / "tools/oracle/gen_fixtures.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def num(x: Any) -> str:  # noqa: ANN401 - any mpmath or float number
+    """Write a number with 17 significant digits."""
+    return f"{float(x):.16e}"
 
 
-def fixture_keys() -> set:
-    """The input rows of tests/fixtures/values.tsv, rounded to f32 (and f64)."""
+def listing(values: list[Any]) -> str:
+    """Write numbers as a list with commas."""
+    return ",".join(num(v) for v in values)
+
+
+def fixture_keys() -> set[tuple[str, tuple[float, ...]]]:
+    """Give the input rows of tests/fixtures/values.tsv, as written and rounded to f32."""
     keys = set()
     for line in FIXTURES.read_text(encoding="utf-8").splitlines()[2:]:
         cols = line.split("\t")
-        flat = []
-        for item in cols[1].replace(";", ",").split(","):
-            if item:
-                flat.append(float(item))
+        flat = [float(item) for item in cols[1].replace(";", ",").split(",") if item]
         keys.add((cols[0], tuple(flat)))
         keys.add((cols[0], tuple(f32(v) for v in flat)))
     return keys
 
 
-def flat(values) -> tuple:
-    """Flatten the input values of one row to a tuple of floats."""
-    out = []
-    for v in values:
-        out += list(v) if isinstance(v, (list, tuple)) else [v]
-    return tuple(float(x) for x in out)
+class Maker:
+    """Hold the modules, the random source and the rows."""
 
+    def __init__(self, upstream_src: str | None) -> None:
+        """Import the modules; the upstream folder goes first when it is given."""
+        if upstream_src:
+            sys.path.insert(0, upstream_src)
+        self.mp = importlib.import_module("mpmath")
+        self.scipy = importlib.import_module("scipy")
+        self.fft = importlib.import_module("scipy.fft")
+        path = ROOT / "tools/oracle/gen_fixtures.py"
+        spec = importlib.util.spec_from_file_location("gen_fixtures", path)
+        self.oracle = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.oracle)
+        self.mp.mp.dps = 50
+        self.rng = random.Random(20261226)  # noqa: S311 - a test draw, not a secret
+        self.seen = fixture_keys()
+        self.rows: list[str] = []
 
-def num(x) -> str:
-    """17 significant digits."""
-    return f"{float(x):.16e}"
+    def pick(self, low: float, high: float) -> float:
+        """Draw an f32-exact number."""
+        return f32(self.rng.uniform(low, high))
 
-
-def main() -> None:
-    """Draw the points, check them against the fixtures, and write the file."""
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--upstream-src", default=None)
-    args = ap.parse_args()
-    if args.upstream_src:
-        sys.path.insert(0, args.upstream_src)
-    import mpmath as mp
-    import scipy
-    from scipy import fft
-
-    gf = load_oracle()
-    mp.mp.dps = 50
-    rng = random.Random(20261226)
-    seen = fixture_keys()
-    rows: list[str] = []
-
-    def add(name, inputs, oracle, upstream, scale, text_inputs=None):
-        key = (name, flat(inputs))
-        if key in seen or (name, tuple(f32(v) for v in key[1])) in seen:
+    def add(self, name: str, inputs: list[Any], values: tuple[str, str, str]) -> None:
+        """Add a row if its inputs are not in the fixtures (as written or rounded to f32)."""
+        flat: list[float] = []
+        for v in inputs:
+            flat += [float(x) for x in v] if isinstance(v, list) else [float(v)]
+        key = (name, tuple(flat))
+        if key in self.seen or (name, tuple(f32(v) for v in flat)) in self.seen:
             return
-        seen.add(key)
-        cells = text_inputs or [num(v) if not isinstance(v, (list, tuple)) else ",".join(num(x) for x in v) for v in inputs]
+        self.seen.add(key)
+        cells = [listing(v) if isinstance(v, list) else num(v) for v in inputs]
+        if name in ("coefficients", "log_grid"):
+            cells[2] = str(int(inputs[2]))
         cells += [""] * (5 - len(cells))
-        rows.append("\t".join([name, *cells, oracle, upstream, scale]))
+        self.rows.append("\t".join([name, *cells, *values]))
 
-    def pick(lo, hi):
-        return f32(rng.uniform(lo, hi))
+    def gamma(self) -> None:
+        """Add ln_gamma: main range, both range ends, each side of |z| = 10."""
+        mp = self.mp
+        zs = [(self.pick(0.3, 5), self.pick(-5, 5)) for _ in range(2)]
+        zs += [(f32(1e-3), self.pick(0.1, 2)), (f32(1e6), 2.0), (self.pick(1, 3), f32(1e6))]
+        zs += [(f32(5e5), f32(-5e5))]
+        zs += [(6.0, f32(math.sqrt(r * r - 36))) for r in (9.99, 10.01)]
+        for re, im in zs:
+            y = mp.loggamma(mp.mpc(re, im))
+            scale = max(1.0, float(abs(y)))
+            self.add("ln_gamma", [re, im], (f"{num(y.real)},{num(y.imag)}", "-", num(scale)))
 
-    # ln_gamma: main range, both range ends, and each side of |z| = 10 (the regime change).
-    zs = [(pick(0.3, 5), pick(-5, 5)) for _ in range(2)]
-    zs += [(f32(1e-3), pick(0.1, 2)), (f32(1e6), f32(2.0)), (pick(1.0, 3.0), f32(1e6)), (f32(5e5), f32(-5e5))]
-    for im in (math.sqrt(9.99**2 - 36), math.sqrt(10.01**2 - 36)):
-        zs.append((6.0, f32(im)))
-    for re, im in zs:
-        y = mp.loggamma(mp.mpc(re, im))
-        scale = max(1.0, float(abs(y)))
-        add("ln_gamma", [re, im], f"{num(y.real)},{num(y.imag)}", "-", num(scale))
+    def coefficients(self) -> None:
+        """Add coefficients: both parities of n, a small gamma real part, a large phase."""
+        mp = self.mp
+        pick = self.pick
+        cases = [
+            (pick(0, 2), pick(-0.3, 0.3), 16, f32(0.1), pick(-0.5, 0.5)),
+            (pick(0, 2), pick(-0.3, 0.3), 17, f32(0.1), pick(-0.5, 0.5)),
+            (f32(-0.75), 0.0, 8, f32(0.2), 0.0),
+            (f32(-0.5), f32(0.4), 10, f32(0.05), pick(-1, 1)),
+            (f32(3.5), f32(-0.25), 33, f32(0.01), pick(-1, 1)),
+            (pick(0, 2), pick(-0.3, 0.3), 64, f32(1e-5), pick(-1, 1)),
+        ]
+        for mu, bias, n, dln, offset in cases:
+            vals = []
+            for m in range(n // 2 + 1):
+                y = 2 * mp.pi * m / (n * mp.mpf(dln))
+                c = self.oracle.coefficient(mu, bias, y) * mp.expj(-y * offset)
+                vals += [float(c.real), float(c.imag)]
+            big = max(1.0, *(abs(v) for v in vals))
+            self.add("coefficients", [mu, bias, n, dln, offset], (listing(vals), "-", num(big)))
 
-    # coefficients: main range, small gamma real part, both parities of n, large imaginary part.
-    cs = [(pick(0, 2), pick(-0.3, 0.3), 16, f32(0.1), pick(-0.5, 0.5)),
-          (pick(0, 2), pick(-0.3, 0.3), 17, f32(0.1), pick(-0.5, 0.5)),
-          (f32(-0.75), 0.0, 8, f32(0.2), 0.0),
-          (f32(-0.5), f32(0.4), 10, f32(0.05), pick(-1, 1)),
-          (f32(3.5), f32(-0.25), 33, f32(0.01), pick(-1, 1)),
-          (pick(0, 2), pick(-0.3, 0.3), 64, f32(1e-5), pick(-1, 1))]
-    for mu, bias, n, dln, offset in cs:
-        vals = []
-        for m in range(n // 2 + 1):
-            y = 2 * mp.pi * m / (n * mp.mpf(dln))
-            c = gf.coefficient(mu, bias, y) * mp.expj(-y * offset)
-            vals += [float(c.real), float(c.imag)]
-        big = max(1.0, *(abs(v) for v in vals))
-        add("coefficients", [mu, bias, float(n), dln, offset], ",".join(num(v) for v in vals), "-", num(big),
-            [num(mu), num(bias), str(n), num(dln), num(offset)])
-
-    # low_ringing_offset: route O from the formula of the spec, route X from scipy.fft.fhtoffset.
-    def lro(mu, bias, dln, initial):
+    def route_o_offset(self, mu: float, bias: float, dln: float, initial: float) -> float:
+        """Give the offset from the formula of the spec, nearest to initial."""
+        mp = self.mp
         x = mp.mpc(bias, mp.pi / mp.mpf(dln))
-        up, dn = (mu + 1 + x) / 2, (mu + 1 - x) / 2
-        phase = mp.im(x * mp.log(2) + mp.loggamma(up) - mp.loggamma(dn))
+        up, down = (mu + 1 + x) / 2, (mu + 1 - x) / 2
+        phase = mp.im(x * mp.log(2) + mp.loggamma(up) - mp.loggamma(down))
         base = phase * mp.mpf(dln) / mp.pi
         k = mp.nint((base - initial) / mp.mpf(dln))
         return float(base - k * mp.mpf(dln))
 
-    for mu, bias, dln, initial in [(pick(0, 2), pick(-0.3, 0.3), pick(0.02, 0.3), 0.0) for _ in range(3)] + [
-            (f32(0.5), 0.0, f32(0.1), f32(0.7)), (f32(-0.75), 0.0, f32(0.2), 0.0), (f32(1.0), f32(0.2), f32(1.6e-6), 0.0)]:
-        up = float(fft.fhtoffset(dln, mu, initial=initial, bias=bias))
-        add("low_ringing_offset", [mu, bias, dln, initial], num(lro(mu, bias, dln, initial)), num(up), "1.0e+00")
+    def offsets(self) -> None:
+        """Add low_ringing_offset: route O from the formula, route X from scipy.fft.fhtoffset."""
+        pick = self.pick
+        cases = [(pick(0, 2), pick(-0.3, 0.3), pick(0.02, 0.3), 0.0) for _ in range(3)]
+        cases += [(f32(0.5), 0.0, f32(0.1), f32(0.7)), (f32(-0.75), 0.0, f32(0.2), 0.0)]
+        cases += [(f32(1.0), f32(0.2), f32(1.6e-6), 0.0)]
+        for mu, bias, dln, initial in cases:
+            up = float(self.fft.fhtoffset(dln, mu, initial=initial, bias=bias))
+            mine = self.route_o_offset(mu, bias, dln, initial)
+            self.add(
+                "low_ringing_offset", [mu, bias, dln, initial], (num(mine), num(up), "1.0e+00")
+            )
 
-    # fht: scipy.fft.fht (route X); sizes on each side of the power-of-two branch (255, 256, 257).
-    for n in (1, 2, 3, 4, 5, 31, 255, 256, 257):
-        mu, bias, dln = pick(0, 2), rng.choice([0.0, f32(0.25), f32(-0.2)]), f32(rng.uniform(0.02, 0.2))
-        shift = pick(-0.5, 0.5)
-        a = [f32((e := math.exp((j - (n - 1) / 2) * dln + shift)) ** (mu + 1) * math.exp(-e * e / 2)) for j in range(n)]
-        offset = f32(float(fft.fhtoffset(dln, mu, initial=0.0, bias=bias)))
-        out = [float(v) for v in fft.fht(a, dln, mu, offset=offset, bias=bias)]
-        text = ",".join(num(v) for v in out)
-        add("fht", [mu, bias, dln, offset, a], text, text, num(max(abs(v) for v in out)))
+    def transforms(self) -> None:
+        """Add fht: scipy.fft.fht, sizes on each side of the power-of-two branch."""
+        for n in (1, 2, 3, 4, 5, 31, 255, 256, 257):
+            mu, dln = self.pick(0, 2), self.pick(0.02, 0.2)
+            bias = self.rng.choice([0.0, f32(0.25), f32(-0.2)])
+            shift = self.pick(-0.5, 0.5)
+            xs = [math.exp((j - (n - 1) / 2) * dln + shift) for j in range(n)]
+            a = [f32(x ** (mu + 1) * math.exp(-x * x / 2)) for x in xs]
+            offset = f32(float(self.fft.fhtoffset(dln, mu, initial=0.0, bias=bias)))
+            out = [float(v) for v in self.fft.fht(a, dln, mu, offset=offset, bias=bias)]
+            text = listing(out)
+            self.add("fht", [mu, bias, dln, offset, a], (text, text, num(max(abs(v) for v in out))))
 
-    # log_grid and reciprocal_center: closed forms at 50 digits.
-    for center, dln, n in [(pick(0.1, 10), pick(0.01, 0.5), 9), (pick(0.1, 10), pick(0.01, 0.5), 8), (f32(1e-3), f32(0.5), 33),
-                           (f32(1e3), f32(0.05), 2), (pick(0.1, 10), pick(0.01, 0.5), 1), (f32(1e-30), f32(0.2), 5)]:
-        vals = [float(mp.mpf(center) * mp.exp((j - mp.mpf(n - 1) / 2) * mp.mpf(dln))) for j in range(n)]
-        add("log_grid", [center, dln, float(n)], ",".join(num(v) for v in vals), "-", "1.0e+00",
-            [num(center), num(dln), str(n)])
-    for center, offset in [(pick(0.1, 10), pick(-3, 3)), (pick(0.1, 10), pick(-3, 3)), (f32(1e-30), f32(10)),
-                           (f32(1e30), f32(-10)), (f32(2.0), 0.0)]:
-        add("reciprocal_center", [center, offset], num(mp.exp(offset) / mp.mpf(center)), "-", "1.0e+00")
+    def grids(self) -> None:
+        """Add log_grid and reciprocal_center: closed forms at 50 digits."""
+        mp = self.mp
+        pick = self.pick
+        grids = [(pick(0.1, 10), pick(0.01, 0.5), n) for n in (9, 8, 1)]
+        grids += [(f32(1e-3), f32(0.5), 33), (f32(1e3), f32(0.05), 2), (f32(1e-30), f32(0.2), 5)]
+        for center, dln, n in grids:
+            vals = [
+                mp.mpf(center) * mp.exp((j - mp.mpf(n - 1) / 2) * mp.mpf(dln)) for j in range(n)
+            ]
+            self.add("log_grid", [center, dln, n], (listing(vals), "-", "1.0e+00"))
+        pairs = [(pick(0.1, 10), pick(-3, 3)), (pick(0.1, 10), pick(-3, 3))]
+        pairs += [(f32(1e-30), 10.0), (f32(1e30), -10.0), (2.0, 0.0)]
+        for center, offset in pairs:
+            partner = mp.exp(offset) / mp.mpf(center)
+            self.add("reciprocal_center", [center, offset], (num(partner), "-", "1.0e+00"))
 
-    today = datetime.date.today().isoformat()
-    head = f"# generator: tools/sverif/fresh_points.py {today} mpmath {mp.__version__} upstream scipy-{scipy.__version__}"
+    def head(self) -> str:
+        """Give the first line of the file."""
+        today = dt.datetime.now(dt.UTC).date().isoformat()
+        return (
+            f"# generator: tools/sverif/fresh_points.py {today} "
+            f"mpmath {self.mp.__version__} upstream scipy-{self.scipy.__version__}"
+        )
+
+
+def main() -> None:
+    """Draw the points and write the file."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--upstream-src", default=None)
+    maker = Maker(parser.parse_args().upstream_src)
+    for group in (maker.gamma, maker.coefficients, maker.offsets, maker.transforms, maker.grids):
+        group()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    cols = "function\tin1\tin2\tin3\tin4\tin5\toracle\tupstream\tscale"
-    OUT.write_text("\n".join([head, cols, *rows]) + "\n", encoding="utf-8")
+    OUT.write_text("\n".join([maker.head(), COLUMNS, *maker.rows]) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
