@@ -12,14 +12,13 @@ For `fht` the oracle value is the upstream value (route X): mpmath has no Hankel
 
 import argparse
 import datetime as dt
+import hashlib
 import importlib
 import importlib.util
 import math
-import random
 import struct
 import sys
 from pathlib import Path
-from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
@@ -32,12 +31,12 @@ def f32(x: float) -> float:
     return struct.unpack("f", struct.pack("f", x))[0]
 
 
-def num(x: Any) -> str:  # noqa: ANN401 - any mpmath or float number
+def num(x: float) -> str:
     """Write a number with 17 significant digits."""
     return f"{float(x):.16e}"
 
 
-def listing(values: list[Any]) -> str:
+def listing(values: list[float]) -> str:
     """Write numbers as a list with commas."""
     return ",".join(num(v) for v in values)
 
@@ -68,15 +67,23 @@ class Maker:
         self.oracle = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.oracle)
         self.mp.mp.dps = 50
-        self.rng = random.Random(20261226)  # noqa: S311 - a test draw, not a secret
+        self.counter = 0
         self.seen = fixture_keys()
         self.rows: list[str] = []
 
+    def unit(self) -> float:
+        """Draw a number in [0, 1) from a hash counter, the same on every run."""
+        self.counter += 1
+        digest = hashlib.sha256(f"sverif-{self.counter}".encode()).digest()
+        return int.from_bytes(digest[:6], "big") / 2**48
+
     def pick(self, low: float, high: float) -> float:
         """Draw an f32-exact number."""
-        return f32(self.rng.uniform(low, high))
+        return f32(low + (high - low) * self.unit())
 
-    def add(self, name: str, inputs: list[Any], values: tuple[str, str, str]) -> None:
+    def add(
+        self, name: str, inputs: list[float | list[float]], values: tuple[str, str, str]
+    ) -> None:
         """Add a row if its inputs are not in the fixtures (as written or rounded to f32)."""
         flat: list[float] = []
         for v in inputs:
@@ -151,7 +158,7 @@ class Maker:
         """Add fht: scipy.fft.fht, sizes on each side of the power-of-two branch."""
         for n in (1, 2, 3, 4, 5, 31, 255, 256, 257):
             mu, dln = self.pick(0, 2), self.pick(0.02, 0.2)
-            bias = self.rng.choice([0.0, f32(0.25), f32(-0.2)])
+            bias = (0.0, f32(0.25), f32(-0.2))[int(self.unit() * 3)]
             shift = self.pick(-0.5, 0.5)
             xs = [math.exp((j - (n - 1) / 2) * dln + shift) for j in range(n)]
             a = [f32(x ** (mu + 1) * math.exp(-x * x / 2)) for x in xs]
