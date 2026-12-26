@@ -5,8 +5,10 @@ mod common;
 
 use core::fmt::Write as _;
 use ricemath_fftlog::{
-    Complex, Error, Float, coefficients, fht, fht_scratch_len, ifht, ln_gamma, log_grid,
-    low_ringing_offset, reciprocal_center,
+    Complex, Error, Float, coefficients, fht, fht_scratch_len, fht_u, fht_u_scratch_len, ifht,
+    ifht_u, inverse_mellin, ispherical_bessel, ispherical_bessel_u, ln_gamma, log_grid,
+    low_ringing_offset, mellin, mellin_scratch_len, mellin_u, reciprocal_center, spherical_bessel,
+    spherical_bessel_u,
 };
 
 /// One data row of `tests/sverif/generated/fresh_points.tsv`.
@@ -456,5 +458,115 @@ fn fresh_ln_gamma_inputs_are_not_fixture_inputs() {
     for p in points("ln_gamma") {
         let key: (f32, f32) = (p.inputs[0].parse().unwrap(), p.inputs[1].parse().unwrap());
         assert!(!fixtures.contains(&key), "{key:?} is a fixture input");
+    }
+}
+
+#[test]
+fn fresh_point_counts_reach_the_statement_limits() {
+    assert!(points("ln_gamma").len() >= 30);
+    for name in [
+        "coefficients",
+        "low_ringing_offset",
+        "fht",
+        "log_grid",
+        "reciprocal_center",
+    ] {
+        assert!(points(name).len() >= 20, "{name}");
+    }
+}
+
+/// Bad `a` values of D3: empty, NaN, inf, minus inf.
+#[cfg(test)]
+fn bad_inputs() -> Vec<Vec<f64>> {
+    vec![
+        vec![],
+        vec![1.0, f64::NAN, 1.0, 1.0],
+        vec![1.0, 1.0, f64::INFINITY, 1.0],
+        vec![f64::NEG_INFINITY, 1.0, 1.0, 1.0],
+    ]
+}
+
+/// A bad input must give `InvalidInput` naming `want` and leave the sentinel untouched.
+#[cfg(test)]
+fn is_invalid(r: &Result<(), Error>, want: &str, what: &str) {
+    assert!(
+        matches!(r, Err(Error::InvalidInput { name, .. }) if *name == want),
+        "{what}: {r:?}"
+    );
+}
+
+#[test]
+fn d3_real_transforms_reject_bad_a_and_leave_out_unchanged() {
+    let mut scratch = vec![Complex::ZERO; 64];
+    let mut scratch_u = vec![Complex::ZERO; 64];
+    for a in bad_inputs() {
+        let sigma = [0.1_f64];
+        let p = [0.5, 0.1, 0.0, 0.0];
+        let mut out = [9.0_f64; 4];
+        let mut out_std = [9.0_f64; 4];
+        let r = fht(&a, p[0], p[1], p[2], p[3], &mut out, &mut scratch);
+        is_invalid(&r, "a", "fht");
+        let r = ifht(&a, p[0], p[1], p[2], p[3], &mut out, &mut scratch);
+        is_invalid(&r, "a", "ifht");
+        let r = spherical_bessel(&a, p[0], p[1], p[2], p[3], &mut out, &mut scratch);
+        is_invalid(&r, "a", "spherical_bessel");
+        let r = ispherical_bessel(&a, p[0], p[1], p[2], p[3], &mut out, &mut scratch);
+        is_invalid(&r, "a", "ispherical_bessel");
+        assert_eq!(out, [9.0; 4]);
+        type Run = fn(
+            &[f64],
+            &[f64],
+            [f64; 4],
+            &mut [f64],
+            &mut [f64],
+            &mut [Complex<f64>],
+        ) -> Result<(), Error>;
+        let runs: [(&str, Run); 4] = [
+            ("fht_u", fht_u::<f64>),
+            ("ifht_u", ifht_u::<f64>),
+            ("spherical_bessel_u", spherical_bessel_u::<f64>),
+            ("ispherical_bessel_u", ispherical_bessel_u::<f64>),
+        ];
+        for (name, run) in runs {
+            let r = run(&a, &sigma, p, &mut out, &mut out_std, &mut scratch_u);
+            is_invalid(&r, "a", name);
+            assert_eq!(out, [9.0; 4], "{name} out");
+            assert_eq!(out_std, [9.0; 4], "{name} out_std");
+        }
+    }
+}
+
+#[test]
+fn d3_mellin_functions_reject_bad_input_and_leave_out_unchanged() {
+    let mut scratch = vec![Complex::ZERO; 64];
+    for a in bad_inputs() {
+        let mut out = [Complex::new(9.0_f64, 9.0); 4];
+        let r = mellin(&a, 0.1, 0.0, &mut out, &mut scratch);
+        is_invalid(&r, "a", "mellin");
+        assert_eq!(out, [Complex::new(9.0, 9.0); 4]);
+        let mut var = [[9.0_f64; 3]; 4];
+        let r = mellin_u(&a, &[0.1], 0.1, 0.0, &mut out, &mut var, &mut scratch);
+        is_invalid(&r, "a", "mellin_u");
+        assert_eq!(out, [Complex::new(9.0, 9.0); 4]);
+        assert_eq!(var, [[9.0; 3]; 4]);
+        let m: Vec<Complex<f64>> = a.iter().map(|v| Complex::new(*v, 0.0)).collect();
+        let mut real = [9.0_f64; 4];
+        let r = inverse_mellin(&m, 0.1, 0.0, &mut real, &mut scratch);
+        is_invalid(&r, "m", "inverse_mellin");
+        assert_eq!(real, [9.0; 4]);
+    }
+    let mut out = [9.0_f64; 4];
+    let m = [Complex::new(1.0, f64::NAN); 4];
+    let r = inverse_mellin(&m, 0.1, 0.0, &mut out, &mut scratch);
+    is_invalid(&r, "m", "inverse_mellin imaginary NaN");
+    assert_eq!(out, [9.0; 4]);
+}
+
+#[test]
+fn d3_scratch_len_functions_follow_the_range_note() {
+    for f in [mellin_scratch_len, fht_u_scratch_len, fht_scratch_len] {
+        assert_eq!(f(0), None);
+        assert_eq!(f(usize::MAX), None);
+        assert!(f(1).is_some());
     }
 }
