@@ -43,6 +43,12 @@ fn points(function: &str) -> Vec<Point> {
     found
 }
 
+/// A small count as f64.
+#[cfg(test)]
+fn float(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap())
+}
+
 /// A scalar input in the caller's type.
 #[cfg(test)]
 fn num<T: Float>(text: &str) -> T {
@@ -101,7 +107,7 @@ fn coefficient_points<T: Float>(large: bool) {
         let want = common::list::<f64>(p.oracle);
         let dln: f64 = p.inputs[3].parse().unwrap();
         for (m, z) in out.iter().enumerate() {
-            let y = 2.0 * core::f64::consts::PI * m as f64 / (n as f64 * dln);
+            let y = 2.0 * core::f64::consts::PI * float(m) / (float(n) * dln);
             if (y > PHASE_LIMIT) != large {
                 continue;
             }
@@ -237,7 +243,7 @@ fn grid_points<T: Float>(extreme: bool) {
     }
     for p in points("reciprocal_center") {
         let center: f64 = p.inputs[0].parse().unwrap();
-        if (!(1.0e-10..=1.0e10).contains(&center)) != extreme {
+        if (1.0e-10..=1.0e10).contains(&center) == extreme {
             continue;
         }
         let got = reciprocal_center(num::<T>(p.inputs[0]), num::<T>(p.inputs[1])).unwrap();
@@ -394,7 +400,7 @@ fn fht_nan_and_inf_parameters_fail() {
 #[test]
 fn fht_exact_scratch_and_round_trip() {
     for n in [1_usize, 2, 3, 5, 7, 64, 100, 255, 256, 1000] {
-        let a: Vec<f64> = (0..n).map(|j| libm::sin(0.37 * j as f64) + 2.0).collect();
+        let a: Vec<f64> = (0..n).map(|j| libm::sin(0.37 * float(j)) + 2.0).collect();
         let mut mid = vec![0.0; n];
         let mut back = vec![0.0; n];
         let mut scratch = vec![Complex::ZERO; fht_scratch_len(n).unwrap()];
@@ -418,7 +424,7 @@ fn error_write_variant_is_reachable_through_display() {
     assert!(write!(Failing, "{e}").is_err());
     let mut text = String::new();
     write!(text, "{}", Error::Write).unwrap();
-    assert!(!text.is_empty());
+    assert_ne!(text, "");
 }
 
 #[test]
@@ -436,5 +442,17 @@ fn finding_f3_wasm_exports_uncertainty_functions() {
             text.contains(&format!("function {name}(")),
             "wasm does not export {name}"
         );
+    }
+}
+
+#[test]
+fn fresh_ln_gamma_inputs_are_not_fixture_inputs() {
+    let fixtures: Vec<(f32, f32)> = common::rows("ln_gamma")
+        .iter()
+        .map(|r| (r.args[0].parse().unwrap(), r.args[1].parse().unwrap()))
+        .collect();
+    for p in points("ln_gamma") {
+        let key: (f32, f32) = (p.inputs[0].parse().unwrap(), p.inputs[1].parse().unwrap());
+        assert!(!fixtures.contains(&key), "{key:?} is a fixture input");
     }
 }

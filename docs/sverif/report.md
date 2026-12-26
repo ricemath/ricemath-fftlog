@@ -26,7 +26,7 @@ Base commit 41ab084. Statements: docs/sverif/dod.md (129 ids). Code under src/ i
 ## Ignored tests
 
 Command: `cargo test --offline --test sverif -- --ignored`. Result: 3 tests run, 3 FAILED, as stated: `finding_f1_reciprocal_center_extreme_center` (reciprocal_center: got 22026465724958955000000000000000000 want 22026465724959100000000000000000000), `finding_f2_coefficients_large_phase` (got 0.2256444448000854 want 0.22564444480004917), `finding_f3_wasm_exports_uncertainty_functions` (wasm does not export fhtU).
-Command: `cargo test --offline --test sverif` -> 19 passed, 0 failed, 3 ignored.
+Command: `cargo test --offline --test sverif` -> 20 passed, 0 failed, 3 ignored.
 
 ## Statements
 
