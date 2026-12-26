@@ -65,7 +65,8 @@ class Maker:
         path = ROOT / "tools/oracle/gen_fixtures.py"
         spec = importlib.util.spec_from_file_location("gen_fixtures", path)
         if spec is None or spec.loader is None:
-            raise SystemExit("cannot load tools/oracle/gen_fixtures.py")
+            message = "cannot load tools/oracle/gen_fixtures.py"
+            raise SystemExit(message)
         self.oracle = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.oracle)
         self.mp.mp.dps = 50
