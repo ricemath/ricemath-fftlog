@@ -1,6 +1,6 @@
 # FFTLog functions for Excel (XLL add-in)
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-fftlog) | [C](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/c-api.md) | [Python](https://github.com/ricemath/ricemath-fftlog/tree/main/python) | [JavaScript](https://github.com/ricemath/ricemath-fftlog/tree/main/wasm/js) | [Excel XLL](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/excel-xll.md)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fftlog/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fftlog/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fftlog/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fftlog/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fftlog/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fftlog/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fftlog/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-fftlog/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fftlog/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/pages/under-construction.md#vb)
 
 This add-in gives you the FFTLog functions as worksheet functions in Excel for Windows. The functions turn function values on a logarithmic grid into values on a partner grid. They use the Hankel transform and the FFTLog method. They also give the Mellin transform, the spherical Bessel transform, the standard uncertainty of each output, and the logarithm of the gamma function of a complex number. See [the function pages](pages/functions.md) for the mathematics.
 
@@ -538,7 +538,8 @@ The harness prints the results of three functions of different modules and one `
 ```
 
 ---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-https://justanyone.com
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->

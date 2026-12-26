@@ -1,6 +1,6 @@
 # pyrmathfftlog
 
-Languages: [Rust](https://github.com/ricemath/ricemath-fftlog) | [C](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/c-api.md) | [Python](https://github.com/ricemath/ricemath-fftlog/tree/main/python) | [JavaScript](https://github.com/ricemath/ricemath-fftlog/tree/main/wasm/js) | [Java](https://github.com/ricemath/ricemath-fftlog/tree/main/java) | [C# and .NET](https://github.com/ricemath/ricemath-fftlog/tree/main/csharp) | [COBOL](https://github.com/ricemath/ricemath-fftlog/tree/main/cobol)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fftlog/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fftlog/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fftlog/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fftlog/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fftlog/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fftlog/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fftlog/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-fftlog/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fftlog/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/pages/under-construction.md#vb)
 
 Fast Hankel transform on a logarithmic grid (FFTLog) for Python.
 It also gives the low-ringing offset and the complex log-gamma function.
@@ -81,10 +81,6 @@ The package uses `float` (f64). It is thread-safe: you can call it from many thr
 
 `python3 python/tests/run.py` runs the tests. They replay the fixtures and call from 4 threads.
 
-## Licence
-
-MIT OR Apache-2.0.
-
 ## Spectral transforms and uncertainty
 
 | Function | Inputs | Result |
@@ -142,3 +138,14 @@ print(abs(values[0]), "+/-", amplitude_std)
 
 `python/tests/test_uncertainty.py` checks the direct variance sums, value bits,
 input errors, analytic Ogata pairs and a fixed-seed Monte Carlo check of the helper.
+
+## Release notes
+
+Version 0.1.0: first version. See the [changelog](https://github.com/ricemath/ricemath-fftlog/blob/main/CHANGELOG.md).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
