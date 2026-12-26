@@ -3,19 +3,29 @@
 
 use std::fs;
 
+fn read(name: &str) -> String {
+    let path = format!("{}/../.github/workflows/{name}", env!("CARGO_MANIFEST_DIR"));
+    let text = fs::read_to_string(path).unwrap_or_default();
+    assert!(!text.is_empty(), "workflow {name} is missing or empty");
+    text
+}
+
 fn jobs() -> (String, String, String) {
-    let text = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../.github/workflows/platform-tests.yml"))
-        .expect("workflow");
-    let a = text.find("\n  native:").expect("native");
-    let b = text.find("\n  musl:").expect("musl");
-    let c = text.find("\n  emulated:").expect("emulated");
-    (text[a..b].to_string(), text[b..c].to_string(), text[c..].to_string())
+    let text = read("platform-tests.yml");
+    let a = text.find("\n  native:").unwrap_or(usize::MAX);
+    let b = text.find("\n  musl:").unwrap_or(usize::MAX);
+    let c = text.find("\n  emulated:").unwrap_or(usize::MAX);
+    assert!(a < b && b < c && c < text.len(), "three jobs in order");
+    (
+        text[a..b].to_string(),
+        text[b..c].to_string(),
+        text[c..].to_string(),
+    )
 }
 
 #[test]
 fn release_ci_calls_platform_tests() {
-    let text = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../.github/workflows/release-ci.yml"))
-        .expect("workflow");
+    let text = read("release-ci.yml");
     assert!(text.contains("uses: ./.github/workflows/platform-tests.yml"));
 }
 
