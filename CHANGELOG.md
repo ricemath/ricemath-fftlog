@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The gate and the platform run (`platform-tests.yml`, called by `release-ci.yml`) test the crate package as a user gets it: `cargo package`, unpack, `cargo test` with no python3, node or git. `Cargo.toml` `include` leaves out the repository tests (`bibliography`, `c_release_workflow`, `maven_workflow`, `nuget_workflow`, `pypi_workflow`, `release_files`, `validation_report_coverage`); they still run in the gate.
 - Stop tracking the Fortran module file `fortran/ricemath_fftlog_c.mod`: fpm makes it in the build and it stays ignored (`/fortran/**/*.mod`, `/fortran/build/`). The gate's first check fails when git tracks a Fortran module file or a compiled file (`.so`, `.dylib`, `.dll`, `.o`, `.a`, `.mex*`, `.pyd`, `.ali`).
 - The gate's Ada gnatcheck step now prints each finding (file, line, column and rule) from gnatcheck.out when it fails, and removes an old gnatcheck.out before it runs.
 - Add the bibliography register (`docs/bibliography/`, `docs/methods/`, `docs/missing-citations.txt`) for the public functions, `tools/bibliography.py` with its check in the gate, and a `# References` part in each rustdoc. No result changes.
