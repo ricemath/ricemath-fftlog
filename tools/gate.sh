@@ -24,6 +24,9 @@ python3 -I tools/check_fixtures.py
 step "spec files cover every public function (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: mark, language line, footer and release notes (standard-library check)"
+python3 -I tools/check_pages.py
+
 step "bibliography register: every public function has its entry and method section"
 python3 -I tools/bibliography.py --check
 
