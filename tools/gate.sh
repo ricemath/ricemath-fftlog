@@ -10,6 +10,14 @@ J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 
+step "no compiled file or Fortran module file is tracked by git (build output stays ignored)"
+BUILD_OUT=$(git ls-files | grep -E '^fortran/.*\.(mod|smod)$|\.(so|dylib|dll|o|a|mex|mexa64|mexw64|pyd|ali)$' || true)
+if [ -n "$BUILD_OUT" ]; then
+  echo "FAILED: git tracks build output (remove it with git rm, and see .gitignore):" >&2
+  echo "$BUILD_OUT" >&2
+  exit 1
+fi
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
