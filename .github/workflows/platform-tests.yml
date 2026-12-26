@@ -169,7 +169,7 @@ jobs:
       - name: Check the emulator version for s390x and powerpc64le
         if: matrix.target == 's390x-unknown-linux-gnu' || matrix.target == 'powerpc64le-unknown-linux-gnu'
         run: |
-          out=$(docker run --rm --privileged tonistiigi/binfmt --version) || { echo "binfmt --version failed"; exit 1; }
+          out="$(docker run --rm --privileged tonistiigi/binfmt --version 2>&1)" || { echo "$out"; exit 1; }
           version=$(printf "%s\n" "$out" | grep -oE '[0-9]+(\.[0-9]+)+' | head -n 1)
           if [ -z "$version" ]; then echo "no emulator version found in: $out"; exit 1; fi
           major="${version%%.*}"
