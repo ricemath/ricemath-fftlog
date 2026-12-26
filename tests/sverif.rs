@@ -495,6 +495,11 @@ fn is_invalid(r: &Result<(), Error>, want: &str, what: &str) {
     );
 }
 
+/// A `_u` transform with the common signature.
+#[cfg(test)]
+type Run =
+    fn(&[f64], &[f64], [f64; 4], &mut [f64], &mut [f64], &mut [Complex<f64>]) -> Result<(), Error>;
+
 #[test]
 fn d3_real_transforms_reject_bad_a_and_leave_out_unchanged() {
     let mut scratch = vec![Complex::ZERO; 64];
@@ -513,14 +518,6 @@ fn d3_real_transforms_reject_bad_a_and_leave_out_unchanged() {
         let r = ispherical_bessel(&a, p[0], p[1], p[2], p[3], &mut out, &mut scratch);
         is_invalid(&r, "a", "ispherical_bessel");
         assert_eq!(out, [9.0; 4]);
-        type Run = fn(
-            &[f64],
-            &[f64],
-            [f64; 4],
-            &mut [f64],
-            &mut [f64],
-            &mut [Complex<f64>],
-        ) -> Result<(), Error>;
         let runs: [(&str, Run); 4] = [
             ("fht_u", fht_u::<f64>),
             ("ifht_u", ifht_u::<f64>),
