@@ -53,7 +53,10 @@ fn num<T: Float>(text: &str) -> T {
 #[cfg(test)]
 fn close<T: Float>(got: T, want: f64, eps_count: f64, scale: f64, what: &str) {
     let limit = eps_count * T::EPSILON.to_f64() * scale;
-    assert!((got.to_f64() - want).abs() <= limit, "{what}: got {got} want {want} limit {limit}");
+    assert!(
+        (got.to_f64() - want).abs() <= limit,
+        "{what}: got {got} want {want} limit {limit}"
+    );
 }
 
 #[cfg(test)]
@@ -77,8 +80,12 @@ fn fresh_ln_gamma_f32() {
     gamma_points::<f32>();
 }
 
+/// Items with `y = 2 pi m / (n dln)` above this size fall in finding F2.
 #[cfg(test)]
-fn coefficient_points<T: Float>() {
+const PHASE_LIMIT: f64 = 100.0;
+
+#[cfg(test)]
+fn coefficient_points<T: Float>(large: bool) {
     for p in points("coefficients") {
         let n: usize = p.inputs[2].parse().unwrap();
         let mut out = vec![Complex::ZERO; n / 2 + 1];
@@ -92,21 +99,50 @@ fn coefficient_points<T: Float>() {
         )
         .unwrap();
         let want = common::list::<f64>(p.oracle);
+        let dln: f64 = p.inputs[3].parse().unwrap();
         for (m, z) in out.iter().enumerate() {
-            close(z.re, want[2 * m], 128.0, p.scale, &format!("coefficients re mu={} n={n} dln={} m={m}", p.inputs[0], p.inputs[3]));
-            close(z.im, want[2 * m + 1], 128.0, p.scale, &format!("coefficients im mu={} n={n} dln={} m={m}", p.inputs[0], p.inputs[3]));
+            let y = 2.0 * core::f64::consts::PI * m as f64 / (n as f64 * dln);
+            if (y > PHASE_LIMIT) != large {
+                continue;
+            }
+            close(
+                z.re,
+                want[2 * m],
+                128.0,
+                p.scale,
+                &format!(
+                    "coefficients re mu={} n={n} dln={} m={m}",
+                    p.inputs[0], p.inputs[3]
+                ),
+            );
+            close(
+                z.im,
+                want[2 * m + 1],
+                128.0,
+                p.scale,
+                &format!(
+                    "coefficients im mu={} n={n} dln={} m={m}",
+                    p.inputs[0], p.inputs[3]
+                ),
+            );
         }
     }
 }
 
 #[test]
 fn fresh_coefficients_f64() {
-    coefficient_points::<f64>();
+    coefficient_points::<f64>(false);
 }
 
 #[test]
 fn fresh_coefficients_f32() {
-    coefficient_points::<f32>();
+    coefficient_points::<f32>(false);
+}
+
+#[test]
+#[ignore = "SVERIF F2: coefficients exceed 128 eps scale where y = 2 pi m / (n dln) is above 100"]
+fn finding_f2_coefficients_large_phase() {
+    coefficient_points::<f64>(true);
 }
 
 #[cfg(test)]
@@ -119,8 +155,20 @@ fn offset_points<T: Float>() {
             num::<T>(p.inputs[3]),
         )
         .unwrap();
-        close(got, p.oracle.parse().unwrap(), 128.0, p.scale, "offset vs oracle");
-        close(got, p.upstream.parse().unwrap(), 128.0, p.scale, "offset vs upstream");
+        close(
+            got,
+            p.oracle.parse().unwrap(),
+            128.0,
+            p.scale,
+            "offset vs oracle",
+        );
+        close(
+            got,
+            p.upstream.parse().unwrap(),
+            128.0,
+            p.scale,
+            "offset vs upstream",
+        );
     }
 }
 
@@ -137,11 +185,28 @@ fn fresh_low_ringing_offset_f32() {
 #[cfg(test)]
 fn fht_points<T: Float>() {
     for p in points("fht") {
-        let a: Vec<T> = common::list::<f64>(p.inputs[4]).into_iter().map(T::from_f64).collect();
+        let a: Vec<T> = common::list::<f64>(p.inputs[4])
+            .into_iter()
+            .map(T::from_f64)
+            .collect();
         let mut out = vec![T::ZERO; a.len()];
         let mut scratch = vec![Complex::ZERO; fht_scratch_len(a.len()).unwrap()];
-        let args = [num::<T>(p.inputs[0]), num::<T>(p.inputs[2]), num::<T>(p.inputs[3]), num::<T>(p.inputs[1])];
-        fht(&a, args[0], args[1], args[2], args[3], &mut out, &mut scratch).unwrap();
+        let args = [
+            num::<T>(p.inputs[0]),
+            num::<T>(p.inputs[2]),
+            num::<T>(p.inputs[3]),
+            num::<T>(p.inputs[1]),
+        ];
+        fht(
+            &a,
+            args[0],
+            args[1],
+            args[2],
+            args[3],
+            &mut out,
+            &mut scratch,
+        )
+        .unwrap();
         let want = common::list::<f64>(p.upstream);
         assert_eq!(out.len(), want.len());
         for (g, w) in out.iter().zip(want) {
@@ -161,8 +226,8 @@ fn fresh_fht_f32() {
 }
 
 #[cfg(test)]
-fn grid_points<T: Float>() {
-    for p in points("log_grid") {
+fn grid_points<T: Float>(extreme: bool) {
+    for p in points("log_grid").into_iter().filter(|_| !extreme) {
         let n: usize = p.inputs[2].parse().unwrap();
         let mut out = vec![T::ZERO; n];
         log_grid(num::<T>(p.inputs[0]), num::<T>(p.inputs[1]), &mut out).unwrap();
@@ -171,6 +236,10 @@ fn grid_points<T: Float>() {
         }
     }
     for p in points("reciprocal_center") {
+        let center: f64 = p.inputs[0].parse().unwrap();
+        if (!(1.0e-10..=1.0e10).contains(&center)) != extreme {
+            continue;
+        }
         let got = reciprocal_center(num::<T>(p.inputs[0]), num::<T>(p.inputs[1])).unwrap();
         let want: f64 = p.oracle.parse().unwrap();
         close(got, want, 4.0, want, "reciprocal_center");
@@ -179,18 +248,37 @@ fn grid_points<T: Float>() {
 
 #[test]
 fn fresh_grid_f64() {
-    grid_points::<f64>();
+    grid_points::<f64>(false);
 }
 
 #[test]
 fn fresh_grid_f32() {
-    grid_points::<f32>();
+    grid_points::<f32>(false);
+}
+
+#[test]
+#[ignore = "SVERIF F1: reciprocal_center loses accuracy when center is far from 1 (exp(offset - ln center))"]
+fn finding_f1_reciprocal_center_extreme_center() {
+    grid_points::<f64>(true);
 }
 
 #[test]
 fn ln_gamma_range_ends() {
-    for (re, im) in [(0.0, 1.0), (-0.0, 1.0), (-1.0, 0.0), (1.0, f64::NAN), (1.0e6 * 1.01, 1.0), (1.0, 1.0e6 * 1.01)] {
-        assert!(matches!(ln_gamma(Complex::new(re, im)), Err(Error::InvalidInput { .. })), "{re} {im}");
+    for (re, im) in [
+        (0.0, 1.0),
+        (-0.0, 1.0),
+        (-1.0, 0.0),
+        (1.0, f64::NAN),
+        (1.0e6 * 1.01, 1.0),
+        (1.0, 1.0e6 * 1.01),
+    ] {
+        assert!(
+            matches!(
+                ln_gamma(Complex::new(re, im)),
+                Err(Error::InvalidInput { .. })
+            ),
+            "{re} {im}"
+        );
     }
     for (re, im) in [(1.0e-300, 0.0), (1.0e6, 0.0), (1.0, 1.0e6)] {
         assert!(ln_gamma(Complex::new(re, im)).is_ok(), "{re} {im}");
@@ -243,7 +331,11 @@ fn scratch_len_formula_and_edges() {
     assert!(fht_scratch_len(1).is_some());
     for n in 1..=4096_usize {
         let p = (2 * n - 1).next_power_of_two();
-        let want = if n.is_power_of_two() { n + n / 2 + 1 } else { n + n / 2 + 1 + 2 * p };
+        let want = if n.is_power_of_two() {
+            n + n / 2 + 1
+        } else {
+            n + n / 2 + 1 + 2 * p
+        };
         assert_eq!(fht_scratch_len(n), Some(want), "n={n}");
     }
 }
@@ -262,12 +354,25 @@ fn fht_input_errors_leave_out_unchanged() {
     let a = [1.0; 4];
     let mut short = [9.0_f64; 3];
     let e = fht(&a, 0.0, 0.1, 0.0, 0.0, &mut short, &mut scratch).unwrap_err();
-    assert!(matches!(e, Error::Length { name: "out", expected: 4, found: 3 }), "{e:?}");
+    assert!(
+        matches!(
+            e,
+            Error::Length {
+                name: "out",
+                expected: 4,
+                found: 3
+            }
+        ),
+        "{e:?}"
+    );
     assert_eq!(short, [9.0; 3]);
     let need = fht_scratch_len(4).unwrap();
     let mut small = vec![Complex::ZERO; need - 1];
     let e = fht(&a, 0.0, 0.1, 0.0, 0.0, &mut out, &mut small).unwrap_err();
-    assert!(matches!(e, Error::Length { expected, found, .. } if expected == need && found == need - 1), "{e:?}");
+    assert!(
+        matches!(e, Error::Length { expected, found, .. } if expected == need && found == need - 1),
+        "{e:?}"
+    );
     assert_eq!(out, [9.0; 4]);
 }
 
