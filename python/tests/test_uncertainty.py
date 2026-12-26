@@ -104,3 +104,13 @@ class Uncertainty(unittest.TestCase):
         with self.assertRaises(api.FftlogError) as ctx:
             api.amplitude_phase_std(.01, 0., .01, .01, 0.)
         self.assertEqual(ctx.exception.name, "y")
+
+    def test_given_sizes_when_scratch_len_runs_then_mellin_and_fht_u_lengths_follow_the_rule(self) -> None:
+        for n in (1, 2, 3, 8, 100, 256):
+            self.assertGreater(api.mellin_scratch_len(n), n)
+            self.assertGreater(api.fht_u_scratch_len(n), 2 * n)
+            self.assertEqual(api.fht_u_scratch_len(n) - 2 * n, api.mellin_scratch_len(n) - n)
+        self.assertEqual(api.fht_u_scratch_len(8), 16 + (api.mellin_scratch_len(8) - 8))
+        for name in ("mellin_scratch_len", "fht_u_scratch_len"):
+            with self.assertRaises(api.FftlogError):
+                getattr(api, name)(0)
