@@ -157,6 +157,10 @@ jobs:
         with:
           tool: cross
       - run: cargo fetch --locked
+      - name: Install a new QEMU (the QEMU 5.1.0 of the cross images calculates wrongly on s390x and powerpc64le)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-user-static binfmt-support
       - name: Test the unpacked package under cross and QEMU
         shell: bash
         env:
