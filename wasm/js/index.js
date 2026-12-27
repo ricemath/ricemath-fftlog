@@ -454,3 +454,47 @@ export function hankelOgata(fn, nu, k, n, h) {
     return api().rm_hankel_ogata(i, nu, wave, size, step, o, d);
   }, ([, o], f) => [f()[idx(o)] ?? NaN, f()[idx(o)+1] ?? NaN]);
 }
+
+/**
+ * Forward transform with propagated standard uncertainties (the `_u` Rust function).
+ * @param {ArrayLike<number>} a
+ * @param {number} mu
+ * @param {number} dln
+ * @param {number} offset
+ * @param {number} bias
+ * @param {number | ArrayLike<number>} stdDev
+ * @returns {{values: Float64Array, stdDev: Float64Array}}
+ */
+export function fhtU(a, mu, dln, offset, bias, stdDev) {
+  return fht(a, mu, dln, offset, bias, requireStdDev(stdDev));
+}
+
+/** Inverse of `fhtU`. @returns {{values: Float64Array, stdDev: Float64Array}} */
+export function ifhtU(a, mu, dln, offset, bias, stdDev) {
+  return ifht(a, mu, dln, offset, bias, requireStdDev(stdDev));
+}
+
+/** Spherical Bessel transform with uncertainties. @returns {{values: Float64Array, stdDev: Float64Array}} */
+export function sphericalBesselU(a, l, dln, offset, bias, stdDev) {
+  return sphericalBessel(a, l, dln, offset, bias, requireStdDev(stdDev));
+}
+
+/** Inverse spherical Bessel transform with uncertainties. @returns {{values: Float64Array, stdDev: Float64Array}} */
+export function isphericalBesselU(a, l, dln, offset, bias, stdDev) {
+  return isphericalBessel(a, l, dln, offset, bias, requireStdDev(stdDev));
+}
+
+/** Mellin transform with uncertainties. @returns {{values: Float64Array, covariance: Float64Array}} */
+export function mellinU(a, dln, c, stdDev) {
+  return mellin(a, dln, c, requireStdDev(stdDev));
+}
+
+/**
+ * Reject a missing std_dev for the `_u` functions.
+ * @param {number | ArrayLike<number> | undefined} stdDev
+ * @returns {number | ArrayLike<number>}
+ */
+function requireStdDev(stdDev) {
+  if (stdDev === undefined) throw new FftlogError('invalid-input', 'std_dev', 'is required');
+  return stdDev;
+}
