@@ -164,10 +164,6 @@ sub same_bits {
     my $pack = $f32 ? 'f' : 'd';
     my @g    = map { pack $pack, $_ } flat( @{$got} );
     my @w    = map { pack $pack, $_ } @{$want};
-    if ( $ENV{KJR_DUMP} and join( q{}, @g ) ne join( q{}, @w ) ) {
-        print {*STDERR} "DUMP\t$name\t",
-            join( q{,}, map { sprintf q{%.17g}, $_ } unpack( $pack . q{*}, join q{}, @g ) ), "\n";
-    }
     return is( \@g, \@w, $name );
 }
 
