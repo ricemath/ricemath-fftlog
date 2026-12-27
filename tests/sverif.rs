@@ -151,7 +151,10 @@ fn fresh_coefficients_f32() {
 fn finding_f2_coefficients_large_phase() {
     coefficient_points::<f64>(true);
     // Keep the original F2 input even when the fresh-point set changes.
-    for row in include_str!("sverif/generated/large_phase.tsv").lines().skip(2) {
+    for row in include_str!("sverif/generated/large_phase.tsv")
+        .lines()
+        .skip(2)
+    {
         let fields: Vec<f64> = row.split('\t').map(num::<f64>).collect();
         let mut out = [Complex::ZERO; 17];
         coefficients(3.5, -0.25, 33, fields[0], 0.922_513_663_768_768_3, &mut out).unwrap();

@@ -25,6 +25,14 @@ Base commit 41ab084. Statements: docs/sverif/dod.md (129 ids). Code under src/ i
 
 ## Ignored tests
 
+F2 update: The gamma phase now keeps a second part through coefficient phase reduction.
+`finding_f2_coefficients_large_phase` is enabled. It checks the fresh points and item 8
+of the original F2 input, with the same limit of 128 eps scale for both components.
+`tools/sverif/large_phase.py` generates the added oracle values with mpmath at 60 digits.
+The reported real value 0.22564444480004917 uses `dln = 0.009999999776482582`.
+At `dln = 0.01`, the oracle real value is 0.22564687000626416. The test checks both inputs.
+The commands below record the original verification run.
+
 Command: `cargo test --offline --test sverif -- --ignored`. Result: 3 tests run, 3 FAILED, as stated: `finding_f1_reciprocal_center_extreme_center` (reciprocal_center: got 22026465724958955000000000000000000 want 22026465724959100000000000000000000), `finding_f2_coefficients_large_phase` (got 0.2256444448000854 want 0.22564444480004917), `finding_f3_wasm_exports_uncertainty_functions` (wasm does not export fhtU).
 Command: `cargo test --offline --test sverif` -> 20 passed, 0 failed, 3 ignored.
 
