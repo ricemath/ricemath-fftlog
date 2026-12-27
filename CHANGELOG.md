@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Pages for Kotlin, PHP, Swift and Visual Basic (each "in preparation"), with the Languages line, a self-test in `tools/check_pages.py` and one gate step for each language.
 - The shared C library names itself (its SONAME on Linux, its install name on macOS), not a folder of the build machine, so a program linked with it starts on another computer. The release workflow checks the name and runs the library from a folder with no build folder.
 - `NOTICE` has the licence texts of the crates that the compiled packages contain (libm, MIT). `tools/third_party_notices.py --check` runs in the gate. The wheel, the npm package and the C archive carry `NOTICE`, `LICENSE-MIT` and `LICENSE-APACHE`; the Python copies are not tracked by git.
 - `coefficients` and `low_ringing_offset` compute the gamma logarithm with a second part (an internal two-part function in `src/gamma.rs`), form `y = 2 pi m / (n dln)` with a second part and reduce the full phase by a multiple of 2 pi before the sine and cosine. The finding F2 case (`finding_f2_coefficients_large_phase`) now meets the limit of 128 eps scale. `ln_gamma` is unchanged.

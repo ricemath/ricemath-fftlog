@@ -22,7 +22,13 @@ FOLDERS = {
     "matlab": ("matlab/README.md", "docs/matlab.md"),
     "excel": ("excel/README.md", "docs/excel.md"),
     "excel-xll": ("excel-xll/README.md", "docs/excel-xll.md"),
+    "kotlin": ("kotlin/README.md",),
+    "php": ("php/README.md",),
+    "swift": ("swift/README.md",),
+    "vb": ("vb/README.md",),
 }
+PREP = "<!-- package: in preparation -->"
+PREP_PAGES = ("kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md")
 PARTS = ("**Languages:**", "justanyone.com", "LICENSE-MIT", "LICENSE-APACHE")
 BANNED = re.compile(r"factory-progress|\bdev-0\d\d\b|PLAN\.md|/home/")
 
@@ -33,7 +39,23 @@ def faults(label: str, text: str) -> list[str]:
     out += [f"{label}: not for a user page: {m}" for m in sorted(set(BANNED.findall(text)))]
     if not label.startswith("docs/pages/") and "\n## Release notes" not in text:
         out.append(f"{label}: missing: ## Release notes")
+    if label in PREP_PAGES and PREP not in text and "\n## Functions" not in text:
+        out.append(f"{label}: missing: ## Functions (the page has no {PREP})")
     return out
+
+
+def self_test() -> None:
+    """Check the rule of a page in preparation."""
+    parts = f"{MARK}\n**Languages:** x\njustanyone.com LICENSE-MIT LICENSE-APACHE\n"
+    head = parts + "\n## Release notes\n"
+    label = "kotlin/README.md"
+    if faults(label, head + PREP + "\n"):
+        sys.exit("self-test: a page in preparation has a fault")
+    if not any("## Functions" in f for f in faults(label, head)):
+        sys.exit("self-test: a page with no mark and no function text is not a fault")
+    if faults(label, head + "\n## Functions\n"):
+        sys.exit("self-test: a page with function text has a fault")
+    print("self-test: ok")
 
 
 def main() -> None:
@@ -57,4 +79,7 @@ def main() -> None:
     print(f"user pages: ok, {len(pages)} pages")
 
 
-main()
+if "--self-test" in sys.argv:
+    self_test()
+else:
+    main()
