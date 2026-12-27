@@ -7,6 +7,7 @@ private func d(_ c: ComplexF32) -> [Double] { [Double(c.re), Double(c.im)] }
 private func d(_ c: [Complex]) -> [Double] { c.flatMap(d) }
 private func d(_ c: [ComplexF32]) -> [Double] { c.flatMap(d) }
 private func d(_ a: [Float]) -> [Double] { a.map(Double.init) }
+private func d(_ a: [Double]) -> [Double] { a }
 private func d(_ x: Double) -> [Double] { [x] }
 private func d(_ x: Float) -> [Double] { [Double(x)] }
 private func d(_ n: Int) -> [Double] { [Double(n)] }
@@ -22,7 +23,7 @@ private let ones = [Complex](repeating: Complex(re: 1, im: 0), count: 4)
 private let onesF = [ComplexF32](repeating: ComplexF32(re: 1, im: 0), count: 4)
 
 /// One direct comparison with the C reference output: the same calls as the Java replay.
-private let cCalls: [(String, () throws -> [Double])] = [
+private let cCalls: [(String, @Sendable () throws -> [Double])] = [
     ("ln_gamma", { d(try Fftlog.lnGamma(Complex(re: 1, im: 0))) }),
     ("reciprocal_center", { d(try Fftlog.reciprocalCenter(1.0, 0.0)) }),
     ("low_ringing_offset", { d(try Fftlog.lowRingingOffset(mu: 0, bias: 0, dln: 0.25, initial: 0)) }),
