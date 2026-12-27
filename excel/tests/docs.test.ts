@@ -65,6 +65,6 @@ await test("the document has its sections and no TODO", () => {
   ]) {
     assert.ok(new RegExp(`^#{2,3} ${title}$`, "m").test(doc), `no section ${title}`);
   }
-  assert.ok(doc.includes("Owner step"));
+  assert.ok(doc.includes("Do these steps by hand"));
   assert.ok(!doc.includes("TODO"));
 });
