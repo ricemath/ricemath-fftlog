@@ -176,8 +176,7 @@ Ogata supports double precision only.
 The table lists every C function and its PHP method. The static methods are on the class
 `RiceMath\Fftlog\Fftlog`. Buffers, lengths and scratch space are managed by the package.
 Scratch methods return a count of complex items. A function with a single precision form
-shares one line with it. The C library has no whole-column call with `bulk` or `batch` in its
-name now; each call takes one array.
+shares one line with it. Each call takes one array.
 
 | C function | PHP method and inputs | Result |
 |---|---|---|
