@@ -235,8 +235,11 @@ pub unsafe extern "C" fn rm_coefficients(
         .map(|()| {
             // SAFETY: out has 2 * needed items.
             let o = unsafe { view_mut(out, 2 * needed) };
-            for (dst, src) in o.as_chunks_mut::<2>().0.iter_mut().zip(&tmp) {
-                *dst = [src.re, src.im];
+            for (dst, value) in o
+                .iter_mut()
+                .zip(tmp.iter().flat_map(|src| [src.re, src.im]))
+            {
+                *dst = value;
             }
         });
     // SAFETY: detail contract.
@@ -576,13 +579,11 @@ pub unsafe extern "C" fn rm_mellin(
         .map_err(convert)
         .map(|()| {
             // SAFETY: out has the declared number of items.
-            for (dst, v) in unsafe { view_mut(out, 2 * n) }
-                .as_chunks_mut::<2>()
-                .0
+            for (dst, value) in unsafe { view_mut(out, 2 * n) }
                 .iter_mut()
-                .zip(values)
+                .zip(values.into_iter().flat_map(|v| [v.re, v.im]))
             {
-                dst.copy_from_slice(&[v.re, v.im]);
+                *dst = value;
             }
         });
     // SAFETY: detail has DETAIL_ITEMS items or is null.
@@ -626,22 +627,18 @@ pub unsafe extern "C" fn rm_mellin_u(
     .map_err(convert)
     .map(|()| {
         // SAFETY: out has the declared number of items.
-        for (dst, v) in unsafe { view_mut(out, 2 * n) }
-            .as_chunks_mut::<2>()
-            .0
+        for (dst, value) in unsafe { view_mut(out, 2 * n) }
             .iter_mut()
-            .zip(values)
+            .zip(values.into_iter().flat_map(|v| [v.re, v.im]))
         {
-            dst.copy_from_slice(&[v.re, v.im]);
+            *dst = value;
         }
         // SAFETY: out_std has the declared number of items.
-        for (dst, v) in unsafe { view_mut(out_std, 3 * n) }
-            .as_chunks_mut::<3>()
-            .0
+        for (dst, value) in unsafe { view_mut(out_std, 3 * n) }
             .iter_mut()
-            .zip(deviations)
+            .zip(deviations.into_iter().flatten())
         {
-            dst.copy_from_slice(&v);
+            *dst = value;
         }
     });
     // SAFETY: detail has DETAIL_ITEMS items or is null.
@@ -664,11 +661,13 @@ pub unsafe extern "C" fn rm_inverse_mellin(
     detail: *mut f64,
 ) -> i32 {
     // SAFETY: input buffer has the declared length.
-    let a: Vec<_> = unsafe { view(a, 2 * n) }
-        .as_chunks::<2>()
-        .0
+    let input = unsafe { view(a, 2 * n) };
+    let a: Vec<_> = input
         .iter()
-        .map(|&[re, im]| Complex::new(re, im))
+        .step_by(2)
+        .copied()
+        .zip(input.iter().skip(1).step_by(2).copied())
+        .map(|(re, im)| Complex::new(re, im))
         .collect();
     let mut scratch = vec![Complex::ZERO; math::mellin_scratch_len(n).unwrap_or(0)];
     let mut values = vec![0.0; n];
