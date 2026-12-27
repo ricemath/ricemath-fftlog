@@ -235,8 +235,8 @@ pub unsafe extern "C" fn rm_coefficients(
         .map(|()| {
             // SAFETY: out has 2 * needed items.
             let o = unsafe { view_mut(out, 2 * needed) };
-            for (dst, src) in o.as_chunks_mut::<2>().0.iter_mut().zip(&tmp) {
-                *dst = [src.re, src.im];
+            for (dst, src) in o.chunks_exact_mut(2).zip(&tmp) {
+                dst.copy_from_slice(&[src.re, src.im]);
             }
         });
     // SAFETY: detail contract.
@@ -576,12 +576,7 @@ pub unsafe extern "C" fn rm_mellin(
         .map_err(convert)
         .map(|()| {
             // SAFETY: out has the declared number of items.
-            for (dst, v) in unsafe { view_mut(out, 2 * n) }
-                .as_chunks_mut::<2>()
-                .0
-                .iter_mut()
-                .zip(values)
-            {
+            for (dst, v) in unsafe { view_mut(out, 2 * n) }.chunks_exact_mut(2).zip(values) {
                 dst.copy_from_slice(&[v.re, v.im]);
             }
         });
@@ -626,21 +621,11 @@ pub unsafe extern "C" fn rm_mellin_u(
     .map_err(convert)
     .map(|()| {
         // SAFETY: out has the declared number of items.
-        for (dst, v) in unsafe { view_mut(out, 2 * n) }
-            .as_chunks_mut::<2>()
-            .0
-            .iter_mut()
-            .zip(values)
-        {
+        for (dst, v) in unsafe { view_mut(out, 2 * n) }.chunks_exact_mut(2).zip(values) {
             dst.copy_from_slice(&[v.re, v.im]);
         }
         // SAFETY: out_std has the declared number of items.
-        for (dst, v) in unsafe { view_mut(out_std, 3 * n) }
-            .as_chunks_mut::<3>()
-            .0
-            .iter_mut()
-            .zip(deviations)
-        {
+        for (dst, v) in unsafe { view_mut(out_std, 3 * n) }.chunks_exact_mut(3).zip(deviations) {
             dst.copy_from_slice(&v);
         }
     });
@@ -665,10 +650,8 @@ pub unsafe extern "C" fn rm_inverse_mellin(
 ) -> i32 {
     // SAFETY: input buffer has the declared length.
     let a: Vec<_> = unsafe { view(a, 2 * n) }
-        .as_chunks::<2>()
-        .0
-        .iter()
-        .map(|&[re, im]| Complex::new(re, im))
+        .chunks_exact(2)
+        .map(|pair| Complex::new(pair[0], pair[1]))
         .collect();
     let mut scratch = vec![Complex::ZERO; math::mellin_scratch_len(n).unwrap_or(0)];
     let mut values = vec![0.0; n];
