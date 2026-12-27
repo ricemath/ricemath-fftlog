@@ -2003,8 +2003,8 @@ pub unsafe extern "C" fn rm_fftlog_mellin_u(
         }
         let mut variances = vec![[0.0; 3]; a_len];
         math::mellin_u(a, std_dev, dln, c, out, &mut variances, scratch).map_err(error)?;
-        for (dst, src) in out_std.chunks_exact_mut(3).zip(&variances) {
-            dst.copy_from_slice(src);
+        for (dst, src) in out_std.iter_mut().zip(variances.iter().flat_map(|v| v.iter().copied())) {
+            *dst = src;
         }
         Ok(())
     };
@@ -2497,8 +2497,8 @@ pub unsafe extern "C" fn rm_fftlog_mellin_u_f32(
         }
         let mut variances = vec![[0.0; 3]; a_len];
         math::mellin_u(a, std_dev, dln, c, out, &mut variances, scratch).map_err(error)?;
-        for (dst, src) in out_std.chunks_exact_mut(3).zip(&variances) {
-            dst.copy_from_slice(src);
+        for (dst, src) in out_std.iter_mut().zip(variances.iter().flat_map(|v| v.iter().copied())) {
+            *dst = src;
         }
         Ok(())
     };
