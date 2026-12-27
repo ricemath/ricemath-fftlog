@@ -48,10 +48,11 @@ if (!is_dir($directory)) {
     mkdir($directory, 0o777, true);
 }
 $source = $directory . '/page-example.php';
-file_put_contents($source, block($page, 'php'));
+$example = substr($page, (int) strpos($page, '## Example'));
+file_put_contents($source, block($example, 'php'));
 [$code] = runPhp([PHP_BINARY, '-l', $source]);
 check($code === 0, 'the example of the page has a syntax error');
 [$code, $output, $errors] = runPhp([PHP_BINARY, '-d', 'ffi.enable=1', '-d', 'error_reporting=E_ALL', $source]);
 check($code === 0 && $errors === '', 'the example of the page failed: ' . $errors);
-check(str_replace("\r\n", "\n", $output) === block($page, 'text'), "the documented output differs:\n$output");
+check(str_replace("\r\n", "\n", $output) === block($example, 'text'), "the documented output differs:\n$output");
 echo "PHP PAGE GREEN: the example ran and its output matches\n";
