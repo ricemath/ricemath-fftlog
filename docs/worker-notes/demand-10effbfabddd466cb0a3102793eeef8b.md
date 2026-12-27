@@ -13,3 +13,4 @@ The gate stopped at staticcheck: its default cache is outside writable storage. 
 With writable cache paths, the gate passes its early checks and C# builds again with zero warnings and errors.
 The rerun passes workspace tests and all 79 unpacked-crate tests. Remaining language checks are running.
 Writable caches resolve the staticcheck failure. Go staticcheck and golangci-lint pass; race tests and benchmarks are running.
+Go race tests, benchmarks and cross builds pass. Ada build, format and lint pass; the proof check is running.
