@@ -76,7 +76,7 @@ fn parts(mu: f64, bias: f64) -> (Dd, Dd) {
 /// For `y = 2 pi m / (n dln)`, each item is
 /// `2^(bias + i y) gamma((mu + 1 + bias + i y)/2)` divided by
 /// `gamma((mu + 1 - bias - i y)/2)`, times `exp(-i y offset)`.
-/// The gamma ratio uses [`ln_gamma`]. Computation uses `f64`, then rounds to `T`.
+/// The gamma ratio uses [`ln_gamma`](crate::ln_gamma) with a second part. Computation uses `f64`, then rounds to `T`.
 /// Extra items of `out` stay unchanged.
 ///
 /// # How it fits
