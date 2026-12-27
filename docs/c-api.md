@@ -22,7 +22,7 @@ cc -std=c99 -I capi/include capi/examples/grid.c \
 
 The build also makes `libricemath_fftlog_capi.so` on Linux.
 Use `-L target/release -lricemath_fftlog_capi` to link that library.
-Set the runtime library search path for your application.
+The library names itself, not the build folder. A program finds it through an rpath set at link time (`-Wl,-rpath,<folder>`) or through a standard folder after installation.
 Other targets use their standard shared library suffix and system link flags.
 The header works with C99 and C++11.
 Run `python3 -I tools/gen_capi.py` to make the header from the Rust exports.
