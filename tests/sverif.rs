@@ -148,9 +148,19 @@ fn fresh_coefficients_f32() {
 }
 
 #[test]
-#[ignore = "SVERIF F2: coefficients exceed 128 eps scale where y = 2 pi m / (n dln) is above 100"]
 fn finding_f2_coefficients_large_phase() {
     coefficient_points::<f64>(true);
+    // Keep the original F2 input even when the fresh-point set changes.
+    for row in include_str!("sverif/generated/large_phase.tsv")
+        .lines()
+        .skip(2)
+    {
+        let fields: Vec<f64> = row.split('\t').map(num::<f64>).collect();
+        let mut out = [Complex::ZERO; 17];
+        coefficients(3.5, -0.25, 33, fields[0], 0.922_513_663_768_768_3, &mut out).unwrap();
+        close(out[8].re, fields[1], 128.0, 1.0, "F2 item 8 re");
+        close(out[8].im, fields[2], 128.0, 1.0, "F2 item 8 im");
+    }
 }
 
 #[cfg(test)]
