@@ -23,3 +23,9 @@ __pycache__/
 /fortran/**/*.mod
 /fortran/**/*.smod
 /fortran/build/
+
+# Kotlin, Swift and Visual Basic build output (never tracked)
+/swift/.build/
+/kotlin/build/
+/vb/**/bin/
+/vb/**/obj/

@@ -52,3 +52,14 @@ fn page_without_footer_fails_and_is_named() {
     );
     assert!(text.contains("README.md: missing: LICENSE-MIT"), "{text}");
 }
+
+#[test]
+fn self_test_of_the_page_check_passes() {
+    let out = Command::new("python3")
+        .arg("-I")
+        .arg(root().join("tools/check_pages.py"))
+        .arg("--self-test")
+        .output()
+        .expect("python3 runs");
+    assert!(out.status.success(), "{:?}", out);
+}
