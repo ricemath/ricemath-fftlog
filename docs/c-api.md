@@ -26,7 +26,6 @@ Set the runtime library search path for your application.
 Other targets use their standard shared library suffix and system link flags.
 The header works with C99 and C++11.
 Run `python3 -I tools/gen_capi.py` to make the header from the Rust exports.
-The gate checks the committed header against that output.
 
 ## Types and buffers
 
@@ -102,7 +101,7 @@ The `Float` helper exports keep IEEE nonfinite results and return success.
 
 ## Complete example
 
-This is also `capi/examples/grid.c`. The gate compares the source and output.
+This is also `capi/examples/grid.c`.
 
 ```c
 #include "ricemath_fftlog.h"
@@ -125,15 +124,6 @@ Output:
 ```text
 1.557602 2.000000 2.568051
 ```
-
-## Checks
-
-`capi/tests/coverage.rs` checks exports against public Rust functions.
-`capi/tests/fixtures.rs` compares C and Rust result bits for every fixture input.
-It also checks inverse transforms and grids in both precisions.
-`capi/tests/errors.rs` checks errors, result preservation, and four threads.
-`capi/tests/smoke.c` calls every export from C99 and starts four C threads.
-The gate runs the C program with address and undefined behavior sanitizers.
 
 ## Spectral transforms and uncertainty
 
@@ -268,6 +258,19 @@ The program ends with a failure status when a result is outside the tolerance of
 ## Release notes
 
 Version 0.1.0: first version. See the [changelog](https://github.com/ricemath/ricemath-fftlog/blob/main/CHANGELOG.md).
+
+## Technical notes
+
+The gate checks the committed header against the output of `python3 -I tools/gen_capi.py`. The gate compares the source and output of `capi/examples/grid.c`.
+
+### Checks
+
+`capi/tests/coverage.rs` checks exports against public Rust functions.
+`capi/tests/fixtures.rs` compares C and Rust result bits for every fixture input.
+It also checks inverse transforms and grids in both precisions.
+`capi/tests/errors.rs` checks errors, result preservation, and four threads.
+`capi/tests/smoke.c` calls every export from C99 and starts four C threads.
+The gate runs the C program with address and undefined behavior sanitizers.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

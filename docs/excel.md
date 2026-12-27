@@ -10,16 +10,16 @@ There is also an XLL add-in for Excel for Windows only: see [the XLL page](excel
 
 ## Install
 
-Status: nothing is published. There is no AppSource entry and no npm package. The XLL add-in is a separate build chain. Use the add-in from a clone of the repository. The steps are in the section Build and sideload.
+Nothing is published. There is no AppSource entry and no npm package. The XLL add-in is a separate build chain. Use the add-in from a clone of the repository. The steps are in the section Build and sideload.
 
 ### Build and sideload
 
-These steps are owner steps. The gate does not run them. The URLs in the manifest are placeholders.
+Do these steps by hand on your computer. The URLs in the manifest are placeholders.
 
-1. Owner step: build the add-in files with `node excel/tools/addin.mjs build target/excel/dist`.
-2. Owner step: serve the folder `target/excel/dist` over HTTPS on `localhost:3000`. Excel does not load an add-in over plain HTTP.
-3. Owner step: in Excel, choose Insert > Add-ins > Upload My Add-in. Choose the file `manifest.xml` from the folder `target/excel/dist`.
-4. Owner step: the online `office-addin-manifest validate` tool checks the manifest. Run it before you share the add-in. The gate does not run it.
+1. Build the add-in files with `node excel/tools/addin.mjs build target/excel/dist`.
+2. Serve the folder `target/excel/dist` over HTTPS on `localhost:3000`. Excel does not load an add-in over plain HTTP.
+3. In Excel, choose Insert > Add-ins > Upload My Add-in. Choose the file `manifest.xml` from the folder `target/excel/dist`.
+4. The online `office-addin-manifest validate` tool checks the manifest. Run it before you share the add-in.
 
 ## Quick start
 
@@ -651,19 +651,6 @@ The add-in is not published. There is no released version. See `CHANGELOG.md` fo
 
 Open an issue in the repository of the project. Give the Excel version, the formula and the printed result.
 
-## Technical notes
-
-### How it works
-
-One shared runtime page (`excel/src/functions.html`) loads the wasm module and associates every function with its name. The file `functions.json` is generated from the JSDoc comments of `excel/src/functions.ts`. The gate checks that it is current with `node excel/tools/addin.mjs functions-json --check`. The mathematics is in the Rust code. The TypeScript code only checks arguments and maps errors.
-
-### Lint and tests
-
-- The gate runs `tsc`, `eslint` and `prettier` on `excel/`, and runs every `excel/tests/*.test.ts` with `node --test`. The tests need no Excel.
-- On the host, install the tools with `npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node`.
-- A lint exception is written as `// eslint-disable-next-line <rule> -- <reason>`.
-- The test `excel/tests/docs.test.ts` runs the example and compares its output with the block in the section Example. It also checks that the `ts` block equals the source and that this page names every id of `functions.json`.
-
 ## Example
 
 The example loads the wasm module from its first argument and prints five formulas with 12 significant digits and two error cells. Run it with `node --experimental-strip-types excel/examples/example.ts <wasm file>`. The lines below are checked by the test.
@@ -727,6 +714,19 @@ row("=FFTLOG.FHT_U(A1:A4, B1:B2, 0, 0.1, 0, 0)", () =>
   functions.fhtU(samples, [[1], [1]], 0, 0.1, 0, 0),
 );
 ```
+
+## Technical notes
+
+### How it works
+
+One shared runtime page (`excel/src/functions.html`) loads the wasm module and associates every function with its name. The file `functions.json` is generated from the JSDoc comments of `excel/src/functions.ts`. The gate checks that it is current with `node excel/tools/addin.mjs functions-json --check`. The mathematics is in the Rust code. The TypeScript code only checks arguments and maps errors.
+
+### Lint and tests
+
+- The gate runs `tsc`, `eslint` and `prettier` on `excel/`, and runs every `excel/tests/*.test.ts` with `node --test`. The tests need no Excel.
+- On the host, install the tools with `npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node`.
+- A lint exception is written as `// eslint-disable-next-line <rule> -- <reason>`.
+- The test `excel/tests/docs.test.ts` runs the example and compares its output with the block in the section Example. It also checks that the `ts` block equals the source and that this page names every id of `functions.json`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

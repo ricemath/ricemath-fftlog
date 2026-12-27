@@ -214,7 +214,9 @@ There are no unavailable C functions.
 Initial Java binding. Includes both precisions, uncertainty results, Ogata callbacks,
 C error details, loader selection, fixture replay and concurrent call tests.
 
-## Tests
+## Technical notes
+
+### Tests
 
 Run `tools/gate.sh` from the source tree. It requires `javac`, `java`, `javadoc` and `gcc`.
 The plain Java programs replay the fixtures, compare every symbol with direct C calls,
