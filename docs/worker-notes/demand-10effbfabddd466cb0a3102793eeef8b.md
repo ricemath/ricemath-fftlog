@@ -9,3 +9,4 @@ The gate found a documentation lint in the new test. Add backticks around MSBuil
 Rust lint and C checks pass. The gate has reached wasm and language binding checks.
 C# build and format pass with zero warnings and errors. Direct and NuGet package replays both report CSHARP TESTS GREEN. Full gate continues.
 Workspace Rust tests pass, including the regression. The gate has passed Perl and Excel and reached MATLAB checks.
+The gate stopped at staticcheck: its default cache is outside writable storage. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target; no source change is needed.
