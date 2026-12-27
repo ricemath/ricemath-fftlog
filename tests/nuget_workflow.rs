@@ -72,7 +72,7 @@ fn csproj_has_package_fields() {
     assert!(!text.contains("PackageReference"));
 }
 
-/// Given each C# project, when MSBuild evaluates it, then compilation stays in the invoking process.
+/// Given each C# project, when `MSBuild` evaluates it, then compilation stays in the invoking process.
 #[test]
 fn csharp_builds_do_not_use_a_shared_compiler() {
     for project in [
