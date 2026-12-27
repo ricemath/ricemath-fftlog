@@ -10,7 +10,7 @@
     ".": { "types": "./index.d.ts", "default": "./index.js" },
     "./ricemath_fftlog.wasm": "./ricemath_fftlog.wasm"
   },
-  "files": ["index.js", "index.d.ts", "ricemath_fftlog.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE"],
+  "files": ["index.js", "index.d.ts", "ricemath_fftlog.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "repository": "https://github.com/ricemath/ricemath-fftlog",
   "keywords": ["fftlog", "hankel-transform", "wasm", "cosmology"],
   "sideEffects": false

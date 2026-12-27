@@ -30,6 +30,9 @@ python3 -I tools/check_pages.py
 step "bibliography register: every public function has its entry and method section"
 python3 -I tools/bibliography.py --check
 
+step "third-party notices: NOTICE has the licence texts of the compiled crates"
+python3 -I tools/third_party_notices.py --check
+
 step "each language folder has each function of the C header (standard-library check)"
 python3 -I tools/check_language_functions.py
 python3 -I tools/check_language_functions.py --self-test
@@ -176,6 +179,8 @@ unset NUGET_PACKAGES
 step "Python package: tests over the C library, ruff, mypy"
 if have python3; then
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+  for f in LICENSE-MIT LICENSE-APACHE NOTICE; do cmp "$f" "python/$f"; done
   RICEMATH_FFTLOG_LIB="$PWD/target/release/libricemath_fftlog_capi.so" python3 python/tests/run.py
   if have ruff; then ruff check python; fi
   if have mypy; then MYPYPATH=python mypy --strict python/pyrmathfftlog; fi

@@ -12,6 +12,12 @@ __pycache__/
 /python/build/
 /python/dist/
 /python/*.egg-info/
+/python/LICENSE-MIT
+/python/LICENSE-APACHE
+/python/NOTICE
+/wasm/js/LICENSE-MIT
+/wasm/js/LICENSE-APACHE
+/wasm/js/NOTICE
 
 # Fortran module files and build output (made by fpm and the gate; never tracked)
 /fortran/**/*.mod
