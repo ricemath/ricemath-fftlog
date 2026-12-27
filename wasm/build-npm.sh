@@ -5,4 +5,4 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 cargo build --locked --release --target wasm32-unknown-unknown -p ricemath-fftlog-wasm
 cp target/wasm32-unknown-unknown/release/ricemath_fftlog_wasm.wasm wasm/js/ricemath_fftlog.wasm
-cp LICENSE-MIT LICENSE-APACHE wasm/js/
+cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/

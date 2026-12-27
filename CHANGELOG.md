@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- `NOTICE` has the licence texts of the crates that the compiled packages contain (libm, MIT). `tools/third_party_notices.py --check` runs in the gate. The wheel, the npm package and the C archive carry `NOTICE`, `LICENSE-MIT` and `LICENSE-APACHE`; the Python copies are not tracked by git.
 - `coefficients` and `low_ringing_offset` compute the gamma logarithm with a second part (an internal two-part function in `src/gamma.rs`), form `y = 2 pi m / (n dln)` with a second part and reduce the full phase by a multiple of 2 pi before the sine and cosine. The finding F2 case (`finding_f2_coefficients_large_phase`) now meets the limit of 128 eps scale. `ln_gamma` is unchanged.
 - `reciprocal_center` computes `exp(offset) / center` in f64 and rounds once to `T`. It was `exp(offset - ln(center))`, which lost about 300 eps at center 1e-30 (SVERIF F1). The ignored test `finding_f1_reciprocal_center_extreme_center` now runs.
 - Each user page has the mark, the language line, the footer and release notes. `tools/check_pages.py` checks them in the gate, `docs/pages/under-construction.md` lists the languages without a folder, and `go/README.md` is the page of the Go package. The README has Install, Quick start, Functions and Release notes. No result changes.

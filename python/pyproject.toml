@@ -9,7 +9,7 @@ description = "Fast Hankel transform on a logarithmic grid (FFTLog) with the low
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 dependencies = []
 keywords = ["fftlog", "hankel-transform", "log-gamma"]
 
