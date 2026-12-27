@@ -108,6 +108,7 @@ class Maker:
         zs += [(f32(1e-3), self.pick(0.1, 2)), (f32(1e6), 2.0), (self.pick(1, 3), f32(1e6))]
         zs += [(f32(5e5), f32(-5e5))]
         zs += [(6.0, f32(math.sqrt(r * r - 36))) for r in (9.99, 10.01)]
+        zs += [(self.pick(0.01, 50), self.pick(-50, 50)) for _ in range(22)]
         for re, im in zs:
             y = mp.loggamma(mp.mpc(re, im))
             scale = max(1.0, float(abs(y)))
@@ -124,6 +125,10 @@ class Maker:
             (f32(-0.5), f32(0.4), 10, f32(0.05), pick(-1, 1)),
             (f32(3.5), f32(-0.25), 33, f32(0.01), pick(-1, 1)),
             (pick(0, 2), pick(-0.3, 0.3), 64, f32(1e-5), pick(-1, 1)),
+        ]
+        cases += [
+            (pick(0, 2), pick(-0.3, 0.3), 4 + int(self.unit() * 60), pick(0.1, 0.3), pick(-1, 1))
+            for _ in range(14)
         ]
         for mu, bias, n, dln, offset in cases:
             vals = []
@@ -150,6 +155,7 @@ class Maker:
         cases = [(pick(0, 2), pick(-0.3, 0.3), pick(0.02, 0.3), 0.0) for _ in range(3)]
         cases += [(f32(0.5), 0.0, f32(0.1), f32(0.7)), (f32(-0.75), 0.0, f32(0.2), 0.0)]
         cases += [(f32(1.0), f32(0.2), f32(1.6e-6), 0.0)]
+        cases += [(pick(0, 2), pick(-0.3, 0.3), pick(0.02, 0.3), pick(-1, 1)) for _ in range(16)]
         for mu, bias, dln, initial in cases:
             up = float(self.fft.fhtoffset(dln, mu, initial=initial, bias=bias))
             mine = self.route_o_offset(mu, bias, dln, initial)
@@ -159,7 +165,9 @@ class Maker:
 
     def transforms(self) -> None:
         """Add fht: scipy.fft.fht, sizes on each side of the power-of-two branch."""
-        for n in (1, 2, 3, 4, 5, 31, 255, 256, 257):
+        sizes = (1, 2, 3, 4, 5, 31, 255, 256, 257, 6, 7, 8, 9)
+        sizes += (16, 17, 33, 63, 64, 65, 100, 127, 128)
+        for n in sizes:
             mu, dln = self.pick(0, 2), self.pick(0.02, 0.2)
             bias = (0.0, f32(0.25), f32(-0.2))[int(self.unit() * 3)]
             shift = self.pick(-0.5, 0.5)
@@ -175,6 +183,7 @@ class Maker:
         mp = self.mp
         pick = self.pick
         grids = [(pick(0.1, 10), pick(0.01, 0.5), n) for n in (9, 8, 1)]
+        grids += [(pick(0.1, 10), pick(0.01, 0.5), 3 + int(self.unit() * 40)) for _ in range(16)]
         grids += [(f32(1e-3), f32(0.5), 33), (f32(1e3), f32(0.05), 2), (f32(1e-30), f32(0.2), 5)]
         for center, dln, n in grids:
             vals = [
@@ -182,6 +191,7 @@ class Maker:
             ]
             self.add("log_grid", [center, dln, n], (listing(vals), "-", "1.0e+00"))
         pairs = [(pick(0.1, 10), pick(-3, 3)), (pick(0.1, 10), pick(-3, 3))]
+        pairs += [(pick(0.1, 10), pick(-3, 3)) for _ in range(16)]
         pairs += [(f32(1e-30), 10.0), (f32(1e30), -10.0), (2.0, 0.0)]
         for center, offset in pairs:
             partner = mp.exp(offset) / mp.mpf(center)
