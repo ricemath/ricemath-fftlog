@@ -8,7 +8,7 @@ The uncertainty calls give output error bars from independent sample errors.
 The Kotlin package is a thin layer over the [Java package](https://github.com/ricemath/ricemath-fftlog/blob/main/java/README.md).
 It adds named arguments, default arguments and results with field names. It does no calculation.
 It is for the desktop and server JVM, Java 22 or later. It is not for Android.
-Nothing is published yet. Do not look for the package on Maven Central.
+Nothing is published yet. Build the package from the source folder.
 
 ## Install
 
