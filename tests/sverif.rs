@@ -148,7 +148,6 @@ fn fresh_coefficients_f32() {
 }
 
 #[test]
-#[ignore = "SVERIF F2: coefficients exceed 128 eps scale where y = 2 pi m / (n dln) is above 100"]
 fn finding_f2_coefficients_large_phase() {
     coefficient_points::<f64>(true);
 }
