@@ -228,7 +228,7 @@ Common facts for all functions:
 
 **Result:** the C function gives two values: amplitude, then phase.
 **Errors:** `ricemath:fftlog:invalid` for a negative variance.
-**Example:** none. This function is not safe in this release: the C export writes two values, and the gateway reserves room for one. Do not call it until the gateway is fixed (see Technical notes).
+**Example:** none. This function is not safe in this release: the C export writes two values, and the MEX wrapper reserves room for one. Do not call it until this is fixed (see Technical notes).
 **Method:** the C library function `rm_fftlog_amplitude_phase_std`.
 
 ### `reciprocal_center`
