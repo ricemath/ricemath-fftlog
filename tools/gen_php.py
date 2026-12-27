@@ -15,7 +15,7 @@ def declarations(text: str) -> str:
     lines = []
     for raw in text.splitlines():
         line = raw.rstrip()
-        if not line or line.startswith(SKIP) or line.startswith("/*"):
+        if not line or line.startswith((*SKIP, "/*")):
             continue
         lines.append(line)
     seen: set[str] = set()
