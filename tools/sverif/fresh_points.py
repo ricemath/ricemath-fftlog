@@ -33,7 +33,7 @@ def f32(x: float) -> float:
 
 def num(x: float) -> str:
     """Write a number with 17 significant digits."""
-    return f"{float(x):.16e}"
+    return f"{x:.16e}"
 
 
 def listing(values: list[float]) -> str:
