@@ -232,3 +232,15 @@ for (let i = 0; i < 300; i += 1) {
 }
 assert.equal(api.memoryBytes(), before, 'memory grew: a buffer leaked');
 console.log(`replay ok: ${JSON.stringify(counts)}`);
+
+// The five `_u` functions return the same bits as the plain transforms.
+{
+  const x = new Float64Array([1, 2, 3, 4, 5, 6, 7, 8]);
+  const same = (p, q, what) => assert.deepEqual(Array.from(p, v => Object.is(v, -0) ? 0 : v), Array.from(q, v => Object.is(v, -0) ? 0 : v), what);
+  same(api.fhtU(x, 0.5, 0.25, 0, 0, 0.1).values, api.fht(x, 0.5, 0.25, 0, 0), 'fhtU');
+  same(api.ifhtU(x, 0.5, 0.25, 0, 0, 0.1).values, api.ifht(x, 0.5, 0.25, 0, 0), 'ifhtU');
+  same(api.sphericalBesselU(x, 1, 0.25, 0, 0, 0.1).values, api.sphericalBessel(x, 1, 0.25, 0, 0), 'sphericalBesselU');
+  same(api.isphericalBesselU(x, 1, 0.25, 0, 0, 0.1).values, api.isphericalBessel(x, 1, 0.25, 0, 0), 'isphericalBesselU');
+  same(api.mellinU(x, 0.25, 0.5, 0.1).values, api.mellin(x, 0.25, 0.5), 'mellinU');
+  fails(() => api.fhtU(x, 0.5, 0.25, 0, 0), 'std_dev');
+}
