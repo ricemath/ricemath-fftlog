@@ -1,4 +1,4 @@
-//! Given python/README.md, when read, then it shows the PyPI install first and a source build after it.
+//! Given `python/README.md`, when read, then it shows the `PyPI` install first and a source build after it.
 
 #[cfg(test)]
 fn read_page() -> String {
@@ -9,7 +9,8 @@ fn read_page() -> String {
 /// Returns true when the text has a `pip install pyrmathfftlog` line inside a code block.
 #[cfg(test)]
 fn has_install_line(text: &str) -> bool {
-    text.lines().any(|line| line.trim() == "pip install pyrmathfftlog")
+    text.lines()
+        .any(|line| line.trim() == "pip install pyrmathfftlog")
 }
 
 /// Returns true when the text says the Python package is not published.
@@ -23,8 +24,12 @@ fn says_not_published(text: &str) -> bool {
 #[test]
 fn page_has_pypi_install_before_source_build() {
     let text = read_page();
-    let install = text.find("pip install pyrmathfftlog").expect("PyPI install line");
-    let build = text.find("cargo build --release --manifest-path capi/Cargo.toml").expect("build line");
+    let install = text
+        .find("pip install pyrmathfftlog")
+        .expect("PyPI install line");
+    let build = text
+        .find("cargo build --release --manifest-path capi/Cargo.toml")
+        .expect("build line");
     assert!(has_install_line(&text));
     assert!(install < build);
 }
@@ -41,10 +46,18 @@ fn page_does_not_say_not_published() {
 #[test]
 fn source_build_steps_are_in_order() {
     let text = read_page();
-    let build = text.find("cargo build --release --manifest-path capi/Cargo.toml").expect("build");
-    let mkdir = text.find("mkdir -p python/pyrmathfftlog/_lib").expect("mkdir");
-    let copy = text.find("cp target/release/libricemath_fftlog_capi.so python/pyrmathfftlog/_lib/").expect("cp");
-    let pip = text.find("pip install ./python").expect("pip install ./python");
+    let build = text
+        .find("cargo build --release --manifest-path capi/Cargo.toml")
+        .expect("build");
+    let mkdir = text
+        .find("mkdir -p python/pyrmathfftlog/_lib")
+        .expect("mkdir");
+    let copy = text
+        .find("cp target/release/libricemath_fftlog_capi.so python/pyrmathfftlog/_lib/")
+        .expect("cp");
+    let pip = text
+        .find("pip install ./python")
+        .expect("pip install ./python");
     assert!(build < mkdir && mkdir < copy && copy < pip);
 }
 
