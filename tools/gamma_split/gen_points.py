@@ -1,5 +1,8 @@
-"""Write tests/sverif/generated/gamma_split.tsv: 40 mpmath points (60 digits) for the two-part
-imaginary part of ln gamma. Run: python3 -I tools/gamma_split/gen_points.py"""
+"""Write the 40 mpmath points of the two-part gamma test.
+
+Run: python3 -I tools/gamma_split/gen_points.py
+"""
+
 from pathlib import Path
 
 import mpmath

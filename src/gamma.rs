@@ -84,9 +84,9 @@ pub fn ln_gamma<T: Float>(z: Complex<T>) -> Result<Complex<T>, Error> {
 pub(crate) type Dd = (f64, f64);
 
 /// `ln 2` as two parts.
-pub(crate) const LN2_DD: Dd = (0.693_147_180_559_945_3, 2.319_046_813_846_299_6e-17);
+pub(crate) const LN2_DD: Dd = (core::f64::consts::LN_2, 2.319_046_813_846_299_6e-17);
 /// `2 pi` as two parts.
-pub(crate) const TWO_PI_DD: Dd = (6.283_185_307_179_586, 2.449_293_598_294_706_4e-16);
+pub(crate) const TWO_PI_DD: Dd = (core::f64::consts::TAU, 2.449_293_598_294_706_4e-16);
 
 /// `(1/2) ln(2 pi)` as two parts.
 const HALF_LN_2PI_DD: Dd = (0.918_938_533_204_672_8, -3.878_294_158_067_241_4e-17);
