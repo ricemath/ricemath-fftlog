@@ -25,13 +25,13 @@ pkg install -local target/pkg/ricemath-fftlog-0.0.0.tar.gz
 pkg load ricemath-fftlog
 ```
 
-`build_pkg` writes only in the folder that you give. The tool `tools/gate.sh` builds the package in a temporary folder and installs it there.
+`build_pkg` writes only in the folder that you give.
 
 ### MATLAB
 
 Build the MEX file with the same sources and the C library:
 `mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_fftlog_capi.a -output ricemath_fftlog_mex`
-The gate does not run this step: it has no MATLAB licence. The owner runs `checkcode` by hand.
+You can run `checkcode` by hand.
 Then add `matlab/src`, `matlab/generated` and the MEX folder to the path.
 
 ## Quick start
@@ -228,7 +228,7 @@ Common facts for all functions:
 
 **Result:** the C function gives two values: amplitude, then phase.
 **Errors:** `ricemath:fftlog:invalid` for a negative variance.
-**Example:** none. This function is not safe in this release: the C export writes two values, and the gateway reserves room for one. Do not call it until the gateway is fixed (see Technical notes).
+**Example:** none. This function is not safe in this release: the C export writes two values, and the MEX wrapper reserves room for one. Do not call it until this is fixed (see Technical notes).
 **Method:** the C library function `rm_fftlog_amplitude_phase_std`.
 
 ### `reciprocal_center`
@@ -537,13 +537,6 @@ Version 0.0.0. Not published. No File Exchange upload.
 
 Type `help ricemath.fftlog.<name>` in Octave. See also [the C API](c-api.md).
 
-## Technical notes
-
-- **Bits:** the MEX gateway reads and writes `double` and `single` values. It converts nothing else.
-- **Lint and tests:** `tools/gate.sh` runs `mh_style`, `mh_lint` and `mh_metric --ci` on `matlab/`, the C lint of the gateway, `gen_mex.py --check` (generated files equal the C header), and every `matlab/tests/test_*.m` file. The fixture replay compares each result row with the Rust core. A lint exception is written as `mh:ignore_style -- <reason>` or `pragma Justify(mh_metric, "<metric>", "<reason>")`.
-- **Known fault:** `amplitude_phase_std` returns two values, and the gateway reserves room for one. Do not call it.
-- **Tests of this page:** `matlab/tests/test_docs.m` runs the example and compares its output with the text below. `matlab/tests/test_pkg.m` builds the package and installs it in a temporary folder.
-
 ## Example
 
 The script `matlab/examples/example.m`:
@@ -585,6 +578,15 @@ message: ricemath_fftlog_mex: center: must be finite and positive
 ```
 
 <https://justanyone.com>
+
+## Technical notes
+
+The tool `tools/gate.sh` builds the package in a temporary folder and installs it there. The gate does not run the MATLAB build step: it has no MATLAB licence.
+
+- **Bits:** the MEX gateway reads and writes `double` and `single` values. It converts nothing else.
+- **Lint and tests:** `tools/gate.sh` runs `mh_style`, `mh_lint` and `mh_metric --ci` on `matlab/`, the C lint of the gateway, `gen_mex.py --check` (generated files equal the C header), and every `matlab/tests/test_*.m` file. The fixture replay compares each result row with the Rust core. A lint exception is written as `mh:ignore_style -- <reason>` or `pragma Justify(mh_metric, "<metric>", "<reason>")`.
+- **Known fault:** `amplitude_phase_std` returns two values, and the gateway reserves room for one. Do not call it.
+- **Tests of this page:** `matlab/tests/test_docs.m` runs the example and compares its output with the text below. `matlab/tests/test_pkg.m` builds the package and installs it in a temporary folder.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

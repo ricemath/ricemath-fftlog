@@ -77,10 +77,6 @@ The Rust crate has no `next_...` function, so the package has no iterator functi
 
 The package uses `float` (f64). It is thread-safe: you can call it from many threads.
 
-## Tests
-
-`python3 python/tests/run.py` runs the tests. They replay the fixtures and call from 4 threads.
-
 ## Spectral transforms and uncertainty
 
 | Function | Inputs | Result |
@@ -142,6 +138,12 @@ input errors, analytic Ogata pairs and a fixed-seed Monte Carlo check of the hel
 ## Release notes
 
 Version 0.1.0: first version. See the [changelog](https://github.com/ricemath/ricemath-fftlog/blob/main/CHANGELOG.md).
+
+## Technical notes
+
+### Tests
+
+`python3 python/tests/run.py` runs the tests. They replay the fixtures and call from 4 threads.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -10,7 +10,7 @@ The add-in works with 64-bit Excel for Windows only. It is not signed and it is 
 
 ## Install
 
-These steps are for the owner of the computer. The add-in is not signed (see the section Unblock below).
+Do these steps by hand on your computer. The add-in is not signed (see the section Unblock below).
 
 1. Build the file `target/xll/ricemath_fftlog.xll` (see the section Technical notes).
 2. Copy the file to a trusted folder on your computer.
@@ -19,7 +19,7 @@ These steps are for the owner of the computer. The add-in is not signed (see the
 
 ### Unblock
 
-The add-in is never code-signed (owner decision D55). The build has no signing step and no certificate placeholder. Windows marks a file that came from the web or from another computer. Excel then refuses to load it. To remove the mark:
+The add-in is never code-signed. The build has no signing step and no certificate placeholder. Windows marks a file that came from the web or from another computer. Excel then refuses to load it. To remove the mark:
 
 1. In File Explorer, right-click the file `ricemath_fftlog.xll`.
 2. Choose Properties.
@@ -499,6 +499,18 @@ The add-in is not published. There is no released version. See `CHANGELOG.md` fo
 
 Open an issue in the repository of the project. Give the Excel version, the formula and the printed result.
 
+## Example
+
+The harness prints the results of three functions of different modules and one `#NUM!` case, with 12 significant digits. The lines below are checked by the harness.
+
+<!-- expected output of the XLL harness example -->
+```text
+=FFTLOG.LN_GAMMA(0.25, 0.5)  ->  0.340250420408 -1.19518300989
+=FFTLOG.LOW_RINGING_OFFSET(0.5, 0, 0.1, 0)  ->  -0.0276428015007
+=FFTLOG.RECIPROCAL_CENTER(2, 0.25)  ->  0.642012708344
+=FFTLOG.LN_GAMMA(0, 0)  ->  #NUM!
+```
+
 ## Technical notes
 
 ### Build
@@ -524,18 +536,6 @@ The file `excel-xll/src/xll_abi.h` holds our own declarations of the Excel C API
 - The wine prefix is `target/xll/wine`. The gate sets `WINEDLLOVERRIDES="mscoree,mshtml="` so that wine does not ask for extra packages.
 - A lint exception is written as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 - The harness also reads this page. It fails when the example block below differs from the printed output, and when a registered Excel name is missing from this page. It prints the first differing line.
-
-## Example
-
-The harness prints the results of three functions of different modules and one `#NUM!` case, with 12 significant digits. The lines below are checked by the harness.
-
-<!-- expected output of the XLL harness example -->
-```text
-=FFTLOG.LN_GAMMA(0.25, 0.5)  ->  0.340250420408 -1.19518300989
-=FFTLOG.LOW_RINGING_OFFSET(0.5, 0, 0.1, 0)  ->  -0.0276428015007
-=FFTLOG.RECIPROCAL_CENTER(2, 0.25)  ->  0.642012708344
-=FFTLOG.LN_GAMMA(0, 0)  ->  #NUM!
-```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
