@@ -1,6 +1,7 @@
 //! Reads `.github/workflows/nuget.yml` and `csharp/src/RiceMath.Fftlog.csproj` as text and checks their rules.
 
 use std::fs;
+use std::process::Command;
 
 fn read(path: &str) -> String {
     fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).expect("file")
@@ -69,4 +70,32 @@ fn csproj_has_package_fields() {
         assert!(text.contains(field), "missing {field}");
     }
     assert!(!text.contains("PackageReference"));
+}
+
+/// Given each C# project, when `MSBuild` evaluates it, then compilation stays in the invoking process.
+#[test]
+fn csharp_builds_do_not_use_a_shared_compiler() {
+    for project in [
+        "csharp/src/RiceMath.Fftlog.csproj",
+        "csharp/tests/RiceMath.Fftlog.Tests.csproj",
+        "csharp/package-tests/RiceMath.Fftlog.PackageTests.csproj",
+    ] {
+        let output = Command::new("dotnet")
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .args(["msbuild", project, "-getProperty:UseSharedCompilation"])
+            .env("DOTNET_NOLOGO", "1")
+            .env("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
+            .output()
+            .expect("evaluate C# build properties");
+        assert!(
+            output.status.success(),
+            "{project}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout).trim(),
+            "false",
+            "{project} must compile within the caller's filesystem permissions"
+        );
+    }
 }
