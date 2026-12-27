@@ -34,8 +34,10 @@ final class ErrorTests: XCTestCase {
         XCTAssertEqual(try Fftlog.hypot(3.0, 4.0), 5.0, "the process survives an error")
     }
 
-    func testEmptyInputDoesNotCrash() throws {
-        XCTAssertEqual(try Fftlog.fht([], mu: 0, dln: 0.25, offset: 0, bias: 0).count, 0)
+    func testEmptyInputGivesInvalidKind() {
+        XCTAssertThrowsError(try Fftlog.fht([], mu: 0, dln: 0.25, offset: 0, bias: 0)) { error in
+            XCTAssertEqual((error as? FftlogError)?.kind, .invalid)
+        }
     }
 
     func testCallbackErrorStopsSamplingAndReachesCaller() {
