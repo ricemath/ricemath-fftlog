@@ -79,3 +79,211 @@ pub fn ln_gamma<T: Float>(z: Complex<T>) -> Result<Complex<T>, Error> {
     let main = Complex::new(z.re - half, z.im) * ln(z) - z;
     Ok(main + series + Complex::new(constant, T::ZERO) - shift)
 }
+
+/// A two-part number: the value is `hi + lo`, with `lo` at most half a step of `hi`.
+pub(crate) type Dd = (f64, f64);
+
+/// `ln 2` as two parts.
+pub(crate) const LN2_DD: Dd = (0.693_147_180_559_945_3, 2.319_046_813_846_299_6e-17);
+/// `2 pi` as two parts.
+pub(crate) const TWO_PI_DD: Dd = (6.283_185_307_179_586, 2.449_293_598_294_706_4e-16);
+
+/// Sum of two numbers with the exact rounding error.
+fn two_sum(a: f64, b: f64) -> Dd {
+    let s = a + b;
+    let bb = s - a;
+    (s, (a - (s - bb)) + (b - bb))
+}
+
+/// Sum when `|a| >= |b|`, or `a` is 0.
+fn quick(a: f64, b: f64) -> Dd {
+    let s = a + b;
+    (s, b - (s - a))
+}
+
+/// Product of two numbers with the exact rounding error.
+fn two_prod(a: f64, b: f64) -> Dd {
+    let p = a * b;
+    (p, libm::fma(a, b, -p))
+}
+
+/// The negative of a two-part number.
+pub(crate) fn dd_neg(a: Dd) -> Dd {
+    (-a.0, -a.1)
+}
+
+/// The sum of two two-part numbers.
+pub(crate) fn dd_add(a: Dd, b: Dd) -> Dd {
+    let (s, e) = two_sum(a.0, b.0);
+    let (t, f) = two_sum(a.1, b.1);
+    let (s, e) = quick(s, e + t);
+    quick(s, e + f)
+}
+
+/// The difference of two two-part numbers.
+pub(crate) fn dd_sub(a: Dd, b: Dd) -> Dd {
+    dd_add(a, dd_neg(b))
+}
+
+/// The product of two two-part numbers.
+pub(crate) fn dd_mul(a: Dd, b: Dd) -> Dd {
+    let (p, e) = two_prod(a.0, b.0);
+    quick(p, e + (a.0 * b.1 + a.1 * b.0))
+}
+
+/// The product of a two-part number and an `f64`.
+pub(crate) fn dd_mulf(a: Dd, b: f64) -> Dd {
+    let (p, e) = two_prod(a.0, b);
+    quick(p, e + a.1 * b)
+}
+
+/// The quotient of a two-part number and an `f64`.
+fn dd_divf(a: Dd, b: f64) -> Dd {
+    let q1 = a.0 / b;
+    let r = dd_sub(a, two_prod(q1, b));
+    quick(q1, r.0 / b)
+}
+
+/// The quotient of two two-part numbers.
+pub(crate) fn dd_div(a: Dd, b: Dd) -> Dd {
+    let q1 = a.0 / b.0;
+    let r = dd_sub(a, dd_mulf(b, q1));
+    let q2 = r.0 / b.0;
+    let r = dd_sub(r, dd_mulf(b, q2));
+    let q3 = r.0 / b.0;
+    let (s, e) = quick(q1, q2);
+    quick(s, e + q3)
+}
+
+/// `exp(t)` as two parts, for `t` of at most 700 in size.
+fn dd_exp(t: f64) -> Dd {
+    let mut k = libm::round(t / LN2_DD.0);
+    let r = dd_sub((t, 0.0), dd_mulf(LN2_DD, k));
+    let mut sum = (1.0, 0.0);
+    let mut term = (1.0, 0.0);
+    let mut n = 1.0;
+    while n < 60.0 {
+        term = dd_divf(dd_mul(term, r), n);
+        sum = dd_add(sum, term);
+        if term.0.abs() < 1e-36 {
+            break;
+        }
+        n += 1.0;
+    }
+    while k > 0.5 {
+        sum = (sum.0 * 2.0, sum.1 * 2.0);
+        k -= 1.0;
+    }
+    while k < -0.5 {
+        sum = (sum.0 * 0.5, sum.1 * 0.5);
+        k += 1.0;
+    }
+    sum
+}
+
+/// Sine and cosine of an `f64` of at most 4 in size, each as two parts.
+fn dd_sincos(t: f64) -> (Dd, Dd) {
+    let mut sin = (0.0, 0.0);
+    let mut cos = (0.0, 0.0);
+    let mut term = (1.0, 0.0);
+    let mut n = 0.0;
+    while n < 80.0 {
+        let phase = n % 4.0;
+        if phase < 0.5 {
+            cos = dd_add(cos, term);
+        } else if phase < 1.5 {
+            sin = dd_add(sin, term);
+        } else if phase < 2.5 {
+            cos = dd_sub(cos, term);
+        } else {
+            sin = dd_sub(sin, term);
+        }
+        n += 1.0;
+        term = dd_divf(dd_mulf(term, t), n);
+        if term.0.abs() < 1e-36 && n > 2.0 {
+            break;
+        }
+    }
+    (sin, cos)
+}
+
+/// The angle of the vector `(x, y)` with `x` above 0 or `y` not 0, as two parts: the rounded angle
+/// plus the small angle between the vector and the direction of the rounded angle.
+pub(crate) fn dd_arg(x: Dd, y: Dd) -> Dd {
+    let t = libm::atan2(y.0, x.0);
+    let (s, c) = dd_sincos(t);
+    let a = dd_add(dd_mul(x, c), dd_mul(y, s));
+    let b = dd_sub(dd_mul(y, c), dd_mul(x, s));
+    dd_add((t, 0.0), dd_div(b, a))
+}
+
+/// The natural logarithm of the size of the vector `(x, y)`, as two parts: the rounded value plus
+/// half the relative rest of the squared size after `exp` of the rounded value.
+fn dd_ln_abs(x: Dd, y: Dd) -> Dd {
+    let s = dd_add(dd_mul(x, x), dd_mul(y, y));
+    let l0 = 0.5 * libm::log(s.0);
+    let e = dd_exp(l0);
+    let e2 = dd_mul(e, e);
+    let rest = dd_sub(s, e2);
+    let delta = rest.0 / e2.0;
+    two_sum(l0, 0.5 * delta)
+}
+
+/// Check the range of [`ln_gamma`] on the two-part argument.
+fn check_range(x: Dd, y: Dd) -> Result<(), Error> {
+    ln_gamma(Complex::new(x.0, y.0)).map(|_| ())
+}
+
+/// The logarithm of the gamma function with the imaginary part as two `f64`, for `x + i y` with
+/// `x` and `y` given as two parts. The real part is the `f64` result of [`ln_gamma`]. The error
+/// of the imaginary part is at most `1e-17 (1 + |im|)`.
+///
+/// The derivation is in `docs/methods/gamma.md#ln_gamma_split`.
+pub(crate) fn ln_gamma_split(x: Dd, y: Dd) -> Result<(f64, Dd), Error> {
+    check_range(x, y)?;
+    let re = ln_gamma(Complex::new(x.0, y.0))?.re;
+    let mut zx = x;
+    let zy = y;
+    let mut prod = ((1.0, 0.0), (0.0, 0.0));
+    let mut guess = 0.0;
+    let mut steps = false;
+    while libm::hypot(zx.0, zy.0) < 14.0 {
+        let (pr, pi) = prod;
+        prod = (
+            dd_sub(dd_mul(pr, zx), dd_mul(pi, zy)),
+            dd_add(dd_mul(pr, zy), dd_mul(pi, zx)),
+        );
+        guess += libm::atan2(zy.0, zx.0);
+        zx = dd_add(zx, (1.0, 0.0));
+        steps = true;
+    }
+    let shift = if steps {
+        let arg = dd_arg(prod.0, prod.1);
+        let turns = libm::round((guess - arg.0) / TWO_PI_DD.0);
+        dd_add(arg, dd_mulf(TWO_PI_DD, turns))
+    } else {
+        (0.0, 0.0)
+    };
+    let theta = dd_arg(zx, zy);
+    let l = dd_ln_abs(zx, zy);
+    let main = dd_sub(
+        dd_add(
+            dd_mul(dd_sub(zx, (0.5, 0.0)), theta),
+            dd_mul(zy, l),
+        ),
+        zy,
+    );
+    let (hx, hy) = (zx.0, zy.0);
+    let square = hx * hx + hy * hy;
+    let (ire, iim) = (hx / square, -hy / square);
+    let (sre, sim) = (ire * ire - iim * iim, 2.0 * ire * iim);
+    let (mut pre, mut pim) = (ire, iim);
+    let mut series = 0.0;
+    for (over, under) in SERIES {
+        series += pim * (over / under);
+        let next = (pre * sre - pim * sim, pre * sim + pim * sre);
+        pre = next.0;
+        pim = next.1;
+    }
+    Ok((re, dd_sub(dd_add(main, (series, 0.0)), shift)))
+}

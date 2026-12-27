@@ -2,7 +2,10 @@
 
 use core::f64::consts::{LN_2, PI, TAU};
 
-use crate::{Complex, Error, Float, ln_gamma};
+use crate::gamma::{
+    Dd, LN2_DD, TWO_PI_DD, dd_add, dd_div, dd_mul, dd_mulf, dd_neg, dd_sub, ln_gamma_split,
+};
+use crate::{Complex, Error, Float};
 
 /// An error for an argument that breaks its rule.
 fn invalid(name: &'static str, reason: &'static str) -> Error {
@@ -10,7 +13,7 @@ fn invalid(name: &'static str, reason: &'static str) -> Error {
 }
 
 /// Check the real parts of both gamma arguments.
-fn real_parts(mu: f64, bias: f64) -> Result<(f64, f64), Error> {
+fn real_parts(mu: f64, bias: f64) -> Result<(), Error> {
     if !mu.is_finite() {
         return Err(invalid("mu", "must be finite"));
     }
@@ -22,7 +25,7 @@ fn real_parts(mu: f64, bias: f64) -> Result<(f64, f64), Error> {
             "must be finite and give gamma real parts above 0 and at most 1e6",
         ));
     }
-    Ok((up, down))
+    Ok(())
 }
 
 /// Check the grid spacing against the largest required frequency.
@@ -33,6 +36,11 @@ fn spacing(dln: f64) -> Result<(), Error> {
     Ok(())
 }
 
+/// The exact product of two `f64` as two parts.
+fn two_prod_dd(a: f64, b: f64) -> Dd {
+    dd_mulf((a, 0.0), b)
+}
+
 /// Convert a slice size without an integer cast that can lose bits before rounding.
 fn size_float(n: usize) -> f64 {
     n.to_le_bytes()
@@ -41,14 +49,26 @@ fn size_float(n: usize) -> f64 {
         .fold(0.0, |value, byte| value * 256.0 + f64::from(*byte))
 }
 
-/// The continuous logarithm of U(bias + i y).
-fn log_u(up: f64, down: f64, bias: f64, y: f64) -> Result<Complex<f64>, Error> {
-    let numerator = ln_gamma(Complex::new(up, y / 2.0))?;
-    let denominator = ln_gamma(Complex::new(down, -y / 2.0))?;
-    Ok(Complex::new(
-        bias * LN_2 + numerator.re - denominator.re,
-        y * LN_2 + numerator.im - denominator.im,
+/// The continuous logarithm of U(bias + i y), with the imaginary part as two parts.
+fn log_u(up: Dd, down: Dd, bias: f64, y: Dd) -> Result<(f64, Dd), Error> {
+    let half = (y.0 * 0.5, y.1 * 0.5);
+    let (nre, nim) = ln_gamma_split(up, half)?;
+    let (dre, dim) = ln_gamma_split(down, dd_neg(half))?;
+    Ok((
+        bias * LN_2 + nre - dre,
+        dd_add(dd_mul(y, LN2_DD), dd_sub(nim, dim)),
     ))
+}
+
+/// The gamma real parts `(mu + 1 +- bias) / 2` as two parts.
+fn parts(mu: f64, bias: f64) -> (Dd, Dd) {
+    let (base, _) = (mu + 1.0, 0.0);
+    let base = dd_add((mu, 0.0), (1.0, 0.0)).0.min(base).max(base);
+    let _ = base;
+    let one = dd_add((mu, 0.0), (1.0, 0.0));
+    let up = dd_add(one, (bias, 0.0));
+    let down = dd_sub(one, (bias, 0.0));
+    ((up.0 * 0.5, up.1 * 0.5), (down.0 * 0.5, down.1 * 0.5))
 }
 
 /// Fill a buffer with the numbers that the transform multiplies in. You rarely call it yourself,
@@ -104,7 +124,7 @@ pub fn coefficients<T: Float>(
     offset: T,
     out: &mut [Complex<T>],
 ) -> Result<(), Error> {
-    let (up, down) = real_parts(mu.to_f64(), bias.to_f64())?;
+    real_parts(mu.to_f64(), bias.to_f64())?;
     spacing(dln.to_f64())?;
     if n == 0 {
         return Err(invalid("n", "must be above 0"));
@@ -133,14 +153,21 @@ pub fn coefficients<T: Float>(
             "must be finite and give a finite phase product",
         ));
     }
+    let (up_dd, down_dd) = parts(mu.to_f64(), bias.to_f64());
+    let step = dd_div(TWO_PI_DD, two_prod_dd(size, dln.to_f64()));
     let mut m = 0.0;
     for item in out.iter_mut().take(required) {
-        let y = (m / size) * frequency;
-        let value = log_u(up, down, bias.to_f64(), y)?;
-        let amplitude = libm::exp(value.re);
-        let phase = value.im - y * offset;
-        let re = T::from_f64(amplitude * libm::cos(phase));
-        let im = T::from_f64(amplitude * libm::sin(phase));
+        let y = dd_mulf(step, m);
+        let (log_re, log_im) = log_u(up_dd, down_dd, bias.to_f64(), y)?;
+        let amplitude = libm::exp(log_re);
+        let full = dd_sub(log_im, dd_mulf(y, offset));
+        let turns = libm::round(full.0 / TAU);
+        let reduced = dd_sub(full, dd_mulf(TWO_PI_DD, turns));
+        let phase = reduced.0;
+        let cos = libm::cos(phase) - reduced.1 * libm::sin(phase);
+        let sin = libm::sin(phase) + reduced.1 * libm::cos(phase);
+        let re = T::from_f64(amplitude * cos);
+        let im = T::from_f64(amplitude * sin);
         if !re.is_finite() || !im.is_finite() {
             return Err(Error::Overflow {
                 function: "coefficients",
@@ -192,7 +219,7 @@ pub fn coefficients<T: Float>(
 /// - Incomplete: Talman 1978 and Hamilton 2000 not read (read: none); no derivation.
 /// - Method: `docs/methods/coefficient.md#low_ringing_offset`.
 pub fn low_ringing_offset<T: Float>(mu: T, bias: T, dln: T, initial: T) -> Result<T, Error> {
-    let (up, down) = real_parts(mu.to_f64(), bias.to_f64())?;
+    real_parts(mu.to_f64(), bias.to_f64())?;
     let dln = dln.to_f64();
     spacing(dln)?;
     let y = PI / dln;
@@ -209,8 +236,10 @@ pub fn low_ringing_offset<T: Float>(mu: T, bias: T, dln: T, initial: T) -> Resul
             "must be finite and give a finite initial / dln",
         ));
     }
-    let phase = log_u(up, down, bias.to_f64(), y)?.im;
-    let base = phase / y;
+    let (up_dd, down_dd) = parts(mu.to_f64(), bias.to_f64());
+    let y_dd = dd_div((PI, 1.224_646_799_147_353_2e-16), (dln, 0.0));
+    let phase = log_u(up_dd, down_dd, bias.to_f64(), y_dd)?.1;
+    let base = dd_div(phase, y_dd).0;
     let result = T::from_f64(initial + libm::remainder(base - initial, dln));
     if !result.is_finite() {
         return Err(Error::Overflow {
