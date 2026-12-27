@@ -61,5 +61,5 @@ fn self_test_of_the_page_check_passes() {
         .arg("--self-test")
         .output()
         .expect("python3 runs");
-    assert!(out.status.success(), "{:?}", out);
+    assert!(out.status.success(), "{out:?}");
 }
