@@ -11,3 +11,4 @@ C# build and format pass with zero warnings and errors. Direct and NuGet package
 Workspace Rust tests pass, including the regression. The gate has passed Perl and Excel and reached MATLAB checks.
 The gate stopped at staticcheck: its default cache is outside writable storage. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target; no source change is needed.
 With writable cache paths, the gate passes its early checks and C# builds again with zero warnings and errors.
+The rerun passes workspace tests and all 79 unpacked-crate tests. Remaining language checks are running.
