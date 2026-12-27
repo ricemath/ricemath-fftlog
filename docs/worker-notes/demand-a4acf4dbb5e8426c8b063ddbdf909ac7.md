@@ -4,3 +4,4 @@ read all java refs; next: write gen_php.py, src, tests, gate, README
 committed loader+classes; next Fftlog.php, tests, gate, README
 wrapper works (smoke ok); writing tests php/tests/*.php, then gate.sh, README
 tests+README+gate.sh written; running gate
+final: gate green, committing
