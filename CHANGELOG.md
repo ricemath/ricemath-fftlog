@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- `reciprocal_center` computes `exp(offset) / center` in f64 and rounds once to `T`. It was `exp(offset - ln(center))`, which lost about 300 eps at center 1e-30 (SVERIF F1). The ignored test `finding_f1_reciprocal_center_extreme_center` now runs.
 - Each user page has the mark, the language line, the footer and release notes. `tools/check_pages.py` checks them in the gate, `docs/pages/under-construction.md` lists the languages without a folder, and `go/README.md` is the page of the Go package. The README has Install, Quick start, Functions and Release notes. No result changes.
 - The Windows job compiles `capi/tests/smoke.c` with the Microsoft compiler: under `_WIN32` the smoke program starts and joins its four threads with CreateThread and WaitForSingleObject from windows.h, and it uses pthread on all other systems. The emulated job reads the binfmt version from both standard output and standard error (`2>&1`) and prints the whole text when no version is found. `tests/binfmt_version.rs` runs that step with a `docker` stand-in that writes to standard error (it passes), with one that writes nothing (it fails) and with version 7 (it fails).
 

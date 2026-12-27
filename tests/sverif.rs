@@ -263,7 +263,6 @@ fn fresh_grid_f32() {
 }
 
 #[test]
-#[ignore = "SVERIF F1: reciprocal_center loses accuracy when center is far from 1 (exp(offset - ln center))"]
 fn finding_f1_reciprocal_center_extreme_center() {
     grid_points::<f64>(true);
 }

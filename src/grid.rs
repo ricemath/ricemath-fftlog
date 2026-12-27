@@ -127,7 +127,7 @@ pub fn reciprocal_center<T: Float>(center: T, offset: T) -> Result<T, Error> {
     if !offset.is_finite() {
         return Err(invalid("offset", "must be finite"));
     }
-    let v = T::from_f64(libm::exp(offset.to_f64() - libm::log(center.to_f64())));
+    let v = T::from_f64(libm::exp(offset.to_f64()) / center.to_f64());
     if v.is_finite() && v > T::ZERO {
         Ok(v)
     } else {
