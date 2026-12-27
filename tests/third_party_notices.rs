@@ -29,7 +29,10 @@ fn gate_checks_the_notice_and_copies_it_to_python() {
 #[test]
 fn every_wheel_copy_includes_notice() {
     let flow = read(".github/workflows/platform-wheels.yml");
-    let copies: Vec<&str> = flow.lines().filter(|l| l.contains("cp LICENSE-MIT")).collect();
+    let copies: Vec<&str> = flow
+        .lines()
+        .filter(|l| l.contains("cp LICENSE-MIT"))
+        .collect();
     assert_eq!(copies.len(), 4, "expected four copy lines");
     for line in copies {
         assert!(line.contains("NOTICE"), "{line}");
@@ -47,14 +50,21 @@ fn npm_package_has_notice() {
 /// Given the C release, when it is packed, then the archive copies NOTICE with the licences.
 #[test]
 fn c_archive_has_notice() {
-    assert!(read(".github/workflows/c-release.yml").contains("cp LICENSE-MIT LICENSE-APACHE NOTICE"));
+    assert!(
+        read(".github/workflows/c-release.yml").contains("cp LICENSE-MIT LICENSE-APACHE NOTICE")
+    );
 }
 
 /// Given the git ignore file, when it is read, then the staged copies under python/ and wasm/js/ are ignored.
 #[test]
 fn staged_licence_copies_are_ignored() {
     let ignore = read(".gitignore");
-    for name in ["python/NOTICE", "python/LICENSE-MIT", "python/LICENSE-APACHE", "wasm/js/NOTICE"] {
+    for name in [
+        "python/NOTICE",
+        "python/LICENSE-MIT",
+        "python/LICENSE-APACHE",
+        "wasm/js/NOTICE",
+    ] {
         assert!(ignore.lines().any(|l| l == format!("/{name}")), "{name}");
     }
 }
