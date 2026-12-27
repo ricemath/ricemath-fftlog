@@ -4,3 +4,4 @@ Edited python/README.md install (PyPI first, source build second). Added tests/p
 - 2026-12-27T22:25:26Z launcher: no commit for 60 s; 183 s elapsed. Files changed so far: docs/worker-notes/demand-220d054640b54efaa2a6e9d7c5acb42e.md, python/README.md, tests/python_readme_install.rs.
 - 2026-12-27T22:27:28Z launcher: no commit for 60 s; 305 s elapsed. Files changed so far: docs/worker-notes/demand-220d054640b54efaa2a6e9d7c5acb42e.md, python/README.md, tests/python_readme_install.rs.
 - 2026-12-27T22:28:29Z launcher: no commit for 60 s; 366 s elapsed. Files changed so far: docs/worker-notes/demand-220d054640b54efaa2a6e9d7c5acb42e.md, python/README.md, tests/python_readme_install.rs.
+- 2026-12-27T22:29:30Z launcher: no commit for 60 s; 427 s elapsed. Files changed so far: docs/worker-notes/demand-220d054640b54efaa2a6e9d7c5acb42e.md, python/README.md, tests/python_readme_install.rs.
