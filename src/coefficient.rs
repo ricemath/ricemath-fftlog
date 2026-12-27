@@ -62,9 +62,6 @@ fn log_u(up: Dd, down: Dd, bias: f64, y: Dd) -> Result<(f64, Dd), Error> {
 
 /// The gamma real parts `(mu + 1 +- bias) / 2` as two parts.
 fn parts(mu: f64, bias: f64) -> (Dd, Dd) {
-    let (base, _) = (mu + 1.0, 0.0);
-    let base = dd_add((mu, 0.0), (1.0, 0.0)).0.min(base).max(base);
-    let _ = base;
     let one = dd_add((mu, 0.0), (1.0, 0.0));
     let up = dd_add(one, (bias, 0.0));
     let down = dd_sub(one, (bias, 0.0));

@@ -287,3 +287,28 @@ pub(crate) fn ln_gamma_split(x: Dd, y: Dd) -> Result<(f64, Dd), Error> {
     }
     Ok((re, dd_sub(dd_add(main, (series, 0.0)), shift)))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Dd, dd_sub, ln_gamma_split};
+
+    /// The 40 mpmath points: the two parts agree with the 60-digit oracle.
+    #[test]
+    fn split_matches_mpmath_oracle() {
+        let text = include_str!("../tests/sverif/generated/gamma_split.tsv");
+        let mut count = 0;
+        for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+            let mut f = [0.0_f64; 4];
+            for (slot, v) in f.iter_mut().zip(line.split('\t')) {
+                *slot = v.parse().unwrap();
+            }
+            let (_, im) = ln_gamma_split((f[0], 0.0), (f[1], 0.0)).unwrap();
+            let want: Dd = (f[2], f[3]);
+            let diff = dd_sub(im, want);
+            let err = diff.0.abs();
+            assert!(err <= 1e-17 * (1.0 + want.0.abs()), "x {} y {} err {err:e}", f[0], f[1]);
+            count += 1;
+        }
+        assert_eq!(count, 40);
+    }
+}
