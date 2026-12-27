@@ -313,7 +313,12 @@ mod tests {
             let want: Dd = (f[2], f[3]);
             let diff = dd_sub(im, want);
             let err = diff.0.abs();
-            assert!(err <= 1e-17 * (1.0 + want.0.abs()), "x {} y {} err {err:e}", f[0], f[1]);
+            assert!(
+                err <= 1e-17 * (1.0 + want.0.abs()),
+                "x {} y {} err {err:e}",
+                f[0],
+                f[1]
+            );
             count += 1;
         }
         assert_eq!(count, 40);

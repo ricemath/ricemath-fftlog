@@ -1,6 +1,6 @@
 //! `FFTLog` coefficients and the offset that makes the Nyquist coefficient real.
 
-use core::f64::consts::{LN_2, PI, TAU};
+use core::f64::consts::{PI, TAU};
 
 use crate::gamma::{
     Dd, LN2_DD, TWO_PI_DD, dd_add, dd_div, dd_mul, dd_mulf, dd_neg, dd_sub, ln_gamma_split,
