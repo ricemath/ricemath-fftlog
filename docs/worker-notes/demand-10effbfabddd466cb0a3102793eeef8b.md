@@ -7,3 +7,4 @@ Regression failed as expected: UseSharedCompilation was unset. Disable the share
 All four NuGet workflow tests pass, including evaluated C# properties (1.74 seconds). The full gate is running.
 The gate found a documentation lint in the new test. Add backticks around MSBuild and rerun the gate.
 Rust lint and C checks pass. The gate has reached wasm and language binding checks.
+C# build and format pass with zero warnings and errors. Direct and NuGet package replays both report CSHARP TESTS GREEN. Full gate continues.
