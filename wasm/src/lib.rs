@@ -576,7 +576,10 @@ pub unsafe extern "C" fn rm_mellin(
         .map_err(convert)
         .map(|()| {
             // SAFETY: out has the declared number of items.
-            for (dst, v) in unsafe { view_mut(out, 2 * n) }.chunks_exact_mut(2).zip(values) {
+            for (dst, v) in unsafe { view_mut(out, 2 * n) }
+                .chunks_exact_mut(2)
+                .zip(values)
+            {
                 dst.copy_from_slice(&[v.re, v.im]);
             }
         });
@@ -621,11 +624,17 @@ pub unsafe extern "C" fn rm_mellin_u(
     .map_err(convert)
     .map(|()| {
         // SAFETY: out has the declared number of items.
-        for (dst, v) in unsafe { view_mut(out, 2 * n) }.chunks_exact_mut(2).zip(values) {
+        for (dst, v) in unsafe { view_mut(out, 2 * n) }
+            .chunks_exact_mut(2)
+            .zip(values)
+        {
             dst.copy_from_slice(&[v.re, v.im]);
         }
         // SAFETY: out_std has the declared number of items.
-        for (dst, v) in unsafe { view_mut(out_std, 3 * n) }.chunks_exact_mut(3).zip(deviations) {
+        for (dst, v) in unsafe { view_mut(out_std, 3 * n) }
+            .chunks_exact_mut(3)
+            .zip(deviations)
+        {
             dst.copy_from_slice(&v);
         }
     });
