@@ -7,11 +7,21 @@ It also gives the low-ringing offset and the complex log-gamma function.
 It calls the C library of `ricemath-fftlog` through `ctypes`.
 It has no dependency. It needs Python 3.10 or later. Results are the same on every platform.
 
-Nothing is published yet.
-
 ## Install
 
-Build the C library, then install the package. The wheel holds the library in `pyrmathfftlog/_lib/`.
+Install the release from PyPI:
+
+```
+pip install pyrmathfftlog
+```
+
+The release on PyPI can have fewer functions than this page.
+
+## Build from the source
+
+Use these steps in a clone of the repository. Run them in this order, from the root of the clone.
+First build the C library, then copy it into the package, then install the package.
+The wheel holds the library in `pyrmathfftlog/_lib/`.
 
 ```
 cargo build --release --manifest-path capi/Cargo.toml
