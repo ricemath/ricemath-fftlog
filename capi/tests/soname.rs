@@ -8,14 +8,14 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_fftlog_capi.so";
 
-/// Finds the built shared library next to the test executable's profile folder, or in the release folder.
+/// Finds the built shared library in the release or the debug folder of the target folder.
 fn built_library() -> PathBuf {
-    let exe = std::env::current_exe().expect("test executable path");
-    // The executable is target/<profile>/deps/<test>, so the profile folder is two levels up.
-    let profile = exe.ancestors().nth(2).expect("profile folder").to_path_buf();
-    let target = profile.parent().expect("target folder").to_path_buf();
+    // CARGO_TARGET_TMPDIR is target/tmp, so its parent is the target folder.
+    let target = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .parent()
+        .expect("target folder")
+        .to_path_buf();
     let candidates = [
-        profile.join(SHORT),
         target.join("release").join(SHORT),
         target.join("debug").join(SHORT),
     ];
@@ -31,7 +31,7 @@ fn dynamic_section(path: &PathBuf) -> String {
         .arg(path)
         .output()
         .expect("readelf runs");
-    assert!(out.status.success(), "readelf -d failed on {path:?}");
+    assert!(out.status.success(), "readelf -d failed on {}", path.display());
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
