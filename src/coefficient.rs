@@ -50,12 +50,12 @@ fn size_float(n: usize) -> f64 {
 }
 
 /// The continuous logarithm of U(bias + i y), with the imaginary part as two parts.
-fn log_u(up: Dd, down: Dd, bias: f64, y: Dd) -> Result<(f64, Dd), Error> {
+fn log_u(up: Dd, down: Dd, bias: f64, y: Dd) -> Result<(Dd, Dd), Error> {
     let half = (y.0 * 0.5, y.1 * 0.5);
     let (nre, nim) = ln_gamma_split(up, half)?;
     let (dre, dim) = ln_gamma_split(down, dd_neg(half))?;
     Ok((
-        bias * LN_2 + nre - dre,
+        dd_add(dd_mulf(LN2_DD, bias), dd_sub(nre, dre)),
         dd_add(dd_mul(y, LN2_DD), dd_sub(nim, dim)),
     ))
 }
@@ -156,7 +156,7 @@ pub fn coefficients<T: Float>(
     for item in out.iter_mut().take(required) {
         let y = dd_mulf(step, m);
         let (log_re, log_im) = log_u(up_dd, down_dd, bias.to_f64(), y)?;
-        let amplitude = libm::exp(log_re);
+        let amplitude = libm::exp(log_re.0 + log_re.1);
         let full = dd_sub(log_im, dd_mulf(y, offset));
         let turns = libm::round(full.0 / TAU);
         let reduced = dd_sub(full, dd_mulf(TWO_PI_DD, turns));
