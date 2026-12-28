@@ -24,3 +24,4 @@ The second gate rerun is progressing with the writable cache: documentation, lin
 - 2026-12-28T15:56:52Z launcher: no commit for 61 s; 1191 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/worker-notes/demand-74ffca4f126b4aa1be78631ae21d791c.md, src/lib.rs.
 - 2026-12-28T15:57:53Z launcher: no commit for 60 s; 1252 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/worker-notes/demand-74ffca4f126b4aa1be78631ae21d791c.md, src/lib.rs.
 - 2026-12-28T15:58:53Z launcher: no commit for 60 s; 1313 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/worker-notes/demand-74ffca4f126b4aa1be78631ae21d791c.md, src/lib.rs.
+The rerun completed with GATE GREEN after setting XDG_CACHE_HOME under /tmp. The external thumbv7em-none-eabihf consumer check also passed. I am recording the final diff and stopping.
