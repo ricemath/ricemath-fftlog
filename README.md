@@ -22,6 +22,15 @@ This library turns a list of function values on a logarithmic grid into a new li
 cargo add ricemath-fftlog
 ```
 
+For a system without the standard library, add this to `Cargo.toml`:
+
+```toml
+[dependencies]
+ricemath-fftlog = { version = "0.1.0", default-features = false }
+```
+
+The `std` feature is empty; the crate remains `no_std` with or without it.
+
 ## Quick start
 
 ```rust
