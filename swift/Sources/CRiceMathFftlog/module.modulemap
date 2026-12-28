@@ -1,0 +1,5 @@
+module CRiceMathFftlog [system] {
+    header "../../../capi/include/ricemath_fftlog.h"
+    link "ricemath_fftlog_capi"
+    export *
+}
