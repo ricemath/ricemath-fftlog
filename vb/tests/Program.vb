@@ -120,9 +120,9 @@ Module Program
 
     Sub SinglePrecision()
         Dim data As Double() = {1, 2, 3, 4, 5, 6, 7, 8}
-        Dim single As Single() = data.Select(Function(v) CSng(v)).ToArray()
+        Dim floats As Single() = data.Select(Function(v) CSng(v)).ToArray()
         Dim d As Double() = Fftlog.Fht(data, 0.0, 0.25, 0.0, 0.0)
-        Dim f As Single() = Fftlog.Fht(single, 0.0F, 0.25F, 0.0F, 0.0F)
+        Dim f As Single() = Fftlog.Fht(floats, 0.0F, 0.25F, 0.0F, 0.0F)
         For i As Integer = 0 To d.Length - 1
             Check(Math.Abs(d(i) - f(i)) <= 0.0001 * (1 + Math.Abs(d(i))), "single against double at " & i)
         Next
