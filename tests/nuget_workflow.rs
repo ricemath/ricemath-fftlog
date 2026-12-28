@@ -36,10 +36,22 @@ fn workflow_uploads_the_package_and_publishes_nothing() {
     assert!(text.contains("workflow_dispatch:"));
     assert!(text.contains("name: nuget-package"));
     assert!(text.contains("bash csharp/pack.sh target/csharp/native"));
-    for banned in ["publish:", "secrets.", "API_KEY", "dotnet nuget push", "environment:"] {
+    for banned in [
+        "publish:",
+        "secrets.",
+        "API_KEY",
+        "dotnet nuget push",
+        "environment:",
+    ] {
         assert!(!text.contains(banned), "found {banned}");
     }
-    for rid in ["linux-x64", "linux-arm64", "osx-x64", "osx-arm64", "win-x64"] {
+    for rid in [
+        "linux-x64",
+        "linux-arm64",
+        "osx-x64",
+        "osx-arm64",
+        "win-x64",
+    ] {
         assert!(text.contains(rid), "missing {rid}");
     }
 }

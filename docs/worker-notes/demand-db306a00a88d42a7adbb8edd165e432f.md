@@ -1,0 +1,1 @@
+- gate red on cargo fmt in tests/nuget_workflow.rs; ran rustfmt to fix.
