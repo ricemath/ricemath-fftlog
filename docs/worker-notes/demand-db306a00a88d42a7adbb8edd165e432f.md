@@ -1,1 +1,2 @@
 - gate red on cargo fmt in tests/nuget_workflow.rs; ran rustfmt to fix.
+- 2026-12-28T03:13:22Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/nuget.yml, csharp/README.md, csharp/pack.sh, csharp/src/RiceMath.Fftlog.csproj, docs/worker-notes/demand-db306a00a88d42a7adbb8edd165e432f.md, tests/nuget_workflow.rs, tools/gate.sh.
