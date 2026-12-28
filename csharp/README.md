@@ -30,9 +30,9 @@ When the package is on NuGet, this command installs it:
 dotnet add package RiceMath.Fftlog
 ```
 
-The package will have the C library in `runtimes/<rid>/native/` for these platforms:
-`linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` and `win-arm64`.
-It will have no package dependency.
+The package has the C library in `runtimes/<rid>/native/` for these platforms:
+`linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
+It has no package dependency.
 
 The loader uses the first source that works:
 

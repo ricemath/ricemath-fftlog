@@ -28,31 +28,29 @@ fn every_action_has_a_full_commit_id() {
     assert!(count >= 4);
 }
 
-/// Given nuget.yml, when the triggers and jobs are read, then only a `v*` tag publishes, from `nuget`.
+/// Given nuget.yml, when it is read, then it uploads the artifact nuget-package and has no publish step and no key.
 #[test]
-fn only_a_version_tag_publishes() {
+fn workflow_uploads_the_package_and_publishes_nothing() {
     let text = read(".github/workflows/nuget.yml");
     assert!(text.contains("tags: ['v*']"));
     assert!(text.contains("workflow_dispatch:"));
-    let (before, publish) = text.split_once("\n  publish:\n").expect("publish job");
-    assert!(
-        publish
-            .contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
-    );
-    assert!(publish.contains("environment: nuget"));
-    assert!(publish.contains("is not set"));
-    assert!(publish.contains("already on NuGet"));
-    assert!(!before.contains("environment: nuget"));
-    for rid in [
-        "linux-x64",
-        "linux-arm64",
-        "osx-x64",
-        "osx-arm64",
-        "win-x64",
-        "win-arm64",
-    ] {
+    assert!(text.contains("name: nuget-package"));
+    assert!(text.contains("bash csharp/pack.sh target/csharp/native"));
+    for banned in ["publish:", "secrets.", "API_KEY", "dotnet nuget push", "environment:"] {
+        assert!(!text.contains(banned), "found {banned}");
+    }
+    for rid in ["linux-x64", "linux-arm64", "osx-x64", "osx-arm64", "win-x64"] {
         assert!(text.contains(rid), "missing {rid}");
     }
+}
+
+/// Given tools/gate.sh and csharp/pack.sh, when read, then the gate runs the pack script and the script replays the package.
+#[test]
+fn gate_runs_the_pack_script() {
+    assert!(read("tools/gate.sh").contains("bash csharp/pack.sh"));
+    let pack = read("csharp/pack.sh");
+    assert!(pack.contains("RiceMath.Fftlog.$version.nupkg"));
+    assert!(pack.contains("PackageReplay.dll"));
 }
 
 /// Given the csproj, when it is read, then it has the package fields and no package dependency.
