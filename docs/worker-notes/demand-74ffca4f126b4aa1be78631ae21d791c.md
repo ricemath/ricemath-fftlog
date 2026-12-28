@@ -13,3 +13,4 @@ The Rust tests, host no-default-features tests, crate package test, and target b
 The gate stopped at Go static analysis because staticcheck could not write to its default cache. I will rerun with XDG_CACHE_HOME under /tmp so the gate can finish in this sandbox.
 - 2026-12-28T15:47:10Z launcher: no commit for 60 s; 610 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/worker-notes/demand-74ffca4f126b4aa1be78631ae21d791c.md, src/lib.rs.
 - 2026-12-28T15:48:12Z launcher: no commit for 60 s; 671 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/worker-notes/demand-74ffca4f126b4aa1be78631ae21d791c.md, src/lib.rs.
+The second gate rerun is progressing with the writable cache: documentation, lint, wasm, Java, and the C# test stage have passed. Next I will collect the remaining gate output and inspect the final diff.
