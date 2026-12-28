@@ -21,6 +21,6 @@
   </ItemGroup>
   <!-- NativeDir: a folder with <rid>/native/<library file> for each platform. Set by csharp/pack.sh. -->
   <ItemGroup Condition="'$(NativeDir)' != ''">
-    <None Include="$(NativeDir)/*/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Link="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="$(NativeDir)/*/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
