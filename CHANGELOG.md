@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Verified a `no_std` consumer with a local path dependency and `default-features = false` using `cargo check --offline --target thumbv7em-none-eabihf`.
 - Pages for Kotlin, PHP, Swift and Visual Basic (each "in preparation"), with the Languages line, a self-test in `tools/check_pages.py` and one gate step for each language.
 - The shared C library names itself (its SONAME on Linux, its install name on macOS), not a folder of the build machine, so a program linked with it starts on another computer. The release workflow checks the name and runs the library from a folder with no build folder.
 - `NOTICE` has the licence texts of the crates that the compiled packages contain (libm, MIT). `tools/third_party_notices.py --check` runs in the gate. The wheel, the npm package and the C archive carry `NOTICE`, `LICENSE-MIT` and `LICENSE-APACHE`; the Python copies are not tracked by git.

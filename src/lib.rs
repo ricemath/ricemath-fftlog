@@ -1,6 +1,15 @@
 //! Fast Hankel transform on a logarithmic grid (`FFTLog`) for f32 and f64, with the low-ringing offset, a power-law bias and the complex log-gamma function. `no_std`, no allocation, bit-identical on every platform through libm.
 //!
 //! The seed has `ln_gamma`, type `Complex`. `PLAN.md` lists the functions that follow.
+//!
+//! For a system without the standard library, add this to `Cargo.toml`:
+//!
+//! ```toml
+//! [dependencies]
+//! ricemath-fftlog = { version = "0.1.0", default-features = false }
+//! ```
+//!
+//! The `std` feature is empty; the crate remains `no_std` with or without it.
 #![no_std]
 #![forbid(unsafe_code)]
 
