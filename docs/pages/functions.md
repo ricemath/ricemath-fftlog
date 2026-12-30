@@ -356,7 +356,7 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 
 **Result:** A pair `(value, error)`. The value approximates `integral_0^inf f(x) J_nu(k x) x dx`. The error is the absolute difference between the sum of `n` terms and the sum of the first `n / 2` terms. It is an estimate, not a bound.
 
-**It fails when:** `Error::InvalidInput` names `nu` (negative), `k` (not finite and positive), `n` (zero) or `h` (not finite and positive), or `f` if it returns a value that is not finite. `Error::Overflow` reports a result that does not fit.
+**It fails when:** `Error::InvalidInput` names `nu` (negative or above 1000), `k` (not finite and positive), `n` (zero) or `h` (not finite and positive), or `f` if it returns a value that is not finite. `Error::Overflow` reports a result that does not fit.
 
 **Method:** The double-exponential rule of Ogata (2005), with `psi(t) = t tanh((pi / 2) sinh t)` and the zeros of `J_nu`.
 

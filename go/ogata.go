@@ -43,6 +43,8 @@ func checkOgata(nu int32, k float64, n int, h float64) error {
 	switch {
 	case nu < 0:
 		return &InvalidInputError{Name: "nu", Reason: "must be a non-negative integer"}
+	case nu > 1000:
+		return &InvalidInputError{Name: "nu", Reason: "must be at most 1000"}
 	case !(isFinite64(k) && k > 0.0):
 		return &InvalidInputError{Name: "k", Reason: "must be finite and positive"}
 	case n == 0:

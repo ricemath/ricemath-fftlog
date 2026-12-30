@@ -190,7 +190,7 @@ step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
-cargo test --offline --locked $J --workspace
+RICEMATH_REPO_TESTS=1 cargo test --offline --locked $J --workspace
 
 step "crate package: unpack the .crate file and run its tests with no python3, node or git"
 rm -rf target/package
@@ -272,11 +272,7 @@ if grep -rnE '## *no critic' perl --include='*.pm' --include='*.t' --include='*.
   | grep -vE '## *no critic \([A-Za-z:]+\) -- .+'; then
   echo "FAIL: a no critic line needs a named policy and a reason"; exit 1
 fi
-if perlcritic --version >/dev/null 2>&1; then
-  perlcritic --profile perl/.perlcriticrc $perl_files
-else
-  echo "SKIPPED: perlcritic is not installed on this host"
-fi
+echo "perlcritic runs in tools/lint.sh"
 
 step "Perl: perltidy -st shows no change"
 if perltidy --version >/dev/null 2>&1; then
@@ -398,7 +394,7 @@ fi
 step "Go: staticcheck and golangci-lint"
 if have_go "no Go lint"; then
   if command -v staticcheck >/dev/null 2>&1; then (cd go && staticcheck ./...); else echo "SKIPPED: staticcheck is not installed"; fi
-  if command -v golangci-lint >/dev/null 2>&1; then (cd go && golangci-lint run ./...); else echo "SKIPPED: golangci-lint is not installed"; fi
+  echo "golangci-lint runs in tools/lint.sh"
 fi
 step "Go: tests with the race detector, benchmarks once"
 if have_go "no Go tests"; then
