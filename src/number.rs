@@ -1,6 +1,14 @@
 //! Exact input numbers for the `_ratio` forms, and the one rounding of the `_f32` and `_ratio` forms.
 //! The forms are in `src/generated/`. `tools/gen_number_forms.py` writes them.
 
+#![cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "no function of the library uses the helpers below yet; the generated forms do"
+    )
+)]
+
 use crate::Error;
 
 pub use num_core::Fraction;
@@ -161,16 +169,6 @@ pub(crate) fn agrees(exact: Result<Fraction, Error>, plain: f64) {
     );
 }
 
-/// Keeps the helpers in use when no function of the library needs one of them.
-const KEEP: () = {
-    let _: (fn(&[f32], &mut [f64]) -> Parts<'_>, fn(&[f64], &mut [f32]) -> Result<(), Error>) = (widen, narrow);
-    let _: fn(f64) -> Result<f32, Error> = single;
-    let _: fn(Option<Fraction>) -> Result<Fraction, Error> = exact;
-    let _: fn(Fraction) -> f64 = nearest;
-    let _: fn(f64) -> f32 = rounded;
-    let _: fn(&'static str) -> Error = refused;
-};
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -224,6 +222,14 @@ mod tests {
         assert_eq!(of(i128::MAX, 1).checked_add(of(1, 1)), None);
         assert!(exact(None).is_err());
         agrees(Ok(of(1, 3)), 1.0 / 3.0);
+    }
+
+    #[test]
+    fn helpers_of_the_forms() {
+        assert_eq!(ratio((1_i64, 3_i64), "x"), Ok(Fraction::new(1, 3).unwrap()));
+        assert!(ratio((1_i64, 0_i64), "x").is_err());
+        assert_eq!(whole(5_i64), Fraction::new(5, 1));
+        assert_eq!(whole(u128::MAX), None);
     }
 
     #[test]
