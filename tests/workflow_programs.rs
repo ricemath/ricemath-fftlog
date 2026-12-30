@@ -5,6 +5,10 @@ use std::fs;
 
 fn workflows() -> Vec<(String, String)> {
     let dir = format!("{}/.github/workflows", env!("CARGO_MANIFEST_DIR"));
+    // The unpacked crate holds no workflow folder: there is nothing to read.
+    if !std::path::Path::new(&dir).is_dir() {
+        return Vec::new();
+    }
     let mut all = Vec::new();
     for entry in fs::read_dir(dir).expect("workflow folder") {
         let path = entry.expect("entry").path();
