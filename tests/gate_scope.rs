@@ -1,4 +1,4 @@
-//! Runs the self-test of tools/gate_scope.py, which leaves out the gate steps of the languages
+//! Runs the self-test of `tools/gate_scope.py`, which leaves out the gate steps of the languages
 //! that a review does not touch. The crate package has no tools/, so the test passes there.
 
 use std::path::Path;
