@@ -1,0 +1,1 @@
+- Added the exact-number forms `low_ringing_offset_ratio`, `reciprocal_center_ratio` and `amplitude_phase_std_ratio` (integers and ratios); `f32` works through the generic functions. Forms of functions with an output slice wait for a fix of the generator test code.
