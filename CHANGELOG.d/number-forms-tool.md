@@ -1,0 +1,1 @@
+- FFTLOG-NUMBER-FORMS-TOOL: tools/gen_number_forms.py writes the f32 and ratio forms; gate step Number forms checks them.
