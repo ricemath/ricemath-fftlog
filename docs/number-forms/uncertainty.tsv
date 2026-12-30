@@ -1,0 +1,3 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+fht_u_scratch_len	-	-	-	-	-			no real number
+amplitude_phase_std	yes	native	-	rounded	yes		3.0_f64, 4.0, 0.01, 0.01, 0.0	uncertain: the result is already a standard uncertainty

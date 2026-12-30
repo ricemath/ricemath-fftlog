@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+fht_scratch_len	-	-	-	-	-			no real number
+fht	yes	native	yes	rounded	yes		&[1.0_f64; 8], 0.0, 0.25, 0.0, 0.0, &mut [0.0; 8], &mut [Complex::new(0.0, 0.0); 13]	
+ifht	yes	native	yes	rounded	yes		&[1.0_f64; 8], 0.0, 0.25, 0.0, 0.0, &mut [0.0; 8], &mut [Complex::new(0.0, 0.0); 13]	

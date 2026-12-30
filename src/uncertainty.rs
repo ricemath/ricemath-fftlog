@@ -508,3 +508,8 @@ pub fn amplitude_phase_std<T: Float>(
         T::from_f64(libm::sqrt(phase.max(0.0))),
     ))
 }
+
+#[rustfmt::skip]
+#[path = "generated/uncertainty.rs"]
+mod forms;
+pub use forms::*;

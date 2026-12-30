@@ -267,3 +267,8 @@ pub fn ifht<T: Float>(
 ) -> Result<(), Error> {
     run(a, [mu, dln, offset, bias], [0.0, 0.0], out, scratch, true)
 }
+
+#[rustfmt::skip]
+#[path = "generated/transform.rs"]
+mod forms;
+pub use forms::*;

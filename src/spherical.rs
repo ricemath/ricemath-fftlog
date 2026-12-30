@@ -121,3 +121,8 @@ pub fn ispherical_bessel<T: Float>(
         true,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/spherical.rs"]
+mod forms;
+pub use forms::*;

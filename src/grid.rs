@@ -136,3 +136,8 @@ pub fn reciprocal_center<T: Float>(center: T, offset: T) -> Result<T, Error> {
         })
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/grid.rs"]
+mod forms;
+pub use forms::*;
