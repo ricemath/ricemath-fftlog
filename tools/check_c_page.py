@@ -5,6 +5,7 @@ A complete program is a `c` block with `int main`. The `text` block after it is 
 The step fails when the page has no complete program.
 """
 
+import os
 import re
 import subprocess
 import sys
@@ -13,7 +14,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BLOCK = re.compile(r"```c\n(.*?)```\s*\n\s*Output:\s*\n\s*```text\n(.*?)```", re.DOTALL)
-FLAGS = ["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic"]
 
 
 def programs(text: str) -> list[tuple[str, str]]:
@@ -25,12 +25,27 @@ def run(library: Path, code: str, expected: str, work: Path, index: int) -> str:
     """Build and run one program; return an error text or an empty string."""
     source, binary = work / f"p{index}.c", work / f"p{index}"
     source.write_text(code, encoding="utf-8")
-    command = ["cc", *FLAGS, f"-I{ROOT / 'capi/include'}", str(source), f"-L{library}"]
-    command += ["-lricemath_fftlog_capi", "-lm", f"-Wl,-rpath,{library}", "-o", str(binary)]
-    built = subprocess.run(command, capture_output=True, text=True, check=False)  # noqa: S603
+    env = {"PATH": os.environ["PATH"], "INC": str(ROOT / "capi/include"), "SRC": str(source)}
+    env |= {"LIB": str(library), "BIN": str(binary)}
+    built = subprocess.run(
+        [
+            "/bin/sh",
+            "-c",
+            (
+                'exec cc -std=c99 -Wall -Wextra -Werror -pedantic -I"$INC" "$SRC" -L"$LIB"'
+                ' -lricemath_fftlog_capi -lm -Wl,-rpath,"$LIB" -o "$BIN"'
+            ),
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
     if built.returncode:
         return f"program {index}: build failed: {built.stderr}"
-    done = subprocess.run([str(binary)], capture_output=True, text=True, check=False)  # noqa: S603
+    done = subprocess.run(
+        ["/bin/sh", "-c", 'exec "$BIN"'], capture_output=True, text=True, env=env, check=False
+    )
     if done.returncode or done.stdout != expected:
         return f"program {index}: status {done.returncode}, output {done.stdout!r} != {expected!r}"
     return ""
