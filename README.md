@@ -13,7 +13,7 @@ This library turns a list of function values on a logarithmic grid into a new li
 - Compute the transform with a spherical kernel, and undo it (`spherical_bessel`, `ispherical_bessel`).
 - Compute the [Mellin transform](https://en.wikipedia.org/wiki/Mellin_transform) of samples, and undo it (`mellin`, `inverse_mellin`). Find the size of its work buffer (`mellin_scratch_len`).
 - Compute the Hankel integral for one value of `k` (`hankel_ogata`).
-- Get the standard uncertainty of each output (`fht_u`, `ifht_u`, `spherical_bessel_u`, `ispherical_bessel_u`, `mellin_u`, `amplitude_phase_std`). Find the size of the work buffer (`fht_u_scratch_len`).
+- Get the standard uncertainty of each output (`fht_u`, `ifht_u`, `spherical_bessel_u`, `ispherical_bessel_u`, `mellin_u`, `amplitude_phase_std`). Find the size of the work buffer (`fht_u_scratch_len`). See the [guide for numbers with an uncertainty](docs/guide/numbers-with-an-uncertainty.md).
 - Compute the logarithm of the [gamma function](https://en.wikipedia.org/wiki/Gamma_function) of a complex number (`ln_gamma`).
 
 ## Install

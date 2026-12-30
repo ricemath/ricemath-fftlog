@@ -2,10 +2,15 @@
 //!
 //! Run: `cargo run --offline --release --example uncertainty_guide`.
 
+use std::io::Write;
+
 use ricemath_fftlog::{Complex, Error, fht, fht_u, fht_u_scratch_len};
 
 fn main() -> Result<(), Error> {
-    let a = [1.0_f64, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125];
+    let mut log = std::io::stdout();
+    let a = [
+        1.0_f64, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125,
+    ];
     let n = a.len();
     let parameters = [0.0, 0.25, 0.0, 0.0];
     let mut scratch = vec![Complex::ZERO; fht_u_scratch_len(n).unwrap_or(0)];
@@ -16,14 +21,19 @@ fn main() -> Result<(), Error> {
     let mut out = [0.0; 8];
     let mut std = [0.0; 8];
     fht_u(&a, &[0.01], parameters, &mut out, &mut std, &mut scratch)?;
-    println!("plain[0]    = {:.6}", plain[0]);
-    println!("with[0]     = {:.6} +- {:.6}", out[0], std[0]);
-    println!("same values = {}", plain == out);
+    writeln!(log, "plain[0]    = {:.6}", plain[0]).ok();
+    writeln!(log, "with[0]     = {:.6} +- {:.6}", out[0], std[0]).ok();
+    writeln!(log, "same values = {}", plain == out).ok();
 
     fht_u(&a, &[0.0], parameters, &mut out, &mut std, &mut scratch)?;
-    println!("exact: max std = {:.1}", std.iter().fold(0.0_f64, |m, v| m.max(*v)));
+    writeln!(
+        log,
+        "exact: max std = {:.1}",
+        std.iter().fold(0.0_f64, |m, v| m.max(*v))
+    )
+    .ok();
 
     let bad = fht_u(&a, &[-1.0], parameters, &mut out, &mut std, &mut scratch);
-    println!("negative std_dev: {bad:?}");
+    writeln!(log, "negative std_dev: {bad:?}").ok();
     Ok(())
 }
