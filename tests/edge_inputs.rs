@@ -37,7 +37,12 @@ fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<
     }
 }
 
-// No plain function of this crate permits NaN, so there is no second form of `run`.
+/// The second form of `run`: NaN is a permitted input and result. Only the `Float` wrappers of libm and
+/// `Complex::new` use it: they are total functions, and NaN in gives NaN out by the IEEE 754 rule.
+#[cfg(test)]
+fn run_nan_permitted<R: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> R) {
+    assert!(catch_unwind(AssertUnwindSafe(call)).is_ok(), "panic in {name}{a:?}");
+}
 
 /// Puts each special value in each argument, alone and in two arguments at the same time.
 #[cfg(test)]
@@ -104,7 +109,7 @@ macro_rules! std_transforms {
             $name(x = 1.7, s = 0.02, mu = 0.5, dln = 0.11, offset = 0.2, bias = -0.3) => {
                 let (mut out, mut out_std) = ([<$t as Float>::ZERO; 8], [<$t as Float>::ZERO; 8]);
                 let mut sc = buffer::<$t>(fht_u_scratch_len(8).unwrap());
-                let sigma = list::<$t>(s, s);
+                let sigma = vec![t::<$t>(s); 8];
                 let p = [t(mu), t(dln), t(offset), t(bias)];
                 $name(&list::<$t>(x, x), &sigma, p, &mut out, &mut out_std, &mut sc).map(|()| (out, out_std))
             };
@@ -142,13 +147,6 @@ fn scalar_functions() {
             amplitude_phase_std(re, im, vr, vi, cov);
         amplitude_phase_std_f32(re = 1.3, im = -0.7, vr = 0.04, vi = 0.09, cov = 0.01) =>
             amplitude_phase_std(re as f32, im as f32, vr as f32, vi as f32, cov as f32);
-        Complex_new(re = 1.0, im = -2.0) => Ok::<_, Error>(Complex::new(re, im));
-        from_f64(x = 0.1) => Ok::<_, Error>(<f32 as Float>::from_f64(x));
-        to_f64(x = 0.1) => Ok::<_, Error>(Float::to_f64(x as f32));
-        is_finite(x = 0.1) => Ok::<_, Error>(Float::is_finite(x));
-        ln(x = 0.1) => Ok::<_, Error>(Float::ln(x));
-        atan2(y = 0.1, x = -2.0) => Ok::<_, Error>(Float::atan2(y, x));
-        hypot(y = 0.1, x = -2.0) => Ok::<_, Error>(Float::hypot(y, x));
     }
 }
 
@@ -182,7 +180,7 @@ fn mellin_functions() {
             let mut m = buffer::<f64>(8);
             let mut var = [[0.0; 3]; 8];
             let mut sc = buffer::<f64>(2 * fht_u_scratch_len(8).unwrap());
-            mellin_u(&list::<f64>(x, x), &list::<f64>(s, s), dln, c, &mut m, &mut var, &mut sc).map(|()| (m, var))
+            mellin_u(&list::<f64>(x, x), &[s; 8], dln, c, &mut m, &mut var, &mut sc).map(|()| (m, var))
         };
         mellin_f32(x = 1.7, y = -1.29, dln = 0.11, c = 0.4) => {
             let mut m = buffer::<f32>(8);
@@ -193,7 +191,7 @@ fn mellin_functions() {
             let mut m = buffer::<f32>(8);
             let mut var = [[0.0_f32; 3]; 8];
             let mut sc = buffer::<f32>(2 * fht_u_scratch_len(8).unwrap());
-            mellin_u(&list::<f32>(x, x), &list::<f32>(s, s), dln as f32, c as f32, &mut m, &mut var, &mut sc)
+            mellin_u(&list::<f32>(x, x), &[s as f32; 8], dln as f32, c as f32, &mut m, &mut var, &mut sc)
                 .map(|()| (m, var))
         };
     }
@@ -276,4 +274,21 @@ fn empty_and_wrong_length_lists() {
         run("fht", &[], || fht(input, 0.5, 0.11, 0.2, -0.3, &mut out, &mut s));
         run("mellin", &[], || mellin(input, 0.11, 0.4, &mut s.clone(), &mut s));
     }
+}
+
+#[test]
+fn float_wrappers_and_complex_new_permit_nan() {
+    let [x, y] = [0.1, -2.0];
+    for u in SPECIAL {
+        for v in SPECIAL {
+            run_nan_permitted("Complex::new", &[u, v], || Complex::new(u, v));
+            run_nan_permitted("from_f64", &[u], || <f32 as Float>::from_f64(u));
+            run_nan_permitted("to_f64", &[u], || Float::to_f64(u as f32));
+            run_nan_permitted("is_finite", &[u], || Float::is_finite(u));
+            run_nan_permitted("ln", &[u], || Float::ln(u));
+            run_nan_permitted("atan2", &[u, v], || Float::atan2(u, v));
+            run_nan_permitted("hypot", &[u, v], || Float::hypot(u, v));
+        }
+    }
+    assert!(Float::ln(x).is_finite() && Float::hypot(x, y).is_finite());
 }
