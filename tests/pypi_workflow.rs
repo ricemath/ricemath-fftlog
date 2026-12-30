@@ -5,6 +5,18 @@ fn read(path: &str) -> String {
     std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).expect("file")
 }
 
+/// The text of a joined file, made at run time by `tools/parts.py --show` (it is not in git).
+#[cfg(test)]
+fn joined(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3");
+    assert!(out.status.success(), "parts.py --show {name} failed");
+    String::from_utf8(out.stdout).expect("utf-8")
+}
+
 /// Given wheels.yml, when read, then only a `py-v*` tag or a manual start runs it.
 #[test]
 fn wheels_start_on_py_tags() {
@@ -35,7 +47,7 @@ fn version_is_0_1_0() {
     assert!(!root.contains("publish = false"));
     assert!(root.contains("include = ["));
     assert!(read("python/pyproject.toml").contains("version = \"0.1.0\""));
-    assert!(read("CHANGELOG.md").contains("## 0.1.0 - 2026-12-24"));
+    assert!(joined("CHANGELOG.md").contains("## 0.1.0 - 2026-12-24"));
     assert!(!read("Cargo.lock").contains("0.0.0"));
 }
 
