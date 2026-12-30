@@ -1,0 +1,1 @@
+- The language check reads the C header, lists the gaps in `tools/language_gaps.txt`, compares the header with the names of the C library, and the C page programs are compiled and run in the gate.
