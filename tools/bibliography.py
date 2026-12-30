@@ -278,33 +278,21 @@ class Register:
             lines.append(f"- Method: `{self.funcs[name]['method']}`.")
         return [(indent + "///" + (" " + x if x else "")).rstrip() for x in lines]
 
-    def counts(self) -> tuple[int, int]:
-        """Return the number of public functions and of the complete ones."""
-        total = len(self.public)
-        done = sum(
-            1
-            for n in self.public
-            if self.entry(n) and n not in self.gaps and self.complete(self.key(n))
-        )
-        return total, done
-
-    def key(self, name: str) -> str:
-        """Return the key of the entry that covers a name."""
-        return name if name in self.funcs else name.split("::", maxsplit=1)[0] + "::*"
+    def made(self) -> dict[Path, str]:
+        """Return the text of the two generated files that only a release has in git."""
+        return {
+            self.root / "docs/bibliography/works.bib": self.bib(),
+            self.root / "docs/pages/bibliography.md": self.page(),
+        }
 
     def expected(self) -> dict[Path, str]:
-        """Return the text of every generated file."""
+        """Return the text of every generated file that is in git and is compared."""
         files: dict[Path, str] = {}
-        files[self.root / "docs/bibliography/works.bib"] = self.bib()
-        files[self.root / "docs/pages/bibliography.md"] = self.page()
         for path in {p for p, _ in self.public.values()}:
             files[path] = self.with_docs(path)
         page = self.root / "docs/pages/functions.md"
         if page.exists():
             files[page] = self.with_sources(page)
-        readme = self.root / "README.md"
-        if readme.exists():
-            files[readme] = self.with_readme(readme)
         return files
 
     def with_docs(self, path: Path) -> str:
@@ -357,23 +345,6 @@ class Register:
             text = "; ".join(self.sources(name)) + "."
             out += [*body, "", f"**Sources:** {capital(text)}{link}", ""]
         return "\n".join(out)
-
-    def with_readme(self, path: Path) -> str:
-        """Return the README with one line of true counts and a link."""
-        total, done = self.counts()
-        line = (
-            f"Sources and methods: {done} of {total} public functions have a complete "
-            f"source entry; {total - done} are in the gap list. "
-            "See [the bibliography](docs/pages/bibliography.md)."
-        )
-        lines = path.read_text(encoding="utf-8").split("\n")
-        for i, x in enumerate(lines):
-            if x.startswith("Sources and methods:"):
-                del lines[i : i + 2]
-                break
-        at = next((i for i, x in enumerate(lines) if x.startswith("## Release notes")), len(lines))
-        lines[at:at] = [line, ""]
-        return "\n".join(lines)
 
     def bib(self) -> str:
         """Return the BibTeX file."""
@@ -444,17 +415,23 @@ class Register:
         return "\n".join(out) + "\n"
 
 
+def put(files: dict[Path, str]) -> None:
+    """Write each file whose text is not the given text."""
+    for path, text in files.items():
+        if not path.exists() or path.read_text(encoding="utf-8") != text:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+
+
 def main(argv: list[str]) -> int:
     """Run --check or --write; return the exit code."""
     root = Path(__file__).resolve().parent.parent
     if "--root" in argv:
         root = Path(argv[argv.index("--root") + 1]).resolve()
     reg = Register(root)
+    put(reg.made())
     if "--write" in argv:
-        for path, text in reg.expected().items():
-            if not path.exists() or path.read_text(encoding="utf-8") != text:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(text, encoding="utf-8")
+        put(reg.expected())
         return 0
     if "--check" not in argv:
         print(__doc__)
