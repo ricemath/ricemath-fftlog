@@ -1,0 +1,1 @@
+- `tools/lint.sh` lints the languages other than Rust and Python in one script. With no argument it takes only the languages that the branch changed. The gate runs it with `--all`.

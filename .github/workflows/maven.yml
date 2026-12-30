@@ -86,6 +86,10 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/target/native-resources/native
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Check the version and build the jars
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
@@ -95,10 +99,6 @@ jobs:
           for platform in linux-x86_64 linux-aarch64 macos-x86_64 macos-aarch64 windows-x86_64 windows-aarch64; do
             ls java/target/native-resources/native/"$platform"/* > /dev/null
           done
-          # The runner image holds a JDK of version 22 or later in a JAVA_HOME_<n> variable.
-          jdk=$(env | sed -n 's/^JAVA_HOME_\(2[2-9]\)_X64=\(.*\)/\2/p' | head -n 1)
-          test -n "$jdk" || { echo "no JDK 22 or later on the runner" >&2; exit 1; }
-          export JAVA_HOME="$jdk" PATH="$jdk/bin:$PATH"
           cd java && mvn --batch-mode --no-transfer-progress package
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -128,11 +128,12 @@ jobs:
         with:
           name: maven-jars
           path: jars
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Run the Java replay from the jar, with no library property and no library path
         run: |
-          jdk=$(env | sed -n 's/^JAVA_HOME_\(2[2-9]\)_\(X64\|ARM64\)=\(.*\)/\3/p' | head -n 1)
-          test -n "$jdk" || { echo "no JDK 22 or later on the runner" >&2; exit 1; }
-          export PATH="$jdk/bin:$PATH"
           jar_file=$(ls jars/ricemath-fftlog-*.jar | grep -v -e sources -e javadoc | head -n 1)
           mkdir -p classes
           javac --release 22 -cp "$jar_file" -d classes $(find java/src/test/java -name '*.java' | sort)
