@@ -1,4 +1,3 @@
-
 package fftlog
 
 // Version is the version of the port. It equals the crate version.
