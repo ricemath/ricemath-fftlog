@@ -1,0 +1,1 @@
+- Go package comment moved to go/doc.go; gate step checks the Go module path and the Ada crate fields.
