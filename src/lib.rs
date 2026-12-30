@@ -2,6 +2,8 @@
 //!
 //! The seed has `ln_gamma`, type `Complex`. `PLAN.md` lists the functions that follow.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! For a system without the standard library, add this to `Cargo.toml`:
 //!
 //! ```toml
@@ -21,6 +23,7 @@ mod float;
 mod gamma;
 mod grid;
 mod mellin;
+mod number;
 mod ogata;
 mod spherical;
 mod transform;
@@ -34,6 +37,7 @@ pub use gamma::ln_gamma;
 pub use grid::{log_grid, reciprocal_center};
 
 pub use mellin::{inverse_mellin, mellin, mellin_scratch_len};
+pub use number::{ExactNumber, Fraction};
 pub use ogata::hankel_ogata;
 pub use spherical::{ispherical_bessel, spherical_bessel};
 pub use transform::{fht, fht_scratch_len, ifht};

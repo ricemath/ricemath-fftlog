@@ -307,7 +307,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	var found []string
 	for _, m := range regexp.MustCompile(`pub use \w+::(\{[^}]*\}|\w+);`).FindAllStringSubmatch(string(source), -1) {
 		for _, name := range regexp.MustCompile(`\w+`).FindAllString(m[1], -1) {
-			if name != "Error" && name != "Float" && name != "Complex" {
+			if name != "Error" && name != "Float" && name != "Complex" && name != "ExactNumber" && name != "Fraction" {
 				found = append(found, name)
 			}
 		}
