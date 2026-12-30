@@ -29,9 +29,7 @@ mod spherical;
 mod transform;
 mod uncertainty;
 
-pub use coefficient::{
-    coefficients, low_ringing_offset, low_ringing_offset_ratio,
-};
+pub use coefficient::{coefficients, low_ringing_offset, low_ringing_offset_ratio};
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
