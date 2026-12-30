@@ -38,9 +38,7 @@ use ricemath_fftlog::{Complex, Error, fht, fht_u, fht_u_scratch_len};
 
 fn main() -> Result<(), Error> {
     let mut log = std::io::stdout();
-    let a = [
-        1.0_f64, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125,
-    ];
+    let a = [1.0_f64, 0.5, 0.25, 0.125, 0.1, 0.05, 0.02, 0.01];
     let n = a.len();
     let parameters = [0.0, 0.25, 0.0, 0.0];
     let mut scratch = vec![Complex::ZERO; fht_u_scratch_len(n).unwrap_or(0)];
@@ -53,7 +51,15 @@ fn main() -> Result<(), Error> {
     fht_u(&a, &[0.01], parameters, &mut out, &mut std, &mut scratch)?;
     writeln!(log, "plain[0]    = {:.6}", plain[0]).ok();
     writeln!(log, "with[0]     = {:.6} +- {:.6}", out[0], std[0]).ok();
-    writeln!(log, "same values = {}", plain == out).ok();
+    writeln!(
+        log,
+        "same values = {}",
+        plain
+            .iter()
+            .zip(&out)
+            .all(|(p, o)| p.to_bits() == o.to_bits())
+    )
+    .ok();
 
     fht_u(&a, &[0.0], parameters, &mut out, &mut std, &mut scratch)?;
     writeln!(
@@ -72,8 +78,8 @@ fn main() -> Result<(), Error> {
 The output of this example is checked by the gate:
 
 ```text
-plain[0]    = 0.022451
-with[0]     = 0.022451 +- 0.009903
+plain[0]    = 0.014492
+with[0]     = 0.014492 +- 0.009903
 same values = true
 exact: max std = 0.0
 negative std_dev: Err(InvalidInput { name: "std_dev", reason: "must be finite and not negative" })
