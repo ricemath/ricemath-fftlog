@@ -194,7 +194,9 @@ RICEMATH_REPO_TESTS=1 cargo test --offline --locked $J --workspace
 
 step "crate package: unpack the .crate file and run its tests with no python3, node or git"
 rm -rf target/package
-cargo package --no-verify --allow-dirty --offline $J
+# The offline index does not list the shared number crate: the patch goes on the command line.
+PKG_PATCH="patch.crates-io.ricemath-core.path='$PWD/vendor/generated/num-core'"
+cargo package --no-verify --allow-dirty --offline $J --config "$PKG_PATCH"
 PKG_CRATES=(target/package/ricemath-fftlog-*.crate)
 if [ "${#PKG_CRATES[@]}" -ne 1 ] || [ ! -f "${PKG_CRATES[0]}" ]; then
   echo "FAILED: expected exactly one .crate file of ricemath-fftlog" >&2
@@ -217,7 +219,7 @@ pkg_status=0
 (
   cd "$PKG_TMP"/unpacked/ricemath-fftlog-*
   PATH="$PKG_BIN" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" \
-    CARGO_TARGET_DIR="$PKG_TARGET" cargo test --offline
+    CARGO_TARGET_DIR="$PKG_TARGET" cargo test --offline --config "$PKG_PATCH"
 ) >"$PKG_LOG" 2>&1 || pkg_status=$?
 if [ "$pkg_status" -ne 0 ]; then
   cat "$PKG_LOG" >&2
