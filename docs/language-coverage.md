@@ -1,17 +1,16 @@
 # Language coverage
 
 `tools/check_language_functions.py` compares each language folder with the functions of the C header.
-The table lists each function that a language does not have under its own name, and why.
+The table lists each function that a language does not have under its own name, and why. If a function is there under another name, the reason says "the name is X".
 A reason must be a fact. An entry for a function that is there fails the check.
 The `_f32` form is the same function in single precision.
 
-| Language | Function | Other name or reason |
+| language | function | reason |
 |---|---|---|
 | wasm | `from_f64` | A JavaScript number is a double, so the conversion is the identity. |
 | wasm | `to_f64` | A JavaScript number is a double, so the conversion is the identity. |
 | wasm | `atan2` | JavaScript has Math.atan2 built in; the wrapper adds no copy. |
 | wasm | `hypot` | JavaScript has Math.hypot built in; the wrapper adds no copy. |
-| wasm | `hankel_ogata_nodes` | hankelOgata takes a callback and computes the nodes inside the call. |
 | perl | `from_f64` | A Perl number is a double, so the conversion is the identity. |
 | perl | `to_f64` | A Perl number is a double, so the conversion is the identity. |
 | perl | `is_finite` | Perl has no single call here; a user tests a number with the core operators. |
@@ -31,8 +30,10 @@ The `_f32` form is the same function in single precision.
 | excel-xll | `hypot` | The worksheet has SQRT and SUMSQ built in; the XLL adds no copy. |
 | excel-xll | `hankel_ogata_nodes` | The Ogata functions have no XLL form (a callback cannot be a cell); see docs/excel-xll.md. |
 | excel-xll | `hankel_ogata` | The function takes a callback and has no XLL form; see docs/excel-xll.md. |
-| cobol | `ln_gamma` | It takes a complex number by value as a C struct; COBOL cannot pass a struct by value. |
 | wasm | `ln` | JavaScript has Math.log built in; the wrapper adds no copy. |
 | perl | `ln` | Perl has log built in; the dist adds no copy. |
 | excel | `ln` | The worksheet has LN built in; the add-in adds no copy. |
 | excel-xll | `ln` | The worksheet has LN built in; the XLL adds no copy. |
+| excel | `is_finite` | A worksheet cell holds no infinity or NaN; Excel gives an error value instead. |
+| excel-xll | `new` | The C function builds a complex struct; a worksheet passes the real and imaginary parts as two numbers, so the XLL has no call for it. |
+| ada | `mellin_scratch_len` | The name is Scratch_Len in the package Ricemath_Fftlog.Mellin. |

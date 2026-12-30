@@ -11,7 +11,6 @@ hypot_f32: ada cobol excel excel-xll go matlab perl python wasm
 ifht_f32: ada cobol excel excel-xll matlab python r wasm
 ifht_u_f32: ada cobol excel excel-xll matlab python r wasm
 inverse_mellin_f32: ada cobol excel excel-xll matlab python r wasm
-is_finite: excel
 is_finite_f32: ada cobol excel excel-xll go matlab perl python wasm
 ispherical_bessel_f32: ada cobol excel excel-xll matlab python r wasm
 ispherical_bessel_u_f32: ada cobol excel excel-xll matlab python r wasm
@@ -20,10 +19,8 @@ ln_gamma_f32: ada excel excel-xll matlab python r wasm
 log_grid_f32: ada cobol excel excel-xll matlab python r wasm
 low_ringing_offset_f32: ada cobol excel excel-xll matlab python r wasm
 mellin_f32: ada cobol excel excel-xll matlab python r wasm
-mellin_scratch_len: ada
 mellin_scratch_len_f32: ada cobol excel excel-xll matlab python r wasm
 mellin_u_f32: ada cobol excel excel-xll matlab python r wasm
-new: excel-xll
 new_f32: ada cobol excel excel-xll go matlab perl python r wasm
 reciprocal_center_f32: ada cobol excel excel-xll matlab python r wasm
 spherical_bessel_f32: ada cobol excel excel-xll matlab python r wasm
