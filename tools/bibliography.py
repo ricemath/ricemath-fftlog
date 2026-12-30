@@ -415,21 +415,23 @@ class Register:
         return "\n".join(out) + "\n"
 
 
+def put(files: dict[Path, str]) -> None:
+    """Write each file whose text is not the given text."""
+    for path, text in files.items():
+        if not path.exists() or path.read_text(encoding="utf-8") != text:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+
+
 def main(argv: list[str]) -> int:
     """Run --check or --write; return the exit code."""
     root = Path(__file__).resolve().parent.parent
     if "--root" in argv:
         root = Path(argv[argv.index("--root") + 1]).resolve()
     reg = Register(root)
-    for path, text in reg.made().items():
-        if not path.exists() or path.read_text(encoding="utf-8") != text:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
+    put(reg.made())
     if "--write" in argv:
-        for path, text in reg.expected().items():
-            if not path.exists() or path.read_text(encoding="utf-8") != text:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(text, encoding="utf-8")
+        put(reg.expected())
         return 0
     if "--check" not in argv:
         print(__doc__)

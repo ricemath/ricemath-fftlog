@@ -16,6 +16,6 @@ A function is complete when it is `definition` or `derived`, with the definition
 
 ## Tool
 
-- `python3 -I tools/bibliography.py --write` (and `--check`) makes `works.bib`, `docs/pages/bibliography.md`, the `# References` part of each function's rustdoc, a `Sources` line for each function in `docs/pages/functions.md`, and one README line with the counts.
+- `python3 -I tools/bibliography.py --write` makes the `# References` part of each function's rustdoc and a `Sources` line for each function in `docs/pages/functions.md`. It and `--check` also write `works.bib` and `docs/pages/bibliography.md`, which are not in git and are not compared.
 - `python3 -I tools/bibliography.py --check` fails, with the name and what to write, when an entry is missing, a complete function is in the gap list, a gap is not in `first-gaps.txt`, a name is not in `src/`, a ref names no work, `via` or a heading is missing, a direct or via ref has no locator, a spec `work:` key says more than the register, or a generated file differs.
 - The gate runs `--check`. The tests are in `tests/bibliography.rs`, with small samples in `tests/bibliography/`.
