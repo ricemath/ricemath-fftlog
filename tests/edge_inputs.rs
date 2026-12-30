@@ -1,6 +1,6 @@
 //! Edge inputs: NaN, infinity, -0.0, the smallest and the largest numbers in each argument of each plain function,
 //! and wrong lengths. The result is an error or a value without NaN, never a panic. The message names the function.
-//! Not here: hankel_ogata_nodes: a function of the C header only.
+// Not here: hankel_ogata_nodes: a function of the C header only.
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
@@ -41,7 +41,10 @@ fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<
 /// `Complex::new` use it: they are total functions, and NaN in gives NaN out by the IEEE 754 rule.
 #[cfg(test)]
 fn run_nan_permitted<R: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> R) {
-    assert!(catch_unwind(AssertUnwindSafe(call)).is_ok(), "panic in {name}{a:?}");
+    assert!(
+        catch_unwind(AssertUnwindSafe(call)).is_ok(),
+        "panic in {name}{a:?}"
+    );
 }
 
 /// Puts each special value in each argument, alone and in two arguments at the same time.
@@ -121,19 +124,19 @@ macro_rules! std_transforms {
 fn scalar_functions() {
     sweeps! {
         ln_gamma(re = 2.3, im = 1.7) => ln_gamma(Complex::new(re, im));
-        ln_gamma_f32(re = 2.3, im = 1.7) => ln_gamma(Complex::new(re as f32, im as f32));
+        ln_gamma_f32(re = 2.3, im = 1.7) => ln_gamma(Complex::new(t::<f32>(re), t::<f32>(im)));
         low_ringing_offset(mu = 0.5, bias = -0.3, dln = 0.11, initial = 0.2) => low_ringing_offset(mu, bias, dln, initial);
         low_ringing_offset_f32(mu = 0.5, bias = -0.3, dln = 0.11, initial = 0.2) =>
-            low_ringing_offset(mu as f32, bias as f32, dln as f32, initial as f32);
+            low_ringing_offset(t::<f32>(mu), t::<f32>(bias), t::<f32>(dln), t::<f32>(initial));
         reciprocal_center(center = 1.37, offset = 0.2) => reciprocal_center(center, offset);
-        reciprocal_center_f32(center = 1.37, offset = 0.2) => reciprocal_center(center as f32, offset as f32);
+        reciprocal_center_f32(center = 1.37, offset = 0.2) => reciprocal_center(t::<f32>(center), t::<f32>(offset));
         log_grid(center = 1.37, dln = 0.11) => {
             let mut out = [0.0; 6];
             log_grid(center, dln, &mut out).map(|()| out)
         };
         log_grid_f32(center = 1.37, dln = 0.11) => {
             let mut out = [0.0_f32; 6];
-            log_grid(center as f32, dln as f32, &mut out).map(|()| out)
+            log_grid(t::<f32>(center), t::<f32>(dln), &mut out).map(|()| out)
         };
         coefficients(mu = 0.5, bias = -0.3, dln = 0.11, offset = 0.2) => {
             let mut out = buffer::<f64>(8);
@@ -141,12 +144,12 @@ fn scalar_functions() {
         };
         coefficients_f32(mu = 0.5, bias = -0.3, dln = 0.11, offset = 0.2) => {
             let mut out = buffer::<f32>(8);
-            coefficients(mu as f32, bias as f32, 8, dln as f32, offset as f32, &mut out).map(|()| out)
+            coefficients(t::<f32>(mu), t::<f32>(bias), 8, t::<f32>(dln), t::<f32>(offset), &mut out).map(|()| out)
         };
         amplitude_phase_std(re = 1.3, im = -0.7, vr = 0.04, vi = 0.09, cov = 0.01) =>
             amplitude_phase_std(re, im, vr, vi, cov);
         amplitude_phase_std_f32(re = 1.3, im = -0.7, vr = 0.04, vi = 0.09, cov = 0.01) =>
-            amplitude_phase_std(re as f32, im as f32, vr as f32, vi as f32, cov as f32);
+            amplitude_phase_std(t::<f32>(re), t::<f32>(im), t::<f32>(vr), t::<f32>(vi), t::<f32>(cov));
     }
 }
 
@@ -185,13 +188,13 @@ fn mellin_functions() {
         mellin_f32(x = 1.7, y = -1.29, dln = 0.11, c = 0.4) => {
             let mut m = buffer::<f32>(8);
             let mut s = buffer::<f32>(mellin_scratch_len(8).unwrap());
-            mellin(&list::<f32>(x, y), dln as f32, c as f32, &mut m, &mut s).map(|()| m)
+            mellin(&list::<f32>(x, y), t::<f32>(dln), t::<f32>(c), &mut m, &mut s).map(|()| m)
         };
         mellin_u_f32(x = 1.7, s = 0.02, dln = 0.11, c = 0.4) => {
             let mut m = buffer::<f32>(8);
             let mut var = [[0.0_f32; 3]; 8];
             let mut sc = buffer::<f32>(2 * fht_u_scratch_len(8).unwrap());
-            mellin_u(&list::<f32>(x, x), &[s as f32; 8], dln as f32, c as f32, &mut m, &mut var, &mut sc)
+            mellin_u(&list::<f32>(x, x), &[t::<f32>(s); 8], t::<f32>(dln), t::<f32>(c), &mut m, &mut var, &mut sc)
                 .map(|()| (m, var))
         };
     }
@@ -215,7 +218,9 @@ fn whole_numbers() {
         }
     }
     for n in [0, 1, usize::MAX] {
-        run("fht_scratch_len", &[], || Ok::<_, Error>(fht_scratch_len(n)));
+        run("fht_scratch_len", &[], || {
+            Ok::<_, Error>(fht_scratch_len(n))
+        });
         run("mellin_scratch_len", &[], || {
             Ok::<_, Error>(mellin_scratch_len(n))
         });
@@ -239,8 +244,12 @@ fn empty_and_wrong_length_lists() {
         let mut out = vec![0.0; len];
         let mut std_out = vec![0.0; len];
         let mut s = buffer::<f64>(len);
-        run("fht", &[], || fht(&a, 0.5, 0.11, 0.2, -0.3, &mut out, &mut s));
-        run("ifht", &[], || ifht(&a, 0.5, 0.11, 0.2, -0.3, &mut out, &mut s));
+        run("fht", &[], || {
+            fht(&a, 0.5, 0.11, 0.2, -0.3, &mut out, &mut s)
+        });
+        run("ifht", &[], || {
+            ifht(&a, 0.5, 0.11, 0.2, -0.3, &mut out, &mut s)
+        });
         run("spherical_bessel", &[], || {
             spherical_bessel(&a, 1.0, 0.11, 0.2, 0.1, &mut out, &mut s)
         });
@@ -250,8 +259,12 @@ fn empty_and_wrong_length_lists() {
         run("log_grid", &[], || log_grid(1.0, 0.1, &mut out));
         let p = [0.5, 0.11, 0.2, -0.3];
         let sigma = vec![0.01; len];
-        run("fht_u", &[], || fht_u(&a, &sigma, p, &mut out, &mut std_out, &mut s));
-        run("ifht_u", &[], || ifht_u(&a, &sigma, p, &mut out, &mut std_out, &mut s));
+        run("fht_u", &[], || {
+            fht_u(&a, &sigma, p, &mut out, &mut std_out, &mut s)
+        });
+        run("ifht_u", &[], || {
+            ifht_u(&a, &sigma, p, &mut out, &mut std_out, &mut s)
+        });
         run("spherical_bessel_u", &[], || {
             spherical_bessel_u(&a, &sigma, p, &mut out, &mut std_out, &mut s)
         });
@@ -267,13 +280,19 @@ fn empty_and_wrong_length_lists() {
         run("mellin_u", &[], || {
             mellin_u(&a, &sigma, 0.11, 0.4, &mut m, &mut var, &mut s)
         });
-        run("coefficients", &[], || coefficients(0.5, -0.3, 4, 0.11, 0.2, &mut m));
+        run("coefficients", &[], || {
+            coefficients(0.5, -0.3, 4, 0.11, 0.2, &mut m)
+        });
     }
     for input in [&[][..], &a[..1], &a[..2]] {
         let mut out = [0.0; 4];
         let mut s = buffer::<f64>(64);
-        run("fht", &[], || fht(input, 0.5, 0.11, 0.2, -0.3, &mut out, &mut s));
-        run("mellin", &[], || mellin(input, 0.11, 0.4, &mut s.clone(), &mut s));
+        run("fht", &[], || {
+            fht(input, 0.5, 0.11, 0.2, -0.3, &mut out, &mut s)
+        });
+        run("mellin", &[], || {
+            mellin(input, 0.11, 0.4, &mut s.clone(), &mut s)
+        });
     }
 }
 
@@ -284,7 +303,7 @@ fn float_wrappers_and_complex_new_permit_nan() {
         for v in SPECIAL {
             run_nan_permitted("Complex::new", &[u, v], || Complex::new(u, v));
             run_nan_permitted("from_f64", &[u], || <f32 as Float>::from_f64(u));
-            run_nan_permitted("to_f64", &[u], || Float::to_f64(u as f32));
+            run_nan_permitted("to_f64", &[u], || Float::to_f64(t::<f32>(u)));
             run_nan_permitted("is_finite", &[u], || Float::is_finite(u));
             run_nan_permitted("ln", &[u], || Float::ln(u));
             run_nan_permitted("atan2", &[u, v], || Float::atan2(u, v));

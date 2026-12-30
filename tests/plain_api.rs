@@ -1,7 +1,7 @@
 //! The plain calls and their results do not change: `tests/data/plain_api.tsv` has each call and its result.
 //! `{:?}` of a float is the shortest text that gives the same bits. The gate runs this test on x86-64 and on
 //! ARM64, so the file also proves the same bits on both. After a wanted change run it with `WRITE_PINS=1`.
-//! Not here: hankel_ogata_nodes: a function of the C header only.
+// Not here: hankel_ogata_nodes: a function of the C header only.
 
 use core::fmt::Debug;
 use ricemath_fftlog::*;
@@ -54,12 +54,25 @@ fn with_std<T: Float>(call: WithStd<T>, p: [f64; 4]) -> Result<(Vec<T>, Vec<T>),
     let mut out_std = vec![T::ZERO; 8];
     let mut scratch = zero(fht_u_scratch_len(8).unwrap());
     let p = p.map(T::from_f64);
-    call(&input::<T>(), &sigma, p, &mut out, &mut out_std, &mut scratch)?;
+    call(
+        &input::<T>(),
+        &sigma,
+        p,
+        &mut out,
+        &mut out_std,
+        &mut scratch,
+    )?;
     Ok((out, out_std))
 }
 
 #[cfg(test)]
-fn coeffs<T: Float>(mu: f64, bias: f64, n: usize, dln: f64, offset: f64) -> Result<Vec<Complex<T>>, Error> {
+fn coeffs<T: Float>(
+    mu: f64,
+    bias: f64,
+    n: usize,
+    dln: f64,
+    offset: f64,
+) -> Result<Vec<Complex<T>>, Error> {
     let mut out = zero(n);
     let [mu, bias, dln, offset] = [mu, bias, dln, offset].map(T::from_f64);
     coefficients(mu, bias, n, dln, offset, &mut out)?;
@@ -85,13 +98,29 @@ fn mellin_pair<T: Float>() -> Result<(Vec<Complex<T>>, Vec<T>), Error> {
 }
 
 #[cfg(test)]
-fn mellin_std<T: Float>() -> Result<(Vec<Complex<T>>, Vec<[T; 3]>), Error> {
+type MellinStd<T> = (Vec<Complex<T>>, Vec<[T; 3]>);
+
+#[cfg(test)]
+fn mellin_std<T: Float>() -> Result<MellinStd<T>, Error> {
     let sigma: Vec<T> = INPUT.iter().map(|v| T::from_f64(v.abs() * 0.02)).collect();
     let mut m = zero(8);
     let mut var = vec![[T::ZERO; 3]; 8];
-    let mut scratch = zero(mellin_scratch_len(8).unwrap().max(fht_u_scratch_len(8).unwrap()) * 2);
+    let mut scratch = zero(
+        mellin_scratch_len(8)
+            .unwrap()
+            .max(fht_u_scratch_len(8).unwrap())
+            * 2,
+    );
     let (dln, c) = (T::from_f64(0.11), T::from_f64(0.4));
-    mellin_u(&input::<T>(), &sigma, dln, c, &mut m, &mut var, &mut scratch)?;
+    mellin_u(
+        &input::<T>(),
+        &sigma,
+        dln,
+        c,
+        &mut m,
+        &mut var,
+        &mut scratch,
+    )?;
     Ok((m, var))
 }
 

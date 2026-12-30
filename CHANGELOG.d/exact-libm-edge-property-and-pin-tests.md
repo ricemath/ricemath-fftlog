@@ -1,0 +1,2 @@
+- `libm` is exact in Cargo.toml: `=0.2.16`. New tests: `tests/plain_api.rs` (bits of the plain calls, `tests/data/plain_api.tsv`), `tests/edge_inputs.rs`, `tests/properties.rs` and `tests/api_names.rs`.
+- Fault corrected: `hankel_ogata` with an order `nu` above 1000 ran for a very long time (the cost of `jn` grows with `nu`) and then gave an overflow error; it now gives `InvalidInput` naming `nu` at once. The same change is in `go/` and `ada/`.
