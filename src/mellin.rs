@@ -203,8 +203,3 @@ pub fn inverse_mellin<T: Float>(
     }
     Ok(())
 }
-
-#[rustfmt::skip]
-#[path = "generated/mellin.rs"]
-mod forms;
-pub use forms::*;

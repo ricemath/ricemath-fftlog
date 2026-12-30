@@ -3,18 +3,6 @@
 
 use crate::{Error, ExactNumber, number};
 
-/// [`log_grid`](super::log_grid) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn log_grid_ratio(
-    center: impl ExactNumber,
-    dln: impl ExactNumber,
-    out: &mut [f64],
-) -> Result<(), Error> {
-    super::log_grid(number::real(center, "center")?, number::real(dln, "dln")?, out)
-}
-
 /// [`reciprocal_center`](super::reciprocal_center) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -29,14 +17,6 @@ pub fn reciprocal_center_ratio(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn log_grid_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
-        assert_eq!(log_grid_ratio(2_i64, (1, 2), &mut out_f64), super::super::log_grid(2.0, 0.5, &mut out_f64));
-        let big = log_grid_ratio(9_007_199_254_740_993_i64, (1, 2), &mut out_f64);
-        assert_eq!(big.err(), Some(number::refused("center")));
-    }
 
     #[test]
     fn reciprocal_center_forms() {
