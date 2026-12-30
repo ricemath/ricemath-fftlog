@@ -162,11 +162,13 @@ pub(crate) fn agrees(exact: Result<Fraction, Error>, plain: f64) {
 }
 
 /// Keeps the helpers in use when no function of the library needs one of them.
-const _: () = {
-    let _ = (
-        (widen, narrow, fill::<i64>, single),
-        (whole::<i64>, exact, ratio::<i64>, nearest, real::<i64>),
-    );
+const KEEP: () = {
+    let _: (fn(&[f32], &mut [f64]) -> Parts<'_>, fn(&[f64], &mut [f32]) -> Result<(), Error>) = (widen, narrow);
+    let _: fn(f64) -> Result<f32, Error> = single;
+    let _: fn(Option<Fraction>) -> Result<Fraction, Error> = exact;
+    let _: fn(Fraction) -> f64 = nearest;
+    let _: fn(f64) -> f32 = rounded;
+    let _: fn(&'static str) -> Error = refused;
 };
 
 #[cfg(test)]
