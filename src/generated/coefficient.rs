@@ -38,8 +38,8 @@ mod tests {
 
     #[test]
     fn coefficients_forms() {
-        assert_eq!(coefficients_ratio(0_i64, 0_i64, 8, (1, 4), 0_i64, &mut out), super::super::coefficients(0.0, 0.0, 8, 0.25, 0.0, &mut out));
-        let big = coefficients_ratio(9_007_199_254_740_993_i64, 0_i64, 8, (1, 4), 0_i64, &mut out);
+        assert_eq!(coefficients_ratio(0_i64, 0_i64, 8, (1, 4), 0_i64, &mut [Complex::new(0.0, 0.0); 5]), super::super::coefficients(0.0, 0.0, 8, 0.25, 0.0, &mut [Complex::new(0.0, 0.0); 5]));
+        let big = coefficients_ratio(9_007_199_254_740_993_i64, 0_i64, 8, (1, 4), 0_i64, &mut [Complex::new(0.0, 0.0); 5]);
         assert_eq!(big.err(), Some(number::refused("mu")));
     }
 

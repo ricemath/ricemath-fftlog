@@ -41,8 +41,8 @@ mod tests {
 
     #[test]
     fn mellin_forms() {
-        assert_eq!(mellin_ratio(&[1_i64, 2_i64, 3_i64, 4_i64], (1, 2), 0_i64, &mut out, &mut scratch, &mut [0.0; 64]), super::super::mellin(&[1.0, 2.0, 3.0, 4.0], 0.5, 0.0, &mut out, &mut scratch));
-        let big = mellin_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 4_i64], (1, 2), 0_i64, &mut out, &mut scratch, &mut [0.0; 64]);
+        assert_eq!(mellin_ratio(&[1_i64, 2_i64, 3_i64, 4_i64], (1, 2), 0_i64, &mut [Complex::new(0.0, 0.0); 4], &mut [Complex::new(0.0, 0.0); 4], &mut [0.0; 64]), super::super::mellin(&[1.0, 2.0, 3.0, 4.0], 0.5, 0.0, &mut [Complex::new(0.0, 0.0); 4], &mut [Complex::new(0.0, 0.0); 4]));
+        let big = mellin_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 4_i64], (1, 2), 0_i64, &mut [Complex::new(0.0, 0.0); 4], &mut [Complex::new(0.0, 0.0); 4], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("a")));
     }
 
