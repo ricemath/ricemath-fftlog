@@ -5,6 +5,17 @@
 use std::fs;
 use std::path::Path;
 
+/// True when the Go module and the Ada crate are in this package. The packaged crate has neither.
+#[cfg(test)]
+fn present() -> bool {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let here = root.join("go/go.mod").is_file() && root.join("ada/alire.toml").is_file();
+    if !here {
+        println!("skipped: go/ or ada/ is not in this package");
+    }
+    here
+}
+
 #[cfg(test)]
 fn read(name: &str) -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(name);
@@ -13,6 +24,9 @@ fn read(name: &str) -> String {
 
 #[test]
 fn go_module_path_and_package_name_are_final() {
+    if !present() {
+        return;
+    }
     let gomod = read("go/go.mod");
     assert!(
         gomod.lines().next() == Some("module ricemath.com/fftlog"),
@@ -35,6 +49,9 @@ fn go_module_path_and_package_name_are_final() {
 
 #[test]
 fn go_has_one_package_comment() {
+    if !present() {
+        return;
+    }
     let base = read("go/fftlog.go");
     assert!(
         !base.contains("// Package fftlog"),
@@ -44,6 +61,9 @@ fn go_has_one_package_comment() {
 
 #[test]
 fn go_readme_names_module_and_package() {
+    if !present() {
+        return;
+    }
     let readme = read("go/README.md");
     assert!(
         readme.contains("Module path: `ricemath.com/fftlog`. Package name: `fftlog`."),
@@ -53,6 +73,9 @@ fn go_readme_names_module_and_package() {
 
 #[test]
 fn ada_crate_fields_are_final() {
+    if !present() {
+        return;
+    }
     let alire = read("ada/alire.toml");
     let expected = [
         "name = \"ricemath_fftlog\"",
