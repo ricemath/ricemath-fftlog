@@ -63,7 +63,7 @@ A pure Go port is in `go/`, a native Ada 2022 port is in `ada/`, and a Perl bind
 
 The internal FFT is private. Ogata supports nonnegative integer orders in f64.
 
-Sources and methods: 12 of 22 public functions have a complete source entry; 10 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
+The [bibliography](docs/pages/bibliography.md) names the source of each function.
 
 ## Release notes
 

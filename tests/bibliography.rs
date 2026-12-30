@@ -195,10 +195,26 @@ fn a_direct_ref_needs_a_locator() {
 fn a_changed_generated_file_fails() {
     fails_with(
         "generated",
-        "docs/bibliography/works.bib",
-        |t| t + "x\n",
-        "works.bib: differs from the generated text",
+        "src/m.rs",
+        |t| t.replace("- Method:", "- Methd:"),
+        "m.rs: differs from the generated text",
     );
+}
+
+#[test]
+fn the_check_writes_the_two_files_that_are_not_in_git() {
+    let root = sample("made");
+    for file in ["docs/bibliography/works.bib", "docs/pages/bibliography.md"] {
+        edit(&root, file, |t| t + "x\n");
+    }
+    let (ok, text) = tool(&root, "--check");
+    assert!(ok, "{text}");
+    let bib = fs::read_to_string(root.join("docs/bibliography/works.bib")).unwrap();
+    assert!(!bib.ends_with("x\n"));
+    fs::remove_file(root.join("docs/pages/bibliography.md")).unwrap();
+    assert!(tool(&root, "--check").0);
+    assert!(root.join("docs/pages/bibliography.md").is_file());
+    let _ = fs::remove_dir_all(&root);
 }
 
 #[test]
