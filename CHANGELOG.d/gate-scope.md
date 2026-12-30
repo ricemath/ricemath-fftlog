@@ -1,0 +1,1 @@
+- The review gate leaves out the steps of the languages that a change does not touch (SKYBUILD_REVIEW_BASE, tools/gate_scope.py).
