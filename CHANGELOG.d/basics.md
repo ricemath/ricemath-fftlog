@@ -1,0 +1,1 @@
+- The repository has a basics check (tools/check_basics.py), a parts list tool and a pkg-config tool; the release workflows write a parts list and a build proof.
