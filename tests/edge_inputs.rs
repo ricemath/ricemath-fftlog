@@ -223,6 +223,7 @@ fn whole_numbers() {
             Ok::<_, Error>(fht_u_scratch_len(n))
         });
     }
+    // `hankel_ogata` with n = usize::MAX runs one step for each n: it is a long run, not a fault.
     for n in [0, 1, usize::MAX] {
         let mut out: [Complex<f64>; 0] = [];
         run("coefficients", &[], || {

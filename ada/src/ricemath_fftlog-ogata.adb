@@ -101,6 +101,12 @@ is
              ((Kind         => Invalid_Input,
                Input_Name   => To_Text ("nu"),
                Input_Reason => To_Text ("must be a non-negative integer")));
+      elsif Nu > 1000 then
+         return
+           Failed
+             ((Kind         => Invalid_Input,
+               Input_Name   => To_Text ("nu"),
+               Input_Reason => To_Text ("must be at most 1000")));
       elsif not (Is_Finite (K) and then K > 0.0) then
          return
            Failed

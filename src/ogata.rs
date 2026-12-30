@@ -65,7 +65,7 @@ fn psi(t: f64) -> (f64, f64) {
 /// rule](https://en.wikipedia.org/wiki/Tanh-sinh_quadrature) of Ogata.
 ///
 /// # Errors
-/// [`Error::InvalidInput`] names `nu` (negative), `k` (not finite and positive), `n` (zero)
+/// [`Error::InvalidInput`] names `nu` (negative or above 1000), `k` (not finite and positive), `n` (zero)
 /// or `h` (not finite and positive), or `f` if it returns a value that is not finite.
 /// [`Error::Overflow`] reports a result that does not fit.
 ///
@@ -94,6 +94,10 @@ pub fn hankel_ogata<F: Fn(f64) -> f64>(
 ) -> Result<(f64, f64), Error> {
     if nu < 0 {
         return Err(invalid("nu", "must be a non-negative integer"));
+    }
+    if nu > 1000 {
+        // A larger order has no zero in the search range, and `libm::jn` needs time in proportion to `nu`.
+        return Err(invalid("nu", "must be at most 1000"));
     }
     if !(k.is_finite() && k > 0.0) {
         return Err(invalid("k", "must be finite and positive"));
