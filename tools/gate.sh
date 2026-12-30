@@ -190,7 +190,7 @@ step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
-cargo test --offline --locked $J --workspace
+RICEMATH_REPO_TESTS=1 cargo test --offline --locked $J --workspace
 
 step "crate package: unpack the .crate file and run its tests with no python3, node or git"
 rm -rf target/package
