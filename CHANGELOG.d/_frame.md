@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+<!-- parts -->
 - Verified a `no_std` consumer with a local path dependency and `default-features = false` using `cargo check --offline --target thumbv7em-none-eabihf`.
 - Pages for Kotlin, PHP, Swift and Visual Basic (each "in preparation"), with the Languages line, a self-test in `tools/check_pages.py` and one gate step for each language.
 - The shared C library names itself (its SONAME on Linux, its install name on macOS), not a folder of the build machine, so a program linked with it starts on another computer. The release workflow checks the name and runs the library from a folder with no build folder.

@@ -10,6 +10,9 @@ J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
 step "no compiled file or Fortran module file is tracked by git (build output stays ignored)"
 BUILD_OUT=$(git ls-files | grep -E '^fortran/.*\.(mod|smod)$|\.(so|dylib|dll|o|a|mex|mexa64|mexw64|pyd|ali)$' || true)
 if [ -n "$BUILD_OUT" ]; then
@@ -508,4 +511,9 @@ if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gat
 step "Visual Basic package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
 printf '\nGATE GREEN\n'
