@@ -7,6 +7,20 @@ fn read(path: &str) -> String {
     fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).expect("file")
 }
 
+/// Given a program name, when it does not start, then the test prints a SKIP line and returns false;
+/// with `RICEMATH_REPO_TESTS=1` a missing program is an error.
+fn tool_present(name: &str) -> bool {
+    if Command::new(name).arg("--version").output().is_ok() {
+        return true;
+    }
+    assert!(
+        std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+        "{name} is not installed"
+    );
+    println!("SKIP: {name} is not installed");
+    false
+}
+
 /// Given nuget.yml, when each `uses:` line is read, then it pins a full commit id and names no `ricemath/` action.
 #[test]
 fn every_action_has_a_full_commit_id() {
@@ -85,6 +99,9 @@ fn csproj_has_package_fields() {
 /// Given each C# project, when `MSBuild` evaluates it, then compilation stays in the invoking process.
 #[test]
 fn csharp_builds_do_not_use_a_shared_compiler() {
+    if !tool_present("dotnet") {
+        return;
+    }
     for project in [
         "csharp/src/RiceMath.Fftlog.csproj",
         "csharp/tests/RiceMath.Fftlog.Tests.csproj",
