@@ -216,6 +216,20 @@ Platforms:
 | Windows x86_64 | `ricemath-fftlog-capi-<version>-x86_64-pc-windows-msvc.zip` |
 | Windows aarch64 | `ricemath-fftlog-capi-<version>-aarch64-pc-windows-msvc.zip` |
 
+Level archives (Linux and Windows x86_64 only) add `-x86-64-v3` or `-x86-64-v4` to the name.
+Use the normal archive first: it runs on every processor of its platform.
+Each level archive is built without fused multiply-add. Its fixture results have the same bits as the normal archive.
+A build machine without x86-64-v4 builds that archive but does not run it. The release text says so.
+
+| Archive | Processor needed | Advice |
+| --- | --- | --- |
+| normal (no level in the name) | any of its platform | recommended |
+| `-x86-64-v3` | AVX2 | use when `avx2` is listed |
+| `-x86-64-v4` | AVX-512 | use when `avx512f` is listed |
+
+See the level of a processor on Linux: `grep -o -w -e avx2 -e avx512f /proc/cpuinfo | sort -u`.
+On Windows, use the processor name in Task Manager and look up its instruction sets.
+
 Download steps:
 
 1. Download the archive for your platform and `SHA256SUMS` from the release page.

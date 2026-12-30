@@ -92,3 +92,35 @@ fn names_match_cargo_toml() {
     );
     assert!(fs::metadata(header).is_ok());
 }
+
+/// Given the matrix, when its entries are read, then Windows on ARM and the levels v3 and v4 are there.
+#[test]
+fn matrix_has_arm_windows_and_levels() {
+    let text = workflow();
+    let build = text.split("\n  release:\n").next().unwrap();
+    assert!(build.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm"));
+    assert_eq!(build.matches("level: baseline").count(), 6);
+    for target in ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"] {
+        for level in ["x86-64-v3", "x86-64-v4"] {
+            let entry = format!("target: {target}\n");
+            let hit = build.split("- target: ").any(|e| {
+                e.starts_with(&entry[8..])
+                    && e.contains(&format!("level: {level}\n"))
+                    && e.contains(&format!(
+                        "rustflags: -C target-cpu={level} -C target-feature=-fma\n"
+                    ))
+            });
+            assert!(hit, "missing {target} {level}");
+        }
+    }
+    assert!(!build.contains("target-cpu=native"));
+    assert!(build.contains("package=\"${package}-${LEVEL}\""));
+}
+
+/// Given the release job, when it counts archives, then it expects ten.
+#[test]
+fn release_expects_ten_archives() {
+    let text = workflow();
+    assert!(text.contains("-eq 10"));
+    assert!(text.contains("x86_64-pc-windows-msvc-x86-64-v4"));
+}

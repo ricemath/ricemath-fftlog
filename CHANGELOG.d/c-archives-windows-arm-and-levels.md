@@ -1,0 +1,1 @@
+- The C library release has archives for Windows on ARM and for the levels x86-64-v3 and x86-64-v4 (Linux and Windows x86_64). The normal archives keep their names.
