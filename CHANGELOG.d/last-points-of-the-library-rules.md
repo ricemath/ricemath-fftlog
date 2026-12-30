@@ -1,0 +1,1 @@
+- The page docs/pages/examples.md has three complete examples; the gate runs each one. The citation files list keywords and the licence.
