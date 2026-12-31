@@ -494,6 +494,30 @@ Which method to use is in [the spectral methods note](../spectral-methods.md): u
 
 **Sources:** See also `wiki-uncertainty` (Wikipedia contributors 2026); not read; derived in the method page from stated starting equations. Method: [docs/methods/uncertainty.md#amplitude_phase_std](../../docs/methods/uncertainty.md#amplitude_phase_std).
 
+## Number types
+
+Each function `name` takes `f64` numbers. Other forms take other numbers:
+
+- `name_f32` takes `f32` numbers. It rounds the result one time to `f32`.
+- `name_u` takes measured numbers, each with its variance, and gives an uncertainty for the result.
+- `name_ratio` takes integers and exact ratios. The ratio result is exact when the input ratios are exact: `(3, 2)` is `3/2`, with no rounding before the function runs. An integer of 64 bits that `f64` cannot hold is an error; it is refused, not rounded. `docs/number-forms.tsv` has the list of which forms each function has.
+
+Examples, with their output:
+
+```rust
+// f64: the centre of the partner grid for centre 2.0
+let k = reciprocal_center(2.0_f64, 0.0)?; // 0.5
+
+// f32: the same function with f32 numbers, rounded once to f32
+let k = reciprocal_center(2.0_f32, 0.0_f32)?; // 0.5
+
+// ratio: the centre 3/2 as an exact ratio, the result is rounded once to f64
+let k = reciprocal_center_ratio((3_i64, 2_i64), 0_i64)?; // 0.6666666666666666
+
+// uncertainty: real and imaginary parts 3.0 and 4.0 with variances 0.01
+let (amplitude, phase) = amplitude_phase_std(3.0_f64, 4.0, 0.01, 0.01, 0.0)?; // amplitude 5, phase about 0.927
+```
+
 ## Language coverage
 
 Each language folder has each function of the C header, except the ones in this table. `tools/check_language_functions.py` checks it in the gate. The same table is in `docs/language-coverage.md`.
