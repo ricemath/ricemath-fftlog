@@ -4,7 +4,7 @@
 
 The C library uses caller-owned buffers. It has no shared error state.
 Normal calls allocate no memory. Rust panics are caught and return status 5.
-All Rust numerical functions have a C export. Ogata uses `double` only.
+All Rust numerical functions have a C export. Ogata and batch calls use `double` only.
 The other numerical functions support `double` and `float`.
 The `float` name ends in `_f32`. The other name uses `double`.
 The C crate depends only on the root crate. It is not published.
@@ -271,7 +271,7 @@ The program ends with a failure status when a result is outside the tolerance of
 
 ## Number types
 
-Each function has the plain form (`double`) and the `_f32` form (`float`). Three functions with real numbers also have two exact forms.
+Except for Ogata and batch calls, each numerical function has the plain form (`double`) and the `_f32` form (`float`). Three functions with real numbers also have two exact forms.
 
 - `rm_fftlog_NAME_f32` takes and gives `float`.
 - `rm_fftlog_NAME_ratio` takes the struct `rm_ratio { int64_t num; int64_t den; }` for each real input.
@@ -292,6 +292,11 @@ The functions with these forms are `low_ringing_offset`, `reciprocal_center` and
 The others have the `_f32` form only: `coefficients`, `log_grid`, `mellin`, `inverse_mellin`, `spherical_bessel`,
 `ispherical_bessel`, `fht` and `ifht` take an array or write an array, and the library does not allocate to convert it;
 `ln_gamma` takes a complex number. The `_u` functions take measured numbers and have no exact form.
+
+The batch calls `ln_gamma_batch`, `reciprocal_center_batch` and
+`low_ringing_offset_batch` have no `_f32`, `_ratio` or `_i64` form.
+They apply the plain `double` function to each row. Use the scalar function
+for other number forms.
 
 ## Release notes
 
