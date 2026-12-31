@@ -248,6 +248,7 @@ fn the_plain_calls_and_their_bits_are_unchanged() {
     let path = "tests/data/plain_api.tsv";
     if std::env::var_os("WRITE_PINS").is_some() {
         std::fs::write(path, calls()).unwrap();
+        return;
     }
     let changed = changes(include_str!("data/plain_api.tsv"), &calls());
     assert!(changed.is_empty(), "{}", changed.join("\n"));
