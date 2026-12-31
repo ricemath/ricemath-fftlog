@@ -67,7 +67,8 @@ def function(name: str, form: str, source: str) -> str:
     return (
         f"/// The form of [`rm_fftlog_{name}`] that takes {what}.\n"
         "///\n"
-        "/// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold is an error, never rounded.\n"
+        "/// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold\n"
+        "/// is an error, never rounded.\n"
         "/// A denominator of 0 is an error. Status and detail are as for the plain function.\n"
         "///\n"
         "/// # Safety\n"
@@ -112,7 +113,7 @@ def generated() -> str:
         "    }",
         "}",
         "",
-        "// A whole ratio (denominator 1 or -1) is an integer: `f64` must hold it, it is not rounded.",
+        "// A whole ratio (denominator 1 or -1) is an integer: `f64` must hold it.",
         "impl Exact for Ratio {",
         "    fn exact(self) -> Option<f64> {",
         "        match self.den {",
@@ -125,7 +126,7 @@ def generated() -> str:
         "",
         "fn real(v: impl Exact, name: &str) -> Result<f64, Detail> {",
         "    v.exact().ok_or_else(|| {",
-        "        fault(1, name, \"must be an integer that f64 holds, or a ratio with a denominator other than 0\")",
+        '        fault(1, name, "must be an integer that f64 holds, or a ratio, den not 0")',
         "    })",
         "}",
         "",
@@ -144,7 +145,7 @@ def main() -> None:
     text = generated()
     if args.check:
         if not path.is_file() or path.read_text(encoding="utf-8") != text:
-            message = "capi/src/generated.rs differs: run python3 -I tools/gen_capi_forms.py --write"
+            message = "capi/src/generated.rs differs: run tools/gen_capi_forms.py --write"
             raise SystemExit(message)
     elif args.write:
         path.write_text(text, encoding="utf-8")

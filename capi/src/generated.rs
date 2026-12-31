@@ -25,7 +25,7 @@ impl Exact for i64 {
     }
 }
 
-// A whole ratio (denominator 1 or -1) is an integer: `f64` must hold it, it is not rounded.
+// A whole ratio (denominator 1 or -1) is an integer: `f64` must hold it.
 impl Exact for Ratio {
     fn exact(self) -> Option<f64> {
         match self.den {
@@ -41,14 +41,15 @@ fn real(v: impl Exact, name: &str) -> Result<f64, Detail> {
         fault(
             1,
             name,
-            "must be an integer that f64 holds, or a ratio with a denominator other than 0",
+            "must be an integer that f64 holds, or a ratio, den not 0",
         )
     })
 }
 
 /// The form of [`rm_fftlog_low_ringing_offset`] that takes exact ratios.
 ///
-/// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold is an error, never rounded.
+/// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold
+/// is an error, never rounded.
 /// A denominator of 0 is an error. Status and detail are as for the plain function.
 ///
 /// # Safety
@@ -85,7 +86,8 @@ pub unsafe extern "C" fn rm_fftlog_low_ringing_offset_ratio(
 
 /// The form of [`rm_fftlog_low_ringing_offset`] that takes `i64` integers.
 ///
-/// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold is an error, never rounded.
+/// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold
+/// is an error, never rounded.
 /// A denominator of 0 is an error. Status and detail are as for the plain function.
 ///
 /// # Safety
@@ -122,7 +124,8 @@ pub unsafe extern "C" fn rm_fftlog_low_ringing_offset_i64(
 
 /// The form of [`rm_fftlog_reciprocal_center`] that takes exact ratios.
 ///
-/// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold is an error, never rounded.
+/// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold
+/// is an error, never rounded.
 /// A denominator of 0 is an error. Status and detail are as for the plain function.
 ///
 /// # Safety
@@ -152,7 +155,8 @@ pub unsafe extern "C" fn rm_fftlog_reciprocal_center_ratio(
 
 /// The form of [`rm_fftlog_reciprocal_center`] that takes `i64` integers.
 ///
-/// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold is an error, never rounded.
+/// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold
+/// is an error, never rounded.
 /// A denominator of 0 is an error. Status and detail are as for the plain function.
 ///
 /// # Safety
@@ -182,7 +186,8 @@ pub unsafe extern "C" fn rm_fftlog_reciprocal_center_i64(
 
 /// The form of [`rm_fftlog_amplitude_phase_std`] that takes exact ratios.
 ///
-/// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold is an error, never rounded.
+/// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold
+/// is an error, never rounded.
 /// A denominator of 0 is an error. Status and detail are as for the plain function.
 ///
 /// # Safety
@@ -220,7 +225,8 @@ pub unsafe extern "C" fn rm_fftlog_amplitude_phase_std_ratio(
 
 /// The form of [`rm_fftlog_amplitude_phase_std`] that takes `i64` integers.
 ///
-/// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold is an error, never rounded.
+/// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold
+/// is an error, never rounded.
 /// A denominator of 0 is an error. Status and detail are as for the plain function.
 ///
 /// # Safety
