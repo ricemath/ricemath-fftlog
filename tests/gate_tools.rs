@@ -15,7 +15,10 @@ fn run_check(tools: &str) -> Option<(bool, String)> {
         .env("PATH", "/usr/bin:/bin")
         .output()
         .ok()?;
-    Some((out.status.success(), String::from_utf8_lossy(&out.stderr).into_owned()))
+    Some((
+        out.status.success(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    ))
 }
 
 #[test]
