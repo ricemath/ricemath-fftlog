@@ -6,11 +6,11 @@ Fast Hankel transforms on a logarithmic grid, in single or double precision.
 Use a spherical kernel, a Mellin transform, or an Ogata integral for one point.
 The uncertainty methods give output error bars from independent sample errors.
 Java 22 or later is required. There is no third-party Java package.
-Nothing is published yet. After the first release the jar holds the native library for each platform below.
+The jar holds the native library for each platform below.
 
 ## Install
 
-Dependency lines (available after the first release on Maven Central):
+Dependency lines for version 0.1.0:
 
 ```xml
 <dependency>
@@ -23,6 +23,8 @@ Dependency lines (available after the first release on Maven Central):
 ```groovy
 implementation 'com.ricemath:ricemath-fftlog:0.1.0'
 ```
+
+If the registry does not have this version, build it from the source. Run `cargo build --release -p ricemath-fftlog-capi` in a copy of this repository, then build the Java sources in `java/src/main/java`.
 
 The jar holds the C library at `native/<os>-<arch>/<file>`. The loader extracts it to a private
 temporary folder and removes it at exit. Platforms: linux-x86_64, linux-aarch64, macos-x86_64,

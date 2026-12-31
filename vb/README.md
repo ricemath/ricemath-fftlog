@@ -7,11 +7,9 @@ Use a spherical kernel, a Mellin transform, or an Ogata integral for one point.
 The uncertainty functions give output error bars from independent sample errors.
 This page is for VB.NET with .NET 10 or newer. The package is the assembly `RiceMath.Fftlog` of the C# package: Visual Basic calls it with no second wrapper.
 VBA in Office is not covered. For Excel, use the [Excel page](https://github.com/ricemath/ricemath-fftlog/blob/main/docs/excel.md).
-Nothing is published yet.
-
 ## Install
 
-Build it from the source. Rust, Cargo and the .NET 10 SDK are required. Run these commands in a copy of this repository:
+If the registry does not have this version, build it from the source. Rust, Cargo and the .NET 10 SDK are required. Run these commands in a copy of this repository:
 
 ```sh
 cargo build --release -p ricemath-fftlog-capi
