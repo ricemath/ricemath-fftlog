@@ -82,6 +82,9 @@ pub(super) fn rows(function: &str) -> Result<Vec<Row>, String> {
 pub(super) fn list<T: FromStr<Err: Display>>(text: &str) -> Result<Vec<T>, String> {
     text.split(',')
         .filter(|item| !item.is_empty())
-        .map(|item| item.parse().map_err(|error| format!("bad fixture number {item}: {error}")))
+        .map(|item| {
+            item.parse()
+                .map_err(|error| format!("bad fixture number {item}: {error}"))
+        })
         .collect()
 }
