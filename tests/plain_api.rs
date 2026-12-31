@@ -249,7 +249,7 @@ fn the_plain_calls_and_their_bits_are_unchanged() {
     if std::env::var_os("WRITE_PINS").is_some() {
         std::fs::write(path, calls()).unwrap();
     }
-    let changed = changes(&std::fs::read_to_string(path).unwrap(), &calls());
+    let changed = changes(include_str!("data/plain_api.tsv"), &calls());
     assert!(changed.is_empty(), "{}", changed.join("\n"));
 }
 
