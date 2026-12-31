@@ -53,6 +53,115 @@ fn cases() -> [(Plain, WithStd); 4] {
     ]
 }
 
+/// Draw independent signs with a fixed seed and unit variance.
+#[cfg(test)]
+fn monte_carlo_sign(seed: &mut u32) -> f64 {
+    *seed ^= *seed << 13;
+    *seed ^= *seed >> 17;
+    *seed ^= *seed << 5;
+    if *seed & (1 << 31) == 0 { -1.0 } else { 1.0 }
+}
+
+/// Given independent input errors, compare `_u` with Monte Carlo output variances.
+#[test]
+fn monte_carlo_real_uncertainties_match_simulation() {
+    const DRAWS: u32 = 8192;
+    for n in [8, 9] {
+        let a: Vec<f64> = (0..n).map(|j| 1.0 + index_value(j).sin()).collect();
+        // Include unequal uncertainties, a deterministic input, and broadcast uncertainty.
+        let uneven: Vec<f64> = (0..n).map(|j| 0.02 * index_value(j)).collect();
+        let mut scratch = vec![Complex::ZERO; fht_u_scratch_len(n).unwrap()];
+        for sigma in [uneven.as_slice(), &[0.1]] {
+            for (plain, with_std) in cases() {
+                let p = [1.0, 0.2, 0.1, 0.3];
+                let mut base = vec![0.0; n];
+                let mut std = vec![0.0; n];
+                with_std(&a, sigma, p, &mut base, &mut std, &mut scratch).unwrap();
+                let mut seed = 0x6d2b_79f5;
+                let mut sample = vec![0.0; n];
+                let mut output = vec![0.0; n];
+                let mut sum = vec![0.0; n];
+                let mut square = vec![0.0; n];
+                for _ in 0..DRAWS {
+                    for (j, value) in sample.iter_mut().enumerate() {
+                        let s = if sigma.len() == 1 { sigma[0] } else { sigma[j] };
+                        *value = a[j] + s * monte_carlo_sign(&mut seed);
+                    }
+                    plain(&sample, p, &mut output, &mut scratch).unwrap();
+                    for j in 0..n {
+                        let delta = output[j] - base[j];
+                        sum[j] += delta;
+                        square[j] += delta * delta;
+                    }
+                }
+                for j in 0..n {
+                    let mean = sum[j] / f64::from(DRAWS);
+                    let observed = square[j] / f64::from(DRAWS) - mean * mean;
+                    let predicted = std[j] * std[j];
+                    // Eight times sqrt(2 / DRAWS), a conservative variance sampling scale.
+                    let tolerance = 8.0 * (2.0 / f64::from(DRAWS)).sqrt();
+                    assert!(
+                        (observed - predicted).abs() <= tolerance * predicted,
+                        "Monte Carlo: n={n}, bin={j}, observed={observed}, predicted={predicted}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// Given independent errors, compare Mellin variances and covariance with Monte Carlo.
+#[test]
+fn monte_carlo_mellin_uncertainties_match_simulation() {
+    const DRAWS: u32 = 8192;
+    for n in [8, 9] {
+        let a = vec![1.0; n];
+        let sigma: Vec<f64> = (0..n).map(|j| 0.02 * index_value(j)).collect();
+        let mut scratch = vec![Complex::ZERO; mellin_scratch_len(n).unwrap()];
+        let mut base = vec![Complex::ZERO; n];
+        let mut variance = vec![[0.0; 3]; n];
+        mellin_u(&a, &sigma, 0.2, 0.4, &mut base, &mut variance, &mut scratch).unwrap();
+        let mut seed = 0x6d2b_79f5;
+        let mut sample = vec![0.0; n];
+        let mut output = vec![Complex::ZERO; n];
+        let mut sum = vec![[0.0; 2]; n];
+        let mut square = vec![[0.0; 3]; n];
+        for _ in 0..DRAWS {
+            for (j, value) in sample.iter_mut().enumerate() {
+                *value = a[j] + sigma[j] * monte_carlo_sign(&mut seed);
+            }
+            mellin(&sample, 0.2, 0.4, &mut output, &mut scratch).unwrap();
+            for j in 0..n {
+                let re = output[j].re - base[j].re;
+                let im = output[j].im - base[j].im;
+                sum[j][0] += re;
+                sum[j][1] += im;
+                square[j][0] += re * re;
+                square[j][1] += im * im;
+                square[j][2] += re * im;
+            }
+        }
+        for j in 0..n {
+            let re = sum[j][0] / f64::from(DRAWS);
+            let im = sum[j][1] / f64::from(DRAWS);
+            let observed = [
+                square[j][0] / f64::from(DRAWS) - re * re,
+                square[j][1] / f64::from(DRAWS) - im * im,
+                square[j][2] / f64::from(DRAWS) - re * im,
+            ];
+            // Use total variance so zero components and signed covariance remain testable.
+            let tolerance = 8.0 * (2.0 / f64::from(DRAWS)).sqrt()
+                * (variance[j][0] + variance[j][1]);
+            for (got, want) in observed.iter().zip(variance[j]) {
+                assert!(
+                    (got - want).abs() <= tolerance,
+                    "Monte Carlo: n={n}, bin={j}, observed={got}, predicted={want}"
+                );
+            }
+        }
+    }
+}
+
 #[test]
 fn real_variances_match_the_direct_sum() {
     for n in [8_usize, 9, 20] {
