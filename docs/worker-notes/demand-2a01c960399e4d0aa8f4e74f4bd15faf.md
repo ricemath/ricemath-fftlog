@@ -1,0 +1,3 @@
+- Plan: src/batch.rs with ln_gamma_batch, reciprocal_center_batch, low_ringing_offset_batch (only per-row f64 scalar fns).
+- tests/batch.rs first, to_bits compare; docs/benchmarks.md decisions (no SIMD kernel, no new timings).
+- Then C and Python calls if gate parity allows; changelog part in CHANGELOG.d.
