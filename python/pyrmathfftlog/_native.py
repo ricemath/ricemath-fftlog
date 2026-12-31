@@ -31,6 +31,18 @@ class Complex(ctypes.Structure):
     _fields_ = [("re", ctypes.c_double), ("im", ctypes.c_double)]
 
 
+class Complex32(ctypes.Structure):
+    """C complex number with f32 fields."""
+
+    _fields_ = [("re", ctypes.c_float), ("im", ctypes.c_float)]
+
+
+class Ratio(ctypes.Structure):
+    """C exact ratio with signed 64-bit fields."""
+
+    _fields_ = [("num", ctypes.c_int64), ("den", ctypes.c_int64)]
+
+
 class _Detail(ctypes.Structure):
     _fields_ = [
         ("kind", ctypes.c_int32),
@@ -97,6 +109,12 @@ for _name, _inputs, _outputs in (
     ("low_ringing_offset_batch", 4, 1),
 ):
     _SIGNATURES[_name] = [_P(_D)] * _inputs + [_SIZE] + [_P(_D)] * _outputs + [_P(_SIZE)]
+for _name in ("reciprocal_center", "low_ringing_offset", "amplitude_phase_std"):
+    _SIGNATURES[_name + "_ratio"] = [Ratio] * (len(_SIGNATURES[_name]) - 1) + [_P(_D)]
+for _name in ("reciprocal_center", "low_ringing_offset", "amplitude_phase_std", "log_grid", "coefficients"):
+    _mapping = {_D: ctypes.c_float, _P(_D): _P(ctypes.c_float),
+                _P(Complex): _P(Complex32)}
+    _SIGNATURES[_name + "_f32"] = [_mapping.get(t, t) for t in _SIGNATURES[_name]]
 for _name, _args in _SIGNATURES.items():
     _fn = getattr(_lib, f"rm_fftlog_{_name}")
     _fn.argtypes = [*_args, _P(_Detail)]

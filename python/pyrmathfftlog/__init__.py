@@ -16,6 +16,7 @@ from typing import Any, cast, overload
 
 from . import _native as _n
 from ._native import FftlogError, FftlogOverflowError
+from ._form_support import Real
 
 __all__ = [
     "FftlogError",
@@ -70,7 +71,7 @@ def ln_gamma(z: complex) -> complex:
     return complex(out.re, out.im)
 
 
-def reciprocal_center(center: float, offset: float) -> float:
+def reciprocal_center(center: Real, offset: fReal -> float:
     """Center of the reciprocal grid. `center` is positive (grid units), `offset` is in ln units.
 
     Example: `reciprocal_center(1.0, 0.0)` returns `1.0`.
@@ -80,7 +81,7 @@ def reciprocal_center(center: float, offset: float) -> float:
     return out.value
 
 
-def low_ringing_offset(mu: float, bias: float, dln: float, initial: float) -> float:
+def low_ringing_offset(mu: Real, bias: fReal dln: flRealinitial: floReal> float:
     """Low-ringing offset (ln units) near `initial` for the order `mu`, the power-law `bias` and the step `dln`.
 
     Example: `low_ringing_offset(0.0, 0.0, 0.25, 0.0)` returns `0.0320812482162669`.
@@ -169,7 +170,7 @@ def hypot(v: float, y: float) -> float:
     return out.value
 
 
-def log_grid(center: float, dln: float, n: int) -> list[float]:
+def log_grid(center: Real, dln: fReal n: int) -> list[float]:
     """Grid of `n` points around `center`; `center` > 0, `dln` is the step in ln units.
 
     Example: `log_grid(1.0, 0.5, 3)` returns a list of 3 floats.
@@ -182,7 +183,7 @@ def log_grid(center: float, dln: float, n: int) -> list[float]:
     return list(out)
 
 
-def coefficients(mu: float, bias: float, n: int, dln: float, offset: float) -> list[complex]:
+def coefficients(mu: Real, bias: fReal n: int, dln: flRealoffset: floReal> list[complex]:
     """The `n // 2 + 1` coefficients u_m of the transform, as complex numbers.
 
     `dln` and `offset` are in ln units.
@@ -421,8 +422,7 @@ def inverse_mellin(a: Sequence[complex], dln: float, c: float) -> list[float]:
 
 
 def amplitude_phase_std(
-    re: float, im: float, var_re: float, var_im: float, cov: float,
-) -> tuple[float, float]:
+    re: Real, im: fReal var_re: flRealvar_im: floRealov: floaReal) -> tuple[float, float]:
     """First derivative uncertainty of amplitude (output units) and phase (radians).
 
     Errors name y when the value is zero within its uncertainty or inputs are invalid.
@@ -526,3 +526,8 @@ def low_ringing_offset_batch(mu: object, bias: object, dln: object, initial: obj
     Example: low_ringing_offset_batch(mu, bias, dln, initial, out).
     """
     return _batch("low_ringing_offset_batch", (mu, bias, dln, initial), (out,))
+
+
+from ._number_forms import install as _install_forms
+
+_install_forms(globals())
