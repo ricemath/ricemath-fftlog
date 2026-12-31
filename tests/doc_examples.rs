@@ -26,7 +26,7 @@ fn guide_index_links_complete_examples() {
     let mut count = 0;
     for part in index.split("](").skip(1) {
         let target = part.split(')').next().unwrap();
-        if !target.ends_with(".md") || target == "numbers-with-an-uncertainty.md" {
+        if target.contains('/') || target == "numbers-with-an-uncertainty.md" {
             continue;
         }
         let page = fs::read_to_string(root.join("docs/guide").join(target)).unwrap();
