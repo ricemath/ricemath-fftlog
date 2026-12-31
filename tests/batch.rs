@@ -5,6 +5,7 @@ use ricemath_fftlog::{Complex, Error, ln_gamma, low_ringing_offset, reciprocal_c
 
 const LENGTHS: [usize; 6] = [0, 1, 63, 64, 65, 200];
 
+#[cfg(test)]
 fn row(i: usize) -> f64 {
     let k = u32::try_from(i).unwrap_or(0);
     0.5 + f64::from(k) * 0.37
@@ -153,4 +154,17 @@ fn each_length_error() {
         low_ringing_offset_batch(&z, &z, &o, &z, &mut x[..2]),
         len("out", 2)
     );
+}
+
+#[test]
+fn first_fault_is_retained_and_later_rows_run() {
+    let mut out = [0.0; 4];
+    let centers = [2.0, 0.0, f64::NAN, 4.0];
+    assert_eq!(
+        reciprocal_center_batch(&centers, &[0.0; 4], &mut out),
+        Ok(Some((1, reciprocal_center(0.0, 0.0).unwrap_err())))
+    );
+    assert_eq!(out[0].to_bits(), 0.5_f64.to_bits());
+    assert!(out[1].is_nan() && out[2].is_nan());
+    assert_eq!(out[3].to_bits(), 0.25_f64.to_bits());
 }
