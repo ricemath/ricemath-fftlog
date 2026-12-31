@@ -67,6 +67,9 @@ int32_t rm_fftlog_inverse_mellin_f32(const rm_fftlog_complex_f32 * a, size_t a_l
 int32_t rm_fftlog_amplitude_phase_std_f32(float re, float im, float var_re, float var_im, float cov, float * out, rm_fftlog_detail * detail);
 int32_t rm_fftlog_hankel_ogata_nodes(int32_t nu, double k, size_t n, double h, double * out, size_t out_len, rm_fftlog_detail * detail);
 int32_t rm_fftlog_hankel_ogata(const double * a, size_t a_len, int32_t nu, double k, size_t n, double h, double * out, size_t out_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_ln_gamma_batch(const double * re, const double * im, size_t n, double * out_re, double * out_im, size_t * first_bad, rm_fftlog_detail * detail);
+int32_t rm_fftlog_reciprocal_center_batch(const double * center, const double * offset, size_t n, double * out, size_t * first_bad, rm_fftlog_detail * detail);
+int32_t rm_fftlog_low_ringing_offset_batch(const double * mu, const double * bias, const double * dln, const double * initial, size_t n, double * out, size_t * first_bad, rm_fftlog_detail * detail);
 #ifdef __cplusplus
 }
 #endif

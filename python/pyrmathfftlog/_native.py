@@ -91,6 +91,12 @@ _SIGNATURES["inverse_mellin"] = [_P(Complex), _SIZE, _D, _D, _P(_D), _SIZE, _P(C
 _SIGNATURES["amplitude_phase_std"] = [_D, _D, _D, _D, _D, _P(_D)]
 _SIGNATURES["hankel_ogata_nodes"] = [_I, _D, _SIZE, _D, _P(_D), _SIZE]
 _SIGNATURES["hankel_ogata"] = [_P(_D), _SIZE, _I, _D, _SIZE, _D, _P(_D), _SIZE]
+for _name, _inputs, _outputs in (
+    ("ln_gamma_batch", 2, 2),
+    ("reciprocal_center_batch", 2, 1),
+    ("low_ringing_offset_batch", 4, 1),
+):
+    _SIGNATURES[_name] = [_P(_D)] * _inputs + [_SIZE] + [_P(_D)] * _outputs + [_P(_SIZE)]
 for _name, _args in _SIGNATURES.items():
     _fn = getattr(_lib, f"rm_fftlog_{_name}")
     _fn.argtypes = [*_args, _P(_Detail)]
