@@ -1,0 +1,1 @@
+- Attempt: fix checker lint findings (EXE001 shebang mode, UP031, FURB109/138/101/150) in tools/check_install_text.py; keep behaviour; run its self-test and the check on the root.
