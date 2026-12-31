@@ -20,31 +20,25 @@ fn detail() -> Detail {
 fn reciprocal_center_forms_equal_the_plain_function() {
     let mut plain = [0.0];
     // SAFETY: out has one item; detail is null.
-    assert_eq!(
-        unsafe { rm_fftlog_reciprocal_center(2.0, 0.0, plain.as_mut_ptr(), ptr::null_mut()) },
-        0
-    );
+    let status =
+        unsafe { rm_fftlog_reciprocal_center(2.0, 0.0, plain.as_mut_ptr(), ptr::null_mut()) };
+    assert_eq!(status, 0);
     let mut f = [0.0];
     // SAFETY: out has one item; detail is null.
-    assert_eq!(
-        unsafe {
-            rm_fftlog_reciprocal_center_ratio(r(2, 1), r(0, 1), f.as_mut_ptr(), ptr::null_mut())
-        },
-        0
-    );
+    let status = unsafe {
+        rm_fftlog_reciprocal_center_ratio(r(2, 1), r(0, 1), f.as_mut_ptr(), ptr::null_mut())
+    };
+    assert_eq!(status, 0);
     assert_eq!(f, plain);
     // SAFETY: out has one item; detail is null.
-    assert_eq!(
-        unsafe { rm_fftlog_reciprocal_center_i64(2, 0, f.as_mut_ptr(), ptr::null_mut()) },
-        0
-    );
+    let status = unsafe { rm_fftlog_reciprocal_center_i64(2, 0, f.as_mut_ptr(), ptr::null_mut()) };
+    assert_eq!(status, 0);
     assert_eq!(f, plain);
     let mut g = [0.0_f32];
     // SAFETY: out has one item; detail is null.
-    assert_eq!(
-        unsafe { rm_fftlog_reciprocal_center_f32(2.0, 0.0, g.as_mut_ptr(), ptr::null_mut()) },
-        0
-    );
+    let status =
+        unsafe { rm_fftlog_reciprocal_center_f32(2.0, 0.0, g.as_mut_ptr(), ptr::null_mut()) };
+    assert_eq!(status, 0);
     assert!((f64::from(g[0]) - plain[0]).abs() < 1e-7);
 }
 
@@ -52,12 +46,10 @@ fn reciprocal_center_forms_equal_the_plain_function() {
 fn low_ringing_offset_forms_equal_the_plain_function() {
     let mut plain = [0.0];
     // SAFETY: out has one item; detail is null.
-    assert_eq!(
-        unsafe {
-            rm_fftlog_low_ringing_offset(0.0, 0.0, 0.25, 0.0, plain.as_mut_ptr(), ptr::null_mut())
-        },
-        0
-    );
+    let status = unsafe {
+        rm_fftlog_low_ringing_offset(0.0, 0.0, 0.25, 0.0, plain.as_mut_ptr(), ptr::null_mut())
+    };
+    assert_eq!(status, 0);
     let mut f = [1.0];
     // SAFETY: out has one item; detail is null.
     let status = unsafe {
@@ -73,10 +65,9 @@ fn low_ringing_offset_forms_equal_the_plain_function() {
     assert_eq!(status, 0);
     assert_eq!(f, plain);
     // SAFETY: out has one item; detail is null.
-    assert_eq!(
-        unsafe { rm_fftlog_low_ringing_offset_i64(0, 0, 1, 0, f.as_mut_ptr(), ptr::null_mut()) },
-        0
-    );
+    let status =
+        unsafe { rm_fftlog_low_ringing_offset_i64(0, 0, 1, 0, f.as_mut_ptr(), ptr::null_mut()) };
+    assert_eq!(status, 0);
     let mut g = [0.0_f32];
     // SAFETY: out has one item; detail is null.
     let status = unsafe {
