@@ -5,8 +5,9 @@ from __future__ import annotations
 import ctypes
 import math
 import sys
+from collections.abc import Callable
 from fractions import Fraction
-from typing import Any, Callable, Protocol
+from typing import Any, Protocol
 
 from . import _native as _n
 
@@ -88,12 +89,12 @@ def single_call(name: str, values: dict[str, Any], real_names: tuple[str, ...],
     inputs = {n: real32(n, v) if n in real_names else _n.points(n, v)
               for n, v in values.items()}
     if name == 'coefficients':
-        size = inputs['n'] // 2 + 1
+        size = int(inputs['n']) // 2 + 1
         out = (_n.Complex32 * size)()
         work = (_n.Complex32 * size)()
         _n.call(name + '_f32', *inputs.values(), out, size, work, size)
         return [complex(v.re, v.im) for v in out]
-    size = inputs['n'] if name == 'log_grid' else 2 if name == 'amplitude_phase_std' else 1
+    size = int(inputs['n']) if name == 'log_grid' else 2 if name == 'amplitude_phase_std' else 1
     out = (ctypes.c_float * size)()
     if name == 'log_grid':
         _n.call(name + '_f32', inputs['center'], inputs['dln'], out, size)

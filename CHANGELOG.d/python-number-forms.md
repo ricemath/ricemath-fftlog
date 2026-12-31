@@ -1,0 +1,1 @@
+- Add generated Python dispatch for integer, ratio and scalar f32 number forms. Keep plain float results and document buffer limits.
