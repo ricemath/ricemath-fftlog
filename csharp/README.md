@@ -128,7 +128,9 @@ The methods make the work buffers for you, so the `scratch` and `work` arguments
 The uncertainty methods end in `U`: C# optional arguments cannot change the result type, so `FhtU` is a separate method, as `fht_u` is in the C library.
 The methods are safe to call from several threads at once.
 
-No function of the C header is unavailable in C#. No function of the header takes a callback.
+Unavailable: `rm_fftlog_ln_gamma_batch`. Table batches with caller-owned results are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms.
+Unavailable: `rm_fftlog_reciprocal_center_batch`. Table batches with caller-owned results are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms.
+Unavailable: `rm_fftlog_low_ringing_offset_batch`. Table batches with caller-owned results are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms.
 The method that takes a `Func<double, double>` calls it before the C call. An exception from it is thrown again unchanged.
 
 - `rm_fftlog_ln_gamma` and `rm_fftlog_ln_gamma_f32`: `LnGamma(z)`. Logarithm of the gamma function of a complex number `z`. Result: a `Complex`. The `float` overload is the `_f32` form.

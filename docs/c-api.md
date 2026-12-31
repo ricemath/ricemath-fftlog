@@ -4,7 +4,7 @@
 
 The C library uses caller-owned buffers. It has no shared error state.
 Normal calls allocate no memory. Rust panics are caught and return status 5.
-All Rust numerical functions have a C export. Ogata uses `double` only.
+All Rust numerical functions have a C export. Ogata and batch calls use `double` only.
 The other numerical functions support `double` and `float`.
 The `float` name ends in `_f32`. The other name uses `double`.
 The C crate depends only on the root crate. It is not published.
@@ -271,7 +271,7 @@ The program ends with a failure status when a result is outside the tolerance of
 
 ## Number types
 
-Each function has the plain form (`double`) and the `_f32` form (`float`). Three functions with real numbers also have two exact forms.
+Except for Ogata and batch calls, each numerical function has the plain form (`double`) and the `_f32` form (`float`). Three functions with real numbers also have two exact forms.
 
 - `rm_fftlog_NAME_f32` takes and gives `float`.
 - `rm_fftlog_NAME_ratio` takes the struct `rm_ratio { int64_t num; int64_t den; }` for each real input.
@@ -292,6 +292,11 @@ The functions with these forms are `low_ringing_offset`, `reciprocal_center` and
 The others have the `_f32` form only: `coefficients`, `log_grid`, `mellin`, `inverse_mellin`, `spherical_bessel`,
 `ispherical_bessel`, `fht` and `ifht` take an array or write an array, and the library does not allocate to convert it;
 `ln_gamma` takes a complex number. The `_u` functions take measured numbers and have no exact form.
+
+The batch calls `ln_gamma_batch`, `reciprocal_center_batch` and
+`low_ringing_offset_batch` have no `_f32`, `_ratio` or `_i64` form.
+They apply the plain `double` function to each row. Use the scalar function
+for other number forms.
 
 ## Release notes
 
@@ -316,3 +321,17 @@ The gate runs the C program with address and undefined behavior sanitizers.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Table batch calls
+
+`rm_fftlog_ln_gamma_batch`, `rm_fftlog_reciprocal_center_batch` and
+`rm_fftlog_low_ringing_offset_batch` take one input pointer per scalar argument,
+then `n`, result pointers, `first_bad` and `detail`.
+Each input and output has room for `n` doubles. Complex values use separate real
+and imaginary buffers. All buffers must be disjoint. Empty data buffers may be null.
+`first_bad` must point to writable `size_t` storage. `detail` may be null.
+
+The functions process all rows. Each failed row gets NaN. The return status and
+`detail` describe the first scalar error, and `first_bad` gives its index.
+On success the status is zero and `first_bad` is `n`. A boundary error preserves
+all result buffers and `first_bad`.

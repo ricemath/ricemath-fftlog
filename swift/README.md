@@ -102,7 +102,7 @@ before the solve, and its error stops the call and reaches you. Ogata has double
 All the functions are static functions of `Fftlog`. A `Float` call uses the `_f32` symbol; a
 `Double` call uses the other symbol. In the table, `T` is `Double` or `Float`. Where inputs
 cannot select a precision, the name has the suffix `F32`. There are no `bulk` or `batch` calls in
-the C library at this time, and no unavailable C functions.
+the C library at this time. Table batch calls are exposed in Rust, C and Python.
 
 | C symbols | Swift call | Result | Description |
 |---|---|---|---|
@@ -165,3 +165,7 @@ The C library has the exact forms `_ratio` and `_i64`. This package does not bin
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+Unavailable: `rm_fftlog_ln_gamma_batch`. Table batches with caller-owned results are exposed in Rust, C and Python.
+Unavailable: `rm_fftlog_low_ringing_offset_batch`. Table batches with caller-owned results are exposed in Rust, C and Python.
+Unavailable: `rm_fftlog_reciprocal_center_batch`. Table batches with caller-owned results are exposed in Rust, C and Python.

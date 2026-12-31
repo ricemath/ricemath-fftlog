@@ -15,6 +15,7 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+pub mod batch;
 mod coefficient;
 mod complex;
 mod error;

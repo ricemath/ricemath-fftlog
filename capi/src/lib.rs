@@ -2715,3 +2715,172 @@ pub unsafe extern "C" fn rm_fftlog_hankel_ogata(
     // SAFETY: detail is exclusive or null by the caller contract.
     unsafe { finish(detail, call) }
 }
+
+/// Run `ln_gamma` for `n` rows without allocation.
+///
+/// Returns the first scalar error status after processing every row. Failed rows get NaN.
+/// `first_bad` receives the first failed index, or `n` on success. Boundary errors leave
+/// results and `first_bad` unchanged. See `docs/c-api.md` for the calling convention.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned, and disjoint. Inputs contain `n` doubles.
+/// Outputs contain `n` doubles. `first_bad` points to exclusive live storage.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_ln_gamma_batch;
+/// let mut first = usize::MAX;
+/// // SAFETY: data buffers are empty and first is live, exclusive storage.
+/// let status = unsafe { rm_fftlog_ln_gamma_batch(core::ptr::null(), core::ptr::null(), 0, core::ptr::null_mut(), core::ptr::null_mut(), &raw mut first, core::ptr::null_mut()) };
+/// assert_eq!(status, 0);
+/// assert_eq!(first, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_ln_gamma_batch(
+    re: *const f64,
+    im: *const f64,
+    n: usize,
+    out_re: *mut f64,
+    out_im: *mut f64,
+    first_bad: *mut usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(re, n, "re")?,
+            region(im, n, "im")?,
+            region(out_re, n, "out_re")?,
+            region(out_im, n, "out_im")?,
+            region(first_bad, 1, "first_bad")?,
+            region(detail, usize::from(!detail.is_null()), "detail")?,
+        ])?;
+        // SAFETY: re has a checked, disjoint range and live storage by contract.
+        let re = unsafe { input(re, n) };
+        // SAFETY: im has a checked, disjoint range and live storage by contract.
+        let im = unsafe { input(im, n) };
+        // SAFETY: out_re has a checked, disjoint range and live storage by contract.
+        let out_re = unsafe { output(out_re, n) };
+        // SAFETY: out_im has a checked, disjoint range and live storage by contract.
+        let out_im = unsafe { output(out_im, n) };
+        let fault = math::batch::ln_gamma_batch(re, im, out_re, out_im).map_err(error)?;
+        // SAFETY: first_bad has a checked, disjoint range and exclusive storage.
+        unsafe { first_bad.write(fault.map_or(n, |(index, _)| index)) };
+        fault.map_or(Ok(()), |(_, value)| Err(error(value)))
+    };
+    // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
+    unsafe { finish(detail, call) }
+}
+
+/// Run `reciprocal_center` for `n` rows without allocation.
+///
+/// Returns the first scalar error status after processing every row. Failed rows get NaN.
+/// `first_bad` receives the first failed index, or `n` on success. Boundary errors leave
+/// results and `first_bad` unchanged. See `docs/c-api.md` for the calling convention.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned, and disjoint. Inputs contain `n` doubles.
+/// Outputs contain `n` doubles. `first_bad` points to exclusive live storage.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_reciprocal_center_batch;
+/// let mut first = usize::MAX;
+/// // SAFETY: data buffers are empty and first is live, exclusive storage.
+/// let status = unsafe { rm_fftlog_reciprocal_center_batch(core::ptr::null(), core::ptr::null(), 0, core::ptr::null_mut(), &raw mut first, core::ptr::null_mut()) };
+/// assert_eq!(status, 0);
+/// assert_eq!(first, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_reciprocal_center_batch(
+    center: *const f64,
+    offset: *const f64,
+    n: usize,
+    out: *mut f64,
+    first_bad: *mut usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(center, n, "center")?,
+            region(offset, n, "offset")?,
+            region(out, n, "out")?,
+            region(first_bad, 1, "first_bad")?,
+            region(detail, usize::from(!detail.is_null()), "detail")?,
+        ])?;
+        // SAFETY: center has a checked, disjoint range and live storage by contract.
+        let center = unsafe { input(center, n) };
+        // SAFETY: offset has a checked, disjoint range and live storage by contract.
+        let offset = unsafe { input(offset, n) };
+        // SAFETY: out has a checked, disjoint range and live storage by contract.
+        let out = unsafe { output(out, n) };
+        let fault = math::batch::reciprocal_center_batch(center, offset, out).map_err(error)?;
+        // SAFETY: first_bad has a checked, disjoint range and exclusive storage.
+        unsafe { first_bad.write(fault.map_or(n, |(index, _)| index)) };
+        fault.map_or(Ok(()), |(_, value)| Err(error(value)))
+    };
+    // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
+    unsafe { finish(detail, call) }
+}
+
+/// Run `low_ringing_offset` for `n` rows without allocation.
+///
+/// Returns the first scalar error status after processing every row. Failed rows get NaN.
+/// `first_bad` receives the first failed index, or `n` on success. Boundary errors leave
+/// results and `first_bad` unchanged. See `docs/c-api.md` for the calling convention.
+///
+/// # Safety
+/// Nonempty buffers must be live, aligned, and disjoint. Inputs contain `n` doubles.
+/// Outputs contain `n` doubles. `first_bad` points to exclusive live storage.
+/// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_low_ringing_offset_batch;
+/// let mut first = usize::MAX;
+/// // SAFETY: data buffers are empty and first is live, exclusive storage.
+/// let status = unsafe { rm_fftlog_low_ringing_offset_batch(core::ptr::null(), core::ptr::null(), core::ptr::null(), core::ptr::null(), 0, core::ptr::null_mut(), &raw mut first, core::ptr::null_mut()) };
+/// assert_eq!(status, 0);
+/// assert_eq!(first, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_fftlog_low_ringing_offset_batch(
+    mu: *const f64,
+    bias: *const f64,
+    dln: *const f64,
+    initial: *const f64,
+    n: usize,
+    out: *mut f64,
+    first_bad: *mut usize,
+    detail: *mut Detail,
+) -> i32 {
+    let call = || {
+        disjoint(&[
+            region(mu, n, "mu")?,
+            region(bias, n, "bias")?,
+            region(dln, n, "dln")?,
+            region(initial, n, "initial")?,
+            region(out, n, "out")?,
+            region(first_bad, 1, "first_bad")?,
+            region(detail, usize::from(!detail.is_null()), "detail")?,
+        ])?;
+        // SAFETY: mu has a checked, disjoint range and live storage by contract.
+        let mu = unsafe { input(mu, n) };
+        // SAFETY: bias has a checked, disjoint range and live storage by contract.
+        let bias = unsafe { input(bias, n) };
+        // SAFETY: dln has a checked, disjoint range and live storage by contract.
+        let dln = unsafe { input(dln, n) };
+        // SAFETY: initial has a checked, disjoint range and live storage by contract.
+        let initial = unsafe { input(initial, n) };
+        // SAFETY: out has a checked, disjoint range and live storage by contract.
+        let out = unsafe { output(out, n) };
+        let fault =
+            math::batch::low_ringing_offset_batch(mu, bias, dln, initial, out).map_err(error)?;
+        // SAFETY: first_bad has a checked, disjoint range and exclusive storage.
+        unsafe { first_bad.write(fault.map_or(n, |(index, _)| index)) };
+        fault.map_or(Ok(()), |(_, value)| Err(error(value)))
+    };
+    // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
+    unsafe { finish(detail, call) }
+}

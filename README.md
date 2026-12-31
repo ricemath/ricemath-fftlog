@@ -99,3 +99,7 @@ Version 0.1.0 is the first version. See the [changelog](CHANGELOG.md) for each c
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+Table calls `batch::ln_gamma_batch`, `batch::reciprocal_center_batch` and
+`batch::low_ringing_offset_batch` write caller-owned result slices. The C and
+Python packages expose the same calls. See [batch and SIMD decisions](docs/benchmarks.md).

@@ -111,7 +111,8 @@ Console.WriteLine(result.Values(0) & " +/- " & result.StdDev(0))
 
 Functions are shared members of `Fftlog`. Each function with a `Double` form has a `Single` overload for the `_f32` form of the C function.
 The functions make the work buffers for you. They are safe to call from several threads at once.
-All functions of the C header are available. The same table is on the [C# page](https://github.com/ricemath/ricemath-fftlog/blob/main/csharp/README.md).
+The scalar functions and whole-array transforms of the C header are available.
+Table batch calls with caller-owned results are exposed in Rust, C and Python. The same table is on the [C# page](https://github.com/ricemath/ricemath-fftlog/blob/main/csharp/README.md).
 
 | Function | C function | What it does |
 |---|---|---|

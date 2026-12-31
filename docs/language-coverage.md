@@ -37,6 +37,42 @@ The `_f32` form is the same function in single precision.
 | excel | `is_finite` | A worksheet cell holds no infinity or NaN; Excel gives an error value instead. |
 | excel-xll | `new` | The C function builds a complex struct; a worksheet passes the real and imaginary parts as two numbers, so the XLL has no call for it. |
 | ada | `mellin_scratch_len` | The name is Scratch_Len in the package Ricemath_Fftlog.Mellin. |
+| wasm | `ln_gamma_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| wasm | `low_ringing_offset_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| wasm | `reciprocal_center_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| go | `ln_gamma_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| go | `low_ringing_offset_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| go | `reciprocal_center_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| ada | `ln_gamma_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| ada | `low_ringing_offset_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| ada | `reciprocal_center_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| r | `ln_gamma_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| r | `low_ringing_offset_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| r | `reciprocal_center_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| java | `ln_gamma_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| java | `low_ringing_offset_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| java | `reciprocal_center_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| csharp | `ln_gamma_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| csharp | `low_ringing_offset_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| csharp | `reciprocal_center_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| fortran | `ln_gamma_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| fortran | `low_ringing_offset_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| fortran | `reciprocal_center_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| cobol | `ln_gamma_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| cobol | `low_ringing_offset_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| cobol | `reciprocal_center_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| perl | `ln_gamma_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| perl | `low_ringing_offset_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| perl | `reciprocal_center_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| matlab | `ln_gamma_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| matlab | `low_ringing_offset_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| matlab | `reciprocal_center_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| excel | `ln_gamma_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| excel | `low_ringing_offset_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| excel | `reciprocal_center_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| excel-xll | `ln_gamma_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| excel-xll | `low_ringing_offset_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| excel-xll | `reciprocal_center_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
 | wasm | `*_ratio` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
 | wasm | `*_i64` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
 | python | `*_ratio` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |

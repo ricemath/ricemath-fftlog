@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+ln_gamma_batch	yes	-	-	-	-			f32, uncertain, ratio, integer: a batch call is the table form of the plain f64 function; the plain function has these forms
+reciprocal_center_batch	yes	-	-	-	-			f32, uncertain, ratio, integer: a batch call is the table form of the plain f64 function; the plain function has these forms
+low_ringing_offset_batch	yes	-	-	-	-			f32, uncertain, ratio, integer: a batch call is the table form of the plain f64 function; the plain function has these forms

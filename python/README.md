@@ -161,3 +161,25 @@ Version 0.1.0: first version. See the [changelog](https://github.com/ricemath/ri
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Batch calls
+
+`ln_gamma_batch(re, im, out_re, out_im)`,
+`reciprocal_center_batch(center, offset, out)` and
+`low_ringing_offset_batch(mu, bias, dln, initial, out)` accept one-dimensional
+native double buffers. This includes `array.array('d')`, double memoryviews,
+and strided views. Inputs may be read-only. Outputs must be writable.
+
+The functions write every row and return `None` on success. A failed row gets
+NaN. The return value is `(first_failed_index, FftlogError)` on a scalar error.
+Length and buffer errors raise before writing any output.
+
+```python
+from array import array
+from pyrmathfftlog import reciprocal_center_batch
+
+out = array('d', [0.0, 0.0])
+fault = reciprocal_center_batch(array('d', [2.0, 4.0]), array('d', [0.0, 0.0]), out)
+assert fault is None
+assert out == array('d', [0.5, 0.25])
+```

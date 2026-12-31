@@ -100,10 +100,14 @@ final class ReplayTests: XCTestCase {
             near(try call(), want, 0, name)
         }
         XCTAssertTrue(rows.isEmpty, "C rows with no Swift call: \(rows.keys.sorted())")
-        let absent = Set(readRepoFile("swift/not-in-this-package.tsv").split(separator: "\n")
-            .filter { !$0.hasPrefix("#") }.map { String($0.split(separator: "\t")[0]) })
-        let header = Set(headerFunctions().filter { !absent.contains($0) }.map { String($0.dropFirst("rm_fftlog_".count)) })
-        XCTAssertEqual(header, Set(cCalls.map { $0.0 }), "the replay table and the headers differ")
+        let header = Set(headerFunctions().map { String($0.dropFirst("rm_fftlog_".count)) })
+        // The replay table covers wrapped calls; the coverage test checks each declared exclusion.
+        let excluded = Set(readRepoFile("swift/not-in-this-package.tsv")
+            .split(separator: "\n").filter { !$0.hasPrefix("#") }
+            .compactMap { $0.split(separator: "\t").first }
+            .map { String($0.dropFirst("rm_fftlog_".count)) })
+        XCTAssertEqual(header, Set(cCalls.map { $0.0 }).union(excluded),
+                       "the replay table, exclusions and headers differ")
     }
 
     private func fixtureRows() -> [[String]] {

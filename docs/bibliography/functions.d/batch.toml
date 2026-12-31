@@ -1,0 +1,11 @@
+["ln_gamma_batch"]
+kind = "definition"
+method = "docs/methods/batch.md#ln_gamma_batch"
+
+["reciprocal_center_batch"]
+kind = "definition"
+method = "docs/methods/batch.md#reciprocal_center_batch"
+
+["low_ringing_offset_batch"]
+kind = "definition"
+method = "docs/methods/batch.md#low_ringing_offset_batch"

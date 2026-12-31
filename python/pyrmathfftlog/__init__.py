@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import ctypes
 import math
+import sys
 from collections.abc import Callable, Iterable, Sequence
 from itertools import starmap
-from typing import overload
+from typing import Any, cast, overload
 
 from . import _native as _n
 from ._native import FftlogError, FftlogOverflowError
@@ -34,12 +35,15 @@ __all__ = [
     "ispherical_bessel",
     "ln",
     "ln_gamma",
+    "ln_gamma_batch",
     "log_grid",
     "low_ringing_offset",
+    "low_ringing_offset_batch",
     "mellin",
     "mellin_scratch_len",
     "new",
     "reciprocal_center",
+    "reciprocal_center_batch",
     "spherical_bessel",
     "to_f64",
 ]
@@ -449,3 +453,76 @@ def hankel_ogata(f: Callable[[float], float], nu: int, k: float, n: int, h: floa
     out = (ctypes.c_double * 2)()
     _n.call("hankel_ogata", samples, size, nu, wave, size, step, out, 2)
     return out[0], out[1]
+
+
+def _batch_view(value: object) -> memoryview[Any]:
+    """Validate a native double buffer and flatten contiguous dimensions."""
+    view = memoryview(cast(Any, value))
+    native = "<d" if sys.byteorder == "little" else ">d"
+    if view.format not in ("d", "@d", "=d", native) or view.itemsize != 8:
+        raise TypeError("batch arguments must be native double buffers")
+    if view.c_contiguous:
+        return view.cast("B").cast("d")
+    if view.ndim != 1 or view.format != "d":
+        raise TypeError("strided batch arguments must be one-dimensional double buffers")
+    return view
+
+
+def _batch(name: str, inputs: tuple[object, ...], outputs: tuple[object, ...]
+           ) -> tuple[int, FftlogError] | None:
+    views = [_batch_view(value) for value in (*inputs, *outputs)]
+    n = len(views[0])
+    if any(len(view) != n for view in views):
+        raise FftlogError("length", "buffers", "batch lengths must match")
+    targets = views[len(inputs):]
+    if any(view.readonly for view in targets):
+        raise TypeError("batch outputs must be writable")
+    buffers = [(ctypes.c_double * n).from_buffer_copy(view.tobytes()) for view in views]
+    first = ctypes.c_size_t(n)
+    fault = None
+    try:
+        _n.call(name, *buffers[:len(inputs)], n, *buffers[len(inputs):], ctypes.byref(first))
+    except FftlogError as error:
+        if first.value == n:
+            raise
+        fault = (first.value, error)
+    for view, result in zip(targets, buffers[len(inputs):]):
+        if view.c_contiguous:
+            view.cast("B")[:] = memoryview(result).cast("B")
+        else:
+            for i, value in enumerate(result):
+                view[i] = value
+    return fault
+
+
+def ln_gamma_batch(re: object, im: object, out_re: object, out_im: object
+                   ) -> tuple[int, FftlogError] | None:
+    """Write complex log-gamma rows into double buffers, including strided buffers.
+
+    Return None or (first failed index, scalar error). Failed rows get NaN.
+    Length or buffer errors preserve outputs. Inputs may be read-only.
+    Example: ln_gamma_batch(array('d', [1]), array('d', [0]), re_out, im_out).
+    """
+    return _batch("ln_gamma_batch", (re, im), (out_re, out_im))
+
+
+def reciprocal_center_batch(center: object, offset: object, out: object
+                            ) -> tuple[int, FftlogError] | None:
+    """Write reciprocal centers into a writable double buffer.
+
+    Return None or (first failed index, scalar error). Failed rows get NaN.
+    Length or buffer errors preserve outputs. Inputs may be read-only or strided.
+    Example: reciprocal_center_batch(array('d', [2]), array('d', [0]), out).
+    """
+    return _batch("reciprocal_center_batch", (center, offset), (out,))
+
+
+def low_ringing_offset_batch(mu: object, bias: object, dln: object, initial: object,
+                             out: object) -> tuple[int, FftlogError] | None:
+    """Write low-ringing offsets into a writable double buffer.
+
+    Return None or (first failed index, scalar error). Failed rows get NaN.
+    Length or buffer errors preserve outputs. Inputs may be read-only or strided.
+    Example: low_ringing_offset_batch(mu, bias, dln, initial, out).
+    """
+    return _batch("low_ringing_offset_batch", (mu, bias, dln, initial), (out,))

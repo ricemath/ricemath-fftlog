@@ -1,4 +1,7 @@
 # function<TAB>reason: a C function that this package does not wrap. No line is needed now.
+rm_fftlog_ln_gamma_batch	Table batches with caller-owned results are exposed in Rust, C and Python; this package uses scalar calls or whole-array transforms.
+rm_fftlog_low_ringing_offset_batch	Table batches with caller-owned results are exposed in Rust, C and Python; this package uses scalar calls or whole-array transforms.
+rm_fftlog_reciprocal_center_batch	Table batches with caller-owned results are exposed in Rust, C and Python; this package uses scalar calls or whole-array transforms.
 rm_fftlog_low_ringing_offset_ratio	The C library alone has the exact form; this package binds the plain and f32 functions.
 rm_fftlog_low_ringing_offset_i64	The C library alone has the exact form; this package binds the plain and f32 functions.
 rm_fftlog_reciprocal_center_ratio	The C library alone has the exact form; this package binds the plain and f32 functions.
