@@ -199,7 +199,7 @@ fn each_form_of_the_list_has_its_function_or_its_page_says_why() {
         let cells: Vec<&str> = line.split('\t').collect();
         let name = cells[column("function")];
         if cells[column("reason")].contains("no real number")
-            || cells[column("reason")].contains("callback parameter uses f64 by design")
+            || cells[column("reason")].contains("C ABI has no callback support")
         {
             continue;
         }
