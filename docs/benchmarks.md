@@ -18,3 +18,22 @@ Results, f64, 1,024 points, per call:
 The results are equal bit for bit (see the `old_compare` tests in `src/fft.rs`),
 so only the time changes. Times depend on the machine and on load; the ratio is
 the figure to compare.
+
+## Batch calls and SIMD
+
+Each batch call in `ricemath_fftlog::batch` runs one plain `f64` function over a table
+and writes into a slice of the caller. The scalar function is the definition: each
+result has its bits. No fused multiply-add and no changed order of a sum.
+
+The library has few plain `f64` functions that a user calls for each row. The rest are
+whole-array transforms (`fht`, `mellin`, `spherical_bessel` and their inverses), which
+work on one array and are not row calls. Three functions are chosen:
+
+| Function | Batch call | SIMD candidate | Reason |
+|---|---|---|---|
+| `ln_gamma` | `ln_gamma_batch` | No | It calls `ln`, which is built on `libm` log, atan2 and hypot; the number of steps of the shift loop depends on the row. |
+| `reciprocal_center` | `reciprocal_center_batch` | No | The main work is `exp`, and a check of the input for each row. |
+| `low_ringing_offset` | `low_ringing_offset_batch` | No | It calls `ln_gamma` in an iteration with a data-dependent stop, and uses sin and cos. |
+
+No chosen function is a SIMD candidate, so this task writes no SIMD kernel. This run
+measured no speed of the batch calls, so the page states none.

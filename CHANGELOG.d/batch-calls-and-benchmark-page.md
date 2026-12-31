@@ -1,0 +1,1 @@
+- Add `ricemath_fftlog::batch`: `ln_gamma_batch`, `reciprocal_center_batch` and `low_ringing_offset_batch` run one plain function over a table, with the same bits for each row. `docs/benchmarks.md` says for each function if SIMD helps.
