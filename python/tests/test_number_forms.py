@@ -67,11 +67,11 @@ class NumberForms(unittest.TestCase):
     def test_plain_call_has_same_bits(self) -> None:
         from pyrmathfftlog._number_forms import PLAIN
 
-        for name, args in [('reciprocal_center', (2., 0.)),
+        for name, args in (('reciprocal_center', (2., 0.)),
                            ('low_ringing_offset', (0., 0., .25, 0.)),
                            ('log_grid', (2., .5, 3)),
                            ('coefficients', (0., 0., 8, .25, 0.)),
-                           ('amplitude_phase_std', (3., 4., .01, .01, 0.))]:
+                           ('amplitude_phase_std', (3., 4., .01, .01, 0.))):
             with self.subTest(name=name):
                 self.assertEqual(repr(getattr(api, name)(*args)), repr(PLAIN[name](*args)))
                 self.assertEqual(inspect.signature(getattr(api, name)), inspect.signature(PLAIN[name]))
@@ -79,7 +79,7 @@ class NumberForms(unittest.TestCase):
     def test_no_numpy_import(self) -> None:
         code = 'import pyrmathfftlog, sys; assert "numpy" not in sys.modules'
         subprocess.run([sys.executable, '-c', code], check=True,
-                       env={**os.environ, 'PYTHONPATH': str(ROOT / 'python')})
+                       env=os.environ | {'PYTHONPATH': str(ROOT / 'python')})
 
     def test_native_f32_without_numpy(self) -> None:
         from pyrmathfftlog._form_support import single_call
@@ -155,3 +155,7 @@ class NumberForms(unittest.TestCase):
 
         with self.assertRaises(api.FftlogOverflowError):
             real32('center', 1e40)
+
+
+if __name__ == '__main__':
+    unittest.main(defaultTest=NumberForms.__name__)

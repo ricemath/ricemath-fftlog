@@ -2,6 +2,7 @@
 """Number-form dispatch for the existing public names."""
 from __future__ import annotations
 
+from functools import update_wrapper
 from typing import Any, cast
 
 from ._form_support import Real, dispatch
@@ -53,6 +54,5 @@ def install(namespace: dict[str, Any]) -> None:
     for name in ('coefficients', 'low_ringing_offset', 'log_grid', 'reciprocal_center', 'amplitude_phase_std'):
         PLAIN[name] = namespace[name]
         wrapper = globals()[name]
-        wrapper.__doc__ = PLAIN[name].__doc__
-        wrapper.__module__ = namespace["__name__"]
+        update_wrapper(wrapper, PLAIN[name])
         namespace[name] = wrapper
