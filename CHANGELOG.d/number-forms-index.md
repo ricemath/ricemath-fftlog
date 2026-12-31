@@ -1,0 +1,1 @@
+- The number forms are listed in `docs/number-forms.tsv`. The gate step `tools/gate.d/12-number-forms.sh` runs `--check --complete`: a public function with no line in the list fails the gate. `tests/number_forms.rs` tests an integer that `f64` cannot hold and the tool's check.
