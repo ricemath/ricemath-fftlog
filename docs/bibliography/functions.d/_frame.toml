@@ -45,6 +45,10 @@ method = "docs/methods/grid.md#log_grid"
 kind = "definition"
 method = "docs/methods/grid.md#reciprocal_center"
 
+["reciprocal_center_u"]
+kind = "definition"
+method = "docs/methods/grid.md#reciprocal_center"
+
 ["fht_scratch_len"]
 kind = "definition"
 method = "docs/methods/transform.md#fht_scratch_len"

@@ -160,7 +160,7 @@ pub fn reciprocal_center<T: Float>(center: T, offset: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Propagation of uncertainty, first order; see the method page.
+/// - A definition; see the method page.
 /// - Method: `docs/methods/grid.md#reciprocal_center`.
 pub fn reciprocal_center_u(
     center: Measured<f64>,
