@@ -71,7 +71,7 @@ def ln_gamma(z: complex) -> complex:
     return complex(out.re, out.im)
 
 
-def reciprocal_center(center: Real, offset: fReal -> float:
+def reciprocal_center(center: Real, offset: Real) -> float:
     """Center of the reciprocal grid. `center` is positive (grid units), `offset` is in ln units.
 
     Example: `reciprocal_center(1.0, 0.0)` returns `1.0`.
@@ -81,7 +81,7 @@ def reciprocal_center(center: Real, offset: fReal -> float:
     return out.value
 
 
-def low_ringing_offset(mu: Real, bias: fReal dln: flRealinitial: floReal> float:
+def low_ringing_offset(mu: Real, bias: Real, dln: Real, initial: Real) -> float:
     """Low-ringing offset (ln units) near `initial` for the order `mu`, the power-law `bias` and the step `dln`.
 
     Example: `low_ringing_offset(0.0, 0.0, 0.25, 0.0)` returns `0.0320812482162669`.
@@ -170,7 +170,7 @@ def hypot(v: float, y: float) -> float:
     return out.value
 
 
-def log_grid(center: Real, dln: fReal n: int) -> list[float]:
+def log_grid(center: Real, dln: Real, n: int) -> list[float]:
     """Grid of `n` points around `center`; `center` > 0, `dln` is the step in ln units.
 
     Example: `log_grid(1.0, 0.5, 3)` returns a list of 3 floats.
@@ -183,7 +183,7 @@ def log_grid(center: Real, dln: fReal n: int) -> list[float]:
     return list(out)
 
 
-def coefficients(mu: Real, bias: fReal n: int, dln: flRealoffset: floReal> list[complex]:
+def coefficients(mu: Real, bias: Real, n: int, dln: Real, offset: Real) -> list[complex]:
     """The `n // 2 + 1` coefficients u_m of the transform, as complex numbers.
 
     `dln` and `offset` are in ln units.
@@ -384,148 +384,8 @@ def mellin(
 
 
 def mellin(
-    a: Sequence[float], dln: float, c: float, std_dev: float | Sequence[float] | None = None,
-) -> list[complex] | tuple[list[complex], list[tuple[float, float, float]]]:
-    """Mellin sum dln sum a_j exp((c+i*t)*u_j), u_j=(j-(n-1)/2)*dln.
-
-    Returns complex values; with independent std_dev, also returns triples
-    (variance of real part, variance of imaginary part, covariance), in squared output units.
-    Input errors name the argument. Example: `mellin([1., 2., 3.], .5, 0., std_dev=.1)`.
-    """
-    n = _n.points("a", len(a))
-    src = (ctypes.c_double * n)(*[_n.real("a", v) for v in a])
-    out = (_n.Complex * n)()
-    size = mellin_scratch_len(n) if n else 0
-    work = (_n.Complex * size)()
-    d, center = _n.real("dln", dln), _n.real("c", c)
-    if std_dev is None:
-        _n.call("mellin", src, n, d, center, out, n, work, size)
-        return [complex(v.re, v.im) for v in out]
-    sigma = _sigma(std_dev, n)
-    var = (ctypes.c_double * (3 * n))()
-    _n.call("mellin_u", src, n, sigma, len(sigma), d, center, out, n, var, 3*n, work, size)
-    return [complex(v.re, v.im) for v in out], [(var[3*i], var[3*i+1], var[3*i+2]) for i in range(n)]
-
-
-def inverse_mellin(a: Sequence[complex], dln: float, c: float) -> list[float]:
-    """Inverse Mellin sum; returns real samples on the original grid.
-
-    Input errors name the argument. Example: `inverse_mellin([5+0j]*4, .5, 0.)`.
-    """
-    n = _n.points("a", len(a))
-    src = (_n.Complex * n)(*[_n.complex_arg("a", v) for v in a])
-    out = (ctypes.c_double * n)()
-    size = mellin_scratch_len(n) if n else 0
-    work = (_n.Complex * size)()
-    _n.call("inverse_mellin", src, n, _n.real("dln", dln), _n.real("c", c), out, n, work, size)
-    return list(out)
-
-
-def amplitude_phase_std(
-    re: Real, im: fReal var_re: flRealvar_im: floRealov: floaReal) -> tuple[float, float]:
-    """First derivative uncertainty of amplitude (output units) and phase (radians).
-
-    Errors name y when the value is zero within its uncertainty or inputs are invalid.
-    Example: `amplitude_phase_std(3., 4., .01, .01, 0.)` returns `(.1, .02)`.
-    """
-    out = (ctypes.c_double * 2)()
-    args = list(starmap(_n.real,
-                       zip(("re", "im", "var_re", "var_im", "cov"), (re, im, var_re, var_im, cov), strict=True)))
-    _n.call("amplitude_phase_std", *args, out)
-    return out[0], out[1]
-
-
-def hankel_ogata(f: Callable[[float], float], nu: int, k: float, n: int, h: float) -> tuple[float, float]:
-    """Integral f(x) J_nu(k*x) x dx; returns (value, truncation error estimate).
-
-    nu is a nonnegative integer, k is positive in inverse x units, h is positive
-    and dimensionless, n is the positive term count. f must return finite samples.
-    Errors name the invalid argument. The estimate is not a standard uncertainty.
-    Example: `hankel_ogata(lambda x: math.exp(-x*x/2), 0, 1., 2000, .005)`.
-    """
-    if isinstance(nu, bool) or not isinstance(nu, int) or not -(2**31) <= nu < 2**31:
-        raise FftlogError("invalid-input", "nu", "must fit in a signed 32-bit integer")
-    size = _n.points("n", n)
-    nodes = (ctypes.c_double * size)()
-    wave, step = _n.real("k", k), _n.real("h", h)
-    _n.call("hankel_ogata_nodes", nu, wave, size, step, nodes, size)
-    samples = (ctypes.c_double * size)(*[_n.real("f", f(x)) for x in nodes])
-    out = (ctypes.c_double * 2)()
-    _n.call("hankel_ogata", samples, size, nu, wave, size, step, out, 2)
-    return out[0], out[1]
-
-
-def _batch_view(value: object) -> memoryview[Any]:
-    """Validate a native double buffer and flatten contiguous dimensions."""
-    view = memoryview(cast(Any, value))
-    native = "<d" if sys.byteorder == "little" else ">d"
-    if view.format not in ("d", "@d", "=d", native) or view.itemsize != 8:
-        raise TypeError("batch arguments must be native double buffers")
-    if view.c_contiguous:
-        return view.cast("B").cast("d")
-    if view.ndim != 1 or view.format != "d":
-        raise TypeError("strided batch arguments must be one-dimensional double buffers")
-    return view
-
-
-def _batch(name: str, inputs: tuple[object, ...], outputs: tuple[object, ...]
-           ) -> tuple[int, FftlogError] | None:
-    views = [_batch_view(value) for value in (*inputs, *outputs)]
-    n = len(views[0])
-    if any(len(view) != n for view in views):
-        raise FftlogError("length", "buffers", "batch lengths must match")
-    targets = views[len(inputs):]
-    if any(view.readonly for view in targets):
-        raise TypeError("batch outputs must be writable")
-    buffers = [(ctypes.c_double * n).from_buffer_copy(view.tobytes()) for view in views]
-    first = ctypes.c_size_t(n)
-    fault = None
-    try:
-        _n.call(name, *buffers[:len(inputs)], n, *buffers[len(inputs):], ctypes.byref(first))
-    except FftlogError as error:
-        if first.value == n:
-            raise
-        fault = (first.value, error)
-    for view, result in zip(targets, buffers[len(inputs):]):
-        if view.c_contiguous:
-            view.cast("B")[:] = memoryview(result).cast("B")
-        else:
-            for i, value in enumerate(result):
-                view[i] = value
-    return fault
-
-
-def ln_gamma_batch(re: object, im: object, out_re: object, out_im: object
-                   ) -> tuple[int, FftlogError] | None:
-    """Write complex log-gamma rows into double buffers, including strided buffers.
-
-    Return None or (first failed index, scalar error). Failed rows get NaN.
-    Length or buffer errors preserve outputs. Inputs may be read-only.
-    Example: ln_gamma_batch(array('d', [1]), array('d', [0]), re_out, im_out).
-    """
-    return _batch("ln_gamma_batch", (re, im), (out_re, out_im))
-
-
-def reciprocal_center_batch(center: object, offset: object, out: object
-                            ) -> tuple[int, FftlogError] | None:
-    """Write reciprocal centers into a writable double buffer.
-
-    Return None or (first failed index, scalar error). Failed rows get NaN.
-    Length or buffer errors preserve outputs. Inputs may be read-only or strided.
-    Example: reciprocal_center_batch(array('d', [2]), array('d', [0]), out).
-    """
-    return _batch("reciprocal_center_batch", (center, offset), (out,))
-
-
-def low_ringing_offset_batch(mu: object, bias: object, dln: object, initial: object,
-                             out: object) -> tuple[int, FftlogError] | None:
-    """Write low-ringing offsets into a writable double buffer.
-
-    Return None or (first failed index, scalar error). Failed rows get NaN.
-    Length or buffer errors preserve outputs. Inputs may be read-only or strided.
-    Example: low_ringing_offset_batch(mu, bias, dln, initial, out).
-    """
-    return _batch("low_ringing_offset_batch", (mu, bias, dln, initial), (out,))
+    a: Sequence[float], dln: float, c: float, std_dev: float | Sequence[float
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 6642 bytes)
 
 
 from ._number_forms import install as _install_forms
