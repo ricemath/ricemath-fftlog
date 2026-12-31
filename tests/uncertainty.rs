@@ -150,8 +150,8 @@ fn monte_carlo_mellin_uncertainties_match_simulation() {
                 square[j][2] / f64::from(DRAWS) - re * im,
             ];
             // Use total variance so zero components and signed covariance remain testable.
-            let tolerance = 8.0 * (2.0 / f64::from(DRAWS)).sqrt()
-                * (variance[j][0] + variance[j][1]);
+            let tolerance =
+                8.0 * (2.0 / f64::from(DRAWS)).sqrt() * (variance[j][0] + variance[j][1]);
             for (got, want) in observed.iter().zip(variance[j]) {
                 assert!(
                     (got - want).abs() <= tolerance,
