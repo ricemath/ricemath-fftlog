@@ -6,12 +6,7 @@
 //! fixture function; `eps` is the epsilon of the type. Without an argument the list goes to
 //! standard output.
 
-#[path = "../tests/common/mod.rs"]
-#[expect(
-    clippy::indexing_slicing,
-    clippy::unwrap_used,
-    reason = "the shared fixture reader is test code; the fixture file is checked by the gate"
-)]
+#[path = "validation_report/fixtures.rs"]
 mod common;
 
 use std::io::Write;
@@ -78,7 +73,7 @@ fn replay_coefficients<T: Float>() -> Result<Record, String> {
         error_rows: 0,
         worst: 0.0,
     };
-    for row in common::rows("coefficients") {
+    for row in common::rows("coefficients")? {
         r.rows += 1;
         let n: usize = row
             .args
@@ -98,7 +93,7 @@ fn replay_coefficients<T: Float>() -> Result<Record, String> {
             r.error_rows += 1;
             continue;
         }
-        let want: Vec<f64> = common::list(row.value);
+        let want: Vec<f64> = common::list(row.value)?;
         let scale = scale_of(&row)?;
         for (got, w) in out.iter().flat_map(|z| [z.re, z.im]).zip(want) {
             fold(&mut r, scaled(got, w, scale));
@@ -115,7 +110,7 @@ fn replay_fht<T: Float>() -> Result<Record, String> {
         error_rows: 0,
         worst: 0.0,
     };
-    for row in common::rows("fht") {
+    for row in common::rows("fht")? {
         r.rows += 1;
         let a = samples::<T>(&row, 4)?;
         let mut out = vec![T::ZERO; a.len()];
@@ -134,7 +129,7 @@ fn replay_fht<T: Float>() -> Result<Record, String> {
             r.error_rows += 1;
             continue;
         }
-        let want: Vec<f64> = common::list(row.value);
+        let want: Vec<f64> = common::list(row.value)?;
         let scale = scale_of(&row)?;
         for (got, w) in out.iter().zip(want) {
             fold(&mut r, scaled(*got, w, scale));
@@ -151,7 +146,7 @@ fn replay_gaussian_pair<T: Float>() -> Result<Record, String> {
         error_rows: 0,
         worst: 0.0,
     };
-    for row in common::rows("gaussian_pair") {
+    for row in common::rows("gaussian_pair")? {
         r.rows += 1;
         let dln: f64 = row
             .args
@@ -184,7 +179,7 @@ fn replay_gaussian_pair<T: Float>() -> Result<Record, String> {
                 selected.push(*v);
             }
         }
-        let want: Vec<f64> = common::list(row.value);
+        let want: Vec<f64> = common::list(row.value)?;
         if selected.len() != want.len() {
             return Err("gaussian_pair: the selected length differs".into());
         }
@@ -204,14 +199,14 @@ fn replay_ln_gamma<T: Float>() -> Result<Record, String> {
         error_rows: 0,
         worst: 0.0,
     };
-    for row in common::rows("ln_gamma") {
+    for row in common::rows("ln_gamma")? {
         r.rows += 1;
         let z = Complex::new(arg::<T>(&row, 0)?, arg::<T>(&row, 1)?);
         let Ok(got) = ln_gamma(z) else {
             r.error_rows += 1;
             continue;
         };
-        let want: Vec<f64> = common::list(row.value);
+        let want: Vec<f64> = common::list(row.value)?;
         let scale = scale_of(&row)?;
         for (g, w) in [got.re, got.im].into_iter().zip(want) {
             fold(&mut r, scaled(g, w, scale));
@@ -228,7 +223,7 @@ fn replay_low_ringing_offset<T: Float>() -> Result<Record, String> {
         error_rows: 0,
         worst: 0.0,
     };
-    for row in common::rows("low_ringing_offset") {
+    for row in common::rows("low_ringing_offset")? {
         r.rows += 1;
         let status = low_ringing_offset(
             arg::<T>(&row, 0)?,
@@ -254,9 +249,9 @@ fn replay_ifht<T: Float>() -> Result<Record, String> {
         error_rows: 0,
         worst: 0.0,
     };
-    for row in common::rows("fht") {
+    for row in common::rows("fht")? {
         r.rows += 1;
-        let transformed: Vec<T> = common::list::<f64>(row.value)
+        let transformed: Vec<T> = common::list::<f64>(row.value)?
             .into_iter()
             .map(T::from_f64)
             .collect();
@@ -277,7 +272,7 @@ fn replay_ifht<T: Float>() -> Result<Record, String> {
             continue;
         }
         let want_text = row.args.get(4).ok_or("a row has too few arguments")?;
-        let want: Vec<f64> = common::list(want_text);
+        let want: Vec<f64> = common::list(want_text)?;
         if out.len() != want.len() {
             return Err("ifht: the output length differs".into());
         }

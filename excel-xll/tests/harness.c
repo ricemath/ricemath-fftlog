@@ -1,11 +1,16 @@
 /* Console harness for the XLL. It plays the host: it exports MdCallBack12, loads
  * the XLL, runs xlAutoOpen and calls each UDF. Usage:
  *   harness.exe <xll> <fixture results tsv> <fixtures folder> */
+#include <wchar.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <windows.h> // NOLINT(misc-include-cleaner): windows.h is the one Windows header
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <errhandlingapi.h>
+#include <winnls.h>
+#include <stringapiset.h>
 
 #include "ricemath_fftlog.h"
 #include "xll_abi.h"
@@ -112,8 +117,8 @@ typedef XLOPER12 *(*Fn4)(double, double, double, double);
 typedef XLOPER12 *(*Fn5)(double, double, double, double, double);
 
 /* Store the address of an export in a function pointer variable (slot). */
-static void find_fn(HMODULE xll, const char *name, void *slot) { // NOLINT(misc-include-cleaner): windows.h type
-  FARPROC proc = GetProcAddress(xll, name); // NOLINT(misc-include-cleaner): windows.h type and call
+static void find_fn(HMODULE xll, const char *name, void *slot) {
+  FARPROC proc = GetProcAddress(xll, name);
   if (proc != NULL) {
     memcpy(slot, (const void *)&proc, sizeof proc);
   }
@@ -144,10 +149,10 @@ static int cell_is(const XLOPER12 *cells, size_t index, double expected) {
 }
 
 /* The replay shares the helpers above and is one unit with this file. */
-#include "replay.c" // NOLINT(bugprone-suspicious-include): the replay is part of this unit
+#include "replay.h"
 
 /* The document check is one unit with this file too. */
-#include "docs.c" // NOLINT(bugprone-suspicious-include): the document check is part of this unit
+#include "docs.h"
 
 /* The C exports of capi/include/ricemath_fftlog.h in scope (no callback) of parts 1 and 2. */
 static const char *const k_scope[] = {
@@ -571,14 +576,14 @@ int main(int argc, char **argv) {
     (void)fprintf(stderr, "usage: harness <xll> <results.tsv> <fixtures>\n");
     return 2;
   }
-  wchar_t wide[MAX_PATH]; // NOLINT(misc-include-cleaner): windows.h constant
-  if (MultiByteToWideChar(CP_ACP, 0, argv[1], -1, wide, MAX_PATH) == 0) { // NOLINT(misc-include-cleaner): windows.h call
+  wchar_t wide[MAX_PATH];
+  if (MultiByteToWideChar(CP_ACP, 0, argv[1], -1, wide, MAX_PATH) == 0) {
     (void)fprintf(stderr, "bad path\n");
     return 2;
   }
   HMODULE xll = LoadLibraryW(wide);
   if (xll == NULL) {
-    (void)fprintf(stderr, "FAIL: LoadLibraryW %lu\n", (unsigned long)GetLastError()); // NOLINT(misc-include-cleaner): windows.h call
+    (void)fprintf(stderr, "FAIL: LoadLibraryW %lu\n", (unsigned long)GetLastError());
     return 1;
   }
   OpenFn open_fn = NULL;

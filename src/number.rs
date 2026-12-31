@@ -5,7 +5,7 @@
     not(test),
     expect(
         dead_code,
-        reason = "no function of the library uses the helpers below yet; the generated forms do"
+        reason = "the number-form generator requires these helpers, but the current forms do not call the exact and slice helpers"
     )
 )]
 
