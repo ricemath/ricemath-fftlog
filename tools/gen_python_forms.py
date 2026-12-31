@@ -34,13 +34,6 @@ def generate() -> str:
     wrappers = []
     for row in rows:
         name = row["function"]
-        if name not in functions:
-            reason = (f"`{name}`: the Python binding does not support callback functions. "
-                      "It cannot pass a callback through the C ABI.")
-            for form in ("f32", "ratio", "integer"):
-                if row[form] != "-":
-                    out.append(f"OMITTED[({name!r}, {form!r})] = {reason!r}")
-            continue
         function = functions[name]
         reals = [p.arg for p in function.args.args
                  if p.annotation is not None and ast.unparse(p.annotation) == "Real"]
