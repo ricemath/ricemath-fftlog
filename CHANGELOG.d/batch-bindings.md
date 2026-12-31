@@ -1,2 +1,3 @@
 - Add C and Python batch calls for complex log-gamma, reciprocal centers and low-ringing offsets. Preserve scalar result bits and report the first failed row.
 - Split Python batch buffer validation into a helper and check row faults before reading their fields in tests.
+- Read scalar regression data from the test working directory so cached package tests do not retain an old unpack directory.
