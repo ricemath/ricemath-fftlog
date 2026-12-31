@@ -56,6 +56,57 @@ Output:
 invalid-input center must be finite and positive
 ```
 
+## Number types
+
+The same function name selects the number form from its real arguments.
+Python `float` uses f64. This path keeps the same result bits.
+Integers and `fractions.Fraction` use the ratio form where the registry lists it.
+A float beside an integer or Fraction uses f64. Each integer must be exact in f64.
+An integer such as `2**53 + 1` raises `FftlogError`. Ratio fields must fit signed
+64-bit integers. A zero denominator is an error. `Fraction(1, 0)` raises
+`ZeroDivisionError` before the function is called. Bool is refused.
+
+If all real arguments are `numpy.float32`, the function uses native f32 arithmetic.
+The package does not import NumPy. Scalar and grid results use `numpy.float32`.
+Coefficient results use Python complex values with f32 components.
+Mixed f32 and other real types have no f32 form. Finite values outside the f32
+range are refused at conversion. An infinity produced by NumPy conversion is
+subject to the function's usual finite-input check.
+
+```python
+from fractions import Fraction
+import pyrmathfftlog as fl
+
+print(fl.reciprocal_center(2.0, 0.0))  # float: 0.5
+print(fl.reciprocal_center(2, 0))  # integer: 0.5
+print(fl.reciprocal_center(Fraction(2), Fraction(0)))  # ratio: 0.5
+
+# Optional; NumPy must already be imported.
+import numpy as np
+print(float(fl.reciprocal_center(np.float32(2), np.float32(0))))  # f32: 0.5
+```
+
+The ratio results in this registry are rounded, so they return floats.
+There is no exact-result formula in the current registry. An exact result uses
+`fractions.Fraction` when such a formula is added.
+
+The registry does not list ratio or integer forms for array and complex functions.
+Their existing float bindings stay in use. Functions absent from the registry,
+including the float helpers and Ogata, keep their current number types.
+The following f32 forms are omitted because of the present input binding:
+
+- `ln_gamma`: the present binding carries f64 arrays or complex values. It has no f32 input buffer or complex scalar type.
+- `mellin`: the present binding carries f64 arrays or complex values. It has no f32 input buffer or complex scalar type.
+- `inverse_mellin`: the present binding carries f64 arrays or complex values. It has no f32 input buffer or complex scalar type.
+- `spherical_bessel`: the present binding carries f64 arrays or complex values. It has no f32 input buffer or complex scalar type.
+- `ispherical_bessel`: the present binding carries f64 arrays or complex values. It has no f32 input buffer or complex scalar type.
+- `fht`: the present binding carries f64 arrays or complex values. It has no f32 input buffer or complex scalar type.
+- `ifht`: the present binding carries f64 arrays or complex values. It has no f32 input buffer or complex scalar type.
+
+These calls would need a new buffer or scalar binding. The library does not
+allocate a conversion buffer. Scratch-size and batch functions have no new
+number form in the registry.
+
 ## How to read an error
 
 An error is `FftlogError`. It is also a `ValueError`.
@@ -85,7 +136,7 @@ The Rust crate has no `next_...` function, so the package has no iterator functi
 - `reciprocal_center(center, offset)`: the center of the partner grid.
 - `from_f64(v)`, `to_f64(v)`, `is_finite(v)`, `ln(v)`, `atan2(v, x)`, `hypot(v, y)`: float helpers.
 
-The package uses `float` (f64). It is thread-safe: you can call it from many threads.
+The plain form uses `float` (f64). It is thread-safe: you can call it from many threads.
 
 ## Spectral transforms and uncertainty
 
