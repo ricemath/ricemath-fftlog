@@ -1,0 +1,27 @@
+how do I turn a power spectrum into a correlation function	fht
+I need the hankel transform of data on a log scale	fht
+which tool is the fast bessel transform of samples	fht
+get my original values back after transforming	ifht
+go from the correlation function back to the power spectrum	ifht
+radial fourier transform in three dimensions	spherical_bessel
+how do I invert a spherical transform	ispherical_bessel
+how do I avoid ringing in my transform	low_ringing_offset
+what shift should I use between the two grids	low_ringing_offset
+make points spaced by a constant ratio	log_grid
+where is the middle of the partner grid	reciprocal_center
+how big a work buffer do I need for the hankel transform	fht_scratch_len
+how big a work buffer do I need for the mellin transform	mellin_scratch_len
+work buffer size when I also want error bars	fht_u_scratch_len
+scale transform of my samples with power law moments	mellin
+undo a mellin transform	inverse_mellin
+integral of a function times a bessel function at a single wave number	hankel_ogata
+log of the factorial of a complex number	ln_gamma
+error bar of the size and angle of a complex number	amplitude_phase_std
+what are the numbers multiplied in the frequency domain of the transform	coefficients
+angle of a point in the right quadrant	atan2
+distance of a point from the origin	hypot
+natural logarithm of a number	ln
+is this number infinite or not a number	is_finite
+make a complex number from two parts	new
+cast a double to the library float type	from_f64
+convert the library float back to a python float	to_f64
