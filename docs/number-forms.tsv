@@ -1,9 +1,9 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
 coefficient	coefficients	yes	native	-	-	-		0.0_f64, 0.0, 8, 0.25, 0.0, &mut [Complex::new(0.0, 0.0); 5]	uncertain: to do; ratio, integer: tool test code for an output slice has an unused variable, so it fails the lint gate; to do
-coefficient	low_ringing_offset	yes	native	-	rounded	yes		0.0_f64, 0.0, 0.25, 0.0	uncertain: to do
+coefficient	low_ringing_offset	yes	native	-	rounded	yes		0.0_f64, 0.0, 0.25, 0.0	uncertain: the result is a rounded choice on a lattice with the spacing dln (a step function of mu, bias and initial), and the inputs are settings of the transform, not measured values
 gamma	ln_gamma	yes	native	-	-	-			uncertain: to do; ratio: the argument is a complex number; integer: the argument is a complex number
 grid	log_grid	yes	native	-	-	-		2.0_f64, 0.5, &mut [0.0; 3]	uncertain: to do; ratio, integer: tool test code for an output slice has an unused variable, so it fails the lint gate; to do
-grid	reciprocal_center	yes	native	-	rounded	yes		2.0_f64, 0.0	uncertain: to do
+grid	reciprocal_center	yes	native	yes	rounded	yes		2.0_f64, 0.0	the uncertain form is reciprocal_center_u (analytic first-order rule)
 mellin	mellin_scratch_len	-	-	-	-	-			no real number
 mellin	mellin	yes	native	yes	-	-		&[1.0_f64, 2.0, 3.0, 4.0], 0.5, 0.0, &mut [Complex::new(0.0, 0.0); 4], &mut [Complex::new(0.0, 0.0); 4]	ratio, integer: tool test code for an output slice has an unused variable, so it fails the lint gate; to do
 mellin	inverse_mellin	yes	native	-	-	-		&[Complex::new(1.0_f64, 0.0); 3], 0.5, 0.3, &mut [0.0; 3], &mut [Complex::new(0.0, 0.0); 19]	uncertain: to do; ratio, integer: tool test code for an output slice has an unused variable, so it fails the lint gate; to do
