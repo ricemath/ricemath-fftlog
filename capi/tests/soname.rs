@@ -10,19 +10,24 @@ const SHORT: &str = "libricemath_fftlog_capi.so";
 
 /// Returns the built shared library from the configured target or release folders.
 fn built_library() -> Option<PathBuf> {
-    let target = std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| {
+    let target = std::env::var_os("CARGO_TARGET_DIR").map_or_else(
+        || {
             PathBuf::from(env!("CARGO_MANIFEST_DIR"))
                 .join("..")
                 .join("target")
-        });
+        },
+        PathBuf::from,
+    );
     let triple = env!("FFTLOG_TARGET_TRIPLE");
     let candidates = [
         target.join(SHORT),
         target.join(triple).join(SHORT),
         target.join("release").join(SHORT),
         target.join("release").join(triple).join(SHORT),
+        target.join(triple).join("release").join(SHORT),
+        target.join("debug").join(SHORT),
+        target.join("debug").join(triple).join(SHORT),
+        target.join(triple).join("debug").join(SHORT),
         PathBuf::from("release").join(SHORT),
     ];
     candidates.into_iter().find(|path| path.is_file())
@@ -58,7 +63,7 @@ fn tagged(text: &str, tag: &str) -> Vec<String> {
 fn shared_library_has_short_soname() {
     let Some(lib) = built_library() else {
         if unavailable_is_expected() {
-            eprintln!("shared library is not built for this target; SONAME check skipped");
+            println!("shared library is not built for this target; SONAME check skipped");
             return;
         }
         panic!("build the library first: cargo build -p ricemath-fftlog-capi");
@@ -71,7 +76,7 @@ fn shared_library_has_short_soname() {
 fn program_linked_by_full_path_needs_only_short_name() {
     let Some(lib) = built_library() else {
         if unavailable_is_expected() {
-            eprintln!("shared library is not built for this target; SONAME check skipped");
+            println!("shared library is not built for this target; SONAME check skipped");
             return;
         }
         panic!("build the library first: cargo build -p ricemath-fftlog-capi");
