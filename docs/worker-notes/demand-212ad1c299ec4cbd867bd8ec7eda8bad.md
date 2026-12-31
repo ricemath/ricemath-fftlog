@@ -2,3 +2,4 @@
 - docs/perl.md install + release notes edited
 - csharp, vb, java, README install texts edited; next: gate check tools/check_install_text.py + gate.d/56
 - gate check added (tools/check_install_text.py, gate.d/56); pages fixed; passing
+- Last: all page checks and basics pass; tools/gate.sh not run (refused in session). Finishing.
