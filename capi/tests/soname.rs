@@ -12,7 +12,11 @@ const SHORT: &str = "libricemath_fftlog_capi.so";
 fn built_library() -> Option<PathBuf> {
     let target = std::env::var_os("CARGO_TARGET_DIR")
         .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target"));
+        .unwrap_or_else(|| {
+            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("..")
+                .join("target")
+        });
     let triple = env!("FFTLOG_TARGET_TRIPLE");
     let candidates = [
         target.join(SHORT),
