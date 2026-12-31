@@ -4,7 +4,7 @@ A page for users must never say "not on NuGet yet" or a similar sentence: the te
 would be untrue after a release, and a registry keeps a page for ever.
 Usage: check_install_text.py [--self-test] [ROOT]
 """
-import os
+
 import re
 import sys
 import tempfile
@@ -16,24 +16,32 @@ ABSENT = re.compile(r"\bnot\s+(?:yet\s+)?(?:on|in)\s+" + REGISTRIES, re.IGNORECA
 # Words that a page can say to show a registry is absent.
 ABSENT_WORDS = re.compile(r"\bnothing is published yet\b", re.IGNORECASE)
 
-PAGE_DIRS = ("docs", "csharp", "vb", "java", "kotlin", "perl", "wasm", "python", "excel", "go", "r", "php", "swift", "ada", "capi", "cobol", "fortran", "matlab", "excel-xll")
+PAGE_DIRS = (
+    "docs", "csharp", "vb", "java", "kotlin", "perl", "wasm", "python", "excel",
+    "go", "r", "php", "swift", "ada", "capi", "cobol", "fortran", "matlab", "excel-xll",
+)
 SKIP_DIRS = {"worker-notes", "sverif", "target", "node_modules", ".git"}
 
 
-def pages(root):
-    """Yield the Markdown pages for users: README.md and the .md files of the language folders and docs/."""
-    readme = os.path.join(root, "README.md")
-    if os.path.isfile(readme):
-        yield readme
+def pages(root: Path) -> list[Path]:
+    """Return the Markdown pages for users: README.md and the .md files of the folders."""
+    found = []
+    readme = root / "README.md"
+    if readme.is_file():
+        found.append(readme)
     for folder in PAGE_DIRS:
-        for dirpath, dirnames, filenames in os.walk(os.path.join(root, folder)):
-            dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
-            for filename in filenames:
-                if filename.endswith(".md") and not filename.startswith("CHANGELOG"):
-                    yield os.path.join(dirpath, filename)
+        base = root / folder
+        if not base.is_dir():
+            continue
+        for path in base.rglob("*.md"):
+            if any(part in SKIP_DIRS for part in path.relative_to(root).parts):
+                continue
+            if not path.name.startswith("CHANGELOG"):
+                found.append(path)
+    return found
 
 
-def check_text(text):
+def check_text(text: str) -> list[tuple[int, str]]:
     """Return the (line number, line) pairs that say a package is absent."""
     return [
         (number, line.strip())
@@ -42,17 +50,18 @@ def check_text(text):
     ]
 
 
-def check_root(root):
+def check_root(root: Path) -> list[str]:
     """Return the list of problem strings, one per bad line, naming the page."""
     problems = []
     for path in sorted(pages(root)):
-        text = Path(path).read_text(encoding="utf-8")
-        rel = os.path.relpath(path, root)
-        problems.extend(f"{rel}:{number}: says a package is absent: {line}" for number, line in check_text(text))
+        text = path.read_text(encoding="utf-8")
+        rel = path.relative_to(root).as_posix()
+        for number, line in check_text(text):
+            problems.append(f"{rel}:{number}: says a package is absent: {line}")
     return problems
 
 
-def self_test():
+def self_test() -> None:
     """Check that the rule fails a bad sentence and passes the install form."""
     assert check_text("The package is not on NuGet yet")
     assert check_text("It is not yet on PyPI.")
@@ -61,20 +70,23 @@ def self_test():
     assert not check_text("Install it with `dotnet add package RiceMath.Fftlog`.")
     assert not check_text("If the registry does not have this version, build it from the source:")
     with tempfile.TemporaryDirectory() as tmp:
-        docs = Path(tmp, "docs")
+        root = Path(tmp)
+        docs = root / "docs"
         docs.mkdir(parents=True)
         (docs / "bad.md").write_text("The package is not on NuGet yet\n", encoding="utf-8")
-        problems = check_root(tmp)
-        assert len(problems) == 1 and "docs/bad.md:1" in problems[0], problems
+        problems = check_root(root)
+        assert len(problems) == 1, problems
+        assert "docs/bad.md:1" in problems[0], problems
     print("check_install_text self-test: OK")
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the check on the repository (or on ROOT) and report the bad lines."""
     if "--self-test" in argv:
         self_test()
         return 0
     args = [a for a in argv if not a.startswith("--")]
-    root = args[0] if args else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    root = Path(args[0]) if args else Path(__file__).resolve().parent.parent
     problems = check_root(root)
     for problem in problems:
         print(problem)

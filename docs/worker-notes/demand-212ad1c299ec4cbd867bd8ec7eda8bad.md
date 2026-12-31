@@ -1,0 +1,3 @@
+- Lint fix: rewrote tools/check_install_text.py with type hints, docstrings, pathlib, split long lines and the assert; behaviour unchanged.
+- Verified: --self-test OK, ruff clean on the file, page scan exits 0.
+- Last line: lint findings on tools/check_install_text.py addressed; committing.
