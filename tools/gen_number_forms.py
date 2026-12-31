@@ -203,10 +203,10 @@ def row_of(f: Function, old: dict[str, str]) -> dict[str, str]:
     old = {k: v for k, v in old.items() if v != "?"}
     row = {c: old.get(c, "") for c in COLUMNS} | {"function": f.name}
     other = any(p.kind == "other" for p in f.params)
-    odd = any(re.search(r"Measured|\bFn|Option<&\[", p.type) for p in f.params)
+    odd = any(re.search(r"Measured|Option<&\[", p.type) for p in f.params)
     blocked = (
         odd
-        or (other and not f.reals())
+        or (other and not f.reals() and not any("Fn(" in p.type for p in f.params))
         or (f.result.startswith("Result") and not f.result.endswith(", Error>"))
     )
     real = bool(f.reals() or other or re.search(r"\bf64\b", f.result))
