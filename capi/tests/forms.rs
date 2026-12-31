@@ -189,7 +189,8 @@ fn a_value_above_the_range_of_f32_is_an_error() {
     let mut d = detail();
     let mut out = [7.0_f32];
     // SAFETY: out has one item; d is live and exclusive.
-    let status = unsafe { rm_fftlog_reciprocal_center_f32(1.0, 100.0, out.as_mut_ptr(), &raw mut d) };
+    let status =
+        unsafe { rm_fftlog_reciprocal_center_f32(1.0, 100.0, out.as_mut_ptr(), &raw mut d) };
     assert_ne!(status, 0);
     assert_eq!(out, [7.0]);
 }
