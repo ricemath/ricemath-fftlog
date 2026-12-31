@@ -90,10 +90,10 @@ def single_call(name: str, values: dict[str, Any], real_names: tuple[str, ...],
               for n, v in values.items()}
     if name == 'coefficients':
         size = int(inputs['n']) // 2 + 1
-        out = (_n.Complex32 * size)()
+        complex_out = (_n.Complex32 * size)()
         work = (_n.Complex32 * size)()
-        _n.call(name + '_f32', *inputs.values(), out, size, work, size)
-        return [complex(v.re, v.im) for v in out]
+        _n.call(name + '_f32', *inputs.values(), complex_out, size, work, size)
+        return [complex(v.re, v.im) for v in complex_out]
     size = int(inputs['n']) if name == 'log_grid' else 2 if name == 'amplitude_phase_std' else 1
     out = (ctypes.c_float * size)()
     if name == 'log_grid':

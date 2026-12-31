@@ -25,7 +25,8 @@ def generate() -> str:
            '"""Number-form dispatch for the existing public names."""',
            "from __future__ import annotations",
            "from typing import Any, cast",
-           "from ._form_support import dispatch",
+           "",
+           "from ._form_support import Real, dispatch",
            "FORMS: set[tuple[str, str]] = set()",
            "OMITTED: dict[tuple[str, str], str] = {}",
            "PLAIN: dict[str, Any] = {}", ""]
@@ -67,7 +68,6 @@ def generate() -> str:
             "        wrapper.__doc__ = PLAIN[name].__doc__",
             '        wrapper.__module__ = namespace["__name__"]',
             "        namespace[name] = wrapper", ""]
-    out.insert(4, "from ._form_support import Real")
     return "\n".join(out)
 
 

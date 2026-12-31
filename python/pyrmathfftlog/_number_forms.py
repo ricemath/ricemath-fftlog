@@ -2,8 +2,8 @@
 """Number-form dispatch for the existing public names."""
 from __future__ import annotations
 from typing import Any, cast
-from ._form_support import Real
-from ._form_support import dispatch
+
+from ._form_support import Real, dispatch
 FORMS: set[tuple[str, str]] = set()
 OMITTED: dict[tuple[str, str], str] = {}
 PLAIN: dict[str, Any] = {}
