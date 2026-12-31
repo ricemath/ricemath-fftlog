@@ -47,6 +47,11 @@ fn note(fault: &mut RowFault, index: usize, error: Error) -> f64 {
 /// assert_eq!(fault.map(|f| f.0), Some(1));
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - A definition; see the method page.
+/// - Method: `docs/methods/batch.md#ln_gamma_batch`.
 pub fn ln_gamma_batch(
     re: &[f64],
     im: &[f64],
@@ -95,6 +100,11 @@ pub fn ln_gamma_batch(
 /// assert_eq!(fault.map(|f| f.0), Some(1));
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - A definition; see the method page.
+/// - Method: `docs/methods/batch.md#reciprocal_center_batch`.
 pub fn reciprocal_center_batch(
     center: &[f64],
     offset: &[f64],
@@ -129,6 +139,11 @@ pub fn reciprocal_center_batch(
 /// assert!(out[0].abs() <= 0.125);
 /// # Ok::<(), ricemath_fftlog::Error>(())
 /// ```
+///
+/// # References
+///
+/// - A definition; see the method page.
+/// - Method: `docs/methods/batch.md#low_ringing_offset_batch`.
 pub fn low_ringing_offset_batch(
     mu: &[f64],
     bias: &[f64],

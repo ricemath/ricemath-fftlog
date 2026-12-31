@@ -52,7 +52,10 @@ fn reciprocal_center_bits_and_bad_row() {
         let mut out = vec![0.0; n];
         assert_eq!(reciprocal_center_batch(&c, &o, &mut out), Ok(None));
         for i in 0..n {
-            assert_eq!(out[i].to_bits(), reciprocal_center(c[i], o[i]).unwrap().to_bits());
+            assert_eq!(
+                out[i].to_bits(),
+                reciprocal_center(c[i], o[i]).unwrap().to_bits()
+            );
         }
     }
     for bad in [f64::NAN, f64::INFINITY, 0.0] {
@@ -62,7 +65,10 @@ fn reciprocal_center_bits_and_bad_row() {
         let fault = reciprocal_center_batch(&c, &[0.5; 64], &mut out).unwrap();
         assert_eq!(fault, Some((63, reciprocal_center(bad, 0.5).unwrap_err())));
         assert!(out[63].is_nan());
-        assert_eq!(out[0].to_bits(), reciprocal_center(2.0_f64, 0.5).unwrap().to_bits());
+        assert_eq!(
+            out[0].to_bits(),
+            reciprocal_center(2.0_f64, 0.5).unwrap().to_bits()
+        );
     }
 }
 
@@ -74,7 +80,10 @@ fn low_ringing_offset_bits_and_bad_row() {
         let dln = vec![0.25; n];
         let init = vec![0.0; n];
         let mut out = vec![0.0; n];
-        assert_eq!(low_ringing_offset_batch(&mu, &bias, &dln, &init, &mut out), Ok(None));
+        assert_eq!(
+            low_ringing_offset_batch(&mu, &bias, &dln, &init, &mut out),
+            Ok(None)
+        );
         for i in 0..n {
             let v = low_ringing_offset(mu[i], 0.0, 0.25, 0.0).unwrap();
             assert_eq!(out[i].to_bits(), v.to_bits());
@@ -86,7 +95,10 @@ fn low_ringing_offset_bits_and_bad_row() {
         let mut out = vec![0.0; 65];
         let fault =
             low_ringing_offset_batch(&[0.0; 65], &[0.0; 65], &dln, &[0.0; 65], &mut out).unwrap();
-        assert_eq!(fault, Some((1, low_ringing_offset(0.0, 0.0, bad, 0.0).unwrap_err())));
+        assert_eq!(
+            fault,
+            Some((1, low_ringing_offset(0.0, 0.0, bad, 0.0).unwrap_err()))
+        );
         assert!(out[1].is_nan());
         assert!(out[2].is_finite());
     }
@@ -96,16 +108,49 @@ fn low_ringing_offset_bits_and_bad_row() {
 fn each_length_error() {
     let mut x = [0.0; 3];
     let mut y = [0.0; 3];
-    let len = |name, found| Err(Error::Length { name, expected: 3, found });
-    assert_eq!(ln_gamma_batch(&[1.0; 3], &[1.0; 2], &mut x, &mut y), len("im", 2));
-    assert_eq!(ln_gamma_batch(&[1.0; 3], &[1.0; 3], &mut x[..2], &mut y), len("out_re", 2));
-    assert_eq!(ln_gamma_batch(&[1.0; 3], &[1.0; 3], &mut x, &mut y[..1]), len("out_im", 1));
-    assert_eq!(reciprocal_center_batch(&[1.0; 3], &[1.0; 4], &mut x), len("offset", 4));
-    assert_eq!(reciprocal_center_batch(&[1.0; 3], &[1.0; 3], &mut x[..0]), len("out", 0));
+    let len = |name, found| {
+        Err(Error::Length {
+            name,
+            expected: 3,
+            found,
+        })
+    };
+    assert_eq!(
+        ln_gamma_batch(&[1.0; 3], &[1.0; 2], &mut x, &mut y),
+        len("im", 2)
+    );
+    assert_eq!(
+        ln_gamma_batch(&[1.0; 3], &[1.0; 3], &mut x[..2], &mut y),
+        len("out_re", 2)
+    );
+    assert_eq!(
+        ln_gamma_batch(&[1.0; 3], &[1.0; 3], &mut x, &mut y[..1]),
+        len("out_im", 1)
+    );
+    assert_eq!(
+        reciprocal_center_batch(&[1.0; 3], &[1.0; 4], &mut x),
+        len("offset", 4)
+    );
+    assert_eq!(
+        reciprocal_center_batch(&[1.0; 3], &[1.0; 3], &mut x[..0]),
+        len("out", 0)
+    );
     let o = [0.25; 3];
     let z = [0.0; 3];
-    assert_eq!(low_ringing_offset_batch(&z, &z[..1], &o, &z, &mut x), len("bias", 1));
-    assert_eq!(low_ringing_offset_batch(&z, &z, &o[..2], &z, &mut x), len("dln", 2));
-    assert_eq!(low_ringing_offset_batch(&z, &z, &o, &[0.0; 5], &mut x), len("initial", 5));
-    assert_eq!(low_ringing_offset_batch(&z, &z, &o, &z, &mut x[..2]), len("out", 2));
+    assert_eq!(
+        low_ringing_offset_batch(&z, &z[..1], &o, &z, &mut x),
+        len("bias", 1)
+    );
+    assert_eq!(
+        low_ringing_offset_batch(&z, &z, &o[..2], &z, &mut x),
+        len("dln", 2)
+    );
+    assert_eq!(
+        low_ringing_offset_batch(&z, &z, &o, &[0.0; 5], &mut x),
+        len("initial", 5)
+    );
+    assert_eq!(
+        low_ringing_offset_batch(&z, &z, &o, &z, &mut x[..2]),
+        len("out", 2)
+    );
 }
