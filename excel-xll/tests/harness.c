@@ -1,14 +1,16 @@
 /* Console harness for the XLL. It plays the host: it exports MdCallBack12, loads
  * the XLL, runs xlAutoOpen and calls each UDF. Usage:
  *   harness.exe <xll> <fixture results tsv> <fixtures folder> */
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <windef.h>
+#include <minwindef.h>
 #include <libloaderapi.h>
 #include <errhandlingapi.h>
 #include <winnls.h>
+#include <stringapiset.h>
 
 #include "ricemath_fftlog.h"
 #include "xll_abi.h"

@@ -41,3 +41,47 @@ mod tests {
         assert_eq!(list::<f64>(""), Ok(vec![]));
     }
 }
+
+/// Parse rows of one function without unchecked field access.
+fn parse_rows(function: &str, text: &'static str) -> Result<Vec<Row>, String> {
+    let mut found = Vec::new();
+    for line in text.lines() {
+        let mut fields = line.split('\t');
+        if fields.next() != Some(function) {
+            continue;
+        }
+        let (Some(args), Some(error), Some(value), Some(scale)) =
+            (fields.next(), fields.next(), fields.next(), fields.next())
+        else {
+            return Err(format!("too few fixture fields for {function}"));
+        };
+        if args.is_empty() || (!error.is_empty() && !value.is_empty()) || scale.contains(';') {
+            return Err(format!("invalid fixture row for {function}"));
+        }
+        found.push(Row {
+            args: args.split(';').collect(),
+            value,
+            scale,
+        });
+    }
+    if found.is_empty() {
+        return Err(format!("no fixture rows for {function}"));
+    }
+    Ok(found)
+}
+
+/// Read the existing reference rows for a function.
+pub(super) fn rows(function: &str) -> Result<Vec<Row>, String> {
+    let text = include_str!("../../tests/fixtures/values.tsv");
+    // The first two lines are the fixture header.
+    let data = text.splitn(3, '\n').nth(2).ok_or("no fixture data")?;
+    parse_rows(function, data)
+}
+
+/// Parse a comma-separated list and report the first invalid number.
+pub(super) fn list<T: FromStr<Err: Display>>(text: &str) -> Result<Vec<T>, String> {
+    text.split(',')
+        .filter(|item| !item.is_empty())
+        .map(|item| item.parse().map_err(|error| format!("bad fixture number {item}: {error}")))
+        .collect()
+}
