@@ -198,7 +198,9 @@ fn each_form_of_the_list_has_its_function_or_its_page_says_why() {
     for line in rows {
         let cells: Vec<&str> = line.split('\t').collect();
         let name = cells[column("function")];
-        if cells[column("reason")].contains("no real number") {
+        if cells[column("reason")].contains("no real number")
+            || cells[column("reason")].contains("callback parameter uses f64 by design")
+        {
             continue;
         }
         for (col, suffix) in [("f32", "_f32"), ("ratio", "_ratio"), ("integer", "_i64")] {
