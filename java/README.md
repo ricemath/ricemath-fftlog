@@ -226,6 +226,18 @@ The gate also compiles with `--release 22 -Xlint:all -Werror` and checks all Jav
 [Source and release history](https://github.com/ricemath/ricemath-fftlog/tree/main/java).
 
 ---
+
+## Exact number forms
+
+The C library has the exact forms `_ratio` and `_i64`. This package does not bind them.
+
+- Unavailable: `rm_fftlog_low_ringing_offset_ratio`
+- Unavailable: `rm_fftlog_low_ringing_offset_i64`
+- Unavailable: `rm_fftlog_reciprocal_center_ratio`
+- Unavailable: `rm_fftlog_reciprocal_center_i64`
+- Unavailable: `rm_fftlog_amplitude_phase_std_ratio`
+- Unavailable: `rm_fftlog_amplitude_phase_std_i64`
+
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-APACHE), at your option.
