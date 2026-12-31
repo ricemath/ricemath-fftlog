@@ -1,0 +1,1 @@
+- Lint: the `f32` rounding in `src/float.rs` uses the one helper of `src/number.rs`; one exception less.
