@@ -29,4 +29,26 @@ def main() -> None:
     print(f"examples: ok, {len(blocks)} examples")
 
 
-main()
+def guides() -> None:
+    """Extract each task guide's programs and shared expected output for the gate."""
+    out = pathlib.Path(sys.argv[2])
+    folder = pathlib.Path(sys.argv[3]) if len(sys.argv) > 3 else ROOT / "docs/guide"
+    index = (folder / "index.md").read_text(encoding="utf-8")
+    names = re.findall(r"\]\(([a-z-]+\.md)\)", index)
+    names = sorted(set(names) - {"numbers-with-an-uncertainty.md"})
+    if len(names) < 4:
+        sys.exit("guide index: needs at least four task guides")
+    for name in names:
+        page = (folder / name).read_text(encoding="utf-8")
+        blocks = re.findall(r"^```(\w+)\n(.*?)\n```", page, re.MULTILINE | re.DOTALL)
+        if [language for language, _ in blocks] != ["rust", "python", "text"]:
+            sys.exit(f"{name}: needs one Rust, Python and expected output block, in that order")
+        for (_, code), suffix in zip(blocks, ("rs", "py", "expected"), strict=True):
+            (out / f"{pathlib.Path(name).stem}.{suffix}").write_text(code + "\n", encoding="utf-8")
+    print(f"guide examples: extracted {len(names)} Rust and Python pairs")
+
+
+if len(sys.argv) > 1 and sys.argv[1] == "--guides":
+    guides()
+else:
+    main()
