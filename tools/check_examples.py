@@ -3,6 +3,7 @@
 Usage: check_examples.py OUTDIR. The gate step runs each example and compares.
 """
 
+import json
 import pathlib
 import re
 import sys
@@ -38,6 +39,12 @@ def guides() -> None:
     names = sorted(set(names) - {"numbers-with-an-uncertainty.md"})
     if len(names) < 4:
         sys.exit("guide index: needs at least four task guides")
+    manifest = (
+        '[package]\nname = "guide-examples"\nversion = "0.0.0"\nedition = "2024"\n'
+        '[dependencies]\nricemath-fftlog = { path = ' + json.dumps(str(ROOT)) + " }\n"
+        "[patch.crates-io]\nricemath-core = { path = "
+        + json.dumps(str(ROOT / "vendor/generated/num-core")) + " }\n"
+    )
     for name in names:
         page = (folder / name).read_text(encoding="utf-8")
         blocks = re.findall(r"^```(\w+)\n(.*?)\n```", page, re.MULTILINE | re.DOTALL)
@@ -45,6 +52,9 @@ def guides() -> None:
             sys.exit(f"{name}: needs one Rust, Python and expected output block, in that order")
         for (_, code), suffix in zip(blocks, ("rs", "py", "expected"), strict=True):
             (out / f"{pathlib.Path(name).stem}.{suffix}").write_text(code + "\n", encoding="utf-8")
+        stem = pathlib.Path(name).stem
+        manifest += f'[[bin]]\nname = "{stem}"\npath = "{stem}.rs"\n'
+    (out / "Cargo.toml").write_text(manifest, encoding="utf-8")
     print(f"guide examples: extracted {len(names)} Rust and Python pairs")
 
 

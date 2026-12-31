@@ -11,7 +11,11 @@ use std::process::Command;
 fn repository_guides() -> Option<std::path::PathBuf> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     if !root.join("docs/guide").is_dir() {
-        writeln!(std::io::stderr(), "Guide folder absent; skip repository page checks").ok();
+        writeln!(
+            std::io::stderr(),
+            "Guide folder absent; skip repository page checks"
+        )
+        .ok();
         return None;
     }
     Some(root.to_path_buf())
@@ -19,7 +23,9 @@ fn repository_guides() -> Option<std::path::PathBuf> {
 
 #[test]
 fn guide_index_links_complete_examples() {
-    let Some(root) = repository_guides() else { return };
+    let Some(root) = repository_guides() else {
+        return;
+    };
     let index = fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
     assert!(index.contains("## Which function do I need?"));
     assert!(index.contains("(numbers-with-an-uncertainty.md)"));
@@ -30,7 +36,16 @@ fn guide_index_links_complete_examples() {
             continue;
         }
         let page = fs::read_to_string(root.join("docs/guide").join(target)).unwrap();
-        for required in ["```rust\n", "fn main()", "```python\n", "```text\n", "## Inputs", "## Errors", "## Pitfalls", "## Related"] {
+        for required in [
+            "```rust\n",
+            "fn main()",
+            "```python\n",
+            "```text\n",
+            "## Inputs",
+            "## Errors",
+            "## Pitfalls",
+            "## Related",
+        ] {
             assert!(page.contains(required), "{target}: missing {required}");
         }
         assert!(page.lines().count() <= 75, "{target}: too long");
@@ -41,7 +56,9 @@ fn guide_index_links_complete_examples() {
 
 #[test]
 fn guide_examples_run_and_wrong_results_fail() {
-    let Some(root) = repository_guides() else { return };
+    let Some(root) = repository_guides() else {
+        return;
+    };
     let dir = std::env::temp_dir().join(format!("guide-results-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     for item in fs::read_dir(root.join("docs/guide")).unwrap() {
