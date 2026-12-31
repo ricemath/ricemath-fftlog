@@ -455,18 +455,22 @@ def hankel_ogata(f: Callable[[float], float], nu: int, k: float, n: int, h: floa
     return out[0], out[1]
 
 
+def _batch_view(value: object) -> memoryview[Any]:
+    """Validate a native double buffer and flatten contiguous dimensions."""
+    view = memoryview(cast(Any, value))
+    native = "<d" if sys.byteorder == "little" else ">d"
+    if view.format not in ("d", "@d", "=d", native) or view.itemsize != 8:
+        raise TypeError("batch arguments must be native double buffers")
+    if view.c_contiguous:
+        return view.cast("B").cast("d")
+    if view.ndim != 1 or view.format != "d":
+        raise TypeError("strided batch arguments must be one-dimensional double buffers")
+    return view
+
+
 def _batch(name: str, inputs: tuple[object, ...], outputs: tuple[object, ...]
            ) -> tuple[int, FftlogError] | None:
-    views: list[memoryview[Any]] = [memoryview(cast(Any, value))
-                                    for value in (*inputs, *outputs)]
-    native = "<d" if sys.byteorder == "little" else ">d"
-    for i, view in enumerate(views):
-        if view.format not in ("d", "@d", "=d", native) or view.itemsize != 8:
-            raise TypeError("batch arguments must be native double buffers")
-        if view.c_contiguous:
-            views[i] = view.cast("B").cast("d")
-        elif view.ndim != 1 or view.format != "d":
-            raise TypeError("strided batch arguments must be one-dimensional double buffers")
+    views = [_batch_view(value) for value in (*inputs, *outputs)]
     n = len(views[0])
     if any(len(view) != n for view in views):
         raise FftlogError("length", "buffers", "batch lengths must match")

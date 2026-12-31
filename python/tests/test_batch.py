@@ -41,6 +41,7 @@ class BatchTests(unittest.TestCase):
             out = memoryview(target)[::2]
             fault = fft.reciprocal_center_batch(
                 memoryview(source).toreadonly(), array.array("d", [0.0] * 3), out)
+            assert fault is not None
             self.assertEqual(fault[0], 1)
             self.assertIsInstance(fault[1], fft.FftlogError)
             self.assertEqual(target[0], 0.5)
@@ -83,6 +84,7 @@ class BatchTests(unittest.TestCase):
             out = array.array("d", [37.0] * 4)
             imag = array.array("d", [41.0] * 4)
             fault = fft.ln_gamma_batch(re, im, out, imag)
+            assert fault is not None
             self.assertEqual(fault[0], 1)
             self.assertTrue(math.isnan(out[1]) and math.isnan(imag[1]))
             self.assertTrue(math.isnan(out[2]) and math.isnan(imag[2]))
@@ -91,6 +93,7 @@ class BatchTests(unittest.TestCase):
             zero = array.array("d", [0.0] * 4)
             step = array.array("d", [0.25, bad, bad, 0.25])
             fault = fft.low_ringing_offset_batch(zero, zero, step, zero, out)
+            assert fault is not None
             self.assertEqual(fault[0], 1)
             self.assertTrue(math.isnan(out[1]) and math.isnan(out[2]))
             self.assertEqual(out[0], out[3])
