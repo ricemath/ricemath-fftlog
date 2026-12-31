@@ -2722,6 +2722,16 @@ pub unsafe extern "C" fn rm_fftlog_hankel_ogata(
 /// Nonempty buffers must be live, aligned, and disjoint. Inputs contain `n` doubles.
 /// Outputs contain `n` doubles. `first_bad` points to exclusive live storage.
 /// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_ln_gamma_batch;
+/// let mut first = usize::MAX;
+/// // SAFETY: data buffers are empty and first is live, exclusive storage.
+/// let status = unsafe { rm_fftlog_ln_gamma_batch(core::ptr::null(), core::ptr::null(), 0, core::ptr::null_mut(), core::ptr::null_mut(), &raw mut first, core::ptr::null_mut()) };
+/// assert_eq!(status, 0);
+/// assert_eq!(first, 0);
+/// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_ln_gamma_batch(
     re: *const f64,
@@ -2768,6 +2778,16 @@ pub unsafe extern "C" fn rm_fftlog_ln_gamma_batch(
 /// Nonempty buffers must be live, aligned, and disjoint. Inputs contain `n` doubles.
 /// Outputs contain `n` doubles. `first_bad` points to exclusive live storage.
 /// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_reciprocal_center_batch;
+/// let mut first = usize::MAX;
+/// // SAFETY: data buffers are empty and first is live, exclusive storage.
+/// let status = unsafe { rm_fftlog_reciprocal_center_batch(core::ptr::null(), core::ptr::null(), 0, core::ptr::null_mut(), &raw mut first, core::ptr::null_mut()) };
+/// assert_eq!(status, 0);
+/// assert_eq!(first, 0);
+/// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_reciprocal_center_batch(
     center: *const f64,
@@ -2810,6 +2830,16 @@ pub unsafe extern "C" fn rm_fftlog_reciprocal_center_batch(
 /// Nonempty buffers must be live, aligned, and disjoint. Inputs contain `n` doubles.
 /// Outputs contain `n` doubles. `first_bad` points to exclusive live storage.
 /// `detail` is null or points to exclusive storage disjoint from all buffers.
+///
+/// # Example
+/// ```
+/// use ricemath_fftlog_capi::rm_fftlog_low_ringing_offset_batch;
+/// let mut first = usize::MAX;
+/// // SAFETY: data buffers are empty and first is live, exclusive storage.
+/// let status = unsafe { rm_fftlog_low_ringing_offset_batch(core::ptr::null(), core::ptr::null(), core::ptr::null(), core::ptr::null(), 0, core::ptr::null_mut(), &raw mut first, core::ptr::null_mut()) };
+/// assert_eq!(status, 0);
+/// assert_eq!(first, 0);
+/// ```
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fftlog_low_ringing_offset_batch(
     mu: *const f64,

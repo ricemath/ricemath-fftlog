@@ -62,3 +62,35 @@ class BatchTests(unittest.TestCase):
         out = (ctypes.c_double * 2)()
         self.assertIsNone(fft.reciprocal_center_batch(source, offset, out))
         self.assertEqual(list(out), [0.5, 0.25])
+
+    def test_all_length_errors(self):
+        for call, count in ((fft.ln_gamma_batch, 4),
+                            (fft.reciprocal_center_batch, 3),
+                            (fft.low_ringing_offset_batch, 5)):
+            for index in range(count):
+                args = [array.array("d", [37.0] * 3) for _ in range(count)]
+                args[index] = array.array("d", [41.0] * 2)
+                before = [arg.tobytes() for arg in args]
+                with self.assertRaises(fft.FftlogError) as caught:
+                    call(*args)
+                self.assertEqual(caught.exception.kind, "length")
+                self.assertEqual([arg.tobytes() for arg in args], before)
+
+    def test_complex_and_offset_row_errors(self):
+        for bad in (math.nan, math.inf, -1.0):
+            re = array.array("d", [2.5, bad, bad, 2.5])
+            im = array.array("d", [0.25] * 4)
+            out = array.array("d", [37.0] * 4)
+            imag = array.array("d", [41.0] * 4)
+            fault = fft.ln_gamma_batch(re, im, out, imag)
+            self.assertEqual(fault[0], 1)
+            self.assertTrue(math.isnan(out[1]) and math.isnan(imag[1]))
+            self.assertTrue(math.isnan(out[2]) and math.isnan(imag[2]))
+            self.assertEqual(out[0], out[3])
+            self.assertEqual(imag[0], imag[3])
+            zero = array.array("d", [0.0] * 4)
+            step = array.array("d", [0.25, bad, bad, 0.25])
+            fault = fft.low_ringing_offset_batch(zero, zero, step, zero, out)
+            self.assertEqual(fault[0], 1)
+            self.assertTrue(math.isnan(out[1]) and math.isnan(out[2]))
+            self.assertEqual(out[0], out[3])

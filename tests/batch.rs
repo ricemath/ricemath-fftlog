@@ -107,8 +107,8 @@ fn low_ringing_offset_bits_and_bad_row() {
 
 #[test]
 fn each_length_error() {
-    let mut x = [0.0; 3];
-    let mut y = [0.0; 3];
+    let mut x = [37.0; 3];
+    let mut y = [41.0; 3];
     let len = |name, found| {
         Err(Error::Length {
             name,
@@ -154,6 +154,8 @@ fn each_length_error() {
         low_ringing_offset_batch(&z, &z, &o, &z, &mut x[..2]),
         len("out", 2)
     );
+    assert_eq!(x, [37.0; 3]);
+    assert_eq!(y, [41.0; 3]);
 }
 
 #[test]
@@ -167,4 +169,29 @@ fn first_fault_is_retained_and_later_rows_run() {
     assert_eq!(out[0].to_bits(), 0.5_f64.to_bits());
     assert!(out[1].is_nan() && out[2].is_nan());
     assert_eq!(out[3].to_bits(), 0.25_f64.to_bits());
+}
+
+#[test]
+fn complex_and_offset_keep_first_fault() {
+    let re = [2.5, -1.0, f64::NAN, 2.5];
+    let mut out = [0.0; 4];
+    let mut im = [0.0; 4];
+    assert_eq!(
+        ln_gamma_batch(&re, &[0.25; 4], &mut out, &mut im),
+        Ok(Some((1, ln_gamma(Complex::new(-1.0, 0.25)).unwrap_err())))
+    );
+    assert!(out[1].is_nan() && out[2].is_nan());
+    assert!(im[1].is_nan() && im[2].is_nan());
+    assert_eq!(out[0].to_bits(), out[3].to_bits());
+    assert_eq!(im[0].to_bits(), im[3].to_bits());
+    let dln = [0.25, -0.25, f64::NAN, 0.25];
+    assert_eq!(
+        low_ringing_offset_batch(&[0.0; 4], &[0.0; 4], &dln, &[0.0; 4], &mut out),
+        Ok(Some((
+            1,
+            low_ringing_offset(0.0, 0.0, -0.25, 0.0).unwrap_err()
+        )))
+    );
+    assert!(out[1].is_nan() && out[2].is_nan());
+    assert_eq!(out[0].to_bits(), out[3].to_bits());
 }
