@@ -1,6 +1,7 @@
 //! The logarithmic grid and its partner grid.
 
 use crate::{Error, Float, fft};
+use num_core::measured::{Measured, Uncertain};
 
 /// A named input error.
 fn invalid(name: &'static str, reason: &'static str) -> Error {
@@ -135,6 +136,50 @@ pub fn reciprocal_center<T: Float>(center: T, offset: T) -> Result<T, Error> {
             function: "reciprocal_center",
         })
     }
+}
+
+/// Return the center of the partner grid with its standard deviation.
+///
+/// The value is the result of [`reciprocal_center`] for the two input values, bit for bit. The
+/// standard deviation is the first-order rule for independent inputs: `v = exp(offset) / center`, so
+/// `d v / d offset = v` and `d v / d center = -v / center`.
+///
+/// # Errors
+/// The errors of [`reciprocal_center`], for the values of the inputs.
+/// [`Error::Overflow`] means the standard deviation is not finite.
+///
+/// # Examples
+/// ```
+/// use num_core::measured::Measured;
+/// use ricemath_fftlog::reciprocal_center_u;
+/// let k = reciprocal_center_u(Measured::new(2.0, 0.02)?, Measured::exact(0.0))?;
+/// assert_eq!(k.value, 0.5);
+/// assert!((k.std_dev - 0.005).abs() < 1e-15);
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+///
+/// # References
+///
+/// - Propagation of uncertainty, first order; see the method page.
+/// - Method: `docs/methods/grid.md#reciprocal_center`.
+pub fn reciprocal_center_u(
+    center: Measured<f64>,
+    offset: Measured<f64>,
+) -> Result<Uncertain<f64>, Error> {
+    let value = reciprocal_center(center.value(), offset.value())?;
+    let by_center = value / center.value() * center.std_dev();
+    let by_offset = value * offset.std_dev();
+    let std_dev = libm::hypot(by_center, by_offset);
+    if !std_dev.is_finite() {
+        return Err(Error::Overflow {
+            function: "reciprocal_center_u",
+        });
+    }
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning: None,
+    })
 }
 
 #[rustfmt::skip]
