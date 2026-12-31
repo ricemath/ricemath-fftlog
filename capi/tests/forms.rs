@@ -216,10 +216,8 @@ fn each_form_of_the_list_has_its_function_or_its_page_says_why() {
                 assert!(header.contains(&c_name), "{c_name}");
             } else {
                 assert!(!header.contains(&c_name), "{c_name}");
-                
-                    assert!(page.contains(&format!("`{name}`")), "page: {name}");
-                    assert!(readme.contains(&format!("`{name}`")), "readme: {name}");
-                }
+                assert!(page.contains(&format!("`{name}`")), "page: {name}");
+                assert!(readme.contains(&format!("`{name}`")), "readme: {name}");
             }
         }
     }
