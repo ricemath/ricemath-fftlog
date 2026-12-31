@@ -48,6 +48,8 @@ It prints:
 ln_gamma(5) = 3.178054
 ```
 
+See the [task guides](docs/guide/index.md) for complete Rust and Python examples.
+
 ## Functions
 
 See [the page of each function](docs/pages/functions.md) for inputs, results, errors, examples and drawings. The spectral functions are described in `docs/spectral-methods.md`.
