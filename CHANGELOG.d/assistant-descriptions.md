@@ -1,0 +1,1 @@
+- FFTLOG-ASSISTANT-DESCRIPTIONS-AND-SEARCH-WORDS: docs/assistant/ describes each Python function; tools/check_assistant.py checks examples and word search; gate step Assistant.

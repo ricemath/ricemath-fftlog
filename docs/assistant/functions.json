@@ -1,0 +1,1217 @@
+{
+ "library": "pyrmathfftlog",
+ "groups": [
+  {
+   "id": "basics",
+   "title": "Basic numbers"
+  },
+  {
+   "id": "gamma",
+   "title": "Gamma function"
+  },
+  {
+   "id": "grid",
+   "title": "Grids"
+  },
+  {
+   "id": "hankel",
+   "title": "Hankel transform"
+  },
+  {
+   "id": "inside",
+   "title": "Inside the transform"
+  },
+  {
+   "id": "mellin",
+   "title": "Mellin transform"
+  },
+  {
+   "id": "point",
+   "title": "One point"
+  },
+  {
+   "id": "scratch",
+   "title": "Work buffers"
+  },
+  {
+   "id": "spherical",
+   "title": "Spherical transform"
+  },
+  {
+   "id": "uncertainty",
+   "title": "Uncertainty"
+  }
+ ],
+ "functions": [
+  {
+   "function": "amplitude_phase_std",
+   "summary": "Error bar of the size and the angle of a complex value from the error bars of its parts",
+   "other_names": [
+    "modulus uncertainty",
+    "phase uncertainty",
+    "magnitude and angle error",
+    "error of absolute value and argument"
+   ],
+   "group": "uncertainty",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "unit of the samples",
+     "meaning": "real part"
+    },
+    {
+     "name": "im",
+     "unit": "unit of the samples",
+     "meaning": "imaginary part"
+    },
+    {
+     "name": "var_re",
+     "unit": "(unit of the samples)^2",
+     "meaning": "variance of the real part"
+    },
+    {
+     "name": "var_im",
+     "unit": "(unit of the samples)^2",
+     "meaning": "variance of the imaginary part"
+    },
+    {
+     "name": "cov",
+     "unit": "(unit of the samples)^2",
+     "meaning": "covariance of real and imaginary part"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "amplitude_std",
+     "unit": "unit of the samples",
+     "meaning": "standard uncertainty of the amplitude"
+    },
+    {
+     "name": "phase_std",
+     "unit": "rad",
+     "meaning": "standard uncertainty of the phase"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 3.0,
+     "im": 4.0,
+     "var_re": 0.01,
+     "var_im": 0.01,
+     "cov": 0.0
+    },
+    "result": [
+     0.1,
+     0.02
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "atan2",
+   "summary": "Angle of a point from the x axis, in radians, for any quadrant",
+   "other_names": [
+    "arctan2",
+    "atan2",
+    "polar angle",
+    "argument of a point",
+    "ATAN2"
+   ],
+   "group": "basics",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "v",
+     "unit": "1",
+     "meaning": "y coordinate"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "x coordinate"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "angle in radians"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "v": 1.0,
+     "x": 1.0
+    },
+    "result": 0.7853981633974483
+   },
+   "source": "definition"
+  },
+  {
+   "function": "coefficients",
+   "summary": "Numbers that the Hankel transform multiplies in the frequency domain, from the gamma function",
+   "other_names": [
+    "kernel coefficients",
+    "u_m",
+    "Fourier coefficients of the kernel",
+    "transform kernel"
+   ],
+   "group": "inside",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "mu",
+     "unit": "1",
+     "meaning": "order of the Bessel function"
+    },
+    {
+     "name": "bias",
+     "unit": "1",
+     "meaning": "power-law bias"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of grid points"
+    },
+    {
+     "name": "dln",
+     "unit": "1",
+     "meaning": "grid step in ln units"
+    },
+    {
+     "name": "offset",
+     "unit": "1",
+     "meaning": "shift in ln units"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "u",
+     "unit": "1",
+     "meaning": "the n/2+1 complex coefficients"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "mu": 0.0,
+     "bias": 0.0,
+     "n": 8,
+     "dln": 0.25,
+     "offset": 0.0
+    },
+    "result": [
+     "(1+0j)",
+     "(0.8731209674042253+0.48750361668310704j)",
+     "(0.5470499137287447-0.8370999891825187j)",
+     "(0.674568966850753-0.7382118320386823j)",
+     "(0.919831777161929+0.39231301498054766j)"
+    ]
+   },
+   "source": "talman1978"
+  },
+  {
+   "function": "fht",
+   "summary": "Hankel transform of values on a log grid, such as power spectrum to correlation function",
+   "other_names": [
+    "FFTLog",
+    "fast Hankel transform",
+    "Hankel transform",
+    "scipy fht",
+    "Bessel transform",
+    "power spectrum to correlation function"
+   ],
+   "group": "hankel",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "unit of the samples",
+     "meaning": "samples on a logarithmic grid"
+    },
+    {
+     "name": "mu",
+     "unit": "1",
+     "meaning": "order of the Bessel function"
+    },
+    {
+     "name": "dln",
+     "unit": "1",
+     "meaning": "grid step in natural logarithm"
+    },
+    {
+     "name": "offset",
+     "unit": "1",
+     "meaning": "shift between the two grids in ln units"
+    },
+    {
+     "name": "bias",
+     "unit": "1",
+     "meaning": "power-law bias"
+    },
+    {
+     "name": "std_dev",
+     "unit": "unit of the samples",
+     "meaning": "optional standard uncertainty of each sample"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "values",
+     "unit": "unit of the samples",
+     "meaning": "transform on the partner grid, or values and standard uncertainties with std_dev"
+    }
+   ],
+   "forms": [
+    "fht_u"
+   ],
+   "example": {
+    "arguments": {
+     "a": [
+      1.0,
+      2.0,
+      3.0,
+      4.0
+     ],
+     "mu": 0.0,
+     "dln": 0.25,
+     "offset": 0.0,
+     "bias": 0.0
+    },
+    "result": [
+     4.344065791492228,
+     1.7500340359652615,
+     1.575765985669701,
+     2.33013418687281
+    ]
+   },
+   "source": "talman1978"
+  },
+  {
+   "function": "fht_scratch_len",
+   "summary": "Size of the work buffer that the Hankel transform needs for a number of points",
+   "other_names": [
+    "scratch size",
+    "work buffer length",
+    "workspace size",
+    "buffer size for fht"
+   ],
+   "group": "scratch",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of points"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "length",
+     "unit": "1",
+     "meaning": "number of complex items"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 8
+    },
+    "result": 13
+   },
+   "source": "definition"
+  },
+  {
+   "function": "fht_u_scratch_len",
+   "summary": "Size of the work buffer for the Hankel transform with uncertainty",
+   "other_names": [
+    "scratch size with uncertainty",
+    "work buffer length for error propagation",
+    "workspace size fht_u"
+   ],
+   "group": "scratch",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of points"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "length",
+     "unit": "1",
+     "meaning": "number of complex items"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 8
+    },
+    "result": 16
+   },
+   "source": "definition"
+  },
+  {
+   "function": "from_f64",
+   "summary": "Convert a double to the float type of the library, which is the same number for f64",
+   "other_names": [
+    "cast to float",
+    "double to float",
+    "convert number type",
+    "float conversion"
+   ],
+   "group": "basics",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "v",
+     "unit": "1",
+     "meaning": "a float"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the same number in the library type"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "v": 1.5
+    },
+    "result": 1.5
+   },
+   "source": "definition"
+  },
+  {
+   "function": "hankel_ogata",
+   "summary": "Hankel integral at one wave number k, with an estimate of the truncation error",
+   "other_names": [
+    "Ogata quadrature",
+    "Hankel integral",
+    "Bessel integral for one k",
+    "single point Hankel transform",
+    "numerical Hankel integral"
+   ],
+   "group": "point",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "f",
+     "unit": "1",
+     "meaning": "function of one number x; its samples must be finite"
+    },
+    {
+     "name": "nu",
+     "unit": "1",
+     "meaning": "integer order of the Bessel function"
+    },
+    {
+     "name": "k",
+     "unit": "1/x",
+     "meaning": "wave number, positive"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of terms, positive"
+    },
+    {
+     "name": "h",
+     "unit": "1",
+     "meaning": "step, positive"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "unit of f times x squared",
+     "meaning": "the integral"
+    },
+    {
+     "name": "error",
+     "unit": "unit of f times x squared",
+     "meaning": "truncation error estimate, not a standard uncertainty"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "f": "exp(-x^2/2)",
+     "nu": 0,
+     "k": 1.0,
+     "n": 2000,
+     "h": 0.005
+    },
+    "result": [
+     0.6065306597126359,
+     0.0
+    ]
+   },
+   "source": "ogata2005"
+  },
+  {
+   "function": "hypot",
+   "summary": "Length of a vector from its two parts, without overflow",
+   "other_names": [
+    "Euclidean norm",
+    "vector length",
+    "distance from origin",
+    "hypotenuse",
+    "HYPOT",
+    "sqrt of sum of squares"
+   ],
+   "group": "basics",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "v",
+     "unit": "1",
+     "meaning": "first part"
+    },
+    {
+     "name": "y",
+     "unit": "1",
+     "meaning": "second part"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "length",
+     "unit": "1",
+     "meaning": "length of the vector"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "v": 3.0,
+     "y": 4.0
+    },
+    "result": 5.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "ifht",
+   "summary": "Inverse Hankel transform: get the values on the first grid back from the partner grid",
+   "other_names": [
+    "inverse FFTLog",
+    "inverse Hankel transform",
+    "correlation function to power spectrum",
+    "undo fht"
+   ],
+   "group": "hankel",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "unit of the samples",
+     "meaning": "samples on a logarithmic grid"
+    },
+    {
+     "name": "mu",
+     "unit": "1",
+     "meaning": "order of the Bessel function"
+    },
+    {
+     "name": "dln",
+     "unit": "1",
+     "meaning": "grid step in natural logarithm"
+    },
+    {
+     "name": "offset",
+     "unit": "1",
+     "meaning": "shift between the two grids in ln units"
+    },
+    {
+     "name": "bias",
+     "unit": "1",
+     "meaning": "power-law bias"
+    },
+    {
+     "name": "std_dev",
+     "unit": "unit of the samples",
+     "meaning": "optional standard uncertainty of each sample"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "values",
+     "unit": "unit of the samples",
+     "meaning": "values on the original grid, or values and standard uncertainties with std_dev"
+    }
+   ],
+   "forms": [
+    "ifht_u"
+   ],
+   "example": {
+    "arguments": {
+     "a": [
+      1.0,
+      2.0,
+      3.0,
+      4.0
+     ],
+     "mu": 0.0,
+     "dln": 0.25,
+     "offset": 0.0,
+     "bias": 0.0
+    },
+    "result": [
+     4.427727557450131,
+     1.666372270007358,
+     1.6594277516276046,
+     2.246472420914906
+    ]
+   },
+   "source": "talman1978"
+  },
+  {
+   "function": "inverse_mellin",
+   "summary": "Undo the Mellin transform: get real samples back from complex Mellin values",
+   "other_names": [
+    "inverse Mellin transform",
+    "Mellin inversion",
+    "back transform of Mellin"
+   ],
+   "group": "mellin",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "complex Mellin values"
+    },
+    {
+     "name": "dln",
+     "unit": "1",
+     "meaning": "grid step in ln units"
+    },
+    {
+     "name": "c",
+     "unit": "1",
+     "meaning": "real part of the Mellin exponent"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "samples",
+     "unit": "1",
+     "meaning": "real samples on the original grid"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "a": [
+      {
+       "real": 5.0,
+       "imag": 0.0
+      },
+      {
+       "real": 5.0,
+       "imag": 0.0
+      },
+      {
+       "real": 5.0,
+       "imag": 0.0
+      },
+      {
+       "real": 5.0,
+       "imag": 0.0
+      }
+     ],
+     "dln": 0.5,
+     "c": 0.0
+    },
+    "result": [
+     -1.0355339059327373,
+     6.035533905932738,
+     6.035533905932738,
+     -1.0355339059327378
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "is_finite",
+   "summary": "Test that a number is neither infinite nor not-a-number",
+   "other_names": [
+    "isfinite",
+    "is NaN or infinite",
+    "check for nan",
+    "ISNUMBER"
+   ],
+   "group": "basics",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "v",
+     "unit": "1",
+     "meaning": "a number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "finite",
+     "unit": "1",
+     "meaning": "true when finite"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "v": 1.0
+    },
+    "result": true
+   },
+   "source": "definition"
+  },
+  {
+   "function": "ispherical_bessel",
+   "summary": "Inverse spherical Bessel transform, back from the partner grid to the first grid",
+   "other_names": [
+    "inverse spherical transform",
+    "inverse spherical Bessel",
+    "inverse three dimensional radial transform"
+   ],
+   "group": "spherical",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "unit of the samples",
+     "meaning": "samples on a logarithmic grid"
+    },
+    {
+     "name": "l",
+     "unit": "1",
+     "meaning": "order l of the spherical Bessel function"
+    },
+    {
+     "name": "dln",
+     "unit": "1",
+     "meaning": "grid step in natural logarithm"
+    },
+    {
+     "name": "offset",
+     "unit": "1",
+     "meaning": "shift between the two grids in ln units"
+    },
+    {
+     "name": "bias",
+     "unit": "1",
+     "meaning": "power-law bias"
+    },
+    {
+     "name": "std_dev",
+     "unit": "unit of the samples",
+     "meaning": "optional standard uncertainty of each sample"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "values",
+     "unit": "unit of the samples",
+     "meaning": "values on the original grid, or values and standard uncertainties with std_dev"
+    }
+   ],
+   "forms": [
+    "ispherical_bessel_u"
+   ],
+   "example": {
+    "arguments": {
+     "a": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "l": 0.0,
+     "dln": 0.25,
+     "offset": 0.0,
+     "bias": 0.0
+    },
+    "result": [
+     0.8805068234100957,
+     0.6968087985928121,
+     0.864834557144536,
+     0.731589440954416
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "ln",
+   "summary": "Natural logarithm of a number",
+   "other_names": [
+    "log",
+    "ln",
+    "LN",
+    "logarithm base e",
+    "natural log"
+   ],
+   "group": "basics",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "v",
+     "unit": "1",
+     "meaning": "positive number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "natural logarithm"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "v": 1.0
+    },
+    "result": 0.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "ln_gamma",
+   "summary": "Logarithm of the gamma function of a complex number, which extends the factorial",
+   "other_names": [
+    "log gamma",
+    "lgamma",
+    "GAMMALN",
+    "LNGAMMA",
+    "log factorial",
+    "logarithm of factorial"
+   ],
+   "group": "gamma",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "complex number with real part above 0"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "complex logarithm of gamma(z), continuous imaginary part"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "z": {
+      "real": 5.0,
+      "imag": 0.0
+     }
+    },
+    "result": "(3.178053830347947+0j)"
+   },
+   "source": "wiki-stirling"
+  },
+  {
+   "function": "log_grid",
+   "summary": "Points with a constant ratio between neighbours, around a centre",
+   "other_names": [
+    "geometric progression",
+    "logarithmic spacing",
+    "logspace",
+    "log spaced points",
+    "geomspace"
+   ],
+   "group": "grid",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "center",
+     "unit": "1",
+     "meaning": "middle point, positive"
+    },
+    {
+     "name": "dln",
+     "unit": "1",
+     "meaning": "step in ln units, positive"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of points"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "points",
+     "unit": "1",
+     "meaning": "the n grid points"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "center": 1.0,
+     "dln": 0.5,
+     "n": 3
+    },
+    "result": [
+     0.6065306597126334,
+     1.0,
+     1.6487212707001282
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "low_ringing_offset",
+   "summary": "Best shift between the two grids so that the transform has little ringing",
+   "other_names": [
+    "ringing offset",
+    "low ringing",
+    "kr offset",
+    "avoid ringing",
+    "optimal offset"
+   ],
+   "group": "grid",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mu",
+     "unit": "1",
+     "meaning": "order of the Bessel function"
+    },
+    {
+     "name": "bias",
+     "unit": "1",
+     "meaning": "power-law bias"
+    },
+    {
+     "name": "dln",
+     "unit": "1",
+     "meaning": "grid step in ln units"
+    },
+    {
+     "name": "initial",
+     "unit": "1",
+     "meaning": "offset you would like, in ln units"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "offset",
+     "unit": "1",
+     "meaning": "offset in ln units"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "mu": 0.0,
+     "bias": 0.0,
+     "dln": 0.25,
+     "initial": 0.0
+    },
+    "result": 0.0320812482162669
+   },
+   "source": "talman1978"
+  },
+  {
+   "function": "mellin",
+   "summary": "Mellin transform of samples on a logarithmic grid, with optional uncertainty",
+   "other_names": [
+    "Mellin transform",
+    "scale transform",
+    "power law moments",
+    "Mellin sum"
+   ],
+   "group": "mellin",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "real samples on a log grid"
+    },
+    {
+     "name": "dln",
+     "unit": "1",
+     "meaning": "grid step in ln units"
+    },
+    {
+     "name": "c",
+     "unit": "1",
+     "meaning": "real part of the Mellin exponent"
+    },
+    {
+     "name": "std_dev",
+     "unit": "unit of the samples",
+     "meaning": "optional standard uncertainty of each sample"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "values",
+     "unit": "1",
+     "meaning": "complex Mellin values, with std_dev also variances and covariance"
+    }
+   ],
+   "forms": [
+    "mellin_u"
+   ],
+   "example": {
+    "arguments": {
+     "a": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "dln": 0.5,
+     "c": 0.0
+    },
+    "result": [
+     "(2.999999999999999-1.1102230246251565e-16j)",
+     "(-1.249000902703301e-16+0.8660254037844379j)",
+     "(1.249000902703301e-16-0.8660254037844384j)"
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "mellin_scratch_len",
+   "summary": "Size of the work buffer that the Mellin transform needs for a number of points",
+   "other_names": [
+    "Mellin scratch size",
+    "Mellin work buffer",
+    "Mellin workspace size"
+   ],
+   "group": "scratch",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of points"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "length",
+     "unit": "1",
+     "meaning": "number of complex items"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 8
+    },
+    "result": 8
+   },
+   "source": "definition"
+  },
+  {
+   "function": "new",
+   "summary": "Build a complex number from its real and imaginary parts",
+   "other_names": [
+    "complex",
+    "COMPLEX",
+    "make complex number",
+    "complex constructor"
+   ],
+   "group": "basics",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "real part"
+    },
+    {
+     "name": "im",
+     "unit": "1",
+     "meaning": "imaginary part"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "complex number"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 1.0,
+     "im": 2.0
+    },
+    "result": "(1+2j)"
+   },
+   "source": "definition"
+  },
+  {
+   "function": "reciprocal_center",
+   "summary": "Centre of the partner grid when you know the centre of the first grid",
+   "other_names": [
+    "partner grid centre",
+    "dual grid center",
+    "k center",
+    "reciprocal grid"
+   ],
+   "group": "grid",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "center",
+     "unit": "1",
+     "meaning": "centre of the first grid, positive"
+    },
+    {
+     "name": "offset",
+     "unit": "1",
+     "meaning": "shift in ln units"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "center",
+     "unit": "1",
+     "meaning": "centre of the partner grid"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "center": 2.0,
+     "offset": 0.0
+    },
+    "result": 0.5
+   },
+   "source": "definition"
+  },
+  {
+   "function": "spherical_bessel",
+   "summary": "Spherical Bessel transform of values on a logarithmic grid, a three dimensional radial transform",
+   "other_names": [
+    "spherical transform",
+    "spherical Bessel transform",
+    "three dimensional Fourier transform radial",
+    "j_l transform",
+    "sBt"
+   ],
+   "group": "spherical",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "unit of the samples",
+     "meaning": "samples on a logarithmic grid"
+    },
+    {
+     "name": "l",
+     "unit": "1",
+     "meaning": "order l of the spherical Bessel function"
+    },
+    {
+     "name": "dln",
+     "unit": "1",
+     "meaning": "grid step in natural logarithm"
+    },
+    {
+     "name": "offset",
+     "unit": "1",
+     "meaning": "shift between the two grids in ln units"
+    },
+    {
+     "name": "bias",
+     "unit": "1",
+     "meaning": "power-law bias"
+    },
+    {
+     "name": "std_dev",
+     "unit": "unit of the samples",
+     "meaning": "optional standard uncertainty of each sample"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "values",
+     "unit": "unit of the samples",
+     "meaning": "values on the partner grid, or values and standard uncertainties with std_dev"
+    }
+   ],
+   "forms": [
+    "spherical_bessel_u"
+   ],
+   "example": {
+    "arguments": {
+     "a": [
+      1.0,
+      2.0,
+      3.0,
+      4.0
+     ],
+     "l": 0.0,
+     "dln": 0.25,
+     "offset": 0.0,
+     "bias": 0.0
+    },
+    "result": [
+     4.932391800093494,
+     3.8472463038694777,
+     2.052964393742104,
+     1.6412562427552995
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "to_f64",
+   "summary": "Convert a float of the library to a double, which is the same number for f64",
+   "other_names": [
+    "cast to double",
+    "float to double",
+    "convert to Python float",
+    "double conversion"
+   ],
+   "group": "basics",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "v",
+     "unit": "1",
+     "meaning": "a library float"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the same number as a double"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "v": 1.5
+    },
+    "result": 1.5
+   },
+   "source": "definition"
+  }
+ ]
+}
