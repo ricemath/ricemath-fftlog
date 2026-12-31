@@ -44,13 +44,20 @@ def examples(row: dict[str, str], params: list[tuple[str, str]]) -> list[str]:
             output = next(
                 arg for p, arg in zip(function.params, args, strict=True) if p.kind == "out"
             )
-            out.append(re.search(r"; (\d+)\]", output)[1])
+            length = re.search(r"; (\d+)\]", output)
+            if length is None:
+                msg = f"missing output length: {row['function']}"
+                raise SystemExit(msg)
+            out.append(length[1])
             continue
         key = next((key for key in values if camel(key) == name), inputs[index].name)
         arg = values[key]
         if arg.startswith("&["):
             if "Complex::new" in arg:
                 pair = re.search(r"Complex::new\((.*)\); (\d+)", arg)
+                if pair is None:
+                    msg = f"invalid complex array example: {row['function']}"
+                    raise SystemExit(msg)
                 items = parser.split_top(pair[1]) * int(pair[2])
             else:
                 items = parser.items_of(arg)
