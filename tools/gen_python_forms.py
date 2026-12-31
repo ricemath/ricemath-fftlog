@@ -57,8 +57,8 @@ def generate() -> str:
         args = ", ".join(p.arg for p in function.args.args)
         result = ast.unparse(function.returns)
         out.extend([f"def {name}({params}) -> {result}:",
-                    f"    return cast({result}, dispatch({name!r}, PLAIN[{name!r}], "
-                    f"{tuple(reals)!r},",
+                    (f"    return cast({result}, dispatch({name!r}, PLAIN[{name!r}], "
+                     f"{tuple(reals)!r},"),
                     f"                    {tuple(supported)!r}, ({args},)))", ""])
         wrappers.append(name)
     out += ["def install(namespace: dict[str, Any]) -> None:",
