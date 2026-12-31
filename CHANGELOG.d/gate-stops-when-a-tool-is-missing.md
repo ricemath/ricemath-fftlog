@@ -1,0 +1,1 @@
+- The gate stops with `MISSING TOOL: name` when a tool is missing, and names all missing tools at the start (`tools/gate_tools.sh`).
