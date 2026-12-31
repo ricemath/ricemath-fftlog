@@ -45,7 +45,7 @@ Three functions are chosen:
 |---|---|---|---|
 | `ln_gamma` | `ln_gamma_batch` | No | It calls `ln`, which is built on `libm` log, atan2 and hypot; the number of steps of the shift loop depends on the row. |
 | `reciprocal_center` | `reciprocal_center_batch` | No | The main work is `exp`, and a check of the input for each row. |
-| `low_ringing_offset` | `low_ringing_offset_batch` | No | It calls `ln_gamma` in an iteration with a data-dependent stop, and uses sin and cos. |
+| `low_ringing_offset` | `low_ringing_offset_batch` | No | It evaluates two complex log-gamma values through `ln_gamma_split`; logarithms and argument-dependent shifts dominate. |
 
 No chosen function is a SIMD candidate, so this task writes no SIMD kernel. This run
 measured no speed of the batch calls, so the page states none.

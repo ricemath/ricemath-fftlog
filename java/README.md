@@ -148,7 +148,9 @@ The table lists every C symbol and its Java method. Slice lengths, outputs and s
 buffers are managed by the binding. Scratch methods return a count of complex items.
 The float overload selects each `_f32` symbol. Where inputs cannot select a precision,
 use the `F32` suffix. Java reserves `new`, so its wrapper is `newComplex`.
-There are no unavailable C functions.
+Unavailable: `rm_fftlog_ln_gamma_batch`. Table batches with caller-owned results are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms.
+Unavailable: `rm_fftlog_reciprocal_center_batch`. Table batches with caller-owned results are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms.
+Unavailable: `rm_fftlog_low_ringing_offset_batch`. Table batches with caller-owned results are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms.
 
 | C symbol | Java method and inputs | Result |
 |---|---|---|

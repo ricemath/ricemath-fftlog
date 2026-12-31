@@ -457,7 +457,8 @@ def hankel_ogata(f: Callable[[float], float], nu: int, k: float, n: int, h: floa
 
 def _batch(name: str, inputs: tuple[object, ...], outputs: tuple[object, ...]
            ) -> tuple[int, FftlogError] | None:
-    views = [memoryview(cast(Any, value)) for value in (*inputs, *outputs)]
+    views: list[memoryview[Any]] = [memoryview(cast(Any, value))
+                                    for value in (*inputs, *outputs)]
     native = "<d" if sys.byteorder == "little" else ">d"
     for i, view in enumerate(views):
         if view.format not in ("d", "@d", "=d", native) or view.itemsize != 8:
