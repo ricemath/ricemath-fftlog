@@ -1,0 +1,1 @@
+- Add fixed-seed Monte Carlo tests for the real transform uncertainties and the Mellin variances and covariance. Cover odd and even sample counts, unequal input uncertainties, zero input uncertainty and broadcast uncertainty.
