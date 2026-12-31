@@ -39,7 +39,7 @@ pub use grid::{log_grid, reciprocal_center, reciprocal_center_ratio, reciprocal_
 
 pub use mellin::{inverse_mellin, mellin, mellin_scratch_len};
 pub use number::{ExactNumber, Fraction};
-pub use ogata::hankel_ogata;
+pub use ogata::{hankel_ogata, hankel_ogata_f32, hankel_ogata_ratio};
 pub use spherical::{ispherical_bessel, spherical_bessel};
 pub use transform::{fht, fht_scratch_len, ifht};
 pub use uncertainty::{
