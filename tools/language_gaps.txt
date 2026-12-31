@@ -1,28 +1,28 @@
 # Functions of the C header that a language does not have yet. Write them; add no line.
-amplitude_phase_std_f32: ada cobol excel excel-xll matlab python r wasm
+amplitude_phase_std_f32: ada cobol excel excel-xll matlab python r
 atan2_f32: ada cobol excel excel-xll go matlab perl python wasm
-coefficients_f32: ada cobol excel excel-xll matlab python r wasm
-fht_f32: ada cobol excel excel-xll matlab python r wasm
+coefficients_f32: ada cobol excel excel-xll matlab python r
+fht_f32: ada cobol excel excel-xll matlab python r
 fht_scratch_len_f32: ada cobol excel excel-xll matlab python r wasm
 fht_u_f32: ada cobol excel excel-xll matlab python r wasm
 fht_u_scratch_len_f32: ada cobol excel excel-xll matlab python r wasm
 from_f64_f32: ada cobol excel excel-xll go matlab perl python r wasm
 hypot_f32: ada cobol excel excel-xll go matlab perl python wasm
-ifht_f32: ada cobol excel excel-xll matlab python r wasm
+ifht_f32: ada cobol excel excel-xll matlab python r
 ifht_u_f32: ada cobol excel excel-xll matlab python r wasm
-inverse_mellin_f32: ada cobol excel excel-xll matlab python r wasm
+inverse_mellin_f32: ada cobol excel excel-xll matlab python r
 is_finite_f32: ada cobol excel excel-xll go matlab perl python wasm
-ispherical_bessel_f32: ada cobol excel excel-xll matlab python r wasm
+ispherical_bessel_f32: ada cobol excel excel-xll matlab python r
 ispherical_bessel_u_f32: ada cobol excel excel-xll matlab python r wasm
 ln_f32: ada cobol excel excel-xll go matlab perl python wasm
-ln_gamma_f32: ada excel excel-xll matlab python r wasm
-log_grid_f32: ada cobol excel excel-xll matlab python r wasm
-low_ringing_offset_f32: ada cobol excel excel-xll matlab python r wasm
-mellin_f32: ada cobol excel excel-xll matlab python r wasm
+ln_gamma_f32: ada excel excel-xll matlab python r
+log_grid_f32: ada cobol excel excel-xll matlab python r
+low_ringing_offset_f32: ada cobol excel excel-xll matlab python r
+mellin_f32: ada cobol excel excel-xll matlab python r
 mellin_scratch_len_f32: ada cobol excel excel-xll matlab python r wasm
 mellin_u_f32: ada cobol excel excel-xll matlab python r wasm
 new_f32: ada cobol excel excel-xll go matlab perl python r wasm
-reciprocal_center_f32: ada cobol excel excel-xll matlab python r wasm
-spherical_bessel_f32: ada cobol excel excel-xll matlab python r wasm
+reciprocal_center_f32: ada cobol excel excel-xll matlab python r
+spherical_bessel_f32: ada cobol excel excel-xll matlab python r
 spherical_bessel_u_f32: ada cobol excel excel-xll matlab python r wasm
 to_f64_f32: ada cobol excel excel-xll go matlab perl python r wasm
