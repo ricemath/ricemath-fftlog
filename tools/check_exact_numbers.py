@@ -11,13 +11,14 @@ Only code before a line `#[cfg(test)]` is read. Comments and strings are not.
 Use: python3 -I tools/check_exact_numbers.py [--self-test]
 """
 
+import string
 import sys
 from fractions import Fraction
 from pathlib import Path
 
 SCOPE = "tools/exact_scope.txt"
-IDENT = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
-DIGITS = "0123456789"
+IDENT = string.ascii_letters + string.digits + "_"
+DIGITS = string.digits
 
 
 class Scanner:
