@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ctypes
 import math
+import sys
 from collections.abc import Callable, Iterable, Sequence
 from itertools import starmap
 from typing import Any, cast, overload
@@ -457,9 +458,14 @@ def hankel_ogata(f: Callable[[float], float], nu: int, k: float, n: int, h: floa
 def _batch(name: str, inputs: tuple[object, ...], outputs: tuple[object, ...]
            ) -> tuple[int, FftlogError] | None:
     views = [memoryview(cast(Any, value)) for value in (*inputs, *outputs)]
-    for view in views:
-        if view.ndim != 1 or view.format not in ("d", "@d", "=d") or view.itemsize != 8:
-            raise TypeError("batch arguments must be one-dimensional native double buffers")
+    native = "<d" if sys.byteorder == "little" else ">d"
+    for i, view in enumerate(views):
+        if view.format not in ("d", "@d", "=d", native) or view.itemsize != 8:
+            raise TypeError("batch arguments must be native double buffers")
+        if view.c_contiguous:
+            views[i] = view.cast("B").cast("d")
+        elif view.ndim != 1 or view.format != "d":
+            raise TypeError("strided batch arguments must be one-dimensional double buffers")
     n = len(views[0])
     if any(len(view) != n for view in views):
         raise FftlogError("length", "buffers", "batch lengths must match")

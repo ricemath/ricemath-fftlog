@@ -1,6 +1,7 @@
 """Batch calls preserve scalar bits and isolate row errors."""
 
 import array
+import ctypes
 import math
 import struct
 import unittest
@@ -54,3 +55,10 @@ class BatchTests(unittest.TestCase):
         self.assertEqual(out, array.array("d", [37.0] * 3))
         with self.assertRaises((TypeError, ValueError)):
             fft.reciprocal_center_batch(out, out, memoryview(out).toreadonly())
+
+    def test_ctypes_and_shaped_buffers(self):
+        source = (ctypes.c_double * 2)(2.0, 4.0)
+        offset = memoryview(array.array("d", [0.0, 0.0])).cast("B").cast("d", (1, 2))
+        out = (ctypes.c_double * 2)()
+        self.assertIsNone(fft.reciprocal_center_batch(source, offset, out))
+        self.assertEqual(list(out), [0.5, 0.25])
