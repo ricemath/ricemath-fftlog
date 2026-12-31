@@ -134,7 +134,7 @@ def read_module(module: str) -> list[Function]:
             name, type_ = (" ".join(x.split()) for x in part.split(":", 1))
             type_ = re.sub(rf"\b{number[1]}\b", "f64", type_) if number else type_
             if type_ == "F" and number is None:
-                type_ = "F"
+                type_ = "F: Fn(f64) -> f64"
             params.append(Param(name.removeprefix("mut "), type_, kind_of(type_)))
         out = " ".join((result[1] or "()").split()) if result else "()"
         out = re.sub(rf"\b{number[1]}\b", "f64", out) if number else out
@@ -294,10 +294,10 @@ def signature(f: Function, form: str, params: list[str], result: str) -> str:
         head += (
             '#[expect(clippy::too_many_arguments, reason = "the plain form has the same inputs")]\n'
         )
-    callback = next((p for p in f.params if p.kind == "other"), None)
+    callback = next((p for p in f.params if p.kind == "other" and p.type == "F"), None)
     generics = "<FCallback: Fn(f64) -> f64>" if callback else ""
     if callback:
-        params = [p.replace(f"{callback.name}: F", f"{callback.name}: FCallback") for p in params]
+        params = [p.replace(f"{callback.name}: {callback.type}", f"{callback.name}: FCallback") for p in params]
     if callback:
         line = f"pub fn {f.name}_{form}<FCallback: Fn(f64) -> f64>({', '.join(params)}) -> {result} {{"
     else:

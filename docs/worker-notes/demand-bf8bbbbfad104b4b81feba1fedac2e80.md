@@ -5,3 +5,4 @@ CodeGraph index has no source nodes. Existing failure is stale Ogata form row cl
 Generator already has exact requested callback-capable regex, but row stays disabled because callback is classified as unsupported `other`. It also cannot validate closure example arguments. I will allow `Fn` callbacks and generate forms, then compile focused tests.
 Generated signatures expose missing generic parameter declaration (`F` is unbound). I will fix signature generation to carry only callback generic parameters and test actual public forms.
 First focused compile exposed generator signature bug: generic formatting was added to an unused helper. I will move it into actual signature() and rerun focused Rust tests.
+Callback type now parses as `Fn(f64) -> f64`; generated public signatures are generic and preserve the closure. Running test exposed remaining form type handling. Next I will correct it and verify CLI regeneration.
