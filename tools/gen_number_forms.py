@@ -300,14 +300,21 @@ def signature(f: Function, form: str, params: list[str], result: str) -> str:
         )
     callback = next((p for p in f.params if p.kind == "same" and p.type == "F"), None)
     if callback:
-        line = f"pub fn {f.name}_{form}<FCallback: Fn(f64) -> f64>({', '.join(params)}) -> {result} {{"
+        line = (
+            f"pub fn {f.name}_{form}<FCallback: Fn(f64) -> f64>"
+            f"({', '.join(params)}) -> {result} {{"
+        )
     else:
         line = f"pub fn {f.name}_{form}({', '.join(params)}) -> {result} {{"
     if len(line) <= WIDTH:
         return head + line
     return (
         head
-        + (f"pub fn {f.name}_{form}<FCallback: Fn(f64) -> f64>(\n" if callback else f"pub fn {f.name}_{form}(\n")
+        + (
+            f"pub fn {f.name}_{form}<FCallback: Fn(f64) -> f64>(\n"
+            if callback
+            else f"pub fn {f.name}_{form}(\n"
+        )
         + "".join(f"    {p},\n" for p in params)
         + f") -> {result} {{"
     )
