@@ -348,7 +348,8 @@ def body_of(f: Function, form: str) -> tuple[list[str], list[str], list[str]]:
             exact = f'number::real({p.name}, "{p.name}")?'
             args.append(f"f64::from({p.name})" if single else exact)
         elif p.kind == "other" and "Fn(" in p.type:
-            params.append(f"{p.name}: {p.type}")
+            callback = next((c for c in f.params if c.kind == "other" and "Fn(" in c.type), p)
+            params.append(f"{p.name}: {callback.name.upper()}Callback")
             args.append(p.name)
         else:
             params.append(f"{p.name}: {p.type}")
