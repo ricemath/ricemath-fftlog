@@ -102,6 +102,7 @@ The following f32 forms are omitted because of the present input binding:
 - `ispherical_bessel`: the present binding carries f64 arrays or complex values. It has no f32 input buffer or complex scalar type.
 - `fht`: the present binding carries f64 arrays or complex values. It has no f32 input buffer or complex scalar type.
 - `ifht`: the present binding carries f64 arrays or complex values. It has no f32 input buffer or complex scalar type.
+- `hankel_ogata`: the Python binding does not support callback functions. It cannot pass a callback through the C ABI.
 
 These calls would need a new buffer or scalar binding. The library does not
 allocate a conversion buffer. Scratch-size and batch functions have no new

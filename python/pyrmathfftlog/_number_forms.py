@@ -38,6 +38,9 @@ def reciprocal_center(center: Real, offset: Real) -> float:
 
 OMITTED[('mellin', 'f32')] = '`mellin`: the present binding carries f64 arrays or complex values. It has no f32 input buffer or complex scalar type.'
 OMITTED[('inverse_mellin', 'f32')] = '`inverse_mellin`: the present binding carries f64 arrays or complex values. It has no f32 input buffer or complex scalar type.'
+OMITTED[('hankel_ogata', 'f32')] = '`hankel_ogata`: the present binding carries f64 arrays or complex values. It has no f32 input buffer or complex scalar type.'
+OMITTED[('hankel_ogata', 'ratio')] = '`hankel_ogata`: the present binding carries f64 arrays or complex values. It has no f32 input buffer or complex scalar type.'
+OMITTED[('hankel_ogata', 'integer')] = '`hankel_ogata`: the present binding carries f64 arrays or complex values. It has no f32 input buffer or complex scalar type.'
 OMITTED[('spherical_bessel', 'f32')] = '`spherical_bessel`: the present binding carries f64 arrays or complex values. It has no f32 input buffer or complex scalar type.'
 OMITTED[('ispherical_bessel', 'f32')] = '`ispherical_bessel`: the present binding carries f64 arrays or complex values. It has no f32 input buffer or complex scalar type.'
 OMITTED[('fht', 'f32')] = '`fht`: the present binding carries f64 arrays or complex values. It has no f32 input buffer or complex scalar type.'
