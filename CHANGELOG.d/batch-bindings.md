@@ -1,0 +1,1 @@
+- Add C and Python batch calls for complex log-gamma, reciprocal centers and low-ringing offsets. Preserve scalar result bits and report the first failed row.

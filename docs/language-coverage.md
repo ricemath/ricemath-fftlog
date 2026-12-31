@@ -37,3 +37,16 @@ The `_f32` form is the same function in single precision.
 | excel | `is_finite` | A worksheet cell holds no infinity or NaN; Excel gives an error value instead. |
 | excel-xll | `new` | The C function builds a complex struct; a worksheet passes the real and imaginary parts as two numbers, so the XLL has no call for it. |
 | ada | `mellin_scratch_len` | The name is Scratch_Len in the package Ricemath_Fftlog.Mellin. |
+
+| wasm | `*_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| go | `*_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| ada | `*_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| r | `*_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| java | `*_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| csharp | `*_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| fortran | `*_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| cobol | `*_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| perl | `*_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| matlab | `*_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| excel | `*_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |
+| excel-xll | `*_batch` | Table batch calls with caller-owned result buffers are exposed in Rust, C and Python. This binding uses scalar calls or whole-array transforms. |

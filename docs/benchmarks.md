@@ -27,7 +27,19 @@ result has its bits. No fused multiply-add and no changed order of a sum.
 
 The library has few plain `f64` functions that a user calls for each row. The rest are
 whole-array transforms (`fht`, `mellin`, `spherical_bessel` and their inverses), which
-work on one array and are not row calls. Three functions are chosen:
+work on one array and are not row calls. Three functions are chosen. Their C exports use the same names with the `rm_fftlog_`
+prefix. Python exposes the same names and accepts native double buffers, including
+read-only inputs and strided buffers. Output buffers must be writable.
+
+Each call processes all rows. It writes NaN for each failed row and reports the first
+failed index and the scalar error. Length errors preserve outputs. No batch timing
+was measured in this run.
+
+The choice excludes `hankel_ogata`, which sums an input array, and
+`amplitude_phase_std`, which is a helper for measured numbers. Float conversions
+and complex constructors are type helpers, rather than table formulas.
+
+Three functions are chosen:
 
 | Function | Batch call | SIMD candidate | Reason |
 |---|---|---|---|

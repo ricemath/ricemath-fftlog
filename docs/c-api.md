@@ -292,3 +292,17 @@ The gate runs the C program with address and undefined behavior sanitizers.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fftlog/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Table batch calls
+
+`rm_fftlog_ln_gamma_batch`, `rm_fftlog_reciprocal_center_batch` and
+`rm_fftlog_low_ringing_offset_batch` take one input pointer per scalar argument,
+then `n`, result pointers, `first_bad` and `detail`.
+Each input and output has room for `n` doubles. Complex values use separate real
+and imaginary buffers. All buffers must be disjoint. Empty data buffers may be null.
+`first_bad` must point to writable `size_t` storage. `detail` may be null.
+
+The functions process all rows. Each failed row gets NaN. The return status and
+`detail` describe the first scalar error, and `first_bad` gives its index.
+On success the status is zero and `first_bad` is `n`. A boundary error preserves
+all result buffers and `first_bad`.

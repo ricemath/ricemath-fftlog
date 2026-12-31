@@ -87,7 +87,6 @@ def low_ringing_offset(mu: float, bias: float, dln: float, initial: float) -> fl
     out = ctypes.c_double()
     _n.call(
         "low_ringing_offset",
-    "low_ringing_offset_batch",
         _n.real("mu", mu),
         _n.real("bias", bias),
         _n.real("dln", dln),
