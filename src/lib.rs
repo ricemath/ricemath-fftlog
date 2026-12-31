@@ -35,7 +35,7 @@ pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
 pub use gamma::ln_gamma;
-pub use grid::{log_grid, reciprocal_center, reciprocal_center_ratio};
+pub use grid::{log_grid, reciprocal_center, reciprocal_center_ratio, reciprocal_center_u};
 
 pub use mellin::{inverse_mellin, mellin, mellin_scratch_len};
 pub use number::{ExactNumber, Fraction};

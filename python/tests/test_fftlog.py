@@ -40,7 +40,7 @@ class Coverage(unittest.TestCase):
         trait = trait.split("macro_rules!")[0]
         names.update(re.findall(r"^\s*fn (\w+)\(", trait, re.MULTILINE))
         self.assertGreaterEqual(len(names), 15)
-        for name in sorted(names - {"fht_u", "ifht_u", "spherical_bessel_u", "ispherical_bessel_u", "mellin_u"}):
+        for name in sorted(names - {"fht_u", "ifht_u", "spherical_bessel_u", "ispherical_bessel_u", "mellin_u", "reciprocal_center_u"}):
             fn = getattr(api, name, None)
             assert fn is not None and callable(fn), f"missing function {name}"
             self.assertTrue(fn.__doc__ and "Example" in fn.__doc__, f"no docstring {name}")

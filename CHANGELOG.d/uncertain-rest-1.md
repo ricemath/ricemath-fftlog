@@ -1,0 +1,1 @@
+- `reciprocal_center_u` gives the partner-grid center with its standard deviation (first order, independent inputs). `low_ringing_offset` and `amplitude_phase_std` have a written reason in `docs/number-forms/`.

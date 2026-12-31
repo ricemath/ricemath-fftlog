@@ -8,6 +8,7 @@ extern "C" {
 #endif
 typedef struct { double re; double im; } rm_fftlog_complex;
 typedef struct { float re; float im; } rm_fftlog_complex_f32;
+typedef struct { int64_t num; int64_t den; } rm_ratio;
 typedef struct { int32_t kind; uint8_t argument[32]; uint8_t reason[80]; } rm_fftlog_detail;
 enum { RM_FFTLOG_OK = 0, RM_FFTLOG_INVALID = 1, RM_FFTLOG_LENGTH = 2,
        RM_FFTLOG_OVERFLOW = 3, RM_FFTLOG_NULL = 4, RM_FFTLOG_INTERNAL = 5 };
@@ -70,6 +71,12 @@ int32_t rm_fftlog_hankel_ogata(const double * a, size_t a_len, int32_t nu, doubl
 int32_t rm_fftlog_ln_gamma_batch(const double * re, const double * im, size_t n, double * out_re, double * out_im, size_t * first_bad, rm_fftlog_detail * detail);
 int32_t rm_fftlog_reciprocal_center_batch(const double * center, const double * offset, size_t n, double * out, size_t * first_bad, rm_fftlog_detail * detail);
 int32_t rm_fftlog_low_ringing_offset_batch(const double * mu, const double * bias, const double * dln, const double * initial, size_t n, double * out, size_t * first_bad, rm_fftlog_detail * detail);
+int32_t rm_fftlog_low_ringing_offset_ratio(rm_ratio mu, rm_ratio bias, rm_ratio dln, rm_ratio initial, double * out, rm_fftlog_detail * detail);
+int32_t rm_fftlog_low_ringing_offset_i64(int64_t mu, int64_t bias, int64_t dln, int64_t initial, double * out, rm_fftlog_detail * detail);
+int32_t rm_fftlog_reciprocal_center_ratio(rm_ratio center, rm_ratio offset, double * out, rm_fftlog_detail * detail);
+int32_t rm_fftlog_reciprocal_center_i64(int64_t center, int64_t offset, double * out, rm_fftlog_detail * detail);
+int32_t rm_fftlog_amplitude_phase_std_ratio(rm_ratio re, rm_ratio im, rm_ratio var_re, rm_ratio var_im, rm_ratio cov, double * out, rm_fftlog_detail * detail);
+int32_t rm_fftlog_amplitude_phase_std_i64(int64_t re, int64_t im, int64_t var_re, int64_t var_im, int64_t cov, double * out, rm_fftlog_detail * detail);
 #ifdef __cplusplus
 }
 #endif
