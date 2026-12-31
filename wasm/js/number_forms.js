@@ -2,6 +2,8 @@
 import * as plain from './index.js';
 import {single, singleList, singleArray, singlePair, ratioNumber} from './form_support.js';
 /** F32 form of coefficients. Invalid inputs throw FftlogError.
+ * Rounds inputs and results to f32.
+ * @example coefficientsF32(0.0, 0.0, 8.0, 0.25, 0.0)
  * @param {number} mu
  * @param {number} bias
  * @param {number | bigint} n
@@ -13,6 +15,8 @@ export function coefficientsF32(mu, bias, n, dln, offset) {
   return singleArray(plain.coefficients(single('mu', mu), single('bias', bias), n, single('dln', dln), single('offset', offset)));
 }
 /** F32 form of lowRingingOffset. Invalid inputs throw FftlogError.
+ * Rounds inputs and results to f32.
+ * @example lowRingingOffsetF32(0.0, 0.0, 0.25, 0.0)
  * @param {number} mu
  * @param {number} bias
  * @param {number} dln
@@ -23,6 +27,8 @@ export function lowRingingOffsetF32(mu, bias, dln, initial) {
   return single('result', plain.lowRingingOffset(single('mu', mu), single('bias', bias), single('dln', dln), single('initial', initial)));
 }
 /** Ratio form of lowRingingOffset. Invalid inputs throw FftlogError.
+ * Rejects integers not held exactly by f64; rounds ratios once.
+ * @example lowRingingOffsetRatio(0n, 0n, {num: 1n, den: 4n}, 0n)
  * @param {bigint | import('./number_forms.js').Ratio} mu
  * @param {bigint | import('./number_forms.js').Ratio} bias
  * @param {bigint | import('./number_forms.js').Ratio} dln
@@ -33,6 +39,8 @@ export function lowRingingOffsetRatio(mu, bias, dln, initial) {
   return plain.lowRingingOffset(ratioNumber('mu', mu), ratioNumber('bias', bias), ratioNumber('dln', dln), ratioNumber('initial', initial));
 }
 /** F32 form of lnGamma. Invalid inputs throw FftlogError.
+ * Rounds inputs and results to f32.
+ * @example lnGammaF32(5, 0)
  * @param {number} re
  * @param {number} im
  * @returns {[number, number]}
@@ -41,6 +49,8 @@ export function lnGammaF32(re, im) {
   return singlePair(plain.lnGamma(single('re', re), single('im', im)));
 }
 /** F32 form of logGrid. Invalid inputs throw FftlogError.
+ * Rounds inputs and results to f32.
+ * @example logGridF32(2.0, 0.5, 3)
  * @param {number} center
  * @param {number} dln
  * @param {number | bigint} n
@@ -50,6 +60,8 @@ export function logGridF32(center, dln, n) {
   return singleArray(plain.logGrid(single('center', center), single('dln', dln), n));
 }
 /** F32 form of reciprocalCenter. Invalid inputs throw FftlogError.
+ * Rounds inputs and results to f32.
+ * @example reciprocalCenterF32(2.0, 0.0)
  * @param {number} center
  * @param {number} offset
  * @returns {number}
@@ -58,6 +70,8 @@ export function reciprocalCenterF32(center, offset) {
   return single('result', plain.reciprocalCenter(single('center', center), single('offset', offset)));
 }
 /** Ratio form of reciprocalCenter. Invalid inputs throw FftlogError.
+ * Rejects integers not held exactly by f64; rounds ratios once.
+ * @example reciprocalCenterRatio(2n, 0n)
  * @param {bigint | import('./number_forms.js').Ratio} center
  * @param {bigint | import('./number_forms.js').Ratio} offset
  * @returns {number}
@@ -66,6 +80,8 @@ export function reciprocalCenterRatio(center, offset) {
   return plain.reciprocalCenter(ratioNumber('center', center), ratioNumber('offset', offset));
 }
 /** F32 form of mellin. Invalid inputs throw FftlogError.
+ * Rounds inputs and results to f32.
+ * @example mellinF32([1.0, 2.0, 3.0, 4.0], 0.5, 0.0)
  * @param {ArrayLike<number>} a
  * @param {number} dln
  * @param {number} c
@@ -75,6 +91,8 @@ export function mellinF32(a, dln, c) {
   return singleArray(plain.mellin(singleList('a', a), single('dln', dln), single('c', c)));
 }
 /** F32 form of inverseMellin. Invalid inputs throw FftlogError.
+ * Rounds inputs and results to f32.
+ * @example inverseMellinF32([1.0, 0.0, 1.0, 0.0, 1.0, 0.0], 0.5, 0.3)
  * @param {ArrayLike<number>} a
  * @param {number} dln
  * @param {number} c
@@ -84,6 +102,8 @@ export function inverseMellinF32(a, dln, c) {
   return singleArray(plain.inverseMellin(singleList('a', a), single('dln', dln), single('c', c)));
 }
 /** F32 form of sphericalBessel. Invalid inputs throw FftlogError.
+ * Rounds inputs and results to f32.
+ * @example sphericalBesselF32([1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], 0.0, 0.25, 0.0, 0.0)
  * @param {ArrayLike<number>} a
  * @param {number} mu
  * @param {number} dln
@@ -95,6 +115,8 @@ export function sphericalBesselF32(a, mu, dln, offset, bias) {
   return singleArray(plain.sphericalBessel(singleList('a', a), single('mu', mu), single('dln', dln), single('offset', offset), single('bias', bias)));
 }
 /** F32 form of isphericalBessel. Invalid inputs throw FftlogError.
+ * Rounds inputs and results to f32.
+ * @example isphericalBesselF32([1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], 0.0, 0.25, 0.0, 0.0)
  * @param {ArrayLike<number>} a
  * @param {number} mu
  * @param {number} dln
@@ -106,6 +128,8 @@ export function isphericalBesselF32(a, mu, dln, offset, bias) {
   return singleArray(plain.isphericalBessel(singleList('a', a), single('mu', mu), single('dln', dln), single('offset', offset), single('bias', bias)));
 }
 /** F32 form of fht. Invalid inputs throw FftlogError.
+ * Rounds inputs and results to f32.
+ * @example fhtF32([1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], 0.0, 0.25, 0.0, 0.0)
  * @param {ArrayLike<number>} a
  * @param {number} mu
  * @param {number} dln
@@ -117,6 +141,8 @@ export function fhtF32(a, mu, dln, offset, bias) {
   return singleArray(plain.fht(singleList('a', a), single('mu', mu), single('dln', dln), single('offset', offset), single('bias', bias)));
 }
 /** F32 form of ifht. Invalid inputs throw FftlogError.
+ * Rounds inputs and results to f32.
+ * @example ifhtF32([1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], 0.0, 0.25, 0.0, 0.0)
  * @param {ArrayLike<number>} a
  * @param {number} mu
  * @param {number} dln
@@ -128,6 +154,8 @@ export function ifhtF32(a, mu, dln, offset, bias) {
   return singleArray(plain.ifht(singleList('a', a), single('mu', mu), single('dln', dln), single('offset', offset), single('bias', bias)));
 }
 /** F32 form of amplitudePhaseStd. Invalid inputs throw FftlogError.
+ * Rounds inputs and results to f32.
+ * @example amplitudePhaseStdF32(3.0, 4.0, 0.01, 0.01, 0.0)
  * @param {number} re
  * @param {number} im
  * @param {number} varRe
@@ -139,6 +167,8 @@ export function amplitudePhaseStdF32(re, im, varRe, varIm, cov) {
   return singlePair(plain.amplitudePhaseStd(single('re', re), single('im', im), single('varRe', varRe), single('varIm', varIm), single('cov', cov)));
 }
 /** Ratio form of amplitudePhaseStd. Invalid inputs throw FftlogError.
+ * Rejects integers not held exactly by f64; rounds ratios once.
+ * @example amplitudePhaseStdRatio(3n, 4n, {num: 1n, den: 100n}, {num: 1n, den: 100n}, 0n)
  * @param {bigint | import('./number_forms.js').Ratio} re
  * @param {bigint | import('./number_forms.js').Ratio} im
  * @param {bigint | import('./number_forms.js').Ratio} varRe

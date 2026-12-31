@@ -60,6 +60,46 @@ def examples(row: dict[str, str], params: list[tuple[str, str]]) -> list[str]:
     return out
 
 
+def arguments(
+    form: str,
+    params: list[tuple[str, str]],
+    example: list[str],
+) -> tuple[list[str], list[str], list[str], list[str], list[str]]:
+    """Convert argument declarations, example values and reference values."""
+    converted, declarations, docs, sample, expected = [], [], [], [], []
+    for (param, type_), value in zip(params, example, strict=True):
+        conv = "single" if form == "f32" else "ratioNumber"
+        if type_ == "ArrayLike<number>" and form == "f32":
+            conv = "singleList"
+        real = type_ in ("number", "ArrayLike<number>")
+        converted.append(f"{conv}('{param}', {param})" if real else param)
+        new_type = "RatioInput" if real and form == "ratio" else type_
+        declarations.append(f"{param}: {new_type}")
+        js_type = (
+            "bigint | import('./number_forms.js').Ratio" if new_type == "RatioInput" else new_type
+        )
+        docs.append(f" * @param {{{js_type}}} {param}\n")
+        if form == "ratio" and real:
+            fraction = Fraction(value)
+            sample.append(
+                f"{fraction.numerator}n"
+                if fraction.denominator == 1
+                else f"{{num: {fraction.numerator}n, den: {fraction.denominator}n}}"
+            )
+            expected.append(value)
+        elif form == "f32" and real:
+            sample.append(value)
+            expected.append(
+                f"{value}.map(Math.fround)"
+                if type_ == "ArrayLike<number>"
+                else f"Math.fround({value})"
+            )
+        else:
+            sample.append(value)
+            expected.append(value)
+    return converted, declarations, docs, sample, expected
+
+
 def generate() -> dict[Path, str]:
     """Derive wrappers and type declarations from the table and plain declarations."""
     plain = (PACKAGE / "index.d.ts").read_text(encoding="utf-8")
@@ -104,35 +144,7 @@ def generate() -> dict[Path, str]:
             if row[form] == "exact":
                 msg = f"exact formula needs a JavaScript implementation: {name}"
                 raise SystemExit(msg)
-            converted, declarations, docs, sample, expected = [], [], [], [], []
-            for (param, type_), value in zip(params, example, strict=True):
-                conv = "single" if form == "f32" else "ratioNumber"
-                if type_ == "ArrayLike<number>" and form == "f32":
-                    conv = "singleList"
-                real = type_ in ("number", "ArrayLike<number>")
-                converted.append(f"{conv}('{param}', {param})" if real else param)
-                new_type = "RatioInput" if real and form == "ratio" else type_
-                declarations.append(f"{param}: {new_type}")
-                js_type = (
-                    "bigint | import('./number_forms.js').Ratio"
-                    if new_type == "RatioInput"
-                    else new_type
-                )
-                docs.append(f" * @param {{{js_type}}} {param}\n")
-                if form == "ratio" and real:
-                    fraction = Fraction(value)
-                    sample.append(f"{{num: {fraction.numerator}n, den: {fraction.denominator}n}}")
-                    expected.append(value)
-                elif form == "f32" and real:
-                    sample.append(value)
-                    expected.append(
-                        f"{value}.map(Math.fround)"
-                        if type_ == "ArrayLike<number>"
-                        else f"Math.fround({value})"
-                    )
-                else:
-                    sample.append(value)
-                    expected.append(value)
+            converted, declarations, docs, sample, expected = arguments(form, params, example)
             output = "Float32Array" if result == "Float64Array" and form == "f32" else result
             rounding = {
                 "number": "single('result', VALUE)",
@@ -145,6 +157,12 @@ def generate() -> dict[Path, str]:
             names.append(public)
             js += [
                 f"/** {suffix} form of {name}. Invalid inputs throw FftlogError.\n",
+                (
+                    " * Rounds inputs and results to f32.\n"
+                    if form == "f32"
+                    else " * Rejects integers not held exactly by f64; rounds ratios once.\n"
+                ),
+                f" * @example {public}({', '.join(sample)})\n",
                 *docs,
                 f" * @returns {{{output}}}\n */\n",
                 f"export function {public}({', '.join(p for p, _ in params)}) {{\n  return {body};\n}}\n",

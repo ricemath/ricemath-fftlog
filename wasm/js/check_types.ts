@@ -33,3 +33,17 @@ export async function check(): Promise<void> {
   const scratch: bigint = api.mellinScratchLen(8) + api.fhtUScratchLen(8);
   void [s, k, y, x, inverse, backward, samples, uncertainty, ogata, scratch];
 }
+
+export function checkNumberForms(): void {
+  const scalar: number = api.reciprocalCenterF32(3, 0);
+  const pair: [number, number] = api.lnGammaF32(5, 0);
+  const array: Float32Array = api.fhtF32([1, 1, 1, 1], 0, .25, 0, 0);
+  const ratio: api.Ratio = {num: 1n, den: 2n};
+  const rounded: number = api.reciprocalCenterRatio(2n, ratio);
+  const covariance: [number, number] = api.amplitudePhaseStdRatio(3n, 4n, ratio, ratio, 0n);
+  void [scalar, pair, array, rounded, covariance];
+  // @ts-expect-error Real ratio inputs must use bigint parts.
+  api.reciprocalCenterRatio(2, 0n);
+  // @ts-expect-error Denominators must be bigint.
+  api.reciprocalCenterRatio({num: 1n, den: 2}, 0n);
+}
