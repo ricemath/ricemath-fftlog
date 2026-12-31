@@ -1,1 +1,7 @@
 # function	reason (one line each; a C function that this package does not have)
+rm_fftlog_low_ringing_offset_ratio	The C library alone has the exact form; this package binds the plain and f32 functions.
+rm_fftlog_low_ringing_offset_i64	The C library alone has the exact form; this package binds the plain and f32 functions.
+rm_fftlog_reciprocal_center_ratio	The C library alone has the exact form; this package binds the plain and f32 functions.
+rm_fftlog_reciprocal_center_i64	The C library alone has the exact form; this package binds the plain and f32 functions.
+rm_fftlog_amplitude_phase_std_ratio	The C library alone has the exact form; this package binds the plain and f32 functions.
+rm_fftlog_amplitude_phase_std_i64	The C library alone has the exact form; this package binds the plain and f32 functions.

@@ -1,6 +1,7 @@
 /* Made by tools/gen_php.py from capi/include/ricemath_fftlog.h. Do not edit. */
 typedef struct { double re; double im; } rm_fftlog_complex;
 typedef struct { float re; float im; } rm_fftlog_complex_f32;
+typedef struct { int64_t num; int64_t den; } rm_ratio;
 typedef struct { int32_t kind; uint8_t argument[32]; uint8_t reason[80]; } rm_fftlog_detail;
 enum { RM_FFTLOG_OK = 0, RM_FFTLOG_INVALID = 1, RM_FFTLOG_LENGTH = 2,
        RM_FFTLOG_OVERFLOW = 3, RM_FFTLOG_NULL = 4, RM_FFTLOG_INTERNAL = 5 };
@@ -60,3 +61,9 @@ int32_t rm_fftlog_inverse_mellin_f32(const rm_fftlog_complex_f32 * a, size_t a_l
 int32_t rm_fftlog_amplitude_phase_std_f32(float re, float im, float var_re, float var_im, float cov, float * out, rm_fftlog_detail * detail);
 int32_t rm_fftlog_hankel_ogata_nodes(int32_t nu, double k, size_t n, double h, double * out, size_t out_len, rm_fftlog_detail * detail);
 int32_t rm_fftlog_hankel_ogata(const double * a, size_t a_len, int32_t nu, double k, size_t n, double h, double * out, size_t out_len, rm_fftlog_detail * detail);
+int32_t rm_fftlog_low_ringing_offset_ratio(rm_ratio mu, rm_ratio bias, rm_ratio dln, rm_ratio initial, double * out, rm_fftlog_detail * detail);
+int32_t rm_fftlog_low_ringing_offset_i64(int64_t mu, int64_t bias, int64_t dln, int64_t initial, double * out, rm_fftlog_detail * detail);
+int32_t rm_fftlog_reciprocal_center_ratio(rm_ratio center, rm_ratio offset, double * out, rm_fftlog_detail * detail);
+int32_t rm_fftlog_reciprocal_center_i64(int64_t center, int64_t offset, double * out, rm_fftlog_detail * detail);
+int32_t rm_fftlog_amplitude_phase_std_ratio(rm_ratio re, rm_ratio im, rm_ratio var_re, rm_ratio var_im, rm_ratio cov, double * out, rm_fftlog_detail * detail);
+int32_t rm_fftlog_amplitude_phase_std_i64(int64_t re, int64_t im, int64_t var_re, int64_t var_im, int64_t cov, double * out, rm_fftlog_detail * detail);

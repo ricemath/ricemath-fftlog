@@ -37,3 +37,29 @@ The `_f32` form is the same function in single precision.
 | excel | `is_finite` | A worksheet cell holds no infinity or NaN; Excel gives an error value instead. |
 | excel-xll | `new` | The C function builds a complex struct; a worksheet passes the real and imaginary parts as two numbers, so the XLL has no call for it. |
 | ada | `mellin_scratch_len` | The name is Scratch_Len in the package Ricemath_Fftlog.Mellin. |
+| wasm | `*_ratio` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| wasm | `*_i64` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| python | `*_ratio` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| python | `*_i64` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| go | `*_ratio` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| go | `*_i64` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| ada | `*_ratio` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| ada | `*_i64` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| r | `*_ratio` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| r | `*_i64` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| java | `*_ratio` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| java | `*_i64` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| csharp | `*_ratio` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| csharp | `*_i64` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| fortran | `*_ratio` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| fortran | `*_i64` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| cobol | `*_ratio` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| cobol | `*_i64` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| perl | `*_ratio` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| perl | `*_i64` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| matlab | `*_ratio` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| matlab | `*_i64` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| excel | `*_ratio` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| excel | `*_i64` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| excel-xll | `*_ratio` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
+| excel-xll | `*_i64` | The C library alone has the form; this folder binds the plain and `_f32` functions, and its numbers are `f64`. |
