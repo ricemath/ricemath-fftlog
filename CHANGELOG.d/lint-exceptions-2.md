@@ -1,0 +1,1 @@
+- Remove 13 lint exceptions. Two remain in src/number.rs: unused helpers required by the number-form generator, and the rounding from f64 to f32. Use direct Windows headers, private test headers, and checked report input.

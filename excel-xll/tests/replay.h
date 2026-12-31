@@ -1,3 +1,6 @@
+#ifndef RICEMATH_XLL_TEST_REPLAY_H
+#define RICEMATH_XLL_TEST_REPLAY_H
+
 /* Replay of the fixture results file through the UDFs of the XLL. The harness
  * includes this file after its helpers (check, find_fn, same_bits), so both form one
  * unit. Line format: see the top of wasm/examples/fixture_results.rs.
@@ -288,3 +291,5 @@ static void replay_run(HMODULE xll, const char *path) {
   check(declared == 0U || declared == rows, "the END count equals the R lines");
   free(text);
 }
+
+#endif

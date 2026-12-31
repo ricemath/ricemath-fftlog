@@ -1,3 +1,6 @@
+#ifndef RICEMATH_XLL_TEST_DOCS_H
+#define RICEMATH_XLL_TEST_DOCS_H
+
 /* Document check of the XLL harness. It is one unit with harness.c (included there).
  * It prints the example lines through the exported UDFs and compares them with the
  * text block that follows the marker line in docs/excel-xll.md. It also checks that
@@ -134,3 +137,5 @@ static void check_docs(HMODULE xll) {
   }
   free(doc);
 }
+
+#endif
