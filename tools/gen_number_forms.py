@@ -134,7 +134,7 @@ def read_module(module: str) -> list[Function]:
             name, type_ = (" ".join(x.split()) for x in part.split(":", 1))
             type_ = re.sub(rf"\b{number[1]}\b", "f64", type_) if number else type_
             if type_ == "F" and number is None:
-                type_ = "F: Fn(f64) -> f64"
+                type_ = "F"
             params.append(Param(name.removeprefix("mut "), type_, kind_of(type_)))
         out = " ".join((result[1] or "()").split()) if result else "()"
         out = re.sub(rf"\b{number[1]}\b", "f64", out) if number else out
@@ -208,9 +208,10 @@ def row_of(f: Function, old: dict[str, str]) -> dict[str, str]:
     row = {c: old.get(c, "") for c in COLUMNS} | {"function": f.name}
     other = any(p.kind == "other" for p in f.params)
     odd = any(re.search(r"Measured|Option<&\[", p.type) for p in f.params)
+    callback = any(p.type == "F" for p in f.params)
     blocked = (
         odd
-        or (other and not f.reals() and not any("Fn(" in p.type for p in f.params))
+        or (other and not callback)
         or (f.result.startswith("Result") and not f.result.endswith(", Error>"))
     )
     real = bool(f.reals() or other or re.search(r"\bf64\b", f.result))
@@ -294,7 +295,7 @@ def signature(f: Function, form: str, params: list[str], result: str) -> str:
         head += (
             '#[expect(clippy::too_many_arguments, reason = "the plain form has the same inputs")]\n'
         )
-    callback = next((p for p in f.params if p.kind == "other" and p.type == "F"), None)
+    callback = next((p for p in f.params if p.kind == "same" and p.type == "F"), None)
     generics = "<FCallback: Fn(f64) -> f64>" if callback else ""
     if callback:
         params = [p.replace(f"{callback.name}: {callback.type}", f"{callback.name}: FCallback") for p in params]
