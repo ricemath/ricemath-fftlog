@@ -4,9 +4,17 @@
 
 This module turns function values on a logarithmic grid into values on a partner grid. It uses the Hankel transform and the FFTLog method. It also gives the Mellin transform, the Hankel integral for one value of `k`, the standard uncertainty of each output, and the logarithm of the gamma function of a complex number.
 
-It is a Perl binding of the C library of the `capi/` folder. The module is `Math::RiceMath::Fftlog`. It uses FFI::Platypus. It is not on CPAN.
+It is a Perl binding of the C library of the `capi/` folder. The module is `Math::RiceMath::Fftlog`. It uses FFI::Platypus.
 
 ## Install
+
+Install version 0.1.0 with this command:
+
+```sh
+cpanm Math::RiceMath::Fftlog
+```
+
+If the registry does not have this version, build it from the source:
 
 1. Install Perl 5.20 or newer, and the Perl module `FFI::Platypus` 2.00 or newer.
 2. Build the C library from the repository root: `cargo build --release -p ricemath-fftlog-capi`.
@@ -825,7 +833,7 @@ The C library gives the same bits as the Rust core. The tests replay every fixtu
 
 ## Release notes
 
-Version 0.1.0 is the first version. It is not on CPAN.
+Version 0.1.0 is the first version.
 
 ## Help
 

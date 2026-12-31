@@ -6,7 +6,7 @@ Fast Hankel transform on a logarithmic grid (FFTLog) for JavaScript and TypeScri
 The code is Rust, built to WebAssembly. It runs in web pages and in Node.
 All functions use `f64`. Results have the same bits on every platform.
 
-Nothing is published yet. The package is built from the repository.
+If the registry does not have this version, build the package from the repository.
 
 ## Install
 
