@@ -10,6 +10,7 @@ grid	reciprocal_center	yes	native	yes	rounded	yes		2.0_f64, 0.0	the uncertain fo
 mellin	mellin_scratch_len	-	-	-	-	-			no real number
 mellin	mellin	yes	native	yes	-	-		&[1.0_f64, 2.0, 3.0, 4.0], 0.5, 0.0, &mut [Complex::new(0.0, 0.0); 4], &mut [Complex::new(0.0, 0.0); 4]	ratio, integer: tool test code for an output slice has an unused variable, so it fails the lint gate; to do
 mellin	inverse_mellin	yes	native	-	-	-		&[Complex::new(1.0_f64, 0.0); 3], 0.5, 0.3, &mut [0.0; 3], &mut [Complex::new(0.0, 0.0); 19]	uncertain: to do; ratio, integer: tool test code for an output slice has an unused variable, so it fails the lint gate; to do
+ogata	hankel_ogata	yes	-	-	-	-		|x| (-0.5 * x * x).exp(), 0, 1.0, 2000, 0.005	f32, ratio, integer: the generated code takes the callback `F` with no generic bound (`F: Fn(f64) -> f64`), so it does not compile; the tool must copy the bound of the plain function
 spherical	spherical_bessel	yes	native	yes	-	-		&[1.0_f64; 8], 0.0, 0.25, 0.0, 0.0, &mut [0.0; 8], &mut [Complex::new(0.0, 0.0); 13]	ratio, integer: tool test code for an output slice has an unused variable, so it fails the lint gate; to do
 spherical	ispherical_bessel	yes	native	yes	-	-		&[1.0_f64; 8], 0.0, 0.25, 0.0, 0.0, &mut [0.0; 8], &mut [Complex::new(0.0, 0.0); 13]	ratio, integer: tool test code for an output slice has an unused variable, so it fails the lint gate; to do
 transform	fht_scratch_len	-	-	-	-	-			no real number

@@ -143,8 +143,3 @@ pub fn hankel_ogata<F: Fn(f64) -> f64>(
     };
     Ok((value, error))
 }
-
-#[rustfmt::skip]
-#[path = "generated/ogata.rs"]
-mod forms;
-pub use forms::*;
