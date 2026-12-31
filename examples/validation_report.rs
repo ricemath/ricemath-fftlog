@@ -6,12 +6,7 @@
 //! fixture function; `eps` is the epsilon of the type. Without an argument the list goes to
 //! standard output.
 
-#[path = "../tests/common/mod.rs"]
-#[expect(
-    clippy::indexing_slicing,
-    clippy::unwrap_used,
-    reason = "the shared fixture reader is test code; the fixture file is checked by the gate"
-)]
+#[path = "validation_report/fixtures.rs"]
 mod common;
 
 use std::io::Write;
