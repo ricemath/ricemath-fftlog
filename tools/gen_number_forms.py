@@ -133,6 +133,8 @@ def read_module(module: str) -> list[Function]:
         for part in split_top(text[m.end() : end - 1]):
             name, type_ = (" ".join(x.split()) for x in part.split(":", 1))
             type_ = re.sub(rf"\b{number[1]}\b", "f64", type_) if number else type_
+            if type_ == "F" and number is None:
+                type_ = "F: Fn(f64) -> f64"
             params.append(Param(name.removeprefix("mut "), type_, kind_of(type_)))
         out = " ".join((result[1] or "()").split()) if result else "()"
         out = re.sub(rf"\b{number[1]}\b", "f64", out) if number else out
@@ -294,8 +296,6 @@ def signature(f: Function, form: str, params: list[str], result: str) -> str:
         )
     callback = next((p for p in f.params if p.kind == "other" and "Fn(" in p.type), None)
     generics = "<FCallback: Fn(f64) -> f64>" if callback else ""
-    if callback:
-        params = [p.replace(f"{callback.name}: {callback.type}", f"{callback.name}: {f.name.upper()}Callback") for p in params]
     line = f"pub fn {f.name}_{form}{generics}({', '.join(params)}) -> {result} {{"
     if len(line) <= WIDTH:
         return head + line
@@ -349,7 +349,7 @@ def body_of(f: Function, form: str) -> tuple[list[str], list[str], list[str]]:
             args.append(f"f64::from({p.name})" if single else exact)
         elif p.kind == "other" and "Fn(" in p.type:
             callback = next((c for c in f.params if c.kind == "other" and "Fn(" in c.type), p)
-            params.append(f"{p.name}: {callback.name.upper()}Callback")
+            params.append(f"{p.name}: FCallback")
             args.append(p.name)
         else:
             params.append(f"{p.name}: {p.type}")
