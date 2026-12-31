@@ -3,7 +3,8 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-#include <windows.h> // NOLINT(misc-include-cleaner): windows.h is the one Windows header
+#include <windef.h>
+#include <libloaderapi.h>
 
 #include "ricemath_fftlog.h"
 #include "xll_abi.h"
@@ -671,8 +672,8 @@ XLL_EXPORT int xlAutoClose(void);
 XLL_EXPORT XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action);
 
 int xlAutoOpen(void) {
-  HMODULE host = GetModuleHandleW(NULL); // NOLINT(misc-include-cleaner): windows.h type
-  FARPROC proc = host == NULL ? NULL : GetProcAddress(host, "MdCallBack12"); // NOLINT(misc-include-cleaner): windows.h call
+  HMODULE host = GetModuleHandleW(NULL);
+  FARPROC proc = host == NULL ? NULL : GetProcAddress(host, "MdCallBack12");
   if (proc == NULL) {
     return 0;
   }
