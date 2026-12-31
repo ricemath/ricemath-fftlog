@@ -294,8 +294,10 @@ def signature(f: Function, form: str, params: list[str], result: str) -> str:
         head += (
             '#[expect(clippy::too_many_arguments, reason = "the plain form has the same inputs")]\n'
         )
-    callback = next((p for p in f.params if p.kind == "other" and "Fn(" in p.type), None)
+    callback = next((p for p in f.params if p.kind == "other"), None)
     generics = "<FCallback: Fn(f64) -> f64>" if callback else ""
+    if callback:
+        params = [p.replace(f"{callback.name}: F", f"{callback.name}: FCallback") for p in params]
     if callback:
         line = f"pub fn {f.name}_{form}<FCallback: Fn(f64) -> f64>({', '.join(params)}) -> {result} {{"
     else:
