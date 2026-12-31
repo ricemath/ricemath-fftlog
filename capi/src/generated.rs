@@ -38,15 +38,11 @@ impl Exact for Ratio {
 
 fn real(v: impl Exact, name: &str) -> Result<f64, Detail> {
     v.exact().ok_or_else(|| {
-        fault(
-            1,
-            name,
-            "must be an integer that f64 holds, or a ratio, den not 0",
-        )
+        fault(1, name, "must be an integer that f64 holds, or a ratio, den not 0")
     })
 }
 
-/// The form of [`rm_fftlog_low_ringing_offset`] that takes exact ratios.
+/// The form of `rm_fftlog_low_ringing_offset` that takes exact ratios.
 ///
 /// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold
 /// is an error, never rounded.
@@ -65,15 +61,7 @@ pub unsafe extern "C" fn rm_fftlog_low_ringing_offset_ratio(
 ) -> i32 {
     let call = || {
         region(out, 1, "out")?;
-        let value = Ok::<_, Detail>(
-            math::low_ringing_offset(
-                real(mu, "mu")?,
-                real(bias, "bias")?,
-                real(dln, "dln")?,
-                real(initial, "initial")?,
-            )
-            .map_err(error)?,
-        )?;
+        let value = Ok::<_, Detail>(math::low_ringing_offset(real(mu, "mu")?, real(bias, "bias")?, real(dln, "dln")?, real(initial, "initial")?).map_err(error)?)?;
         // SAFETY: out is live and exclusive by contract; its range was checked.
         unsafe {
             out.write(value);
@@ -84,7 +72,8 @@ pub unsafe extern "C" fn rm_fftlog_low_ringing_offset_ratio(
     unsafe { finish(detail, call) }
 }
 
-/// The form of [`rm_fftlog_low_ringing_offset`] that takes `i64` integers.
+
+/// The form of `rm_fftlog_low_ringing_offset` that takes `i64` integers.
 ///
 /// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold
 /// is an error, never rounded.
@@ -103,15 +92,7 @@ pub unsafe extern "C" fn rm_fftlog_low_ringing_offset_i64(
 ) -> i32 {
     let call = || {
         region(out, 1, "out")?;
-        let value = Ok::<_, Detail>(
-            math::low_ringing_offset(
-                real(mu, "mu")?,
-                real(bias, "bias")?,
-                real(dln, "dln")?,
-                real(initial, "initial")?,
-            )
-            .map_err(error)?,
-        )?;
+        let value = Ok::<_, Detail>(math::low_ringing_offset(real(mu, "mu")?, real(bias, "bias")?, real(dln, "dln")?, real(initial, "initial")?).map_err(error)?)?;
         // SAFETY: out is live and exclusive by contract; its range was checked.
         unsafe {
             out.write(value);
@@ -122,7 +103,8 @@ pub unsafe extern "C" fn rm_fftlog_low_ringing_offset_i64(
     unsafe { finish(detail, call) }
 }
 
-/// The form of [`rm_fftlog_reciprocal_center`] that takes exact ratios.
+
+/// The form of `rm_fftlog_reciprocal_center` that takes exact ratios.
 ///
 /// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold
 /// is an error, never rounded.
@@ -139,10 +121,7 @@ pub unsafe extern "C" fn rm_fftlog_reciprocal_center_ratio(
 ) -> i32 {
     let call = || {
         region(out, 1, "out")?;
-        let value = Ok::<_, Detail>(
-            math::reciprocal_center(real(center, "center")?, real(offset, "offset")?)
-                .map_err(error)?,
-        )?;
+        let value = Ok::<_, Detail>(math::reciprocal_center(real(center, "center")?, real(offset, "offset")?).map_err(error)?)?;
         // SAFETY: out is live and exclusive by contract; its range was checked.
         unsafe {
             out.write(value);
@@ -153,7 +132,8 @@ pub unsafe extern "C" fn rm_fftlog_reciprocal_center_ratio(
     unsafe { finish(detail, call) }
 }
 
-/// The form of [`rm_fftlog_reciprocal_center`] that takes `i64` integers.
+
+/// The form of `rm_fftlog_reciprocal_center` that takes `i64` integers.
 ///
 /// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold
 /// is an error, never rounded.
@@ -170,10 +150,7 @@ pub unsafe extern "C" fn rm_fftlog_reciprocal_center_i64(
 ) -> i32 {
     let call = || {
         region(out, 1, "out")?;
-        let value = Ok::<_, Detail>(
-            math::reciprocal_center(real(center, "center")?, real(offset, "offset")?)
-                .map_err(error)?,
-        )?;
+        let value = Ok::<_, Detail>(math::reciprocal_center(real(center, "center")?, real(offset, "offset")?).map_err(error)?)?;
         // SAFETY: out is live and exclusive by contract; its range was checked.
         unsafe {
             out.write(value);
@@ -184,7 +161,8 @@ pub unsafe extern "C" fn rm_fftlog_reciprocal_center_i64(
     unsafe { finish(detail, call) }
 }
 
-/// The form of [`rm_fftlog_amplitude_phase_std`] that takes exact ratios.
+
+/// The form of `rm_fftlog_amplitude_phase_std` that takes exact ratios.
 ///
 /// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold
 /// is an error, never rounded.
@@ -206,16 +184,7 @@ pub unsafe extern "C" fn rm_fftlog_amplitude_phase_std_ratio(
         disjoint(&[region(out, 2, "out")?])?;
         // SAFETY: out has a checked range and is disjoint from other buffers.
         let out = unsafe { output(out, 2) };
-        let (first, second) = Ok::<_, Detail>(
-            math::amplitude_phase_std(
-                real(re, "re")?,
-                real(im, "im")?,
-                real(var_re, "var_re")?,
-                real(var_im, "var_im")?,
-                real(cov, "cov")?,
-            )
-            .map_err(error)?,
-        )?;
+        let (first, second) = Ok::<_, Detail>(math::amplitude_phase_std(real(re, "re")?, real(im, "im")?, real(var_re, "var_re")?, real(var_im, "var_im")?, real(cov, "cov")?).map_err(error)?)?;
         out.copy_from_slice(&[first, second]);
         Ok(())
     };
@@ -223,7 +192,8 @@ pub unsafe extern "C" fn rm_fftlog_amplitude_phase_std_ratio(
     unsafe { finish(detail, call) }
 }
 
-/// The form of [`rm_fftlog_amplitude_phase_std`] that takes `i64` integers.
+
+/// The form of `rm_fftlog_amplitude_phase_std` that takes `i64` integers.
 ///
 /// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold
 /// is an error, never rounded.
@@ -245,16 +215,7 @@ pub unsafe extern "C" fn rm_fftlog_amplitude_phase_std_i64(
         disjoint(&[region(out, 2, "out")?])?;
         // SAFETY: out has a checked range and is disjoint from other buffers.
         let out = unsafe { output(out, 2) };
-        let (first, second) = Ok::<_, Detail>(
-            math::amplitude_phase_std(
-                real(re, "re")?,
-                real(im, "im")?,
-                real(var_re, "var_re")?,
-                real(var_im, "var_im")?,
-                real(cov, "cov")?,
-            )
-            .map_err(error)?,
-        )?;
+        let (first, second) = Ok::<_, Detail>(math::amplitude_phase_std(real(re, "re")?, real(im, "im")?, real(var_re, "var_re")?, real(var_im, "var_im")?, real(cov, "cov")?).map_err(error)?)?;
         out.copy_from_slice(&[first, second]);
         Ok(())
     };

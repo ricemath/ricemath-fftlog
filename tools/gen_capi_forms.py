@@ -65,7 +65,7 @@ def function(name: str, form: str, source: str) -> str:
         )
     what = "exact ratios" if form == "ratio" else "`i64` integers"
     return (
-        f"/// The form of [`rm_fftlog_{name}`] that takes {what}.\n"
+        f"/// The form of `rm_fftlog_{name}` that takes {what}.\n"
         "///\n"
         "/// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold\n"
         "/// is an error, never rounded.\n"
