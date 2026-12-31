@@ -15,6 +15,7 @@ use core::{ptr, slice};
 use ricemath_fftlog::{self as math, Complex, Error, Float};
 use std::panic::catch_unwind;
 
+#[rustfmt::skip]
 mod generated;
 pub use generated::*;
 
