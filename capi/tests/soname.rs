@@ -13,12 +13,12 @@ fn built_library() -> Option<PathBuf> {
     let target = std::env::var_os("CARGO_TARGET_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target"));
-    let triple = format!("{}-{}", std::env::consts::ARCH, std::env::consts::OS);
+    let triple = env!("FFTLOG_TARGET_TRIPLE");
     let candidates = [
         target.join(SHORT),
-        target.join(&triple).join(SHORT),
+        target.join(triple).join(SHORT),
         target.join("release").join(SHORT),
-        target.join("release").join(&triple).join(SHORT),
+        target.join("release").join(triple).join(SHORT),
         PathBuf::from("release").join(SHORT),
     ];
     candidates.into_iter().find(|path| path.is_file())
@@ -26,8 +26,7 @@ fn built_library() -> Option<PathBuf> {
 
 /// Ends when this platform does not produce a shared library or runs under emulation.
 fn unavailable_is_expected() -> bool {
-    cfg!(target_env = "musl") || cfg!(target_arch = "x86")
-        || std::env::consts::ARCH != option_env!("HOST_ARCH").unwrap_or(std::env::consts::ARCH)
+    cfg!(target_env = "musl") || env!("FFTLOG_TARGET_TRIPLE") != env!("FFTLOG_HOST_TRIPLE")
 }
 
 /// Returns the output of `readelf -d` for a file, or an empty text when readelf cannot run.

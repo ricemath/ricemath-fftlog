@@ -58,6 +58,9 @@ jobs:
         with:
           toolchain: 1.100.1
       - run: cargo fetch --locked
+      - name: Build C library for native tests
+        if: runner.os != 'Windows'
+        run: cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
       - name: Test the other crates of the workspace
         run: |
           read -r -a extra <<< "$EXTRA_ARGS"
