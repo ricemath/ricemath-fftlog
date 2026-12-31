@@ -1,0 +1,2 @@
+- Plan: fix install text on user pages (docs/perl.md CPAN first), add a gate check (tools/gate.d) that rejects 'not on/not yet on/not in' registry phrases. Read AGENTS.md first.
+- docs/perl.md install + release notes edited
