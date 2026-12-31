@@ -102,7 +102,7 @@ before the solve, and its error stops the call and reaches you. Ogata has double
 All the functions are static functions of `Fftlog`. A `Float` call uses the `_f32` symbol; a
 `Double` call uses the other symbol. In the table, `T` is `Double` or `Float`. Where inputs
 cannot select a precision, the name has the suffix `F32`. There are no `bulk` or `batch` calls in
-the C library at this time, and no unavailable C functions.
+the C library at this time. Table batch calls are exposed in Rust, C and Python.
 
 | C symbols | Swift call | Result | Description |
 |---|---|---|---|
