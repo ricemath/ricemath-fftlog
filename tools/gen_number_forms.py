@@ -214,15 +214,15 @@ def row_of(f: Function, old: dict[str, str]) -> dict[str, str]:
         or (other and not callback)
         or (f.result.startswith("Result") and not f.result.endswith(", Error>"))
     )
-    real = bool(f.reals() or other or re.search(r"\bf64\b", f.result))
+    real = bool(f.reals() or other or callback or re.search(r"\bf64\b", f.result))
     f32 = "native" if f.generic else "-" if blocked or not real else "rounded"
-    ratio = "-" if f32 == "-" or not (f.reals() or row["formula"]) else "rounded"
+    ratio = "-" if f32 == "-" or not (f.reals() or callback or row["formula"]) else "rounded"
     ratio = "exact" if row["formula"] else ratio
     off = [c for c in ("f32", "ratio") if row["reason"] and old.get(c) == "-"]
     row |= {"f64": "yes" if real else "-", "f32": f32, "ratio": ratio} | dict.fromkeys(off, "-")
     row["uncertain"] = "yes" if f"{f.name}_u" in names_of(ROOT / "src") else "-"
     row["integer"] = "-" if row["ratio"] == "-" else "yes"
-    missing_reason = row["f32"] == "-" or row["ratio"] == "-" or (
+    missing_reason = "-" in (row["f32"], row["ratio"]) or (
         row["uncertain"] == "-" and not any(param.type == "F" for param in f.params)
     )
     if missing_reason:
@@ -299,7 +299,6 @@ def signature(f: Function, form: str, params: list[str], result: str) -> str:
             '#[expect(clippy::too_many_arguments, reason = "the plain form has the same inputs")]\n'
         )
     callback = next((p for p in f.params if p.kind == "same" and p.type == "F"), None)
-    generics = "<FCallback: Fn(f64) -> f64>" if callback else ""
     if callback:
         params = [p.replace(f"{callback.name}: {callback.type}", f"{callback.name}: FCallback") for p in params]
     if callback:
@@ -356,8 +355,7 @@ def body_of(f: Function, form: str) -> tuple[list[str], list[str], list[str]]:
             params.append(f"{p.name}: {'f32' if single else 'impl ExactNumber'}")
             exact = f'number::real({p.name}, "{p.name}")?'
             args.append(f"f64::from({p.name})" if single else exact)
-        elif p.kind == "other" and "Fn(" in p.type:
-            callback = next((c for c in f.params if c.kind == "other" and "Fn(" in c.type), p)
+        elif p.type == "F" or (p.kind == "other" and "Fn(" in p.type):
             params.append(f"{p.name}: FCallback")
             args.append(p.name)
         else:
