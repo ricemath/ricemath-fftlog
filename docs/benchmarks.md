@@ -27,8 +27,8 @@ result has its bits. No fused multiply-add and no changed order of a sum.
 
 The library has few plain `f64` functions that a user calls for each row. The rest are
 whole-array transforms (`fht`, `mellin`, `spherical_bessel` and their inverses), which
-work on one array and are not row calls. Three functions are chosen. Their C exports use the same names with the `rm_fftlog_`
-prefix. Python exposes the same names and accepts native double buffers, including
+work on one array and are not row calls. The C exports use the same names with
+the `rm_fftlog_` prefix. Python exposes the same names and accepts native double buffers, including
 read-only inputs and strided buffers. Output buffers must be writable.
 
 Each call processes all rows. It writes NaN for each failed row and reports the first

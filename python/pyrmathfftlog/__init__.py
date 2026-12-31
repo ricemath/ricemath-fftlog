@@ -483,8 +483,11 @@ def _batch(name: str, inputs: tuple[object, ...], outputs: tuple[object, ...]
             raise
         fault = (first.value, error)
     for view, result in zip(targets, buffers[len(inputs):]):
-        for i, value in enumerate(result):
-            view[i] = value
+        if view.c_contiguous:
+            view.cast("B")[:] = memoryview(result).cast("B")
+        else:
+            for i, value in enumerate(result):
+                view[i] = value
     return fault
 
 
