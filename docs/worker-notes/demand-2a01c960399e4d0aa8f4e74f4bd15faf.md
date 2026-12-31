@@ -2,3 +2,4 @@
 - tests/batch.rs first, to_bits compare; docs/benchmarks.md decisions (no SIMD kernel, no new timings).
 - Then C and Python calls if gate parity allows; changelog part in CHANGELOG.d.
 - 2026-12-31T05:36:01Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: CHANGELOG.d/batch-calls-and-benchmark-page.md, docs/benchmarks.md, docs/bibliography/functions.d/batch.toml, docs/methods/batch.md, docs/worker-notes/demand-2a01c960399e4d0aa8f4e74f4bd15faf.md, src/batch.rs, src/lib.rs, tests/batch.rs.
+- 2026-12-31T05:37:02Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: CHANGELOG.d/batch-calls-and-benchmark-page.md, docs/benchmarks.md, docs/bibliography/functions.d/batch.toml, docs/methods/batch.md, docs/worker-notes/demand-2a01c960399e4d0aa8f4e74f4bd15faf.md, src/batch.rs, src/lib.rs, tests/batch.rs.
