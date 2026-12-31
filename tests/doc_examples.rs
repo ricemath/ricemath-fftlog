@@ -65,13 +65,33 @@ fn guide_examples_run_and_wrong_results_fail() {
         let item = item.unwrap();
         fs::copy(item.path(), dir.join(item.file_name())).unwrap();
     }
-    for wrong in [false, true] {
-        if wrong {
-            let page = dir.join("make-a-logarithmic-grid.md");
-            let text = fs::read_to_string(&page).unwrap();
-            assert!(text.contains("2.000000 m"));
-            fs::write(page, text.replace("2.000000 m", "9.000000 m")).unwrap();
-        }
+    let page = dir.join("make-a-logarithmic-grid.md");
+    let original = fs::read_to_string(&page).unwrap();
+    assert!(original.contains("2.000000 m"));
+    assert!(original.contains("print(f\"{radius:.6f} m\")"));
+    let cases = [
+        (original.clone(), true, "results match"),
+        (
+            original.replace("2.000000 m", "9.000000 m"),
+            false,
+            "9.000000 m",
+        ),
+        (
+            original.replace(
+                "print(f\"{radius:.6f} m\")",
+                "print(f\"{radius + 1:.6f} m\")",
+            ),
+            false,
+            "python.actual",
+        ),
+        (
+            original.replace("```python", "```text"),
+            false,
+            "needs one Rust, Python",
+        ),
+    ];
+    for (content, success, message) in cases {
+        fs::write(&page, content).unwrap();
         let output = Command::new("bash")
             .arg(root.join("tools/check_guides.sh"))
             .arg(&dir)
@@ -80,10 +100,8 @@ fn guide_examples_run_and_wrong_results_fail() {
             .unwrap();
         let text = String::from_utf8_lossy(&output.stdout).to_string()
             + &String::from_utf8_lossy(&output.stderr);
-        assert_eq!(output.status.success(), !wrong, "{text}");
-        if wrong {
-            assert!(text.contains("9.000000 m"), "{text}");
-        }
+        assert_eq!(output.status.success(), success, "{text}");
+        assert!(text.contains(message), "{text}");
     }
     fs::remove_dir_all(dir).unwrap();
 }

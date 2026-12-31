@@ -1,6 +1,7 @@
 """Check the code of each example of docs/pages/examples.md and write its expected output.
 
-Usage: check_examples.py OUTDIR. The gate step runs each example and compares.
+Usage: check_examples.py OUTDIR, or check_examples.py --guides OUTDIR [GUIDEDIR].
+The gate steps run each example and compare its output with the page.
 """
 
 import json
