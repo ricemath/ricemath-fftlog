@@ -190,11 +190,13 @@ step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
-cargo test --offline --locked $J --workspace
+RICEMATH_REPO_TESTS=1 cargo test --offline --locked $J --workspace
 
 step "crate package: unpack the .crate file and run its tests with no python3, node or git"
 rm -rf target/package
-cargo package --no-verify --allow-dirty --offline $J
+# The offline index does not list the shared number crate: the patch goes on the command line.
+PKG_PATCH="patch.crates-io.ricemath-core.path='$PWD/vendor/generated/num-core'"
+cargo package --no-verify --allow-dirty --offline $J --config "$PKG_PATCH"
 PKG_CRATES=(target/package/ricemath-fftlog-*.crate)
 if [ "${#PKG_CRATES[@]}" -ne 1 ] || [ ! -f "${PKG_CRATES[0]}" ]; then
   echo "FAILED: expected exactly one .crate file of ricemath-fftlog" >&2
@@ -217,7 +219,7 @@ pkg_status=0
 (
   cd "$PKG_TMP"/unpacked/ricemath-fftlog-*
   PATH="$PKG_BIN" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" \
-    CARGO_TARGET_DIR="$PKG_TARGET" cargo test --offline
+    CARGO_TARGET_DIR="$PKG_TARGET" cargo test --offline --config "$PKG_PATCH"
 ) >"$PKG_LOG" 2>&1 || pkg_status=$?
 if [ "$pkg_status" -ne 0 ]; then
   cat "$PKG_LOG" >&2
@@ -272,11 +274,7 @@ if grep -rnE '## *no critic' perl --include='*.pm' --include='*.t' --include='*.
   | grep -vE '## *no critic \([A-Za-z:]+\) -- .+'; then
   echo "FAIL: a no critic line needs a named policy and a reason"; exit 1
 fi
-if perlcritic --version >/dev/null 2>&1; then
-  perlcritic --profile perl/.perlcriticrc $perl_files
-else
-  echo "SKIPPED: perlcritic is not installed on this host"
-fi
+echo "perlcritic runs in tools/lint.sh"
 
 step "Perl: perltidy -st shows no change"
 if perltidy --version >/dev/null 2>&1; then
@@ -398,7 +396,7 @@ fi
 step "Go: staticcheck and golangci-lint"
 if have_go "no Go lint"; then
   if command -v staticcheck >/dev/null 2>&1; then (cd go && staticcheck ./...); else echo "SKIPPED: staticcheck is not installed"; fi
-  if command -v golangci-lint >/dev/null 2>&1; then (cd go && golangci-lint run ./...); else echo "SKIPPED: golangci-lint is not installed"; fi
+  echo "golangci-lint runs in tools/lint.sh"
 fi
 step "Go: tests with the race detector, benchmarks once"
 if have_go "no Go tests"; then

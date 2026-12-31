@@ -1,0 +1,1 @@
+- The guide for numbers with an uncertainty (docs/guide/numbers-with-an-uncertainty.md); its example runs in the gate.
