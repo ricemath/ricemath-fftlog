@@ -7,7 +7,7 @@ Use a spherical kernel, a Mellin transform, or an Ogata integral for one point.
 The uncertainty calls give output error bars from independent sample errors.
 This package is for Swift 6 on Linux. It calls the C library of this project.
 The parts for iPhone and Mac are not in this release.
-Nothing is published yet: no package index has this package.
+If the registry does not have this version, build it from the source.
 
 ## Install
 

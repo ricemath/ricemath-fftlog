@@ -1,3 +1,4 @@
 - Plan: fix install text on user pages (docs/perl.md CPAN first), add a gate check (tools/gate.d) that rejects 'not on/not yet on/not in' registry phrases. Read AGENTS.md first.
 - docs/perl.md install + release notes edited
 - csharp, vb, java, README install texts edited; next: gate check tools/check_install_text.py + gate.d/56
+- gate check added (tools/check_install_text.py, gate.d/56); pages fixed; passing

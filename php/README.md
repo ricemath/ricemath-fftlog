@@ -10,7 +10,7 @@ There is no other PHP package.
 
 ## Install
 
-Nothing is published yet. Use the source tree.
+If the registry does not have this version, use the source tree.
 
 1. Copy the `php/` folder of the source tree to your project.
 2. Build the C library with Cargo. Rust and Cargo are required.

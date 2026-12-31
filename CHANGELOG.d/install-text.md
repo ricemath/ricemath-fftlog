@@ -1,0 +1,1 @@
+- The install text of each page for users gives the install command first. A check in the gate (tools/check_install_text.py) fails a page that says a package is absent from a registry.
