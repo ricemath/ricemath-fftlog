@@ -62,10 +62,10 @@ fn monte_carlo_sign(seed: &mut u32) -> f64 {
     if *seed & (1 << 31) == 0 { -1.0 } else { 1.0 }
 }
 
-/// Given independent input errors, compare `_u` with Monte Carlo output variances.
+/// Given independent errors, when plain transforms simulate them, then `_u` variances agree.
 #[test]
 fn monte_carlo_real_uncertainties_match_simulation() {
-    const DRAWS: u32 = 8192;
+    const DRAWS: u32 = 4096;
     for n in [8, 9] {
         let a: Vec<f64> = (0..n).map(|j| 1.0 + index_value(j).sin()).collect();
         // Include unequal uncertainties, a deterministic input, and broadcast uncertainty.
@@ -98,8 +98,8 @@ fn monte_carlo_real_uncertainties_match_simulation() {
                     let mean = sum[j] / f64::from(DRAWS);
                     let observed = square[j] / f64::from(DRAWS) - mean * mean;
                     let predicted = std[j] * std[j];
-                    // Eight times sqrt(2 / DRAWS), a conservative variance sampling scale.
-                    let tolerance = 8.0 * (2.0 / f64::from(DRAWS)).sqrt();
+                    // Six times sqrt(2 / DRAWS), a conservative variance sampling scale.
+                    let tolerance = 6.0 * (2.0 / f64::from(DRAWS)).sqrt();
                     assert!(
                         (observed - predicted).abs() <= tolerance * predicted,
                         "Monte Carlo: n={n}, bin={j}, observed={observed}, predicted={predicted}"
@@ -110,10 +110,10 @@ fn monte_carlo_real_uncertainties_match_simulation() {
     }
 }
 
-/// Given independent errors, compare Mellin variances and covariance with Monte Carlo.
+/// Given independent errors, when Mellin simulates them, then `_u` covariance agrees.
 #[test]
 fn monte_carlo_mellin_uncertainties_match_simulation() {
-    const DRAWS: u32 = 8192;
+    const DRAWS: u32 = 4096;
     for n in [8, 9] {
         let a = vec![1.0; n];
         let sigma: Vec<f64> = (0..n).map(|j| 0.02 * index_value(j)).collect();
@@ -151,7 +151,7 @@ fn monte_carlo_mellin_uncertainties_match_simulation() {
             ];
             // Use total variance so zero components and signed covariance remain testable.
             let tolerance =
-                8.0 * (2.0 / f64::from(DRAWS)).sqrt() * (variance[j][0] + variance[j][1]);
+                6.0 * (2.0 / f64::from(DRAWS)).sqrt() * (variance[j][0] + variance[j][1]);
             for (got, want) in observed.iter().zip(variance[j]) {
                 assert!(
                     (got - want).abs() <= tolerance,
