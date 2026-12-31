@@ -115,8 +115,8 @@ def generate() -> dict[Path, str]:
     js = [
         MARK,
         "import * as plain from './index.js';\n",
-        "import {single, singleList, singleArray, singlePair, ratioNumber} "
-        "from './form_support.js';\n",
+        ("import {single, singleList, singleArray, singlePair, ratioNumber} "
+        "from './form_support.js';\n"),
     ]
     dts = [
         MARK,
@@ -166,8 +166,8 @@ def generate() -> dict[Path, str]:
                 f" * @example {public}({', '.join(sample)})\n",
                 *docs,
                 f" * @returns {{{output}}}\n */\n",
-                f"export function {public}({', '.join(p for p, _ in params)}) {{\n"
-                f"  return {body};\n}}\n",
+                (f"export function {public}({', '.join(p for p, _ in params)}) {{\n"
+                f"  return {body};\n}}\n"),
             ]
             dts.append(
                 f"/** {suffix} form; throws FftlogError for invalid or out-of-range input. */\n"
