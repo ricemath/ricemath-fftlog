@@ -176,6 +176,8 @@ def example_of(f: Function, text: str) -> list[str] | None:
             return None
         if p.kind == "out" and not re.fullmatch(r"&mut \[0\.0; \d+\]", arg):
             return None
+        if p.kind == "other" and "Fn(" in p.type and not arg.lstrip().startswith("|"):
+            return None
         if (
             p.kind in ("same", "whole", "other")
             and re.fullmatch(r"&?[a-z]\w*", arg)
@@ -341,6 +343,9 @@ def body_of(f: Function, form: str) -> tuple[list[str], list[str], list[str]]:
             params.append(f"{p.name}: {'f32' if single else 'impl ExactNumber'}")
             exact = f'number::real({p.name}, "{p.name}")?'
             args.append(f"f64::from({p.name})" if single else exact)
+        elif p.kind == "other" and "Fn(" in p.type:
+            params.append(f"{p.name}: {p.type}")
+            args.append(p.name)
         else:
             params.append(f"{p.name}: {p.type}")
             args.append(p.name)
