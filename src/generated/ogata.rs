@@ -4,17 +4,10 @@
 use crate::{Error, ExactNumber, number};
 
 /// [`hankel_ogata`](super::hankel_ogata) with `f32` numbers. It calculates in `f64` and rounds the result one time.
-/// An array or a structure in the inputs keeps `f64`.
 ///
 /// # Errors
 /// As the plain form, and `NoResult` when the result is outside the range of `f32`.
-pub fn hankel_ogata_f32(
-    f: FCallback,
-    nu: i32,
-    k: f32,
-    n: usize,
-    h: f32,
-) -> Result<(f32, f32), Error> {
+pub fn hankel_ogata_f32(f: F, nu: i32, k: f32, n: usize, h: f32) -> Result<(f32, f32), Error> {
     let value = super::hankel_ogata(f, nu, f64::from(k), n, f64::from(h))?;
     Ok((number::single(value.0)?, number::single(value.1)?))
 }
@@ -24,7 +17,7 @@ pub fn hankel_ogata_f32(
 /// # Errors
 /// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
 pub fn hankel_ogata_ratio(
-    f: FCallback,
+    f: F,
     nu: i32,
     k: impl ExactNumber,
     n: usize,
