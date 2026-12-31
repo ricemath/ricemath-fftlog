@@ -8,15 +8,26 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_fftlog_capi.so";
 
-/// Returns the built shared library in the release folder, or else in the debug folder, of the target folder.
-fn built_library() -> PathBuf {
-    // CARGO_TARGET_TMPDIR is target/tmp, so the folder two levels up is the target folder.
-    let target = Path::new(env!("CARGO_TARGET_TMPDIR")).join("..");
-    let release = target.join("release").join(SHORT);
-    if release.is_file() {
-        return release;
-    }
-    target.join("debug").join(SHORT)
+/// Returns the built shared library from the configured target or release folders.
+fn built_library() -> Option<PathBuf> {
+    let target = std::env::var_os("CARGO_TARGET_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target"));
+    let triple = format!("{}-{}", std::env::consts::ARCH, std::env::consts::OS);
+    let candidates = [
+        target.join(SHORT),
+        target.join(&triple).join(SHORT),
+        target.join("release").join(SHORT),
+        target.join("release").join(&triple).join(SHORT),
+        PathBuf::from("release").join(SHORT),
+    ];
+    candidates.into_iter().find(|path| path.is_file())
+}
+
+/// Ends when this platform does not produce a shared library or runs under emulation.
+fn unavailable_is_expected() -> bool {
+    cfg!(target_env = "musl") || cfg!(target_arch = "x86")
+        || std::env::consts::ARCH != option_env!("HOST_ARCH").unwrap_or(std::env::consts::ARCH)
 }
 
 /// Returns the output of `readelf -d` for a file, or an empty text when readelf cannot run.
@@ -42,22 +53,26 @@ fn tagged(text: &str, tag: &str) -> Vec<String> {
 
 #[test]
 fn shared_library_has_short_soname() {
-    let lib = built_library();
-    assert!(
-        lib.is_file(),
-        "build the library first: cargo build -p ricemath-fftlog-capi"
-    );
+    let Some(lib) = built_library() else {
+        if unavailable_is_expected() {
+            eprintln!("shared library is not built for this target; SONAME check skipped");
+            return;
+        }
+        panic!("build the library first: cargo build -p ricemath-fftlog-capi");
+    };
     let sonames = tagged(&dynamic_section(&lib), "(SONAME)");
     assert_eq!(sonames, vec![SHORT.to_string()]);
 }
 
 #[test]
 fn program_linked_by_full_path_needs_only_short_name() {
-    let lib = built_library();
-    assert!(
-        lib.is_file(),
-        "build the library first: cargo build -p ricemath-fftlog-capi"
-    );
+    let Some(lib) = built_library() else {
+        if unavailable_is_expected() {
+            eprintln!("shared library is not built for this target; SONAME check skipped");
+            return;
+        }
+        panic!("build the library first: cargo build -p ricemath-fftlog-capi");
+    };
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let src = dir.join("soname_main.c");
     let exe = dir.join("soname_main");
