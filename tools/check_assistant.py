@@ -77,8 +77,8 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
-    if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+    if isinstance(value, tuple) and hasattr(value, "_fields"):
+        return {k: simple(v) for k, v in zip(value._fields, value, strict=True)}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
