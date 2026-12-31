@@ -8,7 +8,7 @@ use crate::{Error, ExactNumber, number};
 /// # Errors
 /// As the plain form, and `NoResult` when the result is outside the range of `f32`.
 pub fn hankel_ogata_f32<FCallback: Fn(f64) -> f64>(
-    f: FCallbackCallback,
+    f: FCallback,
     nu: i32,
     k: f32,
     n: usize,
@@ -23,7 +23,7 @@ pub fn hankel_ogata_f32<FCallback: Fn(f64) -> f64>(
 /// # Errors
 /// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
 pub fn hankel_ogata_ratio<FCallback: Fn(f64) -> f64>(
-    f: FCallbackCallback,
+    f: FCallback,
     nu: i32,
     k: impl ExactNumber,
     n: usize,
