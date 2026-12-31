@@ -6,3 +6,4 @@ Generator already has exact requested callback-capable regex, but row stays disa
 Generated signatures expose missing generic parameter declaration (`F` is unbound). I will fix signature generation to carry only callback generic parameters and test actual public forms.
 First focused compile exposed generator signature bug: generic formatting was added to an unused helper. I will move it into actual signature() and rerun focused Rust tests.
 Callback type now parses as `Fn(f64) -> f64`; generated public signatures are generic and preserve the closure. Running test exposed remaining form type handling. Next I will correct it and verify CLI regeneration.
+Focused library tests pass (14 passed, 1 ignored). Export lines and generated forms now exist; form row still has generator reason `?`. I will set explicit example and switch off unsupported uncertainty only, then test list and C check.

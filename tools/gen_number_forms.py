@@ -222,7 +222,8 @@ def row_of(f: Function, old: dict[str, str]) -> dict[str, str]:
     row |= {"f64": "yes" if real else "-", "f32": f32, "ratio": ratio} | dict.fromkeys(off, "-")
     row["uncertain"] = "yes" if f"{f.name}_u" in names_of(ROOT / "src") else "-"
     row["integer"] = "-" if row["ratio"] == "-" else "yes"
-    if "-" in (row["f32"], row["ratio"], row["uncertain"]):
+    missing_reason = row["f32"] == "-" or row["ratio"] == "-" or row["uncertain"] == "-"
+    if missing_reason:
         row["reason"] = row["reason"] or reason_of(f, real=real, blocked=blocked)
     if row["ratio"] != "-" or row["f32"] == "rounded":
         row["example"] = row["example"] or example_from_docs(f)
