@@ -15,7 +15,7 @@ const camel = (s) => s.replace(/_(\w)/g, (_, c) => c.toUpperCase());
 const dts = read('wasm/js/index.d.ts');
 for (const file of ['gamma', 'coefficient', 'transform', 'grid', 'complex', 'spherical', 'mellin', 'ogata', 'uncertainty']) {
   for (const m of read(`src/${file}.rs`).matchAll(/^\s*pub (?:const )?fn (\w+)/gm)) {
-    if (['fht_u', 'ifht_u', 'spherical_bessel_u', 'ispherical_bessel_u', 'mellin_u'].includes(m[1])) continue;
+    if (['fht_u', 'ifht_u', 'spherical_bessel_u', 'ispherical_bessel_u', 'mellin_u', 'reciprocal_center_u'].includes(m[1])) continue;
     const name = m[1] === 'new' ? 'complexNew' : camel(m[1]);
     assert.equal(typeof api[name], 'function', `missing function ${name}`);
     assert.ok(dts.includes(`function ${name}(`), `missing type ${name}`);

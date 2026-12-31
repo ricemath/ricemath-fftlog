@@ -4,9 +4,11 @@ status: implemented
 functions:
   - log_grid
   - reciprocal_center
+  - reciprocal_center_u
 signatures: |
   pub fn log_grid<T: Float>(center: T, dln: T, out: &mut [T]) -> Result<(), Error>
   pub fn reciprocal_center<T: Float>(center: T, offset: T) -> Result<T, Error>
+  pub fn reciprocal_center_u(center: Measured<f64>, offset: Measured<f64>) -> Result<Uncertain<f64>, Error>
 summary: "Make a logarithmic grid and find the center of its partner grid."
 fixture: "none"
 formula: "Point j is center * exp((j - (n - 1)/2) dln) with n = out.len(), computed in f64 and rounded once to T; neighbours have the ratio exp(dln). The partner center is exp(offset) / center."
@@ -19,6 +21,9 @@ validation:
   - route: P
     what: "neighbours have the ratio e^dln; the grid is symmetric; the partner centers have the product exp(offset)"
     test: tests/grid.rs
+  - route: P
+    what: "reciprocal_center_u has the plain value bit for bit and the first-order standard deviation (analytic and central difference)"
+    test: tests/reciprocal_center_u.rs
   - route: P
     what: "errors name the argument"
     test: tests/grid.rs
