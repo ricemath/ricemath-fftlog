@@ -245,3 +245,8 @@ pub fn low_ringing_offset<T: Float>(mu: T, bias: T, dln: T, initial: T) -> Resul
     }
     Ok(result)
 }
+
+#[rustfmt::skip]
+#[path = "generated/coefficient.rs"]
+mod forms;
+pub use forms::*;

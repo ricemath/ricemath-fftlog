@@ -29,12 +29,12 @@ mod spherical;
 mod transform;
 mod uncertainty;
 
-pub use coefficient::{coefficients, low_ringing_offset};
+pub use coefficient::{coefficients, low_ringing_offset, low_ringing_offset_ratio};
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
 pub use gamma::ln_gamma;
-pub use grid::{log_grid, reciprocal_center};
+pub use grid::{log_grid, reciprocal_center, reciprocal_center_ratio};
 
 pub use mellin::{inverse_mellin, mellin, mellin_scratch_len};
 pub use number::{ExactNumber, Fraction};
@@ -42,6 +42,6 @@ pub use ogata::hankel_ogata;
 pub use spherical::{ispherical_bessel, spherical_bessel};
 pub use transform::{fht, fht_scratch_len, ifht};
 pub use uncertainty::{
-    amplitude_phase_std, fht_u, fht_u_scratch_len, ifht_u, ispherical_bessel_u, mellin_u,
-    spherical_bessel_u,
+    amplitude_phase_std, amplitude_phase_std_ratio, fht_u, fht_u_scratch_len, ifht_u,
+    ispherical_bessel_u, mellin_u, spherical_bessel_u,
 };

@@ -1,0 +1,3 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+spherical_bessel	yes	native	yes	-	-		&[1.0_f64; 8], 0.0, 0.25, 0.0, 0.0, &mut [0.0; 8], &mut [Complex::new(0.0, 0.0); 13]	ratio, integer: tool test code for an output slice has an unused variable, so it fails the lint gate; to do
+ispherical_bessel	yes	native	yes	-	-		&[1.0_f64; 8], 0.0, 0.25, 0.0, 0.0, &mut [0.0; 8], &mut [Complex::new(0.0, 0.0); 13]	ratio, integer: tool test code for an output slice has an unused variable, so it fails the lint gate; to do
