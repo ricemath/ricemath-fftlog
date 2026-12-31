@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import inspect
+import os
 import subprocess
 import sys
 import unittest
@@ -30,6 +31,8 @@ class NumberForms(unittest.TestCase):
                         self.assertTrue(key in FORMS or key in OMITTED, key)
                         if key in OMITTED:
                             self.assertIn(OMITTED[key], page)
+                        else:
+                            self.assertTrue(callable(getattr(api, key[0])))
                     else:
                         self.assertNotIn(key, FORMS)
 
@@ -76,7 +79,49 @@ class NumberForms(unittest.TestCase):
     def test_no_numpy_import(self) -> None:
         code = 'import pyrmathfftlog, sys; assert "numpy" not in sys.modules'
         subprocess.run([sys.executable, '-c', code], check=True,
-                       env={**__import__('os').environ, 'PYTHONPATH': str(ROOT / 'python')})
+                       env={**os.environ, 'PYTHONPATH': str(ROOT / 'python')})
+
+    def test_native_f32_without_numpy(self) -> None:
+        from pyrmathfftlog._form_support import single_call
+        from pyrmathfftlog._number_forms import FORMS, PLAIN
+
+        examples = {
+            'reciprocal_center': (2., 0.),
+            'low_ringing_offset': (0., 0., .25, 0.),
+            'log_grid': (2., .5, 3),
+            'coefficients': (0., 0., 8, .25, 0.),
+            'amplitude_phase_std': (3., 4., .01, .01, 0.),
+        }
+        self.assertEqual(set(examples), {n for n, f in FORMS if f == 'f32'})
+        for name, args in examples.items():
+            values = dict(zip(inspect.signature(PLAIN[name]).parameters, args, strict=True))
+            real_names = tuple(n for n in values if n != 'n')
+            got = single_call(name, values, real_names, float)
+            want = PLAIN[name](*args)
+            actual = got if isinstance(got, (list, tuple)) else [got]
+            expected = want if isinstance(want, (list, tuple)) else [want]
+            for a, b in zip(actual, expected, strict=True):
+                self.assertLessEqual(abs(a - b), 2e-5 * max(1, abs(b)))
+
+    def test_mixed_float_path_and_limits(self) -> None:
+        from pyrmathfftlog._number_forms import PLAIN
+
+        with patch.object(_native, 'call', wraps=_native.call) as call:
+            self.assertEqual(api.reciprocal_center(2, 0.),
+                             PLAIN['reciprocal_center'](2., 0.))
+            self.assertTrue(all(c.args[0] == 'reciprocal_center' for c in call.call_args_list))
+        self.assertEqual(api.reciprocal_center(Fraction(3, 2), 0.),
+                         api.reciprocal_center(1.5, 0.))
+        for value in (2**53 + 1, 2**1024):
+            with self.assertRaises(api.FftlogError):
+                api.reciprocal_center(value, 0.)
+        with self.assertRaises(api.FftlogOverflowError):
+            api.reciprocal_center(Fraction(1, 2**64), Fraction(0))
+        for values in ((Fraction(-1), Fraction(0)), (Fraction(0), Fraction(0))):
+            with self.assertRaises(api.FftlogError):
+                api.reciprocal_center(*values)
+        self.assertEqual(api.amplitude_phase_std(3, 4, 1, 1, 0),
+                         api.amplitude_phase_std(3., 4., 1., 1., 0.))
 
     def test_f32_examples_and_range(self) -> None:
         try:
@@ -104,6 +149,8 @@ class NumberForms(unittest.TestCase):
                 flat_want = want if isinstance(want, (list, tuple)) else [want]
                 for a, b in zip(flat_got, flat_want, strict=True):
                     self.assertLessEqual(abs(a - b), 2e-5 * max(1, abs(b)))
+        with self.assertRaises(api.FftlogError):
+            api.reciprocal_center(np.float32(float('inf')), np.float32(0))
         from pyrmathfftlog._form_support import real32
 
         with self.assertRaises(api.FftlogOverflowError):
