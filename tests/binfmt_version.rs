@@ -1,6 +1,6 @@
 //! Runs the emulator version step text of `.github/workflows/platform-tests.yml` with a `docker` stand-in.
 
-#![cfg(test)]
+#![cfg(all(test, unix))]
 
 use std::fs;
 use std::path::{Path, PathBuf};

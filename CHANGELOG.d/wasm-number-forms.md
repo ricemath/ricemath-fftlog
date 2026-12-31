@@ -1,0 +1,1 @@
+- Add generated JavaScript F32 and Ratio forms, BigInt input checks, declarations and table coverage tests.

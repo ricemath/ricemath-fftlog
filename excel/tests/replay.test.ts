@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import * as wrapper from "../../wasm/js/index.js";
+import * as numberForms from "../../wasm/js/number_forms.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bitsOf, numberList, readFixtureRows } from "./lib/fixtures.ts";
@@ -17,8 +18,8 @@ const rows = readFixtureRows(new URL("../../tests/fixtures/values.tsv", import.m
 
 /** Wrapper members without a custom function, by an exact list. */
 const UNBOUND = ["complexNew", "memoryBytes"];
-/** Members that are not functions of the transform, or that take a callback. */
-const EXCLUDED = ["init", "FftlogError", "hankelOgata"];
+/** Number forms have their own JavaScript coverage test, with no Excel custom functions. */
+const EXCLUDED = ["init", "FftlogError", "hankelOgata", ...Object.keys(numberForms)];
 
 function snake(name: string): string {
   return name.replace(/[A-Z]/g, (c) => `_${c}`).toUpperCase();
