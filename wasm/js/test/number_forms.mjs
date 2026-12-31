@@ -8,7 +8,7 @@ const lines = read('../../../docs/number-forms.tsv').trim().split('\n');
 const keys = lines.shift().split('\t');
 const rows = lines.map(line => Object.fromEntries(line.split('\t').map((value, i) => [keys[i], value])));
 const camel = name => name.replace(/_(\w)/g, (_, c) => c.toUpperCase());
-const types = read('../index.d.ts');
+const types = read('../number_forms.d.ts');
 for (const row of rows) {
   for (const [column, suffix] of [['f32', 'F32'], ['ratio', 'Ratio']]) {
     const name = camel(row.function) + suffix;

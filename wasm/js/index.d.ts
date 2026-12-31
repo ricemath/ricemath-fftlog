@@ -47,3 +47,5 @@ export function ifhtU(a: ArrayLike<number>, mu: number, dln: number, offset: num
 export function sphericalBesselU(a: ArrayLike<number>, mu: number, dln: number, offset: number, bias: number, stdDev: number | ArrayLike<number>): RealUncertainty;
 export function isphericalBesselU(a: ArrayLike<number>, mu: number, dln: number, offset: number, bias: number, stdDev: number | ArrayLike<number>): RealUncertainty;
 export function mellinU(a: ArrayLike<number>, dln: number, c: number, stdDev: number | ArrayLike<number>): ComplexUncertainty;
+
+export * from './number_forms.js';

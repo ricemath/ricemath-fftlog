@@ -5,8 +5,8 @@ from __future__ import annotations
 import argparse
 import csv
 import importlib.util
-import json
 import re
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,9 +21,12 @@ def camel(name: str) -> str:
 
 def examples(row: dict[str, str], params: list[tuple[str, str]]) -> list[str]:
     """Adapt the table's Rust example to the existing JavaScript signature."""
-    spec = importlib.util.spec_from_file_location("number_forms", ROOT / "tools/gen_number_forms.py")
+    spec = importlib.util.spec_from_file_location(
+        "number_forms", ROOT / "tools/gen_number_forms.py"
+    )
     if spec is None or spec.loader is None:
-        raise SystemExit("cannot load number-form parser")
+        msg = "cannot load number-form parser"
+        raise SystemExit(msg)
     parser = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(parser)
     function = next(f for f in parser.read_module(row["module"]) if f.name == row["function"])
@@ -31,15 +34,20 @@ def examples(row: dict[str, str], params: list[tuple[str, str]]) -> list[str]:
     if not args and row["function"] == "ln_gamma":
         return ["5", "0"]
     if len(args) != len(function.params):
-        raise SystemExit(f"missing example: {row['function']}")
+        msg = f"missing example: {row['function']}"
+        raise SystemExit(msg)
     values = dict(zip((p.name for p in function.params), args, strict=True))
     out = []
-    for name, _type in params:
+    inputs = [p for p in function.params if p.kind != "out" and p.name != "scratch"]
+    for index, (name, _type) in enumerate(params):
         if name == "n" and name not in values:
-            output = next(arg for p, arg in zip(function.params, args, strict=True) if p.kind == "out")
+            output = next(
+                arg for p, arg in zip(function.params, args, strict=True) if p.kind == "out"
+            )
             out.append(re.search(r"; (\d+)\]", output)[1])
             continue
-        arg = values[name]
+        key = next((key for key in values if camel(key) == name), inputs[index].name)
+        arg = values[key]
         if arg.startswith("&["):
             if "Complex::new" in arg:
                 pair = re.search(r"Complex::new\((.*)\); (\d+)", arg)
@@ -58,21 +66,35 @@ def generate() -> dict[Path, str]:
     signatures = {}
     for name, args, result in re.findall(r"export function (\w+)\(([^;]*?)\): ([^;]+);", plain):
         signatures.setdefault(name, (args, result))
-    rows = list(csv.DictReader((ROOT / "docs/number-forms.tsv").read_text(
-        encoding="utf-8").splitlines(), delimiter="\t"))
-    js = [MARK, "import * as plain from './index.js';\n",
-          "import {single, singleList, singleArray, singlePair, ratioNumber} from './form_support.js';\n"]
-    dts = [MARK, "export interface Ratio { num: bigint; den: bigint; }\n",
-           "export type RatioInput = bigint | Ratio;\n"]
-    tests = [MARK, "import assert from 'node:assert/strict';\n",
-             "export function checkExamples(api) {\n"]
+    rows = list(
+        csv.DictReader(
+            (ROOT / "docs/number-forms.tsv").read_text(encoding="utf-8").splitlines(),
+            delimiter="\t",
+        )
+    )
+    js = [
+        MARK,
+        "import * as plain from './index.js';\n",
+        "import {single, singleList, singleArray, singlePair, ratioNumber} from './form_support.js';\n",
+    ]
+    dts = [
+        MARK,
+        "export interface Ratio { num: bigint; den: bigint; }\n",
+        "export type RatioInput = bigint | Ratio;\n",
+    ]
+    tests = [
+        MARK,
+        "import assert from 'node:assert/strict';\n",
+        "export function checkExamples(api) {\n",
+    ]
     names = []
     for row in rows:
         name = camel(row["function"])
         if all(row[form] == "-" for form in ("f32", "ratio")):
             continue
         if name not in signatures:
-            raise SystemExit(f"missing plain JavaScript function: {name}")
+            msg = f"missing plain JavaScript function: {name}"
+            raise SystemExit(msg)
         args, result = signatures[name]
         params = [tuple(arg.split(": ", 1)) for arg in args.split(", ")]
         example = examples(row, params)
@@ -80,7 +102,8 @@ def generate() -> dict[Path, str]:
             if row[form] == "-":
                 continue
             if row[form] == "exact":
-                raise SystemExit(f"exact formula needs a JavaScript implementation: {name}")
+                msg = f"exact formula needs a JavaScript implementation: {name}"
+                raise SystemExit(msg)
             converted, declarations, docs, sample, expected = [], [], [], [], []
             for (param, type_), value in zip(params, example, strict=True):
                 conv = "single" if form == "f32" else "ratioNumber"
@@ -90,41 +113,64 @@ def generate() -> dict[Path, str]:
                 converted.append(f"{conv}('{param}', {param})" if real else param)
                 new_type = "RatioInput" if real and form == "ratio" else type_
                 declarations.append(f"{param}: {new_type}")
-                js_type = "bigint | import('./number_forms.js').Ratio" if new_type == "RatioInput" else new_type
+                js_type = (
+                    "bigint | import('./number_forms.js').Ratio"
+                    if new_type == "RatioInput"
+                    else new_type
+                )
                 docs.append(f" * @param {{{js_type}}} {param}\n")
                 if form == "ratio" and real:
-                    from fractions import Fraction
                     fraction = Fraction(value)
                     sample.append(f"{{num: {fraction.numerator}n, den: {fraction.denominator}n}}")
                     expected.append(value)
                 elif form == "f32" and real:
                     sample.append(value)
-                    expected.append(f"{value}.map(Math.fround)" if type_ == "ArrayLike<number>" else f"Math.fround({value})")
+                    expected.append(
+                        f"{value}.map(Math.fround)"
+                        if type_ == "ArrayLike<number>"
+                        else f"Math.fround({value})"
+                    )
                 else:
                     sample.append(value)
                     expected.append(value)
             output = "Float32Array" if result == "Float64Array" and form == "f32" else result
-            rounding = {"number": "single('result', VALUE)", "[number, number]": "singlePair(VALUE)",
-                        "Float64Array": "singleArray(VALUE)"}
+            rounding = {
+                "number": "single('result', VALUE)",
+                "[number, number]": "singlePair(VALUE)",
+                "Float64Array": "singleArray(VALUE)",
+            }
             call = f"plain.{name}({', '.join(converted)})"
             body = rounding[result].replace("VALUE", call) if form == "f32" else call
             public = name + suffix
             names.append(public)
-            js += [f"/** {suffix} form of {name}. Invalid inputs throw FftlogError.\n", *docs,
-                   f" * @returns {{{output}}}\n */\n",
-                   f"export function {public}({', '.join(p for p, _ in params)}) {{\n  return {body};\n}}\n"]
-            dts.append(f"/** {suffix} form; throws FftlogError for invalid or out-of-range input. */\n"
-                       f"export function {public}({', '.join(declarations)}): {output};\n")
+            js += [
+                f"/** {suffix} form of {name}. Invalid inputs throw FftlogError.\n",
+                *docs,
+                f" * @returns {{{output}}}\n */\n",
+                f"export function {public}({', '.join(p for p, _ in params)}) {{\n  return {body};\n}}\n",
+            ]
+            dts.append(
+                f"/** {suffix} form; throws FftlogError for invalid or out-of-range input. */\n"
+                f"export function {public}({', '.join(declarations)}): {output};\n"
+            )
             check = f"api.{name}({', '.join(expected)})"
             if form == "f32":
-                check = {"number": f"Math.fround({check})", "[number, number]": f"{check}.map(Math.fround)",
-                         "Float64Array": f"Float32Array.from({check}, Math.fround)"}[result]
-            tests.append(f"  assert.deepEqual(api.{public}({', '.join(sample)}), {check}, '{public}');\n")
+                check = {
+                    "number": f"Math.fround({check})",
+                    "[number, number]": f"{check}.map(Math.fround)",
+                    "Float64Array": f"Float32Array.from({check}, Math.fround)",
+                }[result]
+            tests.append(
+                f"  assert.deepEqual(api.{public}({', '.join(sample)}), {check}, '{public}');\n"
+            )
     tests.append("}\n")
     exports = "export {" + ", ".join(names) + "} from './number_forms.js';"
-    return {PACKAGE / "number_forms.js": "".join(js), PACKAGE / "number_forms.d.ts": "".join(dts),
-            PACKAGE / "test/number_form_examples.mjs": "".join(tests),
-            PACKAGE / "number_form_exports.js": MARK + exports + "\n"}
+    return {
+        PACKAGE / "number_forms.js": "".join(js),
+        PACKAGE / "number_forms.d.ts": "".join(dts),
+        PACKAGE / "test/number_form_examples.mjs": "".join(tests),
+        PACKAGE / "number_form_exports.js": MARK + exports + "\n",
+    }
 
 
 def main() -> None:
@@ -138,7 +184,8 @@ def main() -> None:
         if args.write:
             path.write_text(text, encoding="utf-8")
         elif not path.is_file() or path.read_text(encoding="utf-8") != text:
-            raise SystemExit(f"generated file differs: {path.relative_to(ROOT)}")
+            msg = f"generated file differs: {path.relative_to(ROOT)}"
+            raise SystemExit(msg)
 
 
 if __name__ == "__main__":
