@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-hankel_ogata	yes	rounded	-	rounded	yes		|x| (-0.5 * x * x).exp(), 0, 1.0, 2000, 0.005	?
+hankel_ogata	yes	rounded	-	rounded	yes		|x| (-0.5 * x * x).exp(), 0, 1.0, 2000, 0.005	
