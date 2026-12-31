@@ -1,0 +1,1 @@
+- C library: new functions `_ratio` and `_i64` for `low_ringing_offset`, `reciprocal_center` and `amplitude_phase_std`, written by `tools/gen_capi_forms.py` into `capi/src/generated.rs`; the header has the type `rm_ratio`. New test: `capi/tests/forms.rs`.

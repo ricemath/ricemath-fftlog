@@ -38,7 +38,9 @@ pub unsafe extern "C" fn rm_fftlog_low_ringing_offset_ratio(
 ) -> i32 {
     let call = || {
         region(out, 1, "out")?;
-        let value = math::low_ringing_offset_ratio(mu.pair(), bias.pair(), dln.pair(), initial.pair()).map_err(error)?;
+        let value =
+            math::low_ringing_offset_ratio(mu.pair(), bias.pair(), dln.pair(), initial.pair())
+                .map_err(error)?;
         // SAFETY: out is live and exclusive by contract; its range was checked.
         unsafe {
             out.write(value);
@@ -48,7 +50,6 @@ pub unsafe extern "C" fn rm_fftlog_low_ringing_offset_ratio(
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
     unsafe { finish(detail, call) }
 }
-
 
 /// The form of [`rm_fftlog_low_ringing_offset`] that takes `i64` integers.
 ///
@@ -79,7 +80,6 @@ pub unsafe extern "C" fn rm_fftlog_low_ringing_offset_i64(
     unsafe { finish(detail, call) }
 }
 
-
 /// The form of [`rm_fftlog_reciprocal_center`] that takes exact ratios.
 ///
 /// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold is an error, never rounded.
@@ -106,7 +106,6 @@ pub unsafe extern "C" fn rm_fftlog_reciprocal_center_ratio(
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
     unsafe { finish(detail, call) }
 }
-
 
 /// The form of [`rm_fftlog_reciprocal_center`] that takes `i64` integers.
 ///
@@ -135,7 +134,6 @@ pub unsafe extern "C" fn rm_fftlog_reciprocal_center_i64(
     unsafe { finish(detail, call) }
 }
 
-
 /// The form of [`rm_fftlog_amplitude_phase_std`] that takes exact ratios.
 ///
 /// Each input is rounded one time to `f64`; an `i64` that `f64` cannot hold is an error, never rounded.
@@ -157,14 +155,20 @@ pub unsafe extern "C" fn rm_fftlog_amplitude_phase_std_ratio(
         disjoint(&[region(out, 2, "out")?])?;
         // SAFETY: out has a checked range and is disjoint from other buffers.
         let out = unsafe { output(out, 2) };
-        let (first, second) = math::amplitude_phase_std_ratio(re.pair(), im.pair(), var_re.pair(), var_im.pair(), cov.pair()).map_err(error)?;
+        let (first, second) = math::amplitude_phase_std_ratio(
+            re.pair(),
+            im.pair(),
+            var_re.pair(),
+            var_im.pair(),
+            cov.pair(),
+        )
+        .map_err(error)?;
         out.copy_from_slice(&[first, second]);
         Ok(())
     };
     // SAFETY: the caller supplies exclusive detail storage, or a null pointer.
     unsafe { finish(detail, call) }
 }
-
 
 /// The form of [`rm_fftlog_amplitude_phase_std`] that takes `i64` integers.
 ///
@@ -187,7 +191,8 @@ pub unsafe extern "C" fn rm_fftlog_amplitude_phase_std_i64(
         disjoint(&[region(out, 2, "out")?])?;
         // SAFETY: out has a checked range and is disjoint from other buffers.
         let out = unsafe { output(out, 2) };
-        let (first, second) = math::amplitude_phase_std_ratio(re, im, var_re, var_im, cov).map_err(error)?;
+        let (first, second) =
+            math::amplitude_phase_std_ratio(re, im, var_re, var_im, cov).map_err(error)?;
         out.copy_from_slice(&[first, second]);
         Ok(())
     };

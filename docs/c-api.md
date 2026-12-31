@@ -269,6 +269,30 @@ The last line is `END`, a tab, and the number of `R` lines.
 The program ends with a failure status when a result is outside the tolerance of the Rust tests.
 `wasm/tests/fixture_results.rs` checks the line count, the format and that two runs are equal.
 
+## Number types
+
+Each function has the plain form (`double`) and the `_f32` form (`float`). Three functions with real numbers also have two exact forms.
+
+- `rm_fftlog_NAME_f32` takes and gives `float`.
+- `rm_fftlog_NAME_ratio` takes the struct `rm_ratio { int64_t num; int64_t den; }` for each real input.
+- `rm_fftlog_NAME_i64` takes `int64_t` for each real input. It is necessary: C changes an `int64_t` to `double` with no message, also above 2^53, and the plain form would round it. The `_i64` form gives an error for such a value. An `int32_t` goes into it with no loss.
+
+Each input is rounded one time to `double`. A denominator of 0 gives status `RM_FFTLOG_INVALID`, and the output is not changed. These functions have no exact formula, so the result is a `double`, not an `rm_ratio`.
+
+```c
+rm_ratio quarter = { 1, 4 };
+rm_ratio zero = { 0, 1 };
+double out;
+rm_fftlog_low_ringing_offset_ratio(zero, zero, quarter, zero, &out, NULL); /* status 0, same out as the plain call */
+rm_fftlog_reciprocal_center_i64(2, 0, &out, NULL);                          /* status 0, out = 0.5 */
+rm_fftlog_reciprocal_center_i64(9007199254740993, 0, &out, NULL);           /* status 1: 2^53 + 1 is refused */
+```
+
+The functions with these forms are `low_ringing_offset`, `reciprocal_center` and `amplitude_phase_std`.
+The others have the `_f32` form only: `coefficients`, `log_grid`, `mellin`, `inverse_mellin`, `spherical_bessel`,
+`ispherical_bessel`, `fht` and `ifht` take an array or write an array, and the library does not allocate to convert it;
+`ln_gamma` takes a complex number. The `_u` functions take measured numbers and have no exact form.
+
 ## Release notes
 
 Version 0.1.0: first version. See the [changelog](https://github.com/ricemath/ricemath-fftlog/blob/main/CHANGELOG.md).
