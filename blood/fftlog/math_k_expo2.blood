@@ -1,0 +1,23 @@
+// origin: FreeBSD /usr/src/lib/msun/src/e_exp.c
+//
+// ====================================================
+// Copyright (C) 2004 by Sun Microsystems, Inc. All rights reserved.
+//
+// Permission to use, copy, modify, and distribute this
+// software is freely granted, provided that this notice
+// is preserved.
+// ====================================================
+//
+// Ported to Blood from libm 0.2.16 (MIT licence; see NOTICE and PROVENANCE.d/).
+// libm is Copyright (c) 2018 Jorge Aparicio and contributors.
+//
+// Port notes: plain path only. The private k_expo2 follows libm k_expo2.rs.
+
+namespace ricemath_fftlog
+
+/// k_expo2(x) for f64: exp(x - 2043 ln2) scaled by 2^(1021*2).
+priv fn k_expo2_f64(x: f64) -> f64 {
+    let k_ln2 = std.f64.from_bits(0x40962066151add8b)
+    let scale = std.f64.from_bits(((0x3ff + 1021).to_u64() << 20) << 32)
+    exp_f64(x - k_ln2) * scale * scale
+}

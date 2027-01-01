@@ -1,0 +1,97 @@
+// origin: FreeBSD /usr/src/lib/msun/src/s_expm1.c
+//
+// ====================================================
+// Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+//
+// Developed at SunSoft, a Sun Microsystems, Inc. business.
+// Permission to use, copy, modify, and distribute this
+// software is freely granted, provided that this notice
+// is preserved.
+// ====================================================
+//
+// Ported to Blood from libm 0.2.16 (MIT licence; see NOTICE and PROVENANCE.d/).
+// libm is Copyright (c) 2018 Jorge Aparicio and contributors.
+//
+// Port notes: plain path only; the inexact/underflow side effects are not reproduced.
+
+namespace ricemath_fftlog
+
+priv const EXPM1_O_THRESHOLD: f64 = 7.09782712893383973096e+02 // 0x40862E42 0xFEFA39EF
+priv const EXPM1_LN2_HI: f64 = 6.93147180369123816490e-01 // 3fe62e42 fee00000
+priv const EXPM1_LN2_LO: f64 = 1.90821492927058770002e-10 // 3dea39ef 35793c76
+priv const EXPM1_INVLN2: f64 = 1.44269504088896338700e+00 // 3ff71547 652b82fe
+priv const EXPM1_Q1: f64 = -3.33333333333331316428e-02 // BFA11111 111110F4
+priv const EXPM1_Q2: f64 = 1.58730158725481460165e-03 // 3F5A01A0 19FE5585
+priv const EXPM1_Q3: f64 = -7.93650757867487942473e-05 // BF14CE19 9EAADBB7
+priv const EXPM1_Q4: f64 = 4.00821782732936239552e-06 // 3ED0CFCA 86E65239
+priv const EXPM1_Q5: f64 = -2.01099218183624371326e-07 // BE8AFDB7 6E09C32D
+
+/// expm1(x) for f64, libm operation order.
+priv fn expm1_f64(x0: f64) -> f64 {
+    let x = x0
+    let ui = x.to_bits()
+    let hx = ((ui >> 32) & 0x7fffffff).to_u32()
+    let sign = (ui >> 63).to_i32()
+    if hx >= 0x4043687a {
+        if x != x { return x }
+        if sign != 0 { return -1.0 }
+        if x > EXPM1_O_THRESHOLD {
+            return x * std.f64.from_bits(0x7fe0000000000000)
+        }
+    }
+    let k: i32 = 0
+    let hi: f64 = 0.0
+    let lo: f64 = 0.0
+    let c: f64 = 0.0
+    if hx > 0x3fd62e42 {
+        if hx < 0x3ff0a2b2 {
+            if sign == 0 {
+                hi = x - EXPM1_LN2_HI
+                lo = EXPM1_LN2_LO
+                k = 1
+            } else {
+                hi = x + EXPM1_LN2_HI
+                lo = -EXPM1_LN2_LO
+                k = -1
+            }
+        } else {
+            k = (EXPM1_INVLN2 * x + (if sign != 0 { -0.5 } else { 0.5 })).to_i32()
+            let t = k.to_f64()
+            hi = x - t * EXPM1_LN2_HI
+            lo = t * EXPM1_LN2_LO
+        }
+        x = hi - lo
+        c = (hi - x) - lo
+    } else if hx < 0x3c900000 {
+        return x
+    }
+    let hfx = 0.5 * x
+    let hxs = x * hfx
+    let r1 = 1.0 + hxs * (EXPM1_Q1 + hxs * (EXPM1_Q2 + hxs * (EXPM1_Q3 + hxs * (EXPM1_Q4 + hxs * EXPM1_Q5))))
+    let t = 3.0 - r1 * hfx
+    let e = hxs * ((r1 - t) / (6.0 - x * t))
+    if k == 0 { return x - (x * e - hxs) }
+    e = x * (e - c) - c
+    e = e - hxs
+    if k == -1 { return 0.5 * (x - e) - 0.5 }
+    if k == 1 {
+        if x < -0.25 { return -2.0 * (e - (x + 0.5)) }
+        return 1.0 + 2.0 * (x - e)
+    }
+    let twopk = std.f64.from_bits((0x3ff + k).to_u64() << 52)
+    if k < 0 || k > 56 {
+        let y = x - e + 1.0
+        if k == 1024 {
+            y = y * 2.0 * std.f64.from_bits(0x7fe0000000000000)
+        } else {
+            y = y * twopk
+        }
+        return y - 1.0
+    }
+    let uf = std.f64.from_bits((0x3ff - k).to_u64() << 52)
+    if k < 20 {
+        (x - e + (1.0 - uf)) * twopk
+    } else {
+        (x - (e + uf) + 1.0) * twopk
+    }
+}
