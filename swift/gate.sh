@@ -2,7 +2,7 @@
 # Swift package gate: tools/gate.sh runs this script at its end. It works alone in a new clone.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 for tool in gcc cargo python3; do
   if ! command -v "$tool" >/dev/null 2>&1; then
     echo "FAILED: Swift: $tool is not installed" >&2
