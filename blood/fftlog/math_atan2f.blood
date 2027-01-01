@@ -1,0 +1,60 @@
+// origin: FreeBSD /usr/src/lib/msun/src/e_atan2f.c
+//
+// ====================================================
+// Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+//
+// Developed at SunPro, a Sun Microsystems, Inc. business.
+// Permission to use, copy, modify, and distribute this
+// software is freely granted, provided that this notice
+// is preserved.
+// ====================================================
+//
+// Ported to Blood from libm 0.2.16 (MIT licence; see NOTICE and PROVENANCE.d/).
+// libm is Copyright (c) 2018 Jorge Aparicio and contributors.
+//
+// Port notes: plain path only; the inexact/underflow side effects of force_eval are not reproduced.
+
+namespace ricemath_fftlog
+
+priv const ATAN2F_PI: f32 = 3.1415927410e+00 // 0x40490fdb
+priv const ATAN2F_PI_LO: f32 = -8.7422776573e-08 // 0xb3bbbd2e
+
+/// atan2f(y, x) for f32, libm operation order, f32 arithmetic throughout.
+priv fn atan2_f32(y: f32, x: f32) -> f32 {
+    if x != x || y != y { return x + y }
+    let ix0 = x.to_bits()
+    let iy0 = y.to_bits()
+    if ix0 == 0x3f800000 { return atan_f32(y) }
+    let m = ((iy0 >> 31) & 1) | ((ix0 >> 30) & 2)
+    let ix = ix0 & 0x7fffffff
+    let iy = iy0 & 0x7fffffff
+    if iy == 0 {
+        return match m { 0 => y, 1 => y, 2 => ATAN2F_PI, _ => -ATAN2F_PI }
+    }
+    if ix == 0 {
+        return if (m & 1) != 0 { -ATAN2F_PI / 2.0 } else { ATAN2F_PI / 2.0 }
+    }
+    if ix == 0x7f800000 {
+        if iy == 0x7f800000 {
+            return match m {
+                0 => ATAN2F_PI / 4.0,
+                1 => -ATAN2F_PI / 4.0,
+                2 => 3.0 * ATAN2F_PI / 4.0,
+                _ => -3.0 * ATAN2F_PI / 4.0,
+            }
+        }
+        return match m { 0 => 0.0, 1 => -0.0, 2 => ATAN2F_PI, _ => -ATAN2F_PI }
+    }
+    // |y/x| > 0x1p26 (ix < 0x7f800000 here, so the sum cannot wrap)
+    if ix + 0xd000000 < iy || iy == 0x7f800000 {
+        return if (m & 1) != 0 { -ATAN2F_PI / 2.0 } else { ATAN2F_PI / 2.0 }
+    }
+    let z = if (m & 2) != 0 && iy + 0xd000000 < ix { 0.0 }
+        else { atan_f32(std.f32.from_bits((y / x).to_bits() & 0x7fffffff)) }
+    match m {
+        0 => z,
+        1 => -z,
+        2 => ATAN2F_PI - (z - ATAN2F_PI_LO),
+        _ => (z - ATAN2F_PI_LO) - ATAN2F_PI,
+    }
+}

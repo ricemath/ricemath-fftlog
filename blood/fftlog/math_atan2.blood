@@ -1,0 +1,62 @@
+// origin: FreeBSD /usr/src/lib/msun/src/e_atan2.c
+//
+// ====================================================
+// Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+//
+// Developed at SunPro, a Sun Microsystems, Inc. business.
+// Permission to use, copy, modify, and distribute this
+// software is freely granted, provided that this notice
+// is preserved.
+// ====================================================
+//
+// Ported to Blood from libm 0.2.16 (MIT licence; see NOTICE and PROVENANCE.d/).
+// libm is Copyright (c) 2018 Jorge Aparicio and contributors.
+//
+// Port notes: plain path only; the inexact/underflow side effects of force_eval are not reproduced.
+
+namespace ricemath_fftlog
+
+priv const ATAN2_PI: f64 = 3.1415926535897931160E+00 // 0x400921FB, 0x54442D18
+priv const ATAN2_PI_LO: f64 = 1.2246467991473531772E-16 // 0x3CA1A626, 0x33145C07
+
+/// atan2(y, x) for f64, libm operation order.
+priv fn atan2_f64(y: f64, x: f64) -> f64 {
+    if x != x || y != y { return x + y }
+    let ix0 = (x.to_bits() >> 32).to_u32()
+    let lx = (x.to_bits() & 0xffffffff).to_u32()
+    let iy0 = (y.to_bits() >> 32).to_u32()
+    let ly = (y.to_bits() & 0xffffffff).to_u32()
+    if ((ix0 - 0x3ff00000) | lx) == 0 { return atan_f64(y) }
+    let m = ((iy0 >> 31) & 1) | ((ix0 >> 30) & 2)
+    let ix = ix0 & 0x7fffffff
+    let iy = iy0 & 0x7fffffff
+    if (iy | ly) == 0 {
+        return match m { 0 => y, 1 => y, 2 => ATAN2_PI, _ => -ATAN2_PI }
+    }
+    if (ix | lx) == 0 {
+        return if (m & 1) != 0 { -ATAN2_PI / 2.0 } else { ATAN2_PI / 2.0 }
+    }
+    if ix == 0x7ff00000 {
+        if iy == 0x7ff00000 {
+            return match m {
+                0 => ATAN2_PI / 4.0,
+                1 => -ATAN2_PI / 4.0,
+                2 => 3.0 * ATAN2_PI / 4.0,
+                _ => -3.0 * ATAN2_PI / 4.0,
+            }
+        }
+        return match m { 0 => 0.0, 1 => -0.0, 2 => ATAN2_PI, _ => -ATAN2_PI }
+    }
+    // |y/x| > 0x1p64 (ix <= 0x7fefffff here, so the sum cannot wrap)
+    if ix.to_u64() + 0x4000000 < iy.to_u64() || iy == 0x7ff00000 {
+        return if (m & 1) != 0 { -ATAN2_PI / 2.0 } else { ATAN2_PI / 2.0 }
+    }
+    let z = if (m & 2) != 0 && iy.to_u64() + 0x4000000 < ix.to_u64() { 0.0 }
+        else { atan_f64(std.f64.from_bits((y / x).to_bits() & 0x7fffffffffffffff)) }
+    match m {
+        0 => z,
+        1 => -z,
+        2 => ATAN2_PI - (z - ATAN2_PI_LO),
+        _ => (z - ATAN2_PI_LO) - ATAN2_PI,
+    }
+}
