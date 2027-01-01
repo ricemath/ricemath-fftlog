@@ -1,0 +1,9 @@
+namespace ricemath_fftlog
+
+@timeout(ms: 30000)
+test "logf exact bits for special values, thresholds and fixed range inputs" {
+    provide { std.sys.Host } {
+        let report = remaining_replay(remaining_table_text(), "logf")
+        assert report == ""
+    }
+}
