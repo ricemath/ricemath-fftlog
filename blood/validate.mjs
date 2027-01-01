@@ -42,6 +42,9 @@ function sources(folder) {
 export function validateWorkspace(root) {
   const version = /^version\s*=\s*"([^"]+)"/m.exec(readFileSync(join(root, 'Cargo.toml'), 'utf8'))?.[1];
   assert.ok(version, 'Cargo.toml: missing package version');
+  for (const name of ['blood/workspace.blood', 'blood/fftlog/package.blood', 'blood/check/package.blood']) {
+    assert.ok(readFileSync(join(root, name), 'utf8').length, `${name}: missing manifest`);
+  }
   let count = 0;
   for (const path of sources(join(root, 'blood'))) {
     const name = relative(root, path).replaceAll('\\', '/');
