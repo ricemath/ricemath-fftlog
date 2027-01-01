@@ -1,29 +1,33 @@
 #!/usr/bin/env bash
 # Run native checks and replay in a fresh compiler store.
 set -euo pipefail
-command -v blood >/dev/null || { echo 'MISSING TOOL: blood' >&2; exit 1; }
+# The same required-tool function is used by tools/gate.sh.
+BLOOD_SOURCE=${BASH_SOURCE[0]%/*}
+# shellcheck source=tools/gate_tools.sh
+. "$BLOOD_SOURCE/../tools/gate_tools.sh"
+have() { gate_require_tools "$1" || exit 1; }
+have blood
 command -v node >/dev/null || { echo 'MISSING TOOL: node' >&2; exit 1; }
 BLOOD_SOURCE=$(cd "$(dirname "$0")" && pwd)
 cd "$BLOOD_SOURCE/.."
-mkdir -p target/blood
-cargo run --offline --locked --quiet --example blood_table > target/blood/table.tsv
+BLOOD_EXPECTED=$(node blood/validate.mjs "$PWD")
 BLOOD_OUTPUT="$PWD/target/blood"
 BLOOD_WORK=$(python3 -I - "$BLOOD_SOURCE" "$BLOOD_OUTPUT" <<'PY'
 import shutil
 import sys
-import tempfile
 from pathlib import Path
 
 source, output = map(Path, sys.argv[1:])
-# Move an earlier run aside, so work always starts without a .blood store.
+# A second run must have no old table, result, executable or compiler store.
+if output.exists():
+    shutil.rmtree(output)
+output.mkdir(parents=True)
 work = output / "work"
-if work.exists():
-    previous = Path(tempfile.mkdtemp(prefix="blood-previous-", dir=output))
-    work.rename(previous / "work")
 shutil.copytree(source, work, ignore=shutil.ignore_patterns(".blood"))
 print(work)
 PY
 )
+cargo run --offline --locked --quiet --example blood_table > target/blood/table.tsv
 (
   cd "$BLOOD_WORK"
   ulimit -v 8388608
@@ -32,12 +36,10 @@ PY
   nice -n 10 blood check
   BLOOD_RESULT=$(nice -n 10 blood test --engine native)
   printf '%s\n' "$BLOOD_RESULT"
-  if ! printf '%s\n' "$BLOOD_RESULT" | grep -Eq 'executed=[1-9][0-9]* passed=[1-9][0-9]* failed=0 skipped=0 refused=0$'; then
-    echo 'ERROR: Blood tests did not all execute and pass' >&2
-    exit 1
-  fi
+  printf '%s\n' "$BLOOD_RESULT" | node "$BLOOD_SOURCE/validate.mjs" --summary "$BLOOD_EXPECTED"
   nice -n 10 blood lint
   nice -n 10 blood build check.main -o "$BLOOD_OUTPUT/check-main"
   "$BLOOD_OUTPUT/check-main" "$BLOOD_OUTPUT/table.tsv"
 )
 node blood/replay_tests.mjs "$BLOOD_OUTPUT/check-main" "$BLOOD_OUTPUT/table.tsv" "$BLOOD_OUTPUT"
+node --test blood/gate_tests.mjs
