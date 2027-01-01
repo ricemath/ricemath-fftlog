@@ -105,7 +105,10 @@ fn the_tool_writes_number_forms_for_a_callback() {
 
     assert!(tool(&root, &["--write", "a"]).0);
     let list = fs::read_to_string(root.join("docs/number-forms/a.tsv")).unwrap();
-    assert!(list.contains("apply\tyes\trounded\t-\trounded\tyes"), "{list}");
+    assert!(
+        list.contains("apply\tyes\trounded\t-\trounded\tyes"),
+        "{list}"
+    );
     let generated = fs::read_to_string(root.join("src/generated/a.rs")).unwrap();
     assert!(generated.contains("pub fn apply_f32"), "{generated}");
     assert!(generated.contains("pub fn apply_ratio"), "{generated}");
