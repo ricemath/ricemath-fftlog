@@ -1,0 +1,1 @@
+| libm 0.2.16, `src/math/j0.rs` and `src/math/j1.rs`, located by offline Cargo metadata | MIT; source Sun Microsystems permission notices retained | Private Blood j0 and j1 source ports; Rust reference table |

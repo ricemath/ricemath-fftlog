@@ -89,3 +89,40 @@ Batch is deferred under the module order rule.
 It needs `gamma.ln_gamma`, `coefficient.low_ringing_offset`, and
 `grid.reciprocal_center` and their later elementary math ports.
 No batch source or private copy of these functions is added here.
+
+## NaN sign in a constant division
+
+The locked Rust source returns `0.0 / 0.0` for negative y0 and y1 inputs.
+The Rust reference has bits `7ff8000000000000`.
+Blood 0.0.25 evaluates the expression with bits `fff8000000000000`.
+IEEE arithmetic does not fix this NaN sign. This is not a compiler fault.
+The port omits y0 and y1 to keep the source operations and exact-bit rule.
+Both module heads give the first input and both results.
+A possible language enhancement is a documented constant NaN bit policy.
+
+This complete case checks the Blood bits and returns zero:
+
+```blood
+namespace nan_sign
+pub fn main() -> u8 {
+    let x: f64 = 0.0 / 0.0
+    if x.to_bits() == 0xfff8000000000000 { 0 } else { 1 }
+}
+```
+
+Use this `package.blood`:
+
+```blood
+Package { name: "nan_sign", entry: "nan_sign.main", caps: [] }
+```
+
+Run in the same folder:
+
+```sh
+ulimit -v 8388608
+export BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1
+nice -n 10 blood build nan_sign.main -o ./nan-sign
+./nan-sign
+```
+
+The result is exit status zero. Using `0x7ff8000000000000` gives exit status one.

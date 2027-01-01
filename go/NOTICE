@@ -2,12 +2,22 @@ ricemath-fftlog
 Copyright (c) 2026 Kevin J. Rice
 Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
 
-No third-party code is in this repository. PROVENANCE.md names the sources of the methods and the
+PROVENANCE.md names the sources of the methods, the Blood source ports, and the
 packages that make the test values.
 
 The compiled packages (the wheel, the npm package and the C archive) contain the machine code of
 libm 0.2.16, licensed under MIT only (its Cargo.toml says so). Its licence text is in the section
 below:
+
+The private Blood Bessel functions in blood/fftlog/math_j0.blood and math_j1.blood
+are ports of j0.rs and j1.rs from libm 0.2.16 (MIT). The source permission notice is:
+
+Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+
+Developed at SunSoft, a Sun Microsystems, Inc. business.
+Permission to use, copy, modify, and distribute this
+software is freely granted, provided that this notice
+is preserved.
 
 ==== Licence texts of the code that compiled packages contain ====
 

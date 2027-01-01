@@ -1,0 +1,6 @@
+namespace ricemath_fftlog
+
+@timeout(ms: 30000)
+test "j1 exact bits for special values, thresholds and fixed range inputs" {
+    provide { std.sys.Host } { assert bessel_replay(bessel_table_text(), "j1") == "" }
+}

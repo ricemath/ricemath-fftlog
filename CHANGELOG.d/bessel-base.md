@@ -1,0 +1,1 @@
+- Add private Blood j0 and j1 ports from locked libm. Check exact bits on special values, thresholds and 2400 fixed range inputs. Omit y0 and y1 because constant division gives a different NaN sign.
