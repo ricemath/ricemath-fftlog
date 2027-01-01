@@ -1,0 +1,111 @@
+namespace ricemath_fftlog
+
+// Tests of grid.blood. The replay against the Rust bits is in blood/check/grid_replay.blood.
+
+/// The text of the failure of an Error, in the form of Error.message.
+priv fn grt_reciprocal(center: f64, offset: f64) -> str {
+    let r = reciprocal_center(center, offset) catch {
+        Error.InvalidInput { name, reason } => return "$name: $reason"
+        Error.Length { name, expected, found } => return "length $name"
+        Error.Overflow { function } => return "$function: overflow"
+        Error.Write => return "write"
+    }
+    "ok"
+}
+
+priv fn grt_log(center: f64, dln: f64, n: u64) -> str {
+    let v: Vec<f64> = []
+    for i in 0..n { v.push(0.0) }
+    let r = log_grid(center, dln, v) catch {
+        Error.InvalidInput { name, reason } => return "$name: $reason"
+        Error.Length { name, expected, found } => return "$name: $found of $expected"
+        Error.Overflow { function } => return "$function: overflow"
+        Error.Write => return "write"
+    }
+    "ok"
+}
+
+priv fn grt_log32(center: f32, dln: f32, n: u64) -> str {
+    let v: Vec<f32> = []
+    for i in 0..n { v.push(0.0) }
+    let r = log_grid_f32(center, dln, v) catch {
+        Error.InvalidInput { name, reason } => return "$name: $reason"
+        Error.Length { name, expected, found } => return "$name: $found of $expected"
+        Error.Overflow { function } => return "$function: overflow"
+        Error.Write => return "write"
+    }
+    "ok"
+}
+
+priv fn grt_rc32(center: f32, offset: f32) -> str {
+    let r = reciprocal_center_f32(center, offset) catch {
+        Error.InvalidInput { name, reason } => return "$name: $reason"
+        Error.Length { name, expected, found } => return "length $name"
+        Error.Overflow { function } => return "$function: overflow"
+        Error.Write => return "write"
+    }
+    "ok"
+}
+
+test "reciprocal_center: errors in the order of the checks" {
+    let nan = std.f64.NAN
+    let inf = std.f64.INFINITY
+    assert grt_reciprocal(0.0, 0.0) == "center: must be finite and positive"
+    assert grt_reciprocal(-1.0, nan) == "center: must be finite and positive"
+    assert grt_reciprocal(nan, 0.0) == "center: must be finite and positive"
+    assert grt_reciprocal(inf, 0.0) == "center: must be finite and positive"
+    assert grt_reciprocal(2.0, nan) == "offset: must be finite"
+    assert grt_reciprocal(2.0, inf) == "offset: must be finite"
+    assert grt_reciprocal(1.0e-300, 700.0) == "reciprocal_center: overflow"
+    assert grt_reciprocal(1.0e300, 800.0) == "reciprocal_center: overflow"
+    assert grt_reciprocal(2.0, 1.0) == "ok"
+}
+
+test "reciprocal_center_f32: errors" {
+    assert grt_rc32(0.0, 0.0) == "center: must be finite and positive"
+    assert grt_rc32(2.0, std.f32.NAN) == "offset: must be finite"
+    assert grt_rc32(1.0e-30, 80.0) == "reciprocal_center: overflow"
+    assert grt_rc32(2.0, 1.0) == "ok"
+}
+
+test "log_grid: errors in the order of the checks" {
+    assert grt_log(0.0, 0.0, 0) == "center: must be finite and positive"
+    assert grt_log(1.0, 0.0, 0) == "dln: must be finite and positive"
+    assert grt_log(1.0, std.f64.INFINITY, 0) == "dln: must be finite and positive"
+    assert grt_log(1.0, 1.0, 0) == "out: 0 of 1"
+    assert grt_log(1.0e300, 100.0, 10) == "log_grid: overflow"
+    assert grt_log(1.0e-300, 100.0, 10) == "log_grid: overflow"
+    assert grt_log(2.0, 0.5, 3) == "ok"
+}
+
+test "log_grid_f32: errors in the order of the checks" {
+    assert grt_log32(0.0, 0.0, 0) == "center: must be finite and positive"
+    assert grt_log32(1.0, 0.0, 0) == "dln: must be finite and positive"
+    assert grt_log32(1.0, 1.0, 0) == "out: 0 of 1"
+    assert grt_log32(1.0e30, 100.0, 9) == "log_grid: overflow"
+    assert grt_log32(2.0, 0.5, 3) == "ok"
+}
+
+test "reciprocal_center: normal case and doc example" {
+    assert (reciprocal_center(2.0, 0.0) ?? 0.0) == 0.5
+    assert (reciprocal_center(1.0, 1.0) ?? 0.0) == exp_f64(1.0)
+}
+
+test "reciprocal_center_f32: normal case" {
+    assert (reciprocal_center_f32(2.0, 0.0) ?? 0.0) == 0.5
+    assert (reciprocal_center_f32(1.0e30, 100.0) ?? 0.0) > 0.0
+}
+
+test "log_grid: doc example and the middle point" {
+    let r = log_grid(2.0, 0.5, [0.0, 0.0, 0.0]) ?? []
+    assert r.len() == 3
+    assert r[1] == 2.0
+    assert (r[2] / r[1] - exp_f64(0.5)).abs() < 1.0e-14
+    let one = log_grid(5.0, 0.3, [0.0]) ?? []
+    assert one[0] == 5.0
+}
+
+test "log_grid_f32: normal case and the middle point" {
+    let r = log_grid_f32(2.0, 0.5, [0.0, 0.0, 0.0]) ?? []
+    assert r.len() == 3 && r[1] == 2.0
+}

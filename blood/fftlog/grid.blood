@@ -52,7 +52,8 @@ priv fn grid_point_f64(center: f64, step: f64, x: f64) -> f64 {
 }
 
 /// log_grid for f64. Fails with Error as the Rust function, in the same order of checks.
-pub fn log_grid(center: f64, dln: f64, mut out: Vec<f64>) -> Vec<f64> fails { Error } {
+pub fn log_grid(center: f64, dln: f64, src: Vec<f64>) -> Vec<f64> fails { Error } {
+    let out = src.clone()
     if !(grid_finite(center) && center > 0.0) {
         fail .InvalidInput { name: "center", reason: "must be finite and positive" }
     }
@@ -72,11 +73,12 @@ pub fn log_grid(center: f64, dln: f64, mut out: Vec<f64>) -> Vec<f64> fails { Er
         out[i] = v
         x = x + 1.0
     }
-    out.clone()
+    out
 }
 
 /// log_grid for f32: the points are computed in f64 and rounded once to f32.
-pub fn log_grid_f32(center: f32, dln: f32, mut out: Vec<f32>) -> Vec<f32> fails { Error } {
+pub fn log_grid_f32(center: f32, dln: f32, src: Vec<f32>) -> Vec<f32> fails { Error } {
+    let out = src.clone()
     let c = center.to_f64()
     let s = dln.to_f64()
     if !(grid_finite(c) && c > 0.0) {
@@ -98,7 +100,7 @@ pub fn log_grid_f32(center: f32, dln: f32, mut out: Vec<f32>) -> Vec<f32> fails 
         out[i] = v
         x = x + 1.0
     }
-    out.clone()
+    out
 }
 
 /// reciprocal_center for f64: exp(offset) / center.
