@@ -80,7 +80,68 @@ fn table(out: &mut impl Write) -> io::Result<()> {
         let error = Error::Overflow { function };
         writeln!(out, "error_Overflow\t{function}\t{error}")?;
     }
+    grid_table(out)?;
     writeln!(out, "error_Write\t{}", Error::Write)
+}
+
+fn list64(values: &[f64]) -> String {
+    let parts: Vec<String> = values.iter().map(|v| format!("{:016x}", v.to_bits())).collect();
+    parts.join(",")
+}
+
+fn list32(values: &[f32]) -> String {
+    let parts: Vec<String> = values.iter().map(|v| format!("{:08x}", v.to_bits())).collect();
+    parts.join(",")
+}
+
+/// Result text of a grid call: the bits, or `error ` and the text of the error.
+fn grid_text<T>(result: Result<T, Error>, show: impl Fn(T) -> String) -> String {
+    match result {
+        Ok(value) => show(value),
+        Err(error) => format!("error {error}"),
+    }
+}
+
+/// The grid cases: the inputs only; Rust gives the results.
+fn grid_table(out: &mut impl Write) -> io::Result<()> {
+    let nan = f64::NAN;
+    let inf = f64::INFINITY;
+    let cases64: [(f64, f64, usize); 17] = [
+        (2.0, 0.5, 3), (1.0, 0.1, 1), (1.0, 0.1, 8), (1.0e-3, 0.05, 64), (10.0, 1.0e-3, 17),
+        (1.0, 1.0, 2), (3.5, 0.25, 5), (1.0e300, 100.0, 10), (1.0e-300, 100.0, 10), (1.0, 1.0e300, 3),
+        (0.0, 0.5, 3), (-1.0, 0.5, 3), (nan, 0.5, 3), (inf, 0.5, 3), (2.0, 0.0, 3), (2.0, inf, 3), (2.0, 0.5, 0),
+    ];
+    for (center, dln, n) in cases64 {
+        let mut grid = vec![0.0_f64; n];
+        let text = grid_text(ricemath_fftlog::log_grid(center, dln, &mut grid), |()| list64(&grid));
+        writeln!(out, "log_grid\t{:016x}\t{:016x}\t{n}\t{text}", center.to_bits(), dln.to_bits())?;
+    }
+    let cases32: [(f32, f32, usize); 11] = [
+        (2.0, 0.5, 3), (1.0, 0.1, 8), (1.0e-3, 0.05, 64), (3.5, 0.25, 5), (1.0e30, 10.0, 9),
+        (1.0e30, 100.0, 9), (0.0, 0.5, 3), (f32::NAN, 0.5, 3), (2.0, -1.0, 3), (2.0, f32::INFINITY, 3), (2.0, 0.5, 0),
+    ];
+    for (center, dln, n) in cases32 {
+        let mut grid = vec![0.0_f32; n];
+        let text = grid_text(ricemath_fftlog::log_grid(center, dln, &mut grid), |()| list32(&grid));
+        writeln!(out, "log_grid_f32\t{:08x}\t{:08x}\t{n}\t{text}", center.to_bits(), dln.to_bits())?;
+    }
+    let pairs64: [(f64, f64); 10] = [
+        (2.0, 0.0), (1.0, 1.0), (3.0, -0.5), (1.0e-300, 700.0), (1.0e300, 800.0),
+        (0.0, 0.0), (-2.0, 0.0), (2.0, nan), (2.0, inf), (nan, 1.0),
+    ];
+    for (center, offset) in pairs64 {
+        let text = grid_text(ricemath_fftlog::reciprocal_center(center, offset), |v| format!("{:016x}", v.to_bits()));
+        writeln!(out, "reciprocal_center\t{:016x}\t{:016x}\t{text}", center.to_bits(), offset.to_bits())?;
+    }
+    let pairs32: [(f32, f32); 8] = [
+        (2.0, 0.0), (1.0, 1.0), (3.0, -0.5), (1.0e-30, 80.0), (1.0e30, 100.0),
+        (0.0, 0.0), (2.0, f32::NAN), (f32::INFINITY, 1.0),
+    ];
+    for (center, offset) in pairs32 {
+        let text = grid_text(ricemath_fftlog::reciprocal_center(center, offset), |v| format!("{:08x}", v.to_bits()));
+        writeln!(out, "reciprocal_center_f32\t{:08x}\t{:08x}\t{text}", center.to_bits(), offset.to_bits())?;
+    }
+    Ok(())
 }
 
 fn cases64(out: &mut impl Write, a: Complex<f64>, b: Complex<f64>) -> io::Result<()> {
