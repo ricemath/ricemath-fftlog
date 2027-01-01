@@ -10,7 +10,10 @@ libm 0.2.16, licensed under MIT only (its Cargo.toml says so). Its licence text 
 below:
 
 The private Blood Bessel functions in blood/fftlog/math_j0.blood and math_j1.blood
-are ports of j0.rs and j1.rs from libm 0.2.16 (MIT). The source permission notice is:
+and the remaining math ports math_jn.blood and math_logf.blood are ports of
+j0.rs, j1.rs, jn.rs and logf.rs from libm 0.2.16 (MIT). The private
+math_sinh.blood and math_tanh.blood ports use the same libm MIT licence.
+The source permission notice is:
 
 Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
 
