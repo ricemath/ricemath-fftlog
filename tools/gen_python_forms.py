@@ -41,7 +41,7 @@ def generate() -> str:
                        for p in function.args.args)
         supported = []
         for form in ("f32", "ratio", "integer"):
-            if row[form] == "-":
+            if row[form] == "-" or callback:
                 continue
             if reals:
                 suffix = "i64" if form == "integer" else form
@@ -58,6 +58,12 @@ def generate() -> str:
                     reason = (f"`{name}`: the present binding carries f64 arrays or complex "
                               "values. It has no f32 input buffer or complex scalar type.")
                 out.append(f"OMITTED[({name!r}, {form!r})] = {reason!r}")
+        if callback:
+            for form in ("f32", "ratio", "integer"):
+                if row[form] != "-":
+                    reason = (f"`{name}`: its Python callback path uses f64 samples. "
+                              "The C ABI has no f32 or ratio callback form.")
+                    out.append(f"OMITTED[({name!r}, {form!r})] = {reason!r}")
         if not supported:
             continue
         params = ast.unparse(function.args)

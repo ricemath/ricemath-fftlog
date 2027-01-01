@@ -140,6 +140,8 @@ def generate() -> dict[Path, str]:
     names = []
     for row in rows:
         name = camel(row["function"])
+        if "C ABI has no callback support" in row["reason"]:
+            continue
         if all(row[form] == "-" for form in ("f32", "ratio")):
             continue
         if name not in signatures:

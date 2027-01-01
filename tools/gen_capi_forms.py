@@ -25,6 +25,8 @@ def forms() -> list[tuple[str, str]]:
     found = []
     for line in rows[1:]:
         cells = dict(zip(head, line.split("\t"), strict=False))
+        if "C ABI has no callback support" in cells.get("reason", ""):
+            continue
         for column, form in (("ratio", "ratio"), ("integer", "i64")):
             if cells.get(column, "-") != "-":
                 found.append((cells["function"], form))
