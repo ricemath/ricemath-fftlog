@@ -180,14 +180,15 @@ fn respect_module_verification_guardrails() {
     }
     let gate = read("blood/gate.sh");
     for item in [
-        "tempfile.mkdtemp",
+        "shutil.rmtree(output)",
+        "shutil.copytree(source, work",
         "ulimit -v 8388608",
         "BLOOD_TOOLCHAIN_AUTO=0",
         "BLOOD_OFFLINE=1",
         "nice -n 10 blood check",
         "nice -n 10 blood lint",
         "nice -n 10 blood test --engine native",
-        "failed=0 skipped=0 refused=0",
+        "--summary \"$BLOOD_EXPECTED\"",
         "nice -n 10 blood build check.main",
     ] {
         assert!(gate.contains(item), "{item}");

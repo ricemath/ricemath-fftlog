@@ -1,0 +1,1 @@
+- Enforce fresh native Blood runs, exact test totals, package restrictions and damaged-table checks in the gate.
