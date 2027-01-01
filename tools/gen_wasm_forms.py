@@ -8,7 +8,10 @@ import importlib.util
 import re
 from fractions import Fraction
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "wasm/js"
@@ -20,7 +23,7 @@ def camel(name: str) -> str:
     return re.sub(r"_(\w)", lambda match: match[1].upper(), name)
 
 
-def _load_parser() -> Any:
+def _load_parser() -> ModuleType:
     """Load the number-form parser from its tool file."""
     spec = importlib.util.spec_from_file_location(
         "number_forms", ROOT / "tools/gen_number_forms.py"
@@ -44,7 +47,7 @@ def _closure(function: str, arg: str) -> str:
     return f"({param_name.strip()}) => Math.exp({call[1]})"
 
 
-def _array(parser: Any, function: str, arg: str) -> str:
+def _array(parser: ModuleType, function: str, arg: str) -> str:
     """Render a table slice example as a JavaScript array literal."""
     if "Complex::new" in arg:
         pair = re.search(r"Complex::new\((.*)\); (\d+)", arg)
