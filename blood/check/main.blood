@@ -1,7 +1,158 @@
 namespace check
 
-/// Check that the native package can be called. Table replay is a separate step.
+// Only input identities are retained. Rust supplies all expected numeric results.
+priv fn hex(bits: u64, width: u64) -> str {
+    let alphabet = "0123456789abcdef"
+    let text = ""
+    for i in 0..width {
+        let digit = (bits >> ((width - i - 1) * 4)) & 15
+        text.push(alphabet[digit..digit + 1])
+    }
+    text
+}
+
+priv fn digits(text: str, radix: u64) -> Option<u64> {
+    if text.is_empty() { return .None }
+    let value: u64 = 0
+    for byte in text.chars() {
+        let digit: u64 = if byte >= 48 && byte <= 57 { (byte - 48).to_u64() }
+            else if byte >= 97 && byte <= 102 { (byte - 87).to_u64() }
+            else { return .None }
+        if digit >= radix || value > (std.u64.MAX - digit) / radix { return .None }
+        value = value * radix + digit
+    }
+    .Some(value)
+}
+
+priv fn pair64(z: ricemath_fftlog.Complex) -> str {
+    "${hex(z.re.to_bits(), 16)},${hex(z.im.to_bits(), 16)}"
+}
+priv fn pair32(z: ricemath_fftlog.Complex_f32) -> str {
+    "${hex(z.re.to_bits().to_u64(), 8)},${hex(z.im.to_bits().to_u64(), 8)}"
+}
+priv fn parse64(text: str) -> Option<ricemath_fftlog.Complex> {
+    let parts = text.split(",")
+    if parts.len() != 2 || parts[0].len() != 16 || parts[1].len() != 16 { return .None }
+    let .Some(re) = digits(parts[0], 16) else { return .None }
+    let .Some(im) = digits(parts[1], 16) else { return .None }
+    .Some(ricemath_fftlog.Complex.new(std.f64.from_bits(re), std.f64.from_bits(im)))
+}
+priv fn parse32(text: str) -> Option<ricemath_fftlog.Complex_f32> {
+    let parts = text.split(",")
+    if parts.len() != 2 || parts[0].len() != 8 || parts[1].len() != 8 { return .None }
+    let .Some(re) = digits(parts[0], 16) else { return .None }
+    let .Some(im) = digits(parts[1], 16) else { return .None }
+    .Some(ricemath_fftlog.Complex_f32.new_f32(std.f32.from_bits(re.to_u32()), std.f32.from_bits(im.to_u32())))
+}
+
+priv fn add_keys(mut keys: Set<str>, suffix: str, a: str, b: str) {
+    keys.insert("complex_new$suffix\t$a")
+    for name in ["add", "sub", "mul"] { keys.insert("complex_$name$suffix\t$a\t$b") }
+}
+
+priv fn coverage() -> Set<str> {
+    let keys = Set.new<str>()
+    let values64: [f64; 12] = [std.f64.NAN, std.f64.INFINITY, -std.f64.INFINITY, 0.0, -0.0,
+        std.f64.from_bits(1), -std.f64.from_bits(1), std.f64.from_bits(0x0010000000000000),
+        std.f64.from_bits(0x7fefffffffffffff), -std.f64.from_bits(0x7fefffffffffffff), 1.0, -1.0]
+    let values32: [f32; 12] = [std.f32.NAN, std.f32.INFINITY, -std.f32.INFINITY, 0.0, -0.0,
+        std.f32.from_bits(1), -std.f32.from_bits(1), std.f32.from_bits(0x00800000),
+        std.f32.from_bits(0x7f7fffff), -std.f32.from_bits(0x7f7fffff), 1.0, -1.0]
+    for re in values64 {
+        for im in values64 {
+            add_keys(mut keys, "", pair64(ricemath_fftlog.Complex.new(re, im)), pair64(ricemath_fftlog.Complex.new(im, re)))
+        }
+    }
+    for re in values32 {
+        for im in values32 {
+            add_keys(mut keys, "_f32", pair32(ricemath_fftlog.Complex_f32.new_f32(re, im)), pair32(ricemath_fftlog.Complex_f32.new_f32(im, re)))
+        }
+    }
+    add_keys(mut keys, "", pair64(ricemath_fftlog.Complex.new(2.0, 3.0)), pair64(ricemath_fftlog.Complex.new(4.0, 5.0)))
+    add_keys(mut keys, "_f32", pair32(ricemath_fftlog.Complex_f32.new_f32(2.0, 3.0)), pair32(ricemath_fftlog.Complex_f32.new_f32(4.0, 5.0)))
+    add_keys(mut keys, "_f32", pair32(ricemath_fftlog.Complex_f32.new_f32(16777216.0, 16777216.0)), pair32(ricemath_fftlog.Complex_f32.new_f32(1.0, 1.0)))
+    add_keys(mut keys, "_f32", pair32(ricemath_fftlog.Complex_f32.new_f32(4097.0, 4096.0)), pair32(ricemath_fftlog.Complex_f32.new_f32(4097.0, 4096.0)))
+    for input in ["n\tmust be positive", "\t", "mu\tmust be finite"] { keys.insert("error_InvalidInput\t$input") }
+    for input in ["out\t8\t0", "\t0\t0", "scratch\t18446744073709551615\t1"] { keys.insert("error_Length\t$input") }
+    for input in ["fht", "", "coefficients"] { keys.insert("error_Overflow\t$input") }
+    keys.insert("error_Write")
+    keys
+}
+
+priv fn evaluate(fields: Vec<str>) -> Option<str> {
+    let name = fields[0]
+    if name.starts_with("complex_") {
+        if fields.len() < 3 { return .None }
+        if name.ends_with("_f32") {
+            let .Some(a) = parse32(fields[1]) else { return .None }
+            if name == "complex_new_f32" && fields.len() == 3 { return .Some(pair32(ricemath_fftlog.Complex_f32.new_f32(a.re, a.im))) }
+            if fields.len() != 4 { return .None }
+            let .Some(b) = parse32(fields[2]) else { return .None }
+            return match name {
+                "complex_add_f32" => .Some(pair32(a.add(b))),
+                "complex_sub_f32" => .Some(pair32(a.sub(b))),
+                "complex_mul_f32" => .Some(pair32(a.mul(b))),
+                _ => .None,
+            }
+        }
+        let .Some(a) = parse64(fields[1]) else { return .None }
+        if name == "complex_new" && fields.len() == 3 { return .Some(pair64(ricemath_fftlog.Complex.new(a.re, a.im))) }
+        if fields.len() != 4 { return .None }
+        let .Some(b) = parse64(fields[2]) else { return .None }
+        return match name {
+            "complex_add" => .Some(pair64(a.add(b))),
+            "complex_sub" => .Some(pair64(a.sub(b))),
+            "complex_mul" => .Some(pair64(a.mul(b))),
+            _ => .None,
+        }
+    }
+    match name {
+        "error_InvalidInput" if fields.len() == 4 => .Some(ricemath_fftlog.Error.InvalidInput { name: fields[1].clone(), reason: fields[2].clone() }.message()),
+        "error_Length" if fields.len() == 5 => {
+            let .Some(expected) = digits(fields[2], 10) else { return .None }
+            let .Some(found) = digits(fields[3], 10) else { return .None }
+            .Some(ricemath_fftlog.Error.Length { name: fields[1].clone(), expected, found }.message())
+        },
+        "error_Overflow" if fields.len() == 3 => .Some(ricemath_fftlog.Error.Overflow { function: fields[1].clone() }.message()),
+        "error_Write" if fields.len() == 2 => .Some(ricemath_fftlog.Error.Write.message()),
+        _ => .None,
+    }
+}
+
+priv fn compare(text: str) -> Option<u64> {
+    let remaining = coverage()
+    let count: u64 = 0
+    for row in text.lines() {
+        let fields = row.split("\t")
+        if fields.len() < 2 { return .None }
+        let key = std.text.join(fields.slice(0, fields.len() - 1), "\t")
+        if !remaining.remove(key) { return .None }
+        let .Some(actual) = evaluate(fields) else { return .None }
+        if actual != fields[fields.len() - 1] { return .None }
+        count = count + 1
+    }
+    if remaining.is_empty() { .Some(count) } else { .None }
+}
+
+priv fn emit(text: str) -> bool needs { std.sys.Stdio } {
+    let result = try std.sys.Stdio.write_out(std.bytes.of_str(text))
+    result.is_ok()
+}
+priv fn run() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let args = std.os.args()
+    if args.len() == 1 {
+        let result: Option<str> = try std.sys.Fs.read_text(args[0])
+        if result is .Some(text) {
+            if compare(text) is .Some(count) {
+                return if emit("Compared $count lines\n") { 0 } else { 1 }
+            }
+        }
+    }
+    emit("ERROR: the Blood functions and the table differ or have incomplete cases\n")
+    1
+}
+
+/// Replay the Rust table using only native Blood functions and input identities.
 pub fn main() -> u8 {
-    let z = ricemath_fftlog.Complex.new(2.0, 3.0)
-    if z.re == 2.0 && z.im == 3.0 { 0 } else { 1 }
+    provide { std.sys.Host } { run() }
 }

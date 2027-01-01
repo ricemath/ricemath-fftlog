@@ -1,0 +1,42 @@
+namespace check
+
+@timeout(ms: 1000)
+test "decode exact float bit lists and reject malformed input" {
+    let z = parse64("8000000000000000,0000000000000001")
+    assert z is .Some(value) && value.re.to_bits() == 0x8000000000000000 && value.im.to_bits() == 1
+    let small = parse32("80000000,00000001")
+    assert small is .Some(value) && value.re.to_bits() == 0x80000000 && value.im.to_bits() == 1
+    assert parse64("0,0").is_none()
+    assert parse64("000000000000000g,0000000000000000").is_none()
+    assert parse32("00000000,00000000,00000000").is_none()
+    assert parse32("00000000,0000000g").is_none()
+}
+
+@timeout(ms: 1000)
+test "decimal length parsing preserves integer bounds" {
+    assert digits("18446744073709551615", 10) == .Some(std.u64.MAX)
+    assert digits("18446744073709551616", 10).is_none()
+    assert digits("-1", 10).is_none()
+    assert digits("", 10).is_none()
+    assert digits("a", 10).is_none()
+}
+
+@timeout(ms: 1000)
+test "replay requires each input identity exactly once" {
+    let required = coverage()
+    assert required.len() == 1178
+    assert required.contains("error_Write")
+    assert required.contains("complex_new_f32\t80000000,00000001")
+    assert compare("").is_none()
+    assert compare("unknown\t0\t0\n").is_none()
+    assert compare("error_Write\tthe writer reported an error\n").is_none()
+}
+
+@timeout(ms: 1000)
+test "dispatch rejects unknown names and malformed rows" {
+    assert evaluate(["unknown", "0"]).is_none()
+    assert evaluate(["complex_new", "0,0", "0,0"]).is_none()
+    assert evaluate(["complex_other_f32", "00000000,00000000", "00000000,00000000", "0"]).is_none()
+    assert evaluate(["error_Length", "out", "18446744073709551616", "0", "x"]).is_none()
+    assert evaluate(["error_Write", "x", "extra"]).is_none()
+}
