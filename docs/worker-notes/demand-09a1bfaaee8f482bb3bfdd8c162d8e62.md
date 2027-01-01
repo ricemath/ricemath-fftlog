@@ -2,3 +2,4 @@ I will inspect the plan and the existing Blood workspace before editing.
 I will check the required offline tools and the reference replay coverage.
 I will implement only the modules whose prerequisites are available.
 I will run focused checks and the package step, without running the full gate.
+The required tools exist. The base ports error and complex; batch waits for later math dependencies under the packet rule. Next I will add failing replay checks and the native table reader.
