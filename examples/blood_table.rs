@@ -459,8 +459,8 @@ fn atanlog_table(out: &mut impl Write) -> io::Result<()> {
     Ok(())
 }
 
-/// Special values, thresholds and the overflow and underflow boundaries of exp, expm1, expo2,
-/// k_expo2 and cosh (f64), as bits.
+/// Special values, thresholds and the overflow and underflow boundaries of exp, expm1, `expo2`,
+/// `k_expo2` and cosh (f64), as bits.
 fn exp_inputs() -> Vec<u64> {
     let mut bits: Vec<u64> = vec![
         0x0000_0000_0000_0000,
@@ -521,7 +521,7 @@ fn exp_inputs() -> Vec<u64> {
     bits
 }
 
-/// Plain-source reference of the private expo2 and k_expo2 of libm: exp(x - 2043 ln2) * 2^1021 * 2^1021.
+/// Plain-source reference of the private `expo2` and `k_expo2` of libm: exp(x - 2043 ln2) * 2^1021 * 2^1021.
 fn expo2_reference(x: f64) -> f64 {
     let kln2 = f64::from_bits(0x4096_2066_151a_dd8b);
     let scale = f64::from_bits(0x7fc0_0000_0000_0000);
