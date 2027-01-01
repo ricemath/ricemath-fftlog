@@ -12,8 +12,9 @@
 // libm is Copyright (c) 2018 Jorge Aparicio and contributors.
 //
 // Port notes: plain path only; the inexact/underflow side effects are not reproduced.
-namespace ricemath_fftlog
 // The private scalbn is the libm generic scalbn for f64 (three-step prescaling).
+
+namespace ricemath_fftlog
 
 
 

@@ -1,15 +1,6 @@
-// origin: FreeBSD /usr/src/lib/msun/src/e_exp.c
-//
-// ====================================================
-// Copyright (C) 2004 by Sun Microsystems, Inc. All rights reserved.
-//
-// Permission to use, copy, modify, and distribute this
-// software is freely granted, provided that this notice
-// is preserved.
-// ====================================================
-//
 // Ported to Blood from libm 0.2.16 (MIT licence; see NOTICE and PROVENANCE.d/).
 // libm is Copyright (c) 2018 Jorge Aparicio and contributors.
+// The libm source has no Sun Microsystems notice.
 //
 // Port notes: plain path only. The private k_expo2 follows libm k_expo2.rs.
 
