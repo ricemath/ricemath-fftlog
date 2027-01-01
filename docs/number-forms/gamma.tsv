@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-ln_gamma	yes	native	-	-	-			uncertain: to do; ratio: the argument is a complex number; integer: the argument is a complex number
+ln_gamma	yes	native	-	-	-			uncertain: a complex argument has two parts, and one number for each part without the correlations is misleading; ratio: the argument is a complex number; integer: the argument is a complex number
