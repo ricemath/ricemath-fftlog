@@ -1,6 +1,6 @@
 // Given disposable workspaces, when checked, then native restrictions are enforced.
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -78,4 +78,22 @@ test('missing compiler fails without a skip or pass', { timeout: 1000 }, () => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /MISSING TOOL: blood/);
   assert.doesNotMatch(result.stdout, /skip|pass/i);
+});
+
+test('Blood scope mapping and gate order remain explicit', { timeout: 1000 }, () => {
+  const scope = readFileSync(join(root, 'tools/gate_scope.py'), 'utf8');
+  assert.ok(scope.includes('"blood": (r"Blood", ("blood/",), ("blood",)),'));
+  const directory = join(root, 'tools/gate.d');
+  const parts = readdirSync(directory).filter(name => /^\d\d-.*\.sh$/.test(name)).sort();
+  const steps = parts.flatMap(name => [...readFileSync(join(directory, name), 'utf8')
+    .matchAll(/^step "([^"]+)"/gm)].map(match => ({ name, title: match[1] })));
+  const indices = steps.flatMap((step, index) => step.title.startsWith('Blood') ? [index] : []);
+  assert.equal(indices.length, 1);
+  const index = indices[0];
+  assert.ok(steps.slice(index + 1).some(step => /Repository pages/.test(step.title)));
+  assert.ok(!steps.slice(index + 1).some(step => /^(Go|Ada|Java|Excel|Python|Perl|Kotlin|PHP|Swift|Visual Basic|C#|XLL|wasm)\b/.test(step.title)));
+  assert.ok(Number(steps[index].name.slice(0, 2)) > 64);
+  const fault = readFileSync(join(root, 'blood/COMPILER-BUGS.md'), 'utf8');
+  assert.ok(fault.startsWith('# Blood compiler faults\n'));
+  assert.ok(!fault.includes('<!-- user-page -->'));
 });
