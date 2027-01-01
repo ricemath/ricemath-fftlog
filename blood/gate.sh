@@ -2,7 +2,10 @@
 # Run native checks and replay in a fresh compiler store.
 set -euo pipefail
 # The same required-tool function is used by tools/gate.sh.
-BLOOD_SOURCE=${BASH_SOURCE[0]%/*}
+case ${BASH_SOURCE[0]} in
+  */*) BLOOD_SOURCE=${BASH_SOURCE[0]%/*} ;;
+  *) BLOOD_SOURCE=. ;;
+esac
 # shellcheck source=tools/gate_tools.sh
 . "$BLOOD_SOURCE/../tools/gate_tools.sh"
 have() { gate_require_tools "$1" || exit 1; }

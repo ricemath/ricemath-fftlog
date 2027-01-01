@@ -31,6 +31,7 @@ function replace(base, path, before, after) {
 
 test('native package restrictions name the offending file', { timeout: 10000 }, () => {
   variant(() => {});
+  variant(base => replace(base, 'blood/fftlog/package.blood', 'caps: []', 'nothing: []'), /fftlog\/package.blood/);
   for (const [path, before, after, message] of [
     ['blood/workspace.blood', 'toolchain:', 'unpinned:', /workspace.blood/],
     ['blood/workspace.blood', '0.0.25', '0.0.24', /workspace.blood/],
@@ -44,6 +45,8 @@ test('native package restrictions name the offending file', { timeout: 10000 }, 
   const forbidden = 'exp exp2 expm1 ln log1p log2 log10 pow sin cos sin_cos tan asin acos atan atan2 sinh cosh tanh cbrt hypot erf erfc'.split(' ');
   for (const source of [
     'extern service Foreign {}', 'extern fn foreign() {}',
+    '/* comment */ extern fn foreign() {}',
+    'fn access() needs { std /* gap */ . sys . Fs } {}',
     'fn access() needs { std.sys.Fs } {}',
     ...forbidden.map(name => `fn bad() { std.math.${name} /* gap */ (1.0) }`),
     'use std.math.exp as hidden',
@@ -52,6 +55,7 @@ test('native package restrictions name the offending file', { timeout: 10000 }, 
     writeFileSync(join(base, 'blood/fftlog/probe.blood'),
       '// extern fn x() {}\n/* ffi: [] /* nested */ std.sys.Fs */\nfn note() { "extern std.sys.Fs" }');
   });
+  variant(base => writeFileSync(join(base, 'blood/check/probe.blood'), 'extern fn foreign() {}'), /check\/probe.blood/);
   variant(base => {
     mkdirSync(join(base, 'blood/extra'));
     writeFileSync(join(base, 'blood/extra/package.blood'), 'Package { ffi: [] }');
