@@ -26,7 +26,7 @@ priv fn atan2_f64(y: f64, x: f64) -> f64 {
     let lx = (x.to_bits() & 0xffffffff).to_u32()
     let iy0 = (y.to_bits() >> 32).to_u32()
     let ly = (y.to_bits() & 0xffffffff).to_u32()
-    if ((ix0 - 0x3ff00000) | lx) == 0 { return atan_f64(y) }
+    if ix0 == 0x3ff00000 && lx == 0 { return atan_f64(y) }
     let m = ((iy0 >> 31) & 1) | ((ix0 >> 30) & 2)
     let ix = ix0 & 0x7fffffff
     let iy = iy0 & 0x7fffffff

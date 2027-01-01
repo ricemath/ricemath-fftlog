@@ -1,0 +1,59 @@
+// origin: musl src/math/hypot.c (libm hypot.rs); FreeBSD lib/msun/src/e_hypot.c
+//
+// ====================================================
+// Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+//
+// Developed at SunPro, a Sun Microsystems, Inc. business.
+// Permission to use, copy, modify, and distribute this
+// software is freely granted, provided that this notice
+// is preserved.
+// ====================================================
+//
+//
+// Ported to Blood from libm 0.2.16 (MIT licence; see NOTICE and PROVENANCE.d/).
+// libm is Copyright (c) 2018 Jorge Aparicio and contributors.
+//
+// Port notes: plain path only; sqrt is the correctly rounded IEEE square root, as in libm.
+
+namespace ricemath_fftlog
+
+/// Exact product split of x as (hi, lo), libm operation order.
+priv fn hypot_sq(x: f64) -> (f64, f64) {
+    let xc = x * 134217729.0
+    let xh = x - xc + xc
+    let xl = x - xh
+    let hi = x * x
+    let lo = xh * xh - hi + 2.0 * xh * xl + xl * xl
+    (hi, lo)
+}
+
+/// hypot(x, y) for f64, libm operation order.
+priv fn hypot_f64(x0: f64, y0: f64) -> f64 {
+    let uxi = x0.to_bits() & 0x7fffffffffffffff
+    let uyi = y0.to_bits() & 0x7fffffffffffffff
+    if uxi < uyi {
+        let t = uxi
+        uxi = uyi
+        uyi = t
+    }
+    let ex = uxi >> 52
+    let ey = uyi >> 52
+    let x = std.f64.from_bits(uxi)
+    let y = std.f64.from_bits(uyi)
+    if ey == 0x7ff { return y }
+    if ex == 0x7ff || uyi == 0 { return x }
+    if ex - ey > 64 { return x + y }
+    let z = 1.0
+    if ex > 0x3ff + 510 {
+        z = std.f64.from_bits(0x6bb0000000000000)
+        x = x * std.f64.from_bits(0x1430000000000000)
+        y = y * std.f64.from_bits(0x1430000000000000)
+    } else if ey < 0x3ff - 450 {
+        z = std.f64.from_bits(0x1430000000000000)
+        x = x * std.f64.from_bits(0x6bb0000000000000)
+        y = y * std.f64.from_bits(0x6bb0000000000000)
+    }
+    let (hx, lx) = hypot_sq(x)
+    let (hy, ly) = hypot_sq(y)
+    z * (ly + lx + hy + hx).sqrt()
+}

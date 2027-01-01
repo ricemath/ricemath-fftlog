@@ -1,0 +1,63 @@
+// origin: FreeBSD /usr/src/lib/msun/src/e_log.c
+//
+// ====================================================
+// Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+//
+// Developed at SunPro, a Sun Microsystems, Inc. business.
+// Permission to use, copy, modify, and distribute this
+// software is freely granted, provided that this notice
+// is preserved.
+// ====================================================
+//
+//
+// Ported to Blood from libm 0.2.16 (MIT licence; see NOTICE and PROVENANCE.d/).
+// libm is Copyright (c) 2018 Jorge Aparicio and contributors.
+//
+// Port notes: plain path only; the inexact/underflow side effects are not reproduced.
+
+namespace ricemath_fftlog
+
+priv const LOG_LN2_HI: f64 = 6.93147180369123816490e-01 // 3fe62e42 fee00000
+priv const LOG_LN2_LO: f64 = 1.90821492927058770002e-10 // 3dea39ef 35793c76
+priv const LOG_LG1: f64 = 6.666666666666735130e-01 // 3FE55555 55555593
+priv const LOG_LG2: f64 = 3.999999999940941908e-01 // 3FD99999 9997FA04
+priv const LOG_LG3: f64 = 2.857142874366239149e-01 // 3FD24924 94229359
+priv const LOG_LG4: f64 = 2.222219843214978396e-01 // 3FCC71C5 1D8E78AF
+priv const LOG_LG5: f64 = 1.818357216161805012e-01 // 3FC74664 96CB03DE
+priv const LOG_LG6: f64 = 1.531383769920937332e-01 // 3FC39A09 D078C69F
+priv const LOG_LG7: f64 = 1.479819860511658591e-01 // 3FC2F112 DF3E5244
+
+/// log(x) for f64, libm operation order.
+priv fn log_f64(x0: f64) -> f64 {
+    let x = x0
+    let ui = x.to_bits()
+    let hx = (ui >> 32).to_u32()
+    let k: i32 = 0
+    if hx < 0x00100000 || (hx >> 31) != 0 {
+        if (ui << 1) == 0 { return -1.0 / (x * x) }
+        if (hx >> 31) != 0 { return (x - x) / 0.0 }
+        k = k - 54
+        x = x * std.f64.from_bits(0x4350000000000000)
+        ui = x.to_bits()
+        hx = (ui >> 32).to_u32()
+    } else if hx >= 0x7ff00000 {
+        return x
+    } else if hx == 0x3ff00000 && (ui << 32) == 0 {
+        return 0.0
+    }
+    hx = hx + (0x3ff00000 - 0x3fe6a09e)
+    k = k + ((hx >> 20).to_i32() - 0x3ff)
+    hx = (hx & 0x000fffff) + 0x3fe6a09e
+    ui = (hx.to_u64() << 32) | (ui & 0xffffffff)
+    x = std.f64.from_bits(ui)
+    let f = x - 1.0
+    let hfsq = 0.5 * f * f
+    let s = f / (2.0 + f)
+    let z = s * s
+    let w = z * z
+    let t1 = w * (LOG_LG2 + w * (LOG_LG4 + w * LOG_LG6))
+    let t2 = z * (LOG_LG1 + w * (LOG_LG3 + w * (LOG_LG5 + w * LOG_LG7)))
+    let r = t2 + t1
+    let dk = k.to_f64()
+    s * (hfsq + r) + dk * LOG_LN2_LO - hfsq + f + dk * LOG_LN2_HI
+}
