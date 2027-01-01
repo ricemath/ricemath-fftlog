@@ -1,0 +1,37 @@
+// origin: FreeBSD /usr/src/lib/msun/src/k_sin.c
+//
+// ====================================================
+// Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+//
+// Developed at SunSoft, a Sun Microsystems, Inc. business.
+// Permission to use, copy, modify, and distribute this
+// software is freely granted, provided that this notice
+// is preserved.
+// ====================================================
+//
+// Ported to Blood from libm 0.2.16 (MIT licence; see NOTICE and PROVENANCE.d/).
+// libm is Copyright (c) 2018 Jorge Aparicio and contributors.
+//
+// Port notes: plain path only; the inexact/underflow side effects of force_eval are not reproduced.
+
+namespace ricemath_fftlog
+
+priv const TRIG_S1: f64 = -1.66666666666666324348e-01 // 0xBFC55555, 0x55555549
+priv const TRIG_S2: f64 = 8.33333333332248946124e-03 // 0x3F811111, 0x1110F8A6
+priv const TRIG_S3: f64 = -1.98412698298579493134e-04 // 0xBF2A01A0, 0x19C161D5
+priv const TRIG_S4: f64 = 2.75573137070700676789e-06 // 0x3EC71DE3, 0x57B1FE7D
+priv const TRIG_S5: f64 = -2.50507602534068634195e-08 // 0xBE5AE5E6, 0x8A2B9CEB
+priv const TRIG_S6: f64 = 1.58969099521155010221e-10 // 0x3DE5D93A, 0x5ACFD57C
+
+// Kernel sin on ~[-pi/4, pi/4]; y is the tail of x; iy = 0 means y is zero.
+priv fn trig_k_sin(x: f64, y: f64, iy: i32) -> f64 {
+    let z = x * x
+    let w = z * z
+    let r = TRIG_S2 + z * (TRIG_S3 + z * TRIG_S4) + z * w * (TRIG_S5 + z * TRIG_S6)
+    let v = z * x
+    if iy == 0 {
+        x + v * (TRIG_S1 + z * r)
+    } else {
+        x - ((z * (0.5 * y - v * r) - y) - v * TRIG_S1)
+    }
+}

@@ -1,0 +1,156 @@
+// origin: FreeBSD /usr/src/lib/msun/src/e_rem_pio2.c
+//
+// ====================================================
+// Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+//
+// Developed at SunPro, a Sun Microsystems, Inc. business.
+// Permission to use, copy, modify, and distribute this
+// software is freely granted, provided that this notice
+// is preserved.
+// ====================================================
+//
+// Ported to Blood from libm 0.2.16 (MIT licence; see NOTICE and PROVENANCE.d/).
+// libm is Copyright (c) 2018 Jorge Aparicio and contributors.
+//
+// Port notes: plain path only; the inexact/underflow side effects of force_eval are not reproduced.
+
+namespace ricemath_fftlog
+
+// Optimized by Bruce D. Evans.
+
+priv const TRIG_EPS: f64 = 2.2204460492503131e-16
+priv const TRIG_INV_PIO2: f64 = 6.36619772367581382433e-01 // 0x3FE45F30, 0x6DC9C883
+priv const TRIG_PIO2_1: f64 = 1.57079632673412561417e+00 // 0x3FF921FB, 0x54400000
+priv const TRIG_PIO2_1T: f64 = 6.07710050650619224932e-11 // 0x3DD0B461, 0x1A626331
+priv const TRIG_PIO2_2: f64 = 6.07710050630396597660e-11 // 0x3DD0B461, 0x1A600000
+priv const TRIG_PIO2_2T: f64 = 2.02226624879595063154e-21 // 0x3BA3198A, 0x2E037073
+priv const TRIG_PIO2_3: f64 = 2.02226624871116645580e-21 // 0x3BA3198A, 0x2E000000
+priv const TRIG_PIO2_3T: f64 = 8.47842766036889956997e-32 // 0x397B839A, 0x252049C1
+
+priv fn trig_rem_pio2_medium(x: f64, ix: u32) -> (i32, f64, f64) {
+    let to_int = 1.5 / TRIG_EPS
+    // rint(x/(pi/2)), assuming round-to-nearest.
+    let tmp = x * TRIG_INV_PIO2 + to_int
+    let f_n = tmp - to_int
+    let n = f_n.to_i32()
+    let r = x - f_n * TRIG_PIO2_1
+    let w = f_n * TRIG_PIO2_1T // 1st round, good to 85 bits
+    let y0 = r - w
+    let ey = ((y0.to_bits() >> 52) & 0x7ff).to_i32()
+    let ex = (ix >> 20).to_i32()
+    if ex - ey > 16 {
+        // 2nd round, good to 118 bits
+        let t = r
+        w = f_n * TRIG_PIO2_2
+        r = t - w
+        w = f_n * TRIG_PIO2_2T - ((t - r) - w)
+        y0 = r - w
+        let ey2 = ((y0.to_bits() >> 52) & 0x7ff).to_i32()
+        if ex - ey2 > 49 {
+            // 3rd round, good to 151 bits, covers all cases
+            let t2 = r
+            w = f_n * TRIG_PIO2_3
+            r = t2 - w
+            w = f_n * TRIG_PIO2_3T - ((t2 - r) - w)
+            y0 = r - w
+        }
+    }
+    let y1 = (r - y0) - w
+    (n, y0, y1)
+}
+
+// Return n, y0, y1 with y0 + y1 = x rem pi/2. The caller handles |x| <= pi/4.
+priv fn trig_rem_pio2(x: f64) -> (i32, f64, f64) {
+    let x1p24 = std.f64.from_bits(0x4170000000000000)
+    let sign = (x.to_bits() >> 63).to_i32()
+    let ix = ((x.to_bits() >> 32) & 0x7fffffff).to_u32()
+    if ix <= 0x400f6a7a {
+        // |x| ~<= 5pi/4
+        if (ix & 0xfffff) == 0x921fb {
+            return trig_rem_pio2_medium(x, ix)
+        }
+        if ix <= 0x4002d97c {
+            // |x| ~<= 3pi/4
+            if sign == 0 {
+                let z = x - TRIG_PIO2_1
+                let y0 = z - TRIG_PIO2_1T
+                let y1 = (z - y0) - TRIG_PIO2_1T
+                return (1, y0, y1)
+            } else {
+                let z = x + TRIG_PIO2_1
+                let y0 = z + TRIG_PIO2_1T
+                let y1 = (z - y0) + TRIG_PIO2_1T
+                return (-1, y0, y1)
+            }
+        } else if sign == 0 {
+            let z = x - 2.0 * TRIG_PIO2_1
+            let y0 = z - 2.0 * TRIG_PIO2_1T
+            let y1 = (z - y0) - 2.0 * TRIG_PIO2_1T
+            return (2, y0, y1)
+        } else {
+            let z = x + 2.0 * TRIG_PIO2_1
+            let y0 = z + 2.0 * TRIG_PIO2_1T
+            let y1 = (z - y0) + 2.0 * TRIG_PIO2_1T
+            return (-2, y0, y1)
+        }
+    }
+    if ix <= 0x401c463b {
+        // |x| ~<= 9pi/4
+        if ix <= 0x4015fdbc {
+            // |x| ~<= 7pi/4
+            if ix == 0x4012d97c { return trig_rem_pio2_medium(x, ix) }
+            if sign == 0 {
+                let z = x - 3.0 * TRIG_PIO2_1
+                let y0 = z - 3.0 * TRIG_PIO2_1T
+                let y1 = (z - y0) - 3.0 * TRIG_PIO2_1T
+                return (3, y0, y1)
+            } else {
+                let z = x + 3.0 * TRIG_PIO2_1
+                let y0 = z + 3.0 * TRIG_PIO2_1T
+                let y1 = (z - y0) + 3.0 * TRIG_PIO2_1T
+                return (-3, y0, y1)
+            }
+        } else {
+            if ix == 0x401921fb { return trig_rem_pio2_medium(x, ix) }
+            if sign == 0 {
+                let z = x - 4.0 * TRIG_PIO2_1
+                let y0 = z - 4.0 * TRIG_PIO2_1T
+                let y1 = (z - y0) - 4.0 * TRIG_PIO2_1T
+                return (4, y0, y1)
+            } else {
+                let z = x + 4.0 * TRIG_PIO2_1
+                let y0 = z + 4.0 * TRIG_PIO2_1T
+                let y1 = (z - y0) + 4.0 * TRIG_PIO2_1T
+                return (-4, y0, y1)
+            }
+        }
+    }
+    if ix < 0x413921fb {
+        // |x| ~< 2^20*(pi/2), medium size
+        return trig_rem_pio2_medium(x, ix)
+    }
+    // all other (large) arguments
+    if ix >= 0x7ff00000 {
+        // x is inf or NaN
+        let y0 = x - x
+        return (0, y0, y0)
+    }
+    // set z = scalbn(|x|, -ilogb(x) + 23)
+    let ui = (x.to_bits() & 0x000fffffffffffff) | 0x4160000000000000
+    let z = std.f64.from_bits(ui)
+    let tx: [f64; 3] = [0.0; 3]
+    for i in 0..2 {
+        tx[i] = z.to_i32().to_f64()
+        z = (z - tx[i]) * x1p24
+    }
+    tx[2] = z
+    // skip zero terms, first term is non-zero
+    let i: u64 = 2
+    loop {
+        if !(i != 0 && tx[i] == 0.0) { break }
+        i = i - 1
+    }
+    let (n, y0, y1) = trig_rem_pio2_large(tx, i + 1, (ix >> 20).to_i32() - (0x3ff + 23))
+    if sign != 0 { return (-n, -y0, -y1) }
+    (n, y0, y1)
+}

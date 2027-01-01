@@ -1,0 +1,40 @@
+// origin: FreeBSD /usr/src/lib/msun/src/s_cos.c
+//
+// ====================================================
+// Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+//
+// Developed at SunSoft, a Sun Microsystems, Inc. business.
+// Permission to use, copy, modify, and distribute this
+// software is freely granted, provided that this notice
+// is preserved.
+// ====================================================
+//
+// Ported to Blood from libm 0.2.16 (MIT licence; see NOTICE and PROVENANCE.d/).
+// libm is Copyright (c) 2018 Jorge Aparicio and contributors.
+//
+// Port notes: plain path only; the inexact/underflow side effects of force_eval are not reproduced.
+
+namespace ricemath_fftlog
+
+/// cos(x) for f64, libm operation order.
+priv fn trig_cos(x: f64) -> f64 {
+    let ix = ((x.to_bits() >> 32) & 0x7fffffff).to_u32()
+    // |x| ~< pi/4
+    if ix <= 0x3fe921fb {
+        if ix < 0x3e46a09e {
+            // if x < 2**-27 * sqrt(2)
+            if x.to_i32() == 0 { return 1.0 }
+        }
+        return trig_k_cos(x, 0.0)
+    }
+    // cos(Inf or NaN) is NaN
+    if ix >= 0x7ff00000 { return x - x }
+    // argument reduction needed
+    let (n, y0, y1) = trig_rem_pio2(x)
+    match n & 3 {
+        0 => trig_k_cos(y0, y1),
+        1 => -trig_k_sin(y0, y1, 1),
+        2 => -trig_k_cos(y0, y1),
+        _ => trig_k_sin(y0, y1, 1),
+    }
+}
