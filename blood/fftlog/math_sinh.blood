@@ -1,0 +1,54 @@
+// Ported to Blood from libm 0.2.16 (MIT; see NOTICE).
+// libm is Copyright (c) 2018 Jorge Aparicio and contributors.
+// The libm source has no Sun Microsystems notice.
+
+namespace ricemath_fftlog
+
+// sinh(x) = (exp(x) - 1/exp(x))/2
+//         = (exp(x)-1 + (exp(x)-1)/exp(x))/2
+//         = x + x^3/6 + o(x^5)
+//
+
+/// The hyperbolic sine of `x` (f64).
+priv fn sinh_f64(x: f64) -> f64 {
+    // union {double f uint64_t i} u = {.f = x}
+    // uint32_t w
+    // double t, h, absx
+
+    let uf: f64 = x
+    let ui: u64 = uf.to_bits()
+    let w: u32 = 0
+    let t: f64 = 0.0
+    let h: f64 = 0.0
+    let absx: f64 = 0.0
+
+    h = 0.5
+    if ui >> 63 != 0 {
+        h = -h
+    }
+    // |x|
+    ui &= 0x7fffffffffffffff
+    uf = std.f64.from_bits(ui)
+    absx = uf
+    w = (ui >> 32).to_u32()
+
+    // |x| < log_f64(DBL_MAX)
+    if w < 0x40862e42 {
+        t = expm1_f64(absx)
+        if w < 0x3ff00000 {
+            if w < 0x3ff00000 - (26 << 20) {
+                // note: inexact and underflow are raised by expm1
+                // note: this branch avoids spurious underflow
+                return x
+            }
+            return h * (2.0 * t - t * t / (t + 1.0))
+        }
+        // note: |x|>log_f64(0x1p26)+eps could be just h*exp(x)
+        return h * (t + t / (t + 1.0))
+    }
+
+    // |x| > log_f64(DBL_MAX) or nan
+    // note: the result is stored to handle overflow
+    t = 2.0 * h * expo2_f64(absx)
+    t
+}
