@@ -1,15 +1,15 @@
 // Not ported: y1: source 0.0 / 0.0 gives a different NaN sign in Blood 0.0.25; first input=8000000000000001 Blood=fff8000000000000 libm=7ff8000000000000.
 //  origin: FreeBSD /usr/src/lib/msun/src/e_j1.c
-// 
+//
 // ====================================================
 // Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
-// 
+//
 // Developed at SunSoft, a Sun Microsystems, Inc. business.
 // Permission to use, copy, modify, and distribute this
 // software is freely granted, provided that this notice
 // is preserved.
 // ====================================================
-// 
+//
 //  j1_f64(x), y1_f64(x)
 // Bessel function of the first and second kinds of order zero.
 // Method -- j1_f64(x):
@@ -30,12 +30,12 @@
 //         (To avoid cancellation, use
 //              trig_sin(x) +- trig_cos(x) = -trig_cos(2x)/(trig_sin(x) -+ trig_cos(x))
 //          to compute the worse one.)
-// 
+//
 //      3 Special cases
 //              j1_f64(nan)= nan
 //              j1_f64(0) = 0
 //              j1_f64(inf) = 0
-// 
+//
 // Method -- y1_f64(x):
 //      1. screen out x<=0 cases: y1_f64(0)=-inf, y1_f64(x<0)=NaN
 //      2. For x<2.
@@ -53,7 +53,7 @@
 //              y1_f64(x) = sqrt(2/(pi*x))*(p1(x)*trig_sin(x1)+q1(x)*trig_cos(x1))
 //         where x1 = x-3*pi/4. It is better to compute trig_sin(x1),trig_cos(x1)
 //         by method mentioned above.
-// 
+//
 
 
 // Ported to Blood from libm 0.2.16 (MIT; see NOTICE).
@@ -62,7 +62,6 @@
 namespace ricemath_fftlog
 
 priv const J1_INVSQRTPI: f64 = 5.64189583547756279280e-01 //  0x3FE20DD7, 0x50429B6D
-priv const J1_TPI: f64 = 6.36619772367581382433e-01 //  0x3FE45F30, 0x6DC9C883
 
 priv fn j1_common(ix: u32, x: f64, y1: bool, sign: bool) -> f64 {
     let z: f64 = 0.0
@@ -71,14 +70,14 @@ priv fn j1_common(ix: u32, x: f64, y1: bool, sign: bool) -> f64 {
     let ss: f64 = 0.0
     let cc: f64 = 0.0
 
-    // 
+    //
 //      * j1_f64(x) = sqrt(2/(pi*x))*(p1(x)*trig_cos(x-3pi/4)-q1(x)*trig_sin(x-3pi/4))
 //      * y1_f64(x) = sqrt(2/(pi*x))*(p1(x)*trig_sin(x-3pi/4)+q1(x)*trig_cos(x-3pi/4))
 //      *
 //      * trig_sin(x-3pi/4) = -(trig_sin(x) + trig_cos(x))/sqrt(2)
 //      * trig_cos(x-3pi/4) = (trig_sin(x) - trig_cos(x))/sqrt(2)
 //      * trig_sin(x) +- trig_cos(x) = -trig_cos(2x)/(trig_sin(x) -+ trig_cos(x))
-// 
+//
     s = trig_sin(x)
     if y1 {
         s = -s
@@ -255,7 +254,7 @@ priv fn j1_pone(x: f64) -> f64 {
 //        S = 1 + qs1*s^2 + ... + qs6*s^12
 // and
 //      | j1_qone(x)/s -0.375-R/S | <= 2  ** ( -61.13)
-// 
+//
 
 priv const J1_QR8: [f64; 6] = [
     //  for x in [inf, 8]=1/[0,0.125]

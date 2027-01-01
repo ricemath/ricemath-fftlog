@@ -100,29 +100,29 @@ The port omits y0 and y1 to keep the source operations and exact-bit rule.
 Both module heads give the first input and both results.
 A possible language enhancement is a documented constant NaN bit policy.
 
-This complete case prints the Blood bits:
+This complete case checks the Blood bits and returns zero:
 
 ```blood
 namespace nan_sign
-pub fn main() {
-    provide { std.sys.Host } {
-        let x: f64 = 0.0 / 0.0
-        std.io.println("${x.to_bits()}")
-    }
+pub fn main() -> u8 {
+    let x: f64 = 0.0 / 0.0
+    if x.to_bits() == 0xfff8000000000000 { 0 } else { 1 }
 }
 ```
 
 Use this `package.blood`:
 
 ```blood
-Package { name: "nan_sign", entry: "nan_sign.main", caps: [.Stdio] }
+Package { name: "nan_sign", entry: "nan_sign.main", caps: [] }
 ```
 
-Run with the memory limit and offline environment shown above:
+Run in the same folder:
 
 ```sh
+ulimit -v 8388608
+export BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1
 nice -n 10 blood build nan_sign.main -o ./nan-sign
 ./nan-sign
 ```
 
-The decimal result is `18444492273895866368`.
+The result is exit status zero. Using `0x7ff8000000000000` gives exit status one.

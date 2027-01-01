@@ -1,15 +1,15 @@
 // Not ported: y0: source 0.0 / 0.0 gives a different NaN sign in Blood 0.0.25; first input=8000000000000001 Blood=fff8000000000000 libm=7ff8000000000000.
 //  origin: FreeBSD /usr/src/lib/msun/src/e_j0.c
-// 
+//
 // ====================================================
 // Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
-// 
+//
 // Developed at SunSoft, a Sun Microsystems, Inc. business.
 // Permission to use, copy, modify, and distribute this
 // software is freely granted, provided that this notice
 // is preserved.
 // ====================================================
-// 
+//
 //  j0_f64(x), y0_f64(x)
 // Bessel function of the first and second kinds of order zero.
 // Method -- j0_f64(x):
@@ -29,12 +29,12 @@
 //         (To avoid cancellation, use
 //              trig_sin(x) +- trig_cos(x) = -trig_cos(2x)/(trig_sin(x) -+ trig_cos(x))
 //          to compute the worse one.)
-// 
+//
 //      3 Special cases
 //              j0_f64(nan)= nan
 //              j0_f64(0) = 1
 //              j0_f64(inf) = 0
-// 
+//
 // Method -- y0_f64(x):
 //      1. For x<2.
 //         Since
@@ -53,7 +53,7 @@
 //         where x0 = x-pi/4. It is better to compute trig_sin(x0),trig_cos(x0)
 //         by the method mentioned above.
 //      3. Special cases: y0_f64(0)=-inf, y0_f64(x<0)=NaN, y0_f64(inf)=0.
-// 
+//
 
 // Ported to Blood from libm 0.2.16 (MIT; see NOTICE).
 // libm is Copyright (c) 2018 Jorge Aparicio and contributors.
@@ -61,7 +61,6 @@
 namespace ricemath_fftlog
 
 priv const J0_INVSQRTPI: f64 = 5.64189583547756279280e-01 //  0x3FE20DD7, 0x50429B6D
-priv const J0_TPI: f64 = 6.36619772367581382433e-01 //  0x3FE45F30, 0x6DC9C883
 
 //  j0_common method when |x|>=2
 priv fn j0_common(ix: u32, x: f64, y0: bool) -> f64 {
@@ -71,14 +70,14 @@ priv fn j0_common(ix: u32, x: f64, y0: bool) -> f64 {
     let cc: f64 = 0.0
     let z: f64 = 0.0
 
-    // 
+    //
 //      * j0_f64(x) = sqrt(2/(pi*x))*(p0(x)*trig_cos(x-pi/4)-q0(x)*trig_sin(x-pi/4))
 //      * y0_f64(x) = sqrt(2/(pi*x))*(p0(x)*trig_sin(x-pi/4)+q0(x)*trig_cos(x-pi/4))
 //      *
 //      * trig_sin(x-pi/4) = (trig_sin(x) - trig_cos(x))/sqrt(2)
 //      * trig_cos(x-pi/4) = (trig_sin(x) + trig_cos(x))/sqrt(2)
 //      * trig_sin(x) +- trig_cos(x) = -trig_cos(2x)/(trig_sin(x) -+ trig_cos(x))
-// 
+//
     s = trig_sin(x)
     c = trig_cos(x)
     if y0 {
@@ -264,7 +263,7 @@ priv fn j0_pzero(x: f64) -> f64 {
 //        S = 1 + qS0*s^2 + ... + qS5*s^12
 // and
 //      | j0_qzero(x)/s +1.25-R/S | <= 2  ** ( -61.22)
-// 
+//
 priv const J0_QR8: [f64; 6] = [
     //  for x in [inf, 8]=1/[0,0.125]
     0.00000000000000000000e+00, //  0x00000000, 0x00000000
