@@ -1,0 +1,2 @@
+- The gate checks that new numbers stay exact: `tools/check_exact_numbers.py` reads the 13 files of `tools/exact_scope.txt`.
+- Not in the scope, for a later task: src/gamma.rs (7 refused literals), src/coefficient.rs (1 refused literal).
