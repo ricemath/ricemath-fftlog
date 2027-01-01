@@ -21,12 +21,20 @@ fn workspace_manifests_and_store_exclusions() {
         assert!(workspace.contains(item), "{item}");
     }
     let library = read("blood/fftlog/package.blood");
-    for item in ["name: \"ricemath_fftlog\"", "version: \"0.1.0\"", "caps: []"] {
+    for item in [
+        "name: \"ricemath_fftlog\"",
+        "version: \"0.1.0\"",
+        "caps: []",
+    ] {
         assert!(library.contains(item), "{item}");
     }
     assert!(!library.contains("deps:"));
     let check = read("blood/check/package.blood");
-    for item in ["entry: \"check.main\"", "Dep { name: \"ricemath_fftlog\" }", "caps: [.Env, .Fs, .Stdio]"] {
+    for item in [
+        "entry: \"check.main\"",
+        "Dep { name: \"ricemath_fftlog\" }",
+        "caps: [.Env, .Fs, .Stdio]",
+    ] {
         assert!(check.contains(item), "{item}");
     }
     let ignore = read(".gitignore");
@@ -42,14 +50,37 @@ fn preserve_module_interfaces_and_error_behavior() {
         return;
     }
     let error = read("blood/fftlog/error.blood");
-    for item in ["InvalidInput", "name: str", "reason: str", "Length", "expected: u64", "found: u64", "Overflow", "function: str", "Write", "the value does not fit", "the writer reported an error"] {
+    for item in [
+        "InvalidInput",
+        "name: str",
+        "reason: str",
+        "Length",
+        "expected: u64",
+        "found: u64",
+        "Overflow",
+        "function: str",
+        "Write",
+        "the value does not fit",
+        "the writer reported an error",
+    ] {
         assert!(error.contains(item), "{item}");
     }
     let complex = read("blood/fftlog/complex.blood");
-    for item in ["fn Complex.new(re: f64, im: f64)", "fn Complex_f32.new_f32(re: f32, im: f32)", "re: f64", "im: f64", "re: f32", "im: f32"] {
+    for item in [
+        "fn Complex.new(re: f64, im: f64)",
+        "fn Complex_f32.new_f32(re: f32, im: f32)",
+        "re: f64",
+        "im: f64",
+        "re: f32",
+        "im: f32",
+    ] {
         assert!(complex.contains(item), "{item}");
     }
-    assert!(!Path::new(env!("CARGO_MANIFEST_DIR")).join("blood/fftlog/batch.blood").exists());
+    assert!(
+        !Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("blood/fftlog/batch.blood")
+            .exists()
+    );
 }
 
 #[test]
@@ -81,20 +112,31 @@ fn keep_library_native_and_capability_free() {
         return;
     }
     for folder in ["blood/fftlog", "blood/check"] {
-        for entry in fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join(folder)).expect("folder") {
+        for entry in
+            fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join(folder)).expect("folder")
+        {
             let path = entry.expect("entry").path();
-            if path.extension().is_none_or(|ext| ext != "blood") { continue; }
+            if path.extension().is_none_or(|ext| ext != "blood") {
+                continue;
+            }
             let text = fs::read_to_string(&path).expect("source");
             let is_manifest = path.file_name().is_some_and(|name| name == "package.blood");
             if !is_manifest && folder == "blood/fftlog" {
                 assert!(text.starts_with("namespace ricemath_fftlog\n"));
             }
-            for line in text.lines().filter(|line| !line.trim_start().starts_with("//")) {
+            for line in text
+                .lines()
+                .filter(|line| !line.trim_start().starts_with("//"))
+            {
                 assert!(!line.contains("extern"));
                 assert!(!line.contains("ffi:"));
                 if folder == "blood/fftlog" {
                     assert!(!line.contains("std.sys."));
-                    for name in ["exp", "exp2", "expm1", "ln", "log1p", "log2", "log10", "pow", "sin", "cos", "sin_cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh", "tanh", "cbrt", "hypot", "erf", "erfc"] {
+                    for name in [
+                        "exp", "exp2", "expm1", "ln", "log1p", "log2", "log10", "pow", "sin",
+                        "cos", "sin_cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh",
+                        "tanh", "cbrt", "hypot", "erf", "erfc",
+                    ] {
                         assert!(!line.contains(&format!(".{name}(")), "{line}");
                     }
                 }
@@ -113,7 +155,18 @@ fn accept_compiler_fault_record() {
     let text = read("blood/COMPILER-BUGS.md");
     assert!(text.starts_with("# Blood compiler faults\n"));
     assert!(!text.contains("<!-- user-page -->"));
-    for item in ["reproducer", "package.blood", "commands", "blood --version", "OS", "architecture", "Expected", "Actual", "Workaround", "sizes"] {
+    for item in [
+        "reproducer",
+        "package.blood",
+        "commands",
+        "blood --version",
+        "OS",
+        "architecture",
+        "Expected",
+        "Actual",
+        "Workaround",
+        "sizes",
+    ] {
         assert!(text.contains(item), "{item}");
     }
 }
@@ -126,6 +179,10 @@ fn respect_module_verification_guardrails() {
         return;
     }
     for name in ["batch", "gamma", "grid", "coefficient"] {
-        assert!(!Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("blood/fftlog/{name}.blood")).exists());
+        assert!(
+            !Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join(format!("blood/fftlog/{name}.blood"))
+                .exists()
+        );
     }
 }
