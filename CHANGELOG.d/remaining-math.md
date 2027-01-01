@@ -1,0 +1,1 @@
+- Add private Blood jn, logf, sinh and tanh ports from locked libm. Replay exact Rust bits for special values, thresholds and fixed range inputs.

@@ -1,0 +1,39 @@
+namespace check
+
+// Private library functions are exercised in the library's native tests.
+// This reader independently checks every external record before replay.
+priv fn remaining_records(text: str) -> bool {
+    let counts: [u64; 4] = [0, 0, 0, 0]
+    for row in text.lines() {
+        let fields = row.split("\t")
+        if fields.len() != 4 { return false }
+        let index: u64 = match fields[0] {
+            "jn" => 0, "logf" => 1, "sinh" => 2, "tanh" => 3,
+            _ => { return false },
+        }
+        let width: u64 = if index == 1 { 8 } else { 16 }
+        if fields[2].len() != width || fields[3].len() != width { return false }
+        if digits(fields[2], 16).is_none() || digits(fields[3], 16).is_none() { return false }
+        if index != 0 && fields[1] != "0" { return false }
+        counts[index] = counts[index] + 1
+    }
+    counts[0] >= 2000 && counts[1] >= 2000 && counts[2] >= 2000 && counts[2] == counts[3]
+}
+
+@timeout(ms: 30000)
+test "check reads every remaining math record from the Rust table" {
+    provide { std.sys.Host } {
+        let .Some(path) = std.sys.Env.var("BLOOD_REMAINING_TABLE") else { assert false; return }
+        let result: Option<str> = try std.sys.Fs.read_text(path)
+        assert result is .Some(text) && remaining_records(text)
+    }
+}
+
+@timeout(ms: 1000)
+test "check rejects malformed and incomplete remaining math tables" {
+    assert !remaining_records("")
+    assert !remaining_records("jn\t0\t0\t0")
+    assert !remaining_records("other\t0\t0000000000000000\t0000000000000000")
+    assert !remaining_records("logf\t0\t0000000g\t00000000")
+    assert !remaining_records("sinh\t1\t0000000000000000\t0000000000000000")
+}

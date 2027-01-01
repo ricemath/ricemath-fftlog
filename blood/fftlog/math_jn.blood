@@ -254,4 +254,4 @@ priv fn jn_f64(n: i32, x0: f64) -> f64 {
 
 
 @overflow(wrap)
-priv fn jn_low_nonzero(lx: u32) -> u32 { (lx | (!lx + 1)) >> 31 }
+priv fn jn_low_nonzero(lx: u32) -> u32 { (lx | ((lx ^ 0xffffffff) + 1)) >> 31 }

@@ -1,0 +1,6 @@
+[libm2018]
+authors = "Jorge Aparicio and contributors"
+year = 2018
+title = "libm 0.2.16"
+url = "https://github.com/rust-lang/libm"
+read = true
