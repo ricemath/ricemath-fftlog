@@ -22,7 +22,12 @@ PY
   nice -n 10 blood --version
   nice -n 10 blood check
   nice -n 10 blood lint
-  nice -n 10 blood test --engine native
+  BLOOD_RESULT=$(nice -n 10 blood test --engine native)
+  printf '%s\n' "$BLOOD_RESULT"
+  if ! printf '%s\n' "$BLOOD_RESULT" | grep -Eq 'executed=[1-9][0-9]* passed=[1-9][0-9]* failed=0 skipped=0 refused=0$'; then
+    echo 'ERROR: Blood tests did not all execute and pass' >&2
+    exit 1
+  fi
   nice -n 10 blood build check.main -o "$BLOOD_WORK/check-main"
   "$BLOOD_WORK/check-main"
 )

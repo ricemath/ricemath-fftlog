@@ -15,7 +15,7 @@ struct Pair { re: f64, im: f64 }
 fn Pair.add(a: Pair, b: Pair) -> Pair {
     Pair { re: a.re + b.re, im: a.im + b.im }
 }
-fn main() -> i32 {
+fn main() -> u8 {
     let a = Pair { re: 2.0, im: 3.0 }
     let b = Pair { re: 4.0, im: 5.0 }
     let sum = a.add(b)

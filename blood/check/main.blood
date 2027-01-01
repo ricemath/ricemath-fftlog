@@ -1,7 +1,7 @@
 namespace check
 
 /// Check that the native package can be called. Table replay is a separate step.
-pub fn main() -> i32 {
+pub fn main() -> u8 {
     let z = ricemath_fftlog.Complex.new(2.0, 3.0)
     if z.re == 2.0 && z.im == 3.0 { 0 } else { 1 }
 }
