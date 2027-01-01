@@ -35,3 +35,15 @@ test('complete deterministic math replay and guardrails', { timeout: 1000 }, () 
   assert.ok(gate.includes('ulimit -v 8388608'));
   assert.ok(gate.includes('BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1'));
 });
+
+test('remaining math omissions retain the recorded dependency decisions', { timeout: 1000 }, () => {
+  for (const [module, omitted] of [['j0', 'y0'], ['j1', 'y1']]) {
+    const source = read(`fftlog/math_${module}.blood`);
+    assert.ok(source.startsWith(`// Not ported: ${omitted}:`));
+    assert.match(source, /input=8000000000000001 Blood=fff8000000000000 libm=7ff8000000000000/);
+    assert.ok(!source.includes(`fn ${omitted}_f64(`));
+  }
+  for (const name of ['jn', 'logf', 'sinh', 'tanh']) {
+    assert.doesNotMatch(read(`fftlog/math_${name}.blood`), /Not ported:/);
+  }
+});
