@@ -1,0 +1,45 @@
+namespace ricemath_fftlog
+
+test "complex normal operations f64" {
+    let a = Complex.new(2.0, 3.0)
+    let b = Complex.new(4.0, 5.0)
+    assert a.re == 2.0
+    assert a.im == 3.0
+    assert a.add(b) == Complex.new(6.0, 8.0)
+    assert a.sub(b) == Complex.new(-2.0, -2.0)
+    assert a.mul(b) == Complex.new(-7.0, 22.0)
+    assert Complex_ZERO == Complex.new(0.0, 0.0)
+}
+
+test "complex special values f64" {
+    let values: [f64; 5] = [std.f64.NAN, std.f64.INFINITY, -std.f64.INFINITY, 0.0, -0.0]
+    for re in values {
+        for im in values {
+            let z = Complex.new(re, im)
+            assert z.re.to_bits() == re.to_bits()
+            assert z.im.to_bits() == im.to_bits()
+        }
+    }
+}
+
+test "complex normal operations f32" {
+    let a = Complex_f32.new_f32(2.0, 3.0)
+    let b = Complex_f32.new_f32(4.0, 5.0)
+    assert a.re == 2.0
+    assert a.im == 3.0
+    assert a.add(b) == Complex_f32.new_f32(6.0, 8.0)
+    assert a.sub(b) == Complex_f32.new_f32(-2.0, -2.0)
+    assert a.mul(b) == Complex_f32.new_f32(-7.0, 22.0)
+    assert Complex_f32_ZERO == Complex_f32.new_f32(0.0, 0.0)
+}
+
+test "complex special values f32" {
+    let values: [f32; 5] = [std.f32.NAN, std.f32.INFINITY, -std.f32.INFINITY, 0.0, -0.0]
+    for re in values {
+        for im in values {
+            let z = Complex_f32.new_f32(re, im)
+            assert z.re.to_bits() == re.to_bits()
+            assert z.im.to_bits() == im.to_bits()
+        }
+    }
+}

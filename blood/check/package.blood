@@ -1,0 +1,7 @@
+Package {
+    name: "check"
+    version: "0.1.0"
+    entry: "check.main"
+    deps: [Dep { name: "ricemath_fftlog" }]
+    caps: [.Env, .Fs, .Stdio]
+}

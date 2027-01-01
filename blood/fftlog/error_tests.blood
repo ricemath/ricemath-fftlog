@@ -1,0 +1,22 @@
+namespace ricemath_fftlog
+
+test "invalid input keeps the argument and reason" {
+    let error = Error.InvalidInput { name: "n", reason: "must be positive" }
+    assert error.message() == "n: must be positive"
+    assert error == Error.InvalidInput { name: "n", reason: "must be positive" }
+}
+
+test "length keeps the smallest size and actual size" {
+    let error = Error.Length { name: "out", expected: 8, found: 0 }
+    assert error.message() == "out: length 0, expected 8"
+    assert error == Error.Length { name: "out", expected: 8, found: 0 }
+}
+
+test "overflow keeps the function name" {
+    let error = Error.Overflow { function: "fht" }
+    assert error.message() == "fht: the value does not fit"
+}
+
+test "write keeps the writer reason" {
+    assert Error.Write.message() == "the writer reported an error"
+}

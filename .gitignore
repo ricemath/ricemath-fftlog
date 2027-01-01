@@ -38,3 +38,7 @@ __pycache__/
 /tools/lint/baseline.txt
 /docs/bibliography/works.bib
 /docs/pages/bibliography.md
+
+# Blood compiler stores stay outside the tracked sources.
+/blood/.blood/
+/blood/*/.blood/
