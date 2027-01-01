@@ -213,6 +213,11 @@ fn trig_table(out: &mut impl Write) -> io::Result<()> {
     Ok(())
 }
 
+/// Low 32 bits of a word.
+fn low32(r: u64) -> u32 {
+    u32::try_from(r & 0xffff_ffff).unwrap_or(0)
+}
+
 /// Next value of the fixed linear congruential sequence of the replay tables.
 fn lcg(state: &mut u64) -> u64 {
     *state = state
@@ -312,7 +317,7 @@ fn atanlog_inputs32() -> Vec<u32> {
         0x1280_0000,
     ] {
         for delta in [-1i64, 0, 1] {
-            let value = (i64::from(word) + delta) as u32;
+            let value = u32::try_from(i64::from(word) + delta).unwrap_or(0);
             bits.push(value);
             bits.push(value | 0x8000_0000);
         }
@@ -325,14 +330,15 @@ fn atanlog_inputs32() -> Vec<u32> {
         } else {
             0x60 + (((r >> 40) & 0xff) as u32) % 0x40
         };
-        bits.push((((r >> 8) as u32) & 0x807f_ffff) | (exponent << 23));
+        bits.push((low32(r >> 8) & 0x807f_ffff) | (exponent << 23));
     }
     bits
 }
 
 /// Pairs (y, x) of f64 bits: all special pairs, then unequal magnitudes and scaling boundaries.
 fn atanlog_pairs64() -> Vec<(u64, u64)> {
-    let specials = &atanlog_inputs64()[..17];
+    let all = atanlog_inputs64();
+    let specials = all.get(..17).unwrap_or(&[]);
     let mut pairs = Vec::new();
     for &y in specials {
         for &x in specials {
@@ -343,8 +349,9 @@ fn atanlog_pairs64() -> Vec<(u64, u64)> {
     for _ in 0..2400u32 {
         let r = lcg(&mut state);
         let ex = 0x300 + ((r >> 40) & 0x7ff) % 0x200;
-        let delta = ((r >> 20) & 0xff) as i64 - 128;
-        let ey = (ex as i64 + delta).clamp(0, 0x7fe) as u64;
+        let delta = i64::from(u8::try_from((r >> 20) & 0xff).unwrap_or(0)) - 128;
+        let ey =
+            u64::try_from((i64::try_from(ex).unwrap_or(0) + delta).clamp(0, 0x7fe)).unwrap_or(0);
         let mx = r & 0x000f_ffff_ffff_ffff;
         let my = lcg(&mut state) & 0x000f_ffff_ffff_ffff;
         let sx = (r >> 63) << 63;
@@ -375,7 +382,8 @@ fn atanlog_pairs64() -> Vec<(u64, u64)> {
 
 /// Pairs (y, x) of f32 bits, as for f64.
 fn atanlog_pairs32() -> Vec<(u32, u32)> {
-    let specials = &atanlog_inputs32()[..17];
+    let all = atanlog_inputs32();
+    let specials = all.get(..17).unwrap_or(&[]);
     let mut pairs = Vec::new();
     for &y in specials {
         for &x in specials {
@@ -386,9 +394,9 @@ fn atanlog_pairs32() -> Vec<(u32, u32)> {
     for _ in 0..2400u32 {
         let r = lcg(&mut state);
         let ex = 0x30 + (((r >> 40) & 0xff) as u32) % 0x90;
-        let delta = ((r >> 20) & 0x3f) as i64 - 32;
-        let ey = (i64::from(ex) + delta).clamp(0, 0xfe) as u32;
-        let mx = (r as u32) & 0x007f_ffff;
+        let delta = i64::from(u8::try_from((r >> 20) & 0x3f).unwrap_or(0)) - 32;
+        let ey = u32::try_from((i64::from(ex) + delta).clamp(0, 0xfe)).unwrap_or(0);
+        let mx = low32(r) & 0x007f_ffff;
         let my = ((r >> 32) as u32) & 0x007f_ffff;
         let sx = ((r >> 63) as u32) << 31;
         let sy = (((r >> 62) & 1) as u32) << 31;
