@@ -4,7 +4,7 @@ namespace ricemath_fftlog
 
 /// The text of the failure of an Error, in the form of Error.message.
 priv fn grt_reciprocal(center: f64, offset: f64) -> str {
-    let r = reciprocal_center(center, offset) catch {
+    let _r = reciprocal_center(center, offset) catch {
         Error.InvalidInput { name, reason } => return "$name: $reason"
         Error.Length { name, expected, found } => return "length $name"
         Error.Overflow { function } => return "$function: overflow"
@@ -16,7 +16,7 @@ priv fn grt_reciprocal(center: f64, offset: f64) -> str {
 priv fn grt_log(center: f64, dln: f64, n: u64) -> str {
     let v: Vec<f64> = []
     for i in 0..n { v.push(0.0) }
-    let r = log_grid(center, dln, v) catch {
+    let _r = log_grid(center, dln, v) catch {
         Error.InvalidInput { name, reason } => return "$name: $reason"
         Error.Length { name, expected, found } => return "$name: $found of $expected"
         Error.Overflow { function } => return "$function: overflow"
@@ -28,7 +28,7 @@ priv fn grt_log(center: f64, dln: f64, n: u64) -> str {
 priv fn grt_log32(center: f32, dln: f32, n: u64) -> str {
     let v: Vec<f32> = []
     for i in 0..n { v.push(0.0) }
-    let r = log_grid_f32(center, dln, v) catch {
+    let _r = log_grid_f32(center, dln, v) catch {
         Error.InvalidInput { name, reason } => return "$name: $reason"
         Error.Length { name, expected, found } => return "$name: $found of $expected"
         Error.Overflow { function } => return "$function: overflow"
@@ -38,7 +38,7 @@ priv fn grt_log32(center: f32, dln: f32, n: u64) -> str {
 }
 
 priv fn grt_rc32(center: f32, offset: f32) -> str {
-    let r = reciprocal_center_f32(center, offset) catch {
+    let _r = reciprocal_center_f32(center, offset) catch {
         Error.InvalidInput { name, reason } => return "$name: $reason"
         Error.Length { name, expected, found } => return "length $name"
         Error.Overflow { function } => return "$function: overflow"
