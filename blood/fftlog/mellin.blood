@@ -1,0 +1,6 @@
+namespace ricemath_fftlog
+
+// Not ported: mellin: it needs the private FFT (fft::transform, fft::work_len) and transform::weighted; no Blood file of those modules exists yet.
+// Not ported: inverse_mellin: it needs the private FFT (fft::transform) and transform::weighted; no Blood file of those modules exists yet.
+// Not ported: mellin_scratch_len: it needs fft::work_len, and the function is the work size of the functions above.
+// Not ported: mellin_u: a form with uncertainty.
