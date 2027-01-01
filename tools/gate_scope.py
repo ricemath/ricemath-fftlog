@@ -86,13 +86,14 @@ def owner(name: str) -> set[str] | str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return {lang}
+    kind = None
     if name.startswith(PARTS):
-        return part_languages(name.split("/", 1)[1]) or None
-    if name.startswith("tests/"):
-        return RUST
-    if TEXT_FILES.fullmatch(name):
-        return TEXT
-    return None
+        kind = part_languages(name.split("/", 1)[1]) or None
+    elif name.startswith("tests/"):
+        kind = RUST
+    elif TEXT_FILES.fullmatch(name):
+        kind = TEXT
+    return kind
 
 
 def kept(changed: list[str]) -> tuple[set[str], bool] | None:
@@ -177,7 +178,7 @@ def folders(body: str) -> set[str]:
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
-def shorten(text: str, langs: set[str], core: bool = False) -> tuple[str, list[str]]:
+def shorten(text: str, langs: set[str], *, core: bool = False) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
     parts = sections(text)
     out = {
@@ -264,10 +265,10 @@ def self_test() -> int:
     core_in = "\n".join(
         [step("cargo test"), step("Perl: perl -c"), step("Go: test"), "printf '\\nGATE GREEN\\n'\n"]
     )
-    short, left_out = shorten(core_in, set(), True)
+    short, left_out = shorten(core_in, set(), core=True)
     if left_out != ["Perl: perl -c", "Go: test"]:
         errors.append(f"core: wrong steps left out: {left_out}")
-    if shorten(core_in, {"go"}, False)[1] != ["cargo test", "Perl: perl -c"]:
+    if shorten(core_in, {"go"}, core=False)[1] != ["cargo test", "Perl: perl -c"]:
         errors.append("languages only: the Rust steps must be left out")
     for lang in LANGUAGES:
         short, left_out = shorten(text, {lang})
@@ -288,7 +289,7 @@ def main() -> int:
     scope = kept(changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", "")))
     if scope is None or len(sys.argv) != 2:
         return WHOLE
-    short, left_out = shorten(GATE.read_text(), *scope)
+    short, left_out = shorten(GATE.read_text(), scope[0], core=scope[1])
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
