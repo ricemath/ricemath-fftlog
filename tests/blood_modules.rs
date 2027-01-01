@@ -122,8 +122,20 @@ fn keep_library_native_and_capability_free() {
             let text = fs::read_to_string(&path).expect("source");
             let is_manifest = path.file_name().is_some_and(|name| name == "package.blood");
             if !is_manifest && folder == "blood/fftlog" {
-                assert!(text.starts_with("namespace ricemath_fftlog\n"));
+                let first_code = text
+                    .lines()
+                    .find(|line| !line.trim().is_empty() && !line.trim_start().starts_with("//"));
+                assert_eq!(
+                    first_code,
+                    Some("namespace ricemath_fftlog"),
+                    "{}: namespace must precede code after source notices",
+                    path.display()
+                );
             }
+            let is_test = path
+                .file_stem()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.ends_with("_tests"));
             for line in text
                 .lines()
                 .filter(|line| !line.trim_start().starts_with("//"))
@@ -131,7 +143,9 @@ fn keep_library_native_and_capability_free() {
                 assert!(!line.contains("extern"));
                 assert!(!line.contains("ffi:"));
                 if folder == "blood/fftlog" {
-                    assert!(!line.contains("std.sys."));
+                    if !is_test {
+                        assert!(!line.contains("std.sys."));
+                    }
                     for name in [
                         "exp", "exp2", "expm1", "ln", "log1p", "log2", "log10", "pow", "sin",
                         "cos", "sin_cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh",

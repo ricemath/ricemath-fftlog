@@ -1,0 +1,120 @@
+namespace ricemath_fftlog
+
+// Reference values: bits of libm 0.2.16 sin and cos, written by examples/blood_table.rs (argument
+// `trig`) and read here as text. The path is in the variable BLOOD_TRIG_TABLE, set by blood/gate.sh.
+// The private kernels and reductions are checked through sin and cos, which call them.
+
+priv fn trig_hex(bits: u64) -> str {
+    let alphabet = "0123456789abcdef"
+    let text = ""
+    for i in 0..16 {
+        let digit = (bits >> ((15 - i) * 4)) & 15
+        text.push(alphabet[digit..digit + 1])
+    }
+    text
+}
+
+priv fn trig_unhex(text: str) -> Option<u64> {
+    if text.len() != 16 { return .None }
+    let value: u64 = 0
+    for byte in text.chars() {
+        let digit: u64 = if byte >= 48 && byte <= 57 { (byte - 48).to_u64() }
+            else if byte >= 97 && byte <= 102 { (byte - 87).to_u64() }
+            else { return .None }
+        value = value * 16 + digit
+    }
+    .Some(value)
+}
+
+priv fn trig_bits(x: f64) -> u64 { x.to_bits() }
+
+/// Return the first differing row as text, or an empty string when all rows match.
+priv fn trig_replay(text: str) -> (str, u64, u64) {
+    let sins: u64 = 0
+    let coss: u64 = 0
+    let seen = Set.new<str>()
+    for row in text.lines() {
+        let fields = row.split("\t")
+        if fields.len() != 3 { return ("malformed row $row", 0, 0) }
+        let .Some(xb) = trig_unhex(fields[1]) else { return ("malformed input $row", 0, 0) }
+        let .Some(want) = trig_unhex(fields[2]) else { return ("malformed result $row", 0, 0) }
+        let x = std.f64.from_bits(xb)
+        let got: u64 = if fields[0] == "trig_sin" { sins = sins + 1; trig_sin(x).to_bits() }
+            else if fields[0] == "trig_cos" { coss = coss + 1; trig_cos(x).to_bits() }
+            else { return ("unknown function $row", 0, 0) }
+        seen.insert("${fields[0]} ${fields[1]}")
+        if got != want {
+            return ("first difference ${fields[0]} x=${fields[1]} blood=${trig_hex(got)} libm=${fields[2]}", sins, coss)
+        }
+    }
+    // Required inputs: special values and each threshold must be in the table.
+    let required: [u64; 10] = [0, 0x8000000000000000, 1, 0x7ff0000000000000, 0xfff0000000000000,
+        0x7ff8000000000000, 0x7fefffffffffffff, 0x3fe921fb00000000, 0x413921fb00000000, 0x400f6a7a00000000]
+    for r in required {
+        for name in ["trig_sin", "trig_cos"] {
+            if !seen.contains("$name ${trig_hex(r)}") { return ("missing input ${trig_hex(r)} for $name", sins, coss) }
+        }
+    }
+    ("", sins, coss)
+}
+
+priv fn trig_table_text() -> str needs { std.sys.Env, std.sys.Fs } {
+    let .Some(path) = std.sys.Env.var("BLOOD_TRIG_TABLE") else { return "" }
+    let result: Option<str> = try std.sys.Fs.read_text(path)
+    result ?? ""
+}
+
+@timeout(ms: 20000)
+test "trig replay of the libm bits: sin and cos, at least 2000 inputs each" {
+    provide { std.sys.Host } {
+        let text = trig_table_text()
+        assert text.len() > 0
+        let (report, sins, coss) = trig_replay(text)
+        assert report == ""
+        assert sins >= 2000
+        assert coss >= 2000
+    }
+}
+
+@timeout(ms: 1000)
+test "trig special values" {
+    let nan = std.f64.NAN
+    assert trig_sin(nan).to_bits() == (nan - nan).to_bits()
+    assert trig_cos(std.f64.INFINITY).to_bits() == (std.f64.INFINITY - std.f64.INFINITY).to_bits()
+    assert trig_sin(-std.f64.INFINITY).to_bits() == (std.f64.INFINITY - std.f64.INFINITY).to_bits()
+    assert trig_sin(0.0).to_bits() == 0
+    assert trig_sin(-0.0).to_bits() == 0x8000000000000000
+    assert trig_cos(0.0) == 1.0
+    assert trig_cos(-0.0) == 1.0
+    let tiny = std.f64.from_bits(1)
+    assert trig_sin(tiny).to_bits() == 1
+    assert trig_cos(tiny) == 1.0
+    assert trig_sin(-tiny).to_bits() == 0x8000000000000001
+}
+
+@timeout(ms: 1000)
+test "trig rem_pio2 near pi matches the values in the libm source tests" {
+    // These four inputs and results are the libm 0.2.16 unit test test_near_pi in rem_pio2.rs.
+    let (n, y0, y1) = trig_rem_pio2(3.141592025756836)
+    assert n == 2 && y0 == -6.278329573009626e-7 && y1 == -2.1125998133974653e-23
+    let (n2, y02, y12) = trig_rem_pio2(3.141592033207416)
+    assert n2 == 2 && y02 == -6.20382377148128e-7 && y12 == -2.1125998133974653e-23
+    let (n3, y03, y13) = trig_rem_pio2(3.141592144966125)
+    assert n3 == 2 && y03 == -5.086236681942706e-7 && y13 == -2.1125998133974653e-23
+    let (n4, y04, y14) = trig_rem_pio2(3.141592979431152)
+    assert n4 == 2 && y04 == 3.2584135866119817e-7 && y14 == -2.1125998133974653e-23
+    // The libm sin test: sin(0x400921fb000FD5DD) is 0x3ea50d15ced1a4a2.
+    assert trig_sin(std.f64.from_bits(0x400921fb000FD5DD)).to_bits() == 0x3ea50d15ced1a4a2
+}
+
+@timeout(ms: 1000)
+test "trig rem_pio2 quadrant and large arguments" {
+    let (n, y0, y1) = trig_rem_pio2(1.0e300)
+    assert n >= 0 && n < 8
+    assert y0 > -0.8 && y0 < 0.8
+    assert y1 == y1
+    let (nn, m0, m1) = trig_rem_pio2(-1.0e300)
+    assert nn == -n && m0 == -y0 && m1 == -y1
+    assert trig_floor(-0.5) == -1.0 && trig_floor(2.75) == 2.0 && trig_floor(-2.25) == -3.0
+    assert trig_scalbn(1.0, 10) == 1024.0 && trig_scalbn(1.0, -1074).to_bits() == 1
+}

@@ -31,10 +31,13 @@ print(work)
 PY
 )
 cargo run --offline --locked --quiet --example blood_table > target/blood/table.tsv
+# The trigonometric table: two runs must be identical. The Blood tests read it as text.
+cargo run --offline --locked --quiet --example blood_table trig > target/blood/trig.tsv
+cargo run --offline --locked --quiet --example blood_table trig | cmp - target/blood/trig.tsv
 (
   cd "$BLOOD_WORK"
   ulimit -v 8388608
-  export BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1
+  export BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 BLOOD_TRIG_TABLE="$BLOOD_OUTPUT/trig.tsv"
   nice -n 10 blood --version
   nice -n 10 blood check
   BLOOD_RESULT=$(nice -n 10 blood test --engine native)

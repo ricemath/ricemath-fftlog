@@ -1,0 +1,34 @@
+// origin: FreeBSD /usr/src/lib/msun/src/k_cos.c
+//
+// ====================================================
+// Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+//
+// Developed at SunSoft, a Sun Microsystems, Inc. business.
+// Permission to use, copy, modify, and distribute this
+// software is freely granted, provided that this notice
+// is preserved.
+// ====================================================
+//
+// Ported to Blood from libm 0.2.16 (MIT licence; see NOTICE and PROVENANCE.d/).
+// libm is Copyright (c) 2018 Jorge Aparicio and contributors.
+//
+// Port notes: plain path only; the inexact/underflow side effects of force_eval are not reproduced.
+
+namespace ricemath_fftlog
+
+priv const TRIG_C1: f64 = 4.16666666666666019037e-02 // 0x3FA55555, 0x5555554C
+priv const TRIG_C2: f64 = -1.38888888888741095749e-03 // 0xBF56C16C, 0x16C15177
+priv const TRIG_C3: f64 = 2.48015872894767294178e-05 // 0x3EFA01A0, 0x19CB1590
+priv const TRIG_C4: f64 = -2.75573143513906633035e-07 // 0xBE927E4F, 0x809C52AD
+priv const TRIG_C5: f64 = 2.08757232129817482790e-09 // 0x3E21EE9E, 0xBDB4B1C4
+priv const TRIG_C6: f64 = -1.13596475577881948265e-11 // 0xBDA8FAE9, 0xBE8838D4
+
+// Kernel cos on [-pi/4, pi/4]; y is the tail of x. cos(x+y) = w + (tmp + (r - x*y)).
+priv fn trig_k_cos(x: f64, y: f64) -> f64 {
+    let z = x * x
+    let w = z * z
+    let r = z * (TRIG_C1 + z * (TRIG_C2 + z * TRIG_C3)) + w * w * (TRIG_C4 + z * (TRIG_C5 + z * TRIG_C6))
+    let hz = 0.5 * z
+    let w2 = 1.0 - hz
+    w2 + (((1.0 - w2) - hz) + (z * r - x * y))
+}

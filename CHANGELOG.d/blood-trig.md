@@ -1,0 +1,2 @@
+- Port the libm argument reduction, kernels, sin and cos to private Blood modules, with a bit-exact replay of libm sin and cos in the Blood gate.
+- Keep the native Blood source check compatible with leading source notices and file access in replay tests. Keep foreign linkage and standard-library math calls forbidden.
