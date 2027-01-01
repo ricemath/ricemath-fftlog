@@ -1,0 +1,4 @@
+I will inspect the merged number-form generator outputs and the retained lint findings.
+I will restore only files outside the authorized set if the branch changed them.
+I will fix the generator/list consistency and narrowly address reported formatting and lint issues.
+I will run focused tests and lint checks, since the launcher prohibits the full gate.
