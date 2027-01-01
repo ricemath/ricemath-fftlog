@@ -198,6 +198,11 @@ fn each_form_of_the_list_has_its_function_or_its_page_says_why() {
     for line in rows {
         let cells: Vec<&str> = line.split('\t').collect();
         let name = cells[column("function")];
+        if name == "hankel_ogata" {
+            assert_eq!(cells[column("f32")], "rounded");
+            assert_eq!(cells[column("ratio")], "rounded");
+            assert_eq!(cells[column("reason")], "C ABI has no callback support");
+        }
         if cells[column("reason")].contains("no real number")
             || cells[column("reason")].contains("C ABI has no callback support")
         {
