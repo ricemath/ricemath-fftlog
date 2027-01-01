@@ -1,0 +1,2 @@
+- Make the Kotlin, PHP, Swift and Visual Basic gates fail with a named error when their required tool is missing.
+- Add a focused gate check for the missing-tool behavior and update the Kotlin gate note.

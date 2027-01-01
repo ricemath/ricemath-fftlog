@@ -2,7 +2,7 @@
 # Kotlin package gate: tools/gate.sh runs this script at its end. It works alone in a new clone.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-command -v kotlinc >/dev/null 2>&1 || { echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"; exit 0; }
+command -v kotlinc >/dev/null 2>&1 || { echo "MISSING TOOL: kotlinc" >&2; exit 1; }
 for tool in javac java gcc cargo; do
   if ! command -v "$tool" >/dev/null 2>&1; then
     echo "FAILED: Kotlin: $tool is not installed" >&2

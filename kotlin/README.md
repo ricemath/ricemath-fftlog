@@ -172,7 +172,7 @@ Ogata calls with a Kotlin function, named and default arguments, and a test of e
 ## Technical notes
 
 Run `bash kotlin/gate.sh` from the source folder. It needs `kotlinc`, `javac`, `java`, `gcc`, Rust and Cargo.
-It prints `SKIPPED: Kotlin:` and stops when `kotlinc` is not installed.
+It stops with status 1 and names `kotlinc` when that tool is not installed.
 It reads the C header, replays the fixtures in `Double` and `Float`, compares each function with the C library,
 checks errors and runs the example of this page.
 
