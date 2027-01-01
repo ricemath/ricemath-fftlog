@@ -1,3 +1,3 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-log_grid	yes	native	-	-	-		2.0_f64, 0.5, &mut [0.0; 3]	uncertain: to do; ratio, integer: tool test code for an output slice has an unused variable, so it fails the lint gate; to do
+log_grid	yes	native	-	-	-		2.0_f64, 0.5, &mut [0.0; 3]	uncertain: the function fills a list of any length, use Monte Carlo of the caller; ratio, integer: tool test code for an output slice has an unused variable, so it fails the lint gate; to do
 reciprocal_center	yes	native	yes	rounded	yes		2.0_f64, 0.0	the uncertain form is reciprocal_center_u (analytic first-order rule)

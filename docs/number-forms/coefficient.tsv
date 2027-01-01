@@ -1,3 +1,3 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-coefficients	yes	native	-	-	-		0.0_f64, 0.0, 8, 0.25, 0.0, &mut [Complex::new(0.0, 0.0); 5]	uncertain: to do; ratio, integer: tool test code for an output slice has an unused variable, so it fails the lint gate; to do
+coefficients	yes	native	-	-	-		0.0_f64, 0.0, 8, 0.25, 0.0, &mut [Complex::new(0.0, 0.0); 5]	uncertain: the function fills a list of any length, use Monte Carlo of the caller; ratio, integer: tool test code for an output slice has an unused variable, so it fails the lint gate; to do
 low_ringing_offset	yes	native	-	rounded	yes		0.0_f64, 0.0, 0.25, 0.0	uncertain: the result is a rounded choice on a lattice with the spacing dln (a step function of mu, bias and initial), and the inputs are settings of the transform, not measured values
