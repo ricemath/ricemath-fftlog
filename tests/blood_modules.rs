@@ -173,16 +173,30 @@ fn accept_compiler_fault_record() {
 
 #[test]
 fn respect_module_verification_guardrails() {
-    // Given the module scope, when checked, then later modules are absent.
+    // Given native verification, when configured, then resource limits are explicit.
     if !Path::new(env!("CARGO_MANIFEST_DIR")).join("blood").is_dir() {
         eprintln!("Blood repository files are absent from the crate package");
         return;
     }
-    for name in ["batch", "gamma", "grid", "coefficient"] {
-        assert!(
-            !Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join(format!("blood/fftlog/{name}.blood"))
-                .exists()
+    let gate = read("blood/gate.sh");
+    for item in [
+        "tempfile.mkdtemp",
+        "ulimit -v 8388608",
+        "BLOOD_TOOLCHAIN_AUTO=0",
+        "BLOOD_OFFLINE=1",
+        "nice -n 10 blood check",
+        "nice -n 10 blood lint",
+        "nice -n 10 blood test --engine native",
+        "failed=0 skipped=0 refused=0",
+        "nice -n 10 blood build check.main",
+    ] {
+        assert!(gate.contains(item), "{item}");
+    }
+    for module in ["complex", "error"] {
+        let tests = read(&format!("blood/fftlog/{module}_tests.blood"));
+        assert_eq!(
+            tests.matches("test \"").count(),
+            tests.matches("@timeout(ms: 1000)").count()
         );
     }
 }
