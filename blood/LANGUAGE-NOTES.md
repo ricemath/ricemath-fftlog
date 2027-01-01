@@ -70,3 +70,22 @@ With the same memory limit and offline environment shown above,
 `nice -n 10 blood check` rejects `x + x` with `invalid_operator`.
 The port uses concrete float functions instead.
 No refused source is part of the workspace.
+
+## Native reference replay
+
+`bash blood/gate.sh` writes `target/blood/table.tsv` from the Rust library.
+It copies the workspace to `target/blood/work` without a compiler store.
+The check program reads that table as its sole argument.
+Each row has a function name, its inputs, and its result, separated by tabs.
+A complex number is a comma-separated pair of fixed-width hexadecimal bits.
+Error rows use the variant name and its fields, followed by its display text.
+The reader compares native results and consumes a set of required input identities.
+No expected numeric result is stored in either implementation.
+An unknown, missing, duplicate or changed case fails the replay.
+The Node acceptance script also checks the table format and damaged tables.
+This project uses native tests and Node checks, with no pytest files.
+
+Batch is deferred under the module order rule.
+It needs `gamma.ln_gamma`, `coefficient.low_ringing_offset`, and
+`grid.reciprocal_center` and their later elementary math ports.
+No batch source or private copy of these functions is added here.
