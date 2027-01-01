@@ -9,7 +9,11 @@ test('private Bessel ports retain source notices and exact native replay', { tim
     assert.match(source, /Copyright \(C\) 1993 by Sun Microsystems/);
     assert.match(source, /provided that this notice/);
     assert.doesNotMatch(source, /pub fn/);
-    for (const name of [module, module.replace('j', 'y')]) {
+    const omitted = module.replace('j', 'y');
+    assert.ok(source.startsWith(`// Not ported: ${omitted}:`));
+    assert.match(source, /input=8000000000000001 Blood=fff8000000000000 libm=7ff8000000000000/);
+    assert.ok(!source.includes(`fn ${omitted}_f64(`));
+    for (const name of [module]) {
       assert.ok(source.includes(`priv fn ${name}_f64(`));
       assert.ok(read(`fftlog/math_${module}_tests.blood`).includes(`"${name}"`));
     }

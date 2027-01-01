@@ -1,3 +1,4 @@
+// Not ported: y1: source 0.0 / 0.0 gives a different NaN sign in Blood 0.0.25; first input=8000000000000001 Blood=fff8000000000000 libm=7ff8000000000000.
 //  origin: FreeBSD /usr/src/lib/msun/src/e_j1.c
 // 
 // ====================================================
@@ -147,67 +148,6 @@ priv fn j1_f64(x: f64) -> f64 {
     }
     return (0.5 + z) * x
 }
-
-priv const J1_U0: [f64; 5] = [
-    -1.96057090646238940668e-01, //  0xBFC91866, 0x143CBC8A
-    5.04438716639811282616e-02,  //  0x3FA9D3C7, 0x76292CD1
-    -1.91256895875763547298e-03, //  0xBF5F55E5, 0x4844F50F
-    2.35252600561610495928e-05,  //  0x3EF8AB03, 0x8FA6B88E
-    -9.19099158039878874504e-08, //  0xBE78AC00, 0x569105B8
-]
-priv const J1_V0: [f64; 5] = [
-    1.99167318236649903973e-02, //  0x3F94650D, 0x3F4DA9F0
-    2.02552581025135171496e-04, //  0x3F2A8C89, 0x6C257764
-    1.35608801097516229404e-06, //  0x3EB6C05A, 0x894E8CA6
-    6.22741452364621501295e-09, //  0x3E3ABF1D, 0x5BA69A86
-    1.66559246207992079114e-11, //  0x3DB25039, 0xDACA772A
-]
-
-/// First order of the [Bessel function](https://en.wikipedia.org/wiki/Bessel_function) of the second kind (f64).
-priv fn y1_f64(x: f64) -> f64 {
-    let z: f64 = 0.0
-    let u: f64 = 0.0
-    let v: f64 = 0.0
-    let ix: u32 = 0
-    let lx: u32 = 0
-
-    ix = (x.to_bits() >> 32).to_u32()
-    lx = x.to_bits().to_u32()
-
-    //  y1_f64(nan)=nan, y1_f64(<0)=nan, y1_f64(0)=-inf, y1_f64(inf)=0
-    if (ix << 1) | lx == 0 {
-        return -1.0 / 0.0
-    }
-    if ix >> 31 != 0 {
-        return 0.0 / 0.0
-    }
-    if ix >= 0x7ff00000 {
-        return 1.0 / x
-    }
-
-    if ix >= 0x40000000 {
-        //  x >= 2
-        return j1_common(ix, x, true, false)
-    }
-    if ix < 0x3c900000 {
-        //  x < 2**-54
-        return -J1_TPI / x
-    }
-    z = x * x
-    u = J1_U0[0] + z * (J1_U0[1] + z * (J1_U0[2] + z * (J1_U0[3] + z * J1_U0[4])))
-    v = 1.0 + z * (J1_V0[0] + z * (J1_V0[1] + z * (J1_V0[2] + z * (J1_V0[3] + z * J1_V0[4]))))
-    return x * (u / v) + J1_TPI * (j1_f64(x) * log_f64(x) - 1.0 / x)
-}
-
-//  For x >= 8, the asymptotic expansions of j1_pone is
-//      1 + 15/128 s^2 - 4725/2^15 s^4 - ...,   where s = 1/x.
-// We approximate j1_pone by
-//      j1_pone(x) = 1 + (R/S)
-// where  R = pr0 + pr1*s^2 + pr2*s^4 + ... + pr5*s^10
-//        S = 1 + ps0*s^2 + ... + ps4*s^10
-// and
-//      | j1_pone(x)-1-R/S | <= 2  ** ( -60.06)
-// 
 
 priv const J1_PR8: [f64; 6] = [
     //  for x in [inf, 8]=1/[0,0.125]

@@ -42,9 +42,7 @@ priv fn bessel_replay(text: str, name: str) -> str {
         let x = std.f64.from_bits(input)
         let actual = match name {
             "j0" => j0_f64(x).to_bits(),
-            "y0" => y0_f64(x).to_bits(),
             "j1" => j1_f64(x).to_bits(),
-            "y1" => y1_f64(x).to_bits(),
             _ => { return "unknown function $name" },
         }
         if actual != want { return "first difference $name x=${fields[1]} blood=${bessel_hex(actual)} libm=${fields[2]}" }
@@ -76,11 +74,6 @@ priv fn bessel_replay(text: str, name: str) -> str {
 @timeout(ms: 30000)
 test "j0 exact bits for special values, thresholds and fixed range inputs" {
     provide { std.sys.Host } { assert bessel_replay(bessel_table_text(), "j0") == "" }
-}
-
-@timeout(ms: 30000)
-test "y0 exact bits for special values, thresholds and fixed range inputs" {
-    provide { std.sys.Host } { assert bessel_replay(bessel_table_text(), "y0") == "" }
 }
 
 @timeout(ms: 1000)

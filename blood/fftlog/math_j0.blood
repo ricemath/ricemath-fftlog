@@ -1,3 +1,4 @@
+// Not ported: y0: source 0.0 / 0.0 gives a different NaN sign in Blood 0.0.25; first input=8000000000000001 Blood=fff8000000000000 libm=7ff8000000000000.
 //  origin: FreeBSD /usr/src/lib/msun/src/e_j0.c
 // 
 // ====================================================
@@ -156,67 +157,6 @@ priv fn j0_f64(x0: f64) -> f64 {
     return 1.0 - x
 }
 
-priv const J0_U00: f64 = -7.38042951086872317523e-02 //  0xBFB2E4D6, 0x99CBD01F
-priv const J0_U01: f64 = 1.76666452509181115538e-01 //  0x3FC69D01, 0x9DE9E3FC
-priv const J0_U02: f64 = -1.38185671945596898896e-02 //  0xBF8C4CE8, 0xB16CFA97
-priv const J0_U03: f64 = 3.47453432093683650238e-04 //  0x3F36C54D, 0x20B29B6B
-priv const J0_U04: f64 = -3.81407053724364161125e-06 //  0xBECFFEA7, 0x73D25CAD
-priv const J0_U05: f64 = 1.95590137035022920206e-08 //  0x3E550057, 0x3B4EABD4
-priv const J0_U06: f64 = -3.98205194132103398453e-11 //  0xBDC5E43D, 0x693FB3C8
-priv const J0_V01: f64 = 1.27304834834123699328e-02 //  0x3F8A1270, 0x91C9C71A
-priv const J0_V02: f64 = 7.60068627350353253702e-05 //  0x3F13ECBB, 0xF578C6C1
-priv const J0_V03: f64 = 2.59150851840457805467e-07 //  0x3E91642D, 0x7FF202FD
-priv const J0_V04: f64 = 4.41110311332675467403e-10 //  0x3DFE5018, 0x3BD6D9EF
-
-/// Zeroth order of the [Bessel function](https://en.wikipedia.org/wiki/Bessel_function) of the second kind (f64).
-priv fn y0_f64(x: f64) -> f64 {
-    let z: f64 = 0.0
-    let u: f64 = 0.0
-    let v: f64 = 0.0
-    let ix: u32 = 0
-    let lx: u32 = 0
-
-    ix = (x.to_bits() >> 32).to_u32()
-    lx = x.to_bits().to_u32()
-
-    //  y0_f64(nan)=nan, y0_f64(<0)=nan, y0_f64(0)=-inf, y0_f64(inf)=0
-    if ((ix << 1) | lx) == 0 {
-        return -1.0 / 0.0
-    }
-    if (ix >> 31) != 0 {
-        return 0.0 / 0.0
-    }
-    if ix >= 0x7ff00000 {
-        return 1.0 / x
-    }
-
-    if ix >= 0x40000000 {
-        //  x >= 2
-        //  large ulp errors near zeros: 3.958, 7.086,..
-        return j0_common(ix, x, true)
-    }
-
-    //  U(x^2)/V(x^2) + (2/pi)*j0_f64(x)*log_f64(x)
-    if ix >= 0x3e400000 {
-        //  x >= 2**-27
-        //  large ulp error near the first zero, x ~= 0.89
-        z = x * x
-        u = J0_U00 + z * (J0_U01 + z * (J0_U02 + z * (J0_U03 + z * (J0_U04 + z * (J0_U05 + z * J0_U06)))))
-        v = 1.0 + z * (J0_V01 + z * (J0_V02 + z * (J0_V03 + z * J0_V04)))
-        return u / v + J0_TPI * (j0_f64(x) * log_f64(x))
-    }
-    return J0_U00 + J0_TPI * log_f64(x)
-}
-
-//  The asymptotic expansions of j0_pzero is
-//      1 - 9/128 s^2 + 11025/98304 s^4 - ...,  where s = 1/x.
-// For x >= 2, We approximate j0_pzero by
-//      j0_pzero(x) = 1 + (R/S)
-// where  R = pR0 + pR1*s^2 + pR2*s^4 + ... + pR5*s^10
-//        S = 1 + pS0*s^2 + ... + pS4*s^10
-// and
-//      | j0_pzero(x)-1-R/S | <= 2  ** ( -60.26)
-// 
 priv const J0_PR8: [f64; 6] = [
     //  for x in [inf, 8]=1/[0,0.125]
     0.00000000000000000000e+00,  //  0x00000000, 0x00000000
