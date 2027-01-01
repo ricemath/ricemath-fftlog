@@ -143,7 +143,7 @@ All names except Ogata also have an `_f32` form.
 | `mellin_u` | Real `a`, `std_dev`, `dln`, `c` | Complex values and flat variance triples. |
 | `amplitude_phase_std` | `re`, `im`, `var_re`, `var_im`, `cov` | Two standard uncertainties: amplitude, then phase. |
 | `hankel_ogata_nodes` | `nu`, `k`, `n`, `h` | The `n` quadrature positions. |
-| `hankel_ogata` | `n` values of `f` at those nodes; the same `nu`, `k`, `n`, `h` | Two items: integral and truncation error estimate. |
+| `hankel_ogata` | `n` values of `f` at those nodes; the same `nu`, `k`, `n`, `h` | Two items: integral and truncation error estimate. The callback stays `f64`, so it has no numeric variants. |
 
 Real outputs need `a_len` items. Complex Mellin outputs need `a_len` complex
 items. `mellin_u` needs `3 * a_len` real items in `out_std`.

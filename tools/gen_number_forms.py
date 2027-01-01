@@ -44,7 +44,7 @@ COLUMNS = [
 ]
 HEAD = "\t".join(COLUMNS) + "\n"
 FORM = re.compile(r"_(u|propagate|budget|f32|ratio)$")
-FUNCTION = re.compile(r"^pub (?:const )?fn (\w+)(<[^(]*>)?\(", re.MULTILINE)
+FUNCTION = re.compile(r"^pub (?:const )?fn (\w+)(<(?:[^(]|\([^()]*\))*?>)?\(", re.MULTILINE)
 WHOLE = {"u8", "u16", "u32", "u64", "u128", "usize", "i8", "i16", "i32", "i64", "i128", "isize"}
 KNOWN = {"Result", "Option", "Error", "Some", "None", "Self"}
 METHODS = {ast.Add: "add", ast.Sub: "sub", ast.Mult: "mul", ast.Div: "div"}
@@ -133,6 +133,8 @@ def read_module(module: str) -> list[Function]:
         for part in split_top(text[m.end() : end - 1]):
             name, type_ = (" ".join(x.split()) for x in part.split(":", 1))
             type_ = re.sub(rf"\b{number[1]}\b", "f64", type_) if number else type_
+            if type_ == "F" and number is None:
+                type_ = "F"
             params.append(Param(name.removeprefix("mut "), type_, kind_of(type_)))
         out = " ".join((result[1] or "()").split()) if result else "()"
         out = re.sub(rf"\b{number[1]}\b", "f64", out) if number else out
@@ -176,6 +178,8 @@ def example_of(f: Function, text: str) -> list[str] | None:
             return None
         if p.kind == "out" and not re.fullmatch(r"&mut \[0\.0; \d+\]", arg):
             return None
+        if p.kind == "other" and "Fn(" in p.type and not arg.lstrip().startswith("|"):
+            return None
         if (
             p.kind in ("same", "whole", "other")
             and re.fullmatch(r"&?[a-z]\w*", arg)
@@ -203,21 +207,25 @@ def row_of(f: Function, old: dict[str, str]) -> dict[str, str]:
     old = {k: v for k, v in old.items() if v != "?"}
     row = {c: old.get(c, "") for c in COLUMNS} | {"function": f.name}
     other = any(p.kind == "other" for p in f.params)
-    odd = any(re.search(r"Measured|\bFn|Option<&\[", p.type) for p in f.params)
+    odd = any(re.search(r"Measured|Option<&\[", p.type) for p in f.params)
+    callback = any(p.type == "F" for p in f.params)
     blocked = (
         odd
-        or (other and not f.reals())
+        or (other and not callback)
         or (f.result.startswith("Result") and not f.result.endswith(", Error>"))
     )
-    real = bool(f.reals() or other or re.search(r"\bf64\b", f.result))
+    real = bool(f.reals() or other or callback or re.search(r"\bf64\b", f.result))
     f32 = "native" if f.generic else "-" if blocked or not real else "rounded"
-    ratio = "-" if f32 == "-" or not (f.reals() or row["formula"]) else "rounded"
+    ratio = "-" if f32 == "-" or not (f.reals() or callback or row["formula"]) else "rounded"
     ratio = "exact" if row["formula"] else ratio
     off = [c for c in ("f32", "ratio") if row["reason"] and old.get(c) == "-"]
     row |= {"f64": "yes" if real else "-", "f32": f32, "ratio": ratio} | dict.fromkeys(off, "-")
     row["uncertain"] = "yes" if f"{f.name}_u" in names_of(ROOT / "src") else "-"
     row["integer"] = "-" if row["ratio"] == "-" else "yes"
-    if "-" in (row["f32"], row["ratio"], row["uncertain"]):
+    missing_reason = "-" in (row["f32"], row["ratio"]) or (
+        row["uncertain"] == "-" and not any(param.type == "F" for param in f.params)
+    )
+    if missing_reason:
         row["reason"] = row["reason"] or reason_of(f, real=real, blocked=blocked)
     if row["ratio"] != "-" or row["f32"] == "rounded":
         row["example"] = row["example"] or example_from_docs(f)
@@ -290,12 +298,23 @@ def signature(f: Function, form: str, params: list[str], result: str) -> str:
         head += (
             '#[expect(clippy::too_many_arguments, reason = "the plain form has the same inputs")]\n'
         )
-    line = f"pub fn {f.name}_{form}({', '.join(params)}) -> {result} {{"
+    callback = next((p for p in f.params if p.kind == "same" and p.type == "F"), None)
+    if callback:
+        line = (
+            f"pub fn {f.name}_{form}<FCallback: Fn(f64) -> f64>"
+            f"({', '.join(params)}) -> {result} {{"
+        )
+    else:
+        line = f"pub fn {f.name}_{form}({', '.join(params)}) -> {result} {{"
     if len(line) <= WIDTH:
         return head + line
     return (
         head
-        + f"pub fn {f.name}_{form}(\n"
+        + (
+            f"pub fn {f.name}_{form}<FCallback: Fn(f64) -> f64>(\n"
+            if callback
+            else f"pub fn {f.name}_{form}(\n"
+        )
         + "".join(f"    {p},\n" for p in params)
         + f") -> {result} {{"
     )
@@ -341,6 +360,9 @@ def body_of(f: Function, form: str) -> tuple[list[str], list[str], list[str]]:
             params.append(f"{p.name}: {'f32' if single else 'impl ExactNumber'}")
             exact = f'number::real({p.name}, "{p.name}")?'
             args.append(f"f64::from({p.name})" if single else exact)
+        elif p.type == "F" or (p.kind == "other" and "Fn(" in p.type):
+            params.append(f"{p.name}: FCallback")
+            args.append(p.name)
         else:
             params.append(f"{p.name}: {p.type}")
             args.append(p.name)
@@ -559,7 +581,7 @@ def render(
     here = {
         n
         for n in re.findall(r"\b[A-Z]\w+", types)
-        if n not in KNOWN and re.search(rf"\b{n}\b", code)
+        if n not in KNOWN and n != "Fn" and re.search(rf"\b{n}\b", code)
     }
     head = "// @generated by tools/gen_number_forms.py. Do not edit. "
     head += f"Change docs/number-forms/{module}.tsv.\n"
@@ -595,6 +617,8 @@ def files_of(module: str) -> dict[Path, str]:
     if forms and link not in current:
         before, mark, after = current.partition("#[cfg(test)]")
         current = before.rstrip() + "\n\n" + link + (f"\n{mark}{after}" if mark else "")
+    elif not forms and link in current:
+        current = current.replace(link, "")
     here = source.parent / f"generated/{source.name}"
     return {LISTS / f"{module}.tsv": text, here: forms, source: current}
 

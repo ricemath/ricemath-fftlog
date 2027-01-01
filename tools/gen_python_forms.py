@@ -14,6 +14,42 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "python/pyrmathfftlog"
 
 
+def add_form_entries(
+    row: dict[str, str], function: ast.FunctionDef, header: str, out: list[str]
+) -> list[str]:
+    """Add the registry entries for one public function and return supported forms."""
+    name = function.name
+    reals = [
+        p.arg for p in function.args.args
+        if p.annotation is not None and ast.unparse(p.annotation) == "Real"
+    ]
+    callback = any(
+        p.annotation is not None and "Callable" in ast.unparse(p.annotation)
+        for p in function.args.args
+    )
+    supported = []
+    forms = ("f32", "ratio", "integer")
+    for form in forms:
+        if row[form] == "-":
+            continue
+        if callback:
+            reason = (f"`{name}`: its Python callback path uses f64 samples. "
+                      "The C ABI has no f32 or ratio callback form.")
+            out.append(f"OMITTED[({name!r}, {form!r})] = {reason!r}")
+        elif reals:
+            suffix = "i64" if form == "integer" else form
+            if f"rm_fftlog_{name}_{suffix}(" not in header:
+                message = f"missing C form {name}_{suffix}"
+                raise SystemExit(message)
+            supported.append(form)
+            out.append(f"FORMS.add(({name!r}, {form!r}))")
+        else:
+            reason = (f"`{name}`: the present binding carries f64 arrays or complex "
+                      "values. It has no f32 input buffer or complex scalar type.")
+            out.append(f"OMITTED[({name!r}, {form!r})] = {reason!r}")
+    return supported
+
+
 def generate() -> str:
     """Build scalar wrappers and a complete registry of supported and omitted forms."""
     source = ast.parse((PACKAGE / "__init__.py").read_text(encoding="utf-8"))
@@ -37,21 +73,7 @@ def generate() -> str:
         function = functions[name]
         reals = [p.arg for p in function.args.args
                  if p.annotation is not None and ast.unparse(p.annotation) == "Real"]
-        supported = []
-        for form in ("f32", "ratio", "integer"):
-            if row[form] == "-":
-                continue
-            if reals:
-                suffix = "i64" if form == "integer" else form
-                if f"rm_fftlog_{name}_{suffix}(" not in header:
-                    message = f"missing C form {name}_{suffix}"
-                    raise SystemExit(message)
-                supported.append(form)
-                out.append(f"FORMS.add(({name!r}, {form!r}))")
-            else:
-                reason = (f"`{name}`: the present binding carries f64 arrays or complex "
-                          "values. It has no f32 input buffer or complex scalar type.")
-                out.append(f"OMITTED[({name!r}, {form!r})] = {reason!r}")
+        supported = add_form_entries(row, function, header, out)
         if not supported:
             continue
         params = ast.unparse(function.args)

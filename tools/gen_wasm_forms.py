@@ -8,6 +8,10 @@ import importlib.util
 import re
 from fractions import Fraction
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "wasm/js"
@@ -19,8 +23,8 @@ def camel(name: str) -> str:
     return re.sub(r"_(\w)", lambda match: match[1].upper(), name)
 
 
-def examples(row: dict[str, str], params: list[tuple[str, str]]) -> list[str]:
-    """Adapt the table's Rust example to the existing JavaScript signature."""
+def _load_parser() -> ModuleType:
+    """Load the number-form parser from its tool file."""
     spec = importlib.util.spec_from_file_location(
         "number_forms", ROOT / "tools/gen_number_forms.py"
     )
@@ -29,39 +33,69 @@ def examples(row: dict[str, str], params: list[tuple[str, str]]) -> list[str]:
         raise SystemExit(msg)
     parser = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(parser)
-    function = next(f for f in parser.read_module(row["module"]) if f.name == row["function"])
+    return parser
+
+
+def _closure(function: str, arg: str) -> str:
+    """Render a table closure (`|x| (x).exp()`) as a JavaScript arrow function."""
+    # A closure: only `exp` of an arithmetic expression is in the table so far.
+    param_name, _, body = arg[1:].partition("|")
+    call = re.fullmatch(r"\((.*)\)\.exp\(\)", body.strip())
+    if call is None:
+        msg = f"unsupported closure example: {function}"
+        raise SystemExit(msg)
+    return f"({param_name.strip()}) => Math.exp({call[1]})"
+
+
+def _array(parser: ModuleType, function: str, arg: str) -> str:
+    """Render a table slice example as a JavaScript array literal."""
+    if "Complex::new" in arg:
+        pair = re.search(r"Complex::new\((.*)\); (\d+)", arg)
+        if pair is None:
+            msg = f"invalid complex array example: {function}"
+            raise SystemExit(msg)
+        items = parser.split_top(pair[1]) * int(pair[2])
+    else:
+        items = parser.items_of(arg)
+    return "[" + ", ".join(str(float(parser.number(v))) for v in items) + "]"
+
+
+def _output_length(function: str, output: str) -> str:
+    """Read the length of an output buffer from its table example (`...; N]`)."""
+    length = re.search(r"; (\d+)\]", output)
+    if length is None:
+        msg = f"missing output length: {function}"
+        raise SystemExit(msg)
+    return length[1]
+
+
+def examples(row: dict[str, str], params: list[tuple[str, str]]) -> list[str]:
+    """Adapt the table's Rust example to the existing JavaScript signature."""
+    parser = _load_parser()
+    name = row["function"]
+    function = next(f for f in parser.read_module(row["module"]) if f.name == name)
     args = parser.split_top(row["example"])
-    if not args and row["function"] == "ln_gamma":
+    if not args and name == "ln_gamma":
         return ["5", "0"]
     if len(args) != len(function.params):
-        msg = f"missing example: {row['function']}"
+        msg = f"missing example: {name}"
         raise SystemExit(msg)
     values = dict(zip((p.name for p in function.params), args, strict=True))
-    out = []
     inputs = [p for p in function.params if p.kind != "out" and p.name != "scratch"]
-    for index, (name, _type) in enumerate(params):
-        if name == "n" and name not in values:
+    out = []
+    for index, (param, _type) in enumerate(params):
+        if param == "n" and param not in values:
             output = next(
                 arg for p, arg in zip(function.params, args, strict=True) if p.kind == "out"
             )
-            length = re.search(r"; (\d+)\]", output)
-            if length is None:
-                msg = f"missing output length: {row['function']}"
-                raise SystemExit(msg)
-            out.append(length[1])
+            out.append(_output_length(name, output))
             continue
-        key = next((key for key in values if camel(key) == name), inputs[index].name)
+        key = next((key for key in values if camel(key) == param), inputs[index].name)
         arg = values[key]
-        if arg.startswith("&["):
-            if "Complex::new" in arg:
-                pair = re.search(r"Complex::new\((.*)\); (\d+)", arg)
-                if pair is None:
-                    msg = f"invalid complex array example: {row['function']}"
-                    raise SystemExit(msg)
-                items = parser.split_top(pair[1]) * int(pair[2])
-            else:
-                items = parser.items_of(arg)
-            out.append("[" + ", ".join(str(float(parser.number(v))) for v in items) + "]")
+        if arg.startswith("|"):
+            out.append(_closure(name, arg))
+        elif arg.startswith("&["):
+            out.append(_array(parser, name, arg))
         else:
             out.append(str(float(parser.number(arg))))
     return out

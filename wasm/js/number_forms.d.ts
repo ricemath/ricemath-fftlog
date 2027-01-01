@@ -20,6 +20,10 @@ export function mellinF32(a: ArrayLike<number>, dln: number, c: number): Float32
 /** F32 form; throws FftlogError for invalid or out-of-range input. */
 export function inverseMellinF32(a: ArrayLike<number>, dln: number, c: number): Float32Array;
 /** F32 form; throws FftlogError for invalid or out-of-range input. */
+export function hankelOgataF32(fn: (x: number) => number, nu: number, k: number, n: number | bigint, h: number): [number, number];
+/** Ratio form; throws FftlogError for invalid or out-of-range input. */
+export function hankelOgataRatio(fn: (x: number) => number, nu: RatioInput, k: RatioInput, n: number | bigint, h: RatioInput): [number, number];
+/** F32 form; throws FftlogError for invalid or out-of-range input. */
 export function sphericalBesselF32(a: ArrayLike<number>, mu: number, dln: number, offset: number, bias: number): Float32Array;
 /** F32 form; throws FftlogError for invalid or out-of-range input. */
 export function isphericalBesselF32(a: ArrayLike<number>, mu: number, dln: number, offset: number, bias: number): Float32Array;

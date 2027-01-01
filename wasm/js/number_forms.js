@@ -101,6 +101,32 @@ export function mellinF32(a, dln, c) {
 export function inverseMellinF32(a, dln, c) {
   return singleArray(plain.inverseMellin(singleList('a', a), single('dln', dln), single('c', c)));
 }
+/** F32 form of hankelOgata. Invalid inputs throw FftlogError.
+ * Rounds inputs and results to f32.
+ * @example hankelOgataF32((x) => Math.exp(-0.5 * x * x), 0.0, 1.0, 2000.0, 0.005)
+ * @param {(x: number) => number} fn
+ * @param {number} nu
+ * @param {number} k
+ * @param {number | bigint} n
+ * @param {number} h
+ * @returns {[number, number]}
+ */
+export function hankelOgataF32(fn, nu, k, n, h) {
+  return singlePair(plain.hankelOgata(fn, single('nu', nu), single('k', k), n, single('h', h)));
+}
+/** Ratio form of hankelOgata. Invalid inputs throw FftlogError.
+ * Rejects integers not held exactly by f64; rounds ratios once.
+ * @example hankelOgataRatio((x) => Math.exp(-0.5 * x * x), 0n, 1n, 2000.0, {num: 1n, den: 200n})
+ * @param {(x: number) => number} fn
+ * @param {bigint | import('./number_forms.js').Ratio} nu
+ * @param {bigint | import('./number_forms.js').Ratio} k
+ * @param {number | bigint} n
+ * @param {bigint | import('./number_forms.js').Ratio} h
+ * @returns {[number, number]}
+ */
+export function hankelOgataRatio(fn, nu, k, n, h) {
+  return plain.hankelOgata(fn, ratioNumber('nu', nu), ratioNumber('k', k), n, ratioNumber('h', h));
+}
 /** F32 form of sphericalBessel. Invalid inputs throw FftlogError.
  * Rounds inputs and results to f32.
  * @example sphericalBesselF32([1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], 0.0, 0.25, 0.0, 0.0)
