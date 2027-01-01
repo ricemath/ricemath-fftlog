@@ -2,8 +2,8 @@ namespace check
 
 // Replay of the grid table lines. Rust supplies the expected result text; only inputs are kept here.
 
-priv fn grid_keys() -> [str] {
-    ["log_grid\t4000000000000000\t3fe0000000000000\t3",
+priv fn grid_keys() -> Vec<str> {
+    let keys: Vec<str> = ["log_grid\t4000000000000000\t3fe0000000000000\t3",
      "log_grid\t3ff0000000000000\t3fb999999999999a\t1",
      "log_grid\t3ff0000000000000\t3fb999999999999a\t8",
      "log_grid\t3f50624dd2f1a9fc\t3fa999999999999a\t64",
@@ -49,10 +49,11 @@ priv fn grid_keys() -> [str] {
      "reciprocal_center_f32\t00000000\t00000000",
      "reciprocal_center_f32\t40000000\t7fc00000",
      "reciprocal_center_f32\t7f800000\t3f800000"]
+    keys
 }
 
 priv fn grid_error_text(error: ricemath_fftlog.Error) -> str {
-    "error " + error.message()
+    "error ${error.message()}"
 }
 
 priv fn grid_list64(values: Vec<f64>) -> str {
