@@ -15,10 +15,18 @@ PACKAGE = ROOT / "python/pyrmathfftlog"
 
 
 def add_form_entries(
-    row: dict[str, str], name: str, callback: bool, reals: list[str], header: str,
-    out: list[str],
+    row: dict[str, str], function: ast.FunctionDef, header: str, out: list[str]
 ) -> list[str]:
     """Add the registry entries for one public function and return supported forms."""
+    name = function.name
+    reals = [
+        p.arg for p in function.args.args
+        if p.annotation is not None and ast.unparse(p.annotation) == "Real"
+    ]
+    callback = any(
+        p.annotation is not None and "Callable" in ast.unparse(p.annotation)
+        for p in function.args.args
+    )
     supported = []
     forms = ("f32", "ratio", "integer")
     for form in forms:
@@ -31,7 +39,8 @@ def add_form_entries(
         elif reals:
             suffix = "i64" if form == "integer" else form
             if f"rm_fftlog_{name}_{suffix}(" not in header:
-                raise SystemExit(f"missing C form {name}_{suffix}")
+                message = f"missing C form {name}_{suffix}"
+                raise SystemExit(message)
             supported.append(form)
             out.append(f"FORMS.add(({name!r}, {form!r}))")
         else:
@@ -64,9 +73,7 @@ def generate() -> str:
         function = functions[name]
         reals = [p.arg for p in function.args.args
                  if p.annotation is not None and ast.unparse(p.annotation) == "Real"]
-        callback = any(p.annotation is not None and "Callable" in ast.unparse(p.annotation)
-                       for p in function.args.args)
-        supported = add_form_entries(row, name, callback, reals, header, out)
+        supported = add_form_entries(row, function, header, out)
         if not supported:
             continue
         params = ast.unparse(function.args)
