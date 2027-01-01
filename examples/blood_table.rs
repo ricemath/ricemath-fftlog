@@ -200,6 +200,10 @@ fn trig_table(out: &mut impl Write) -> io::Result<()> {
 
 fn main() -> io::Result<()> {
     let mut out = io::stdout().lock();
-    table(&mut out)?;
-    trig_table(&mut out)
+    // The argument `trig` selects the trigonometric table; the default table is unchanged.
+    if std::env::args().nth(1).as_deref() == Some("trig") {
+        trig_table(&mut out)
+    } else {
+        table(&mut out)
+    }
 }
