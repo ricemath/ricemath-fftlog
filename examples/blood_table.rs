@@ -459,6 +459,91 @@ fn atanlog_table(out: &mut impl Write) -> io::Result<()> {
     Ok(())
 }
 
+/// Special values, thresholds and the overflow and underflow boundaries of exp, expm1, `expo2`,
+/// `k_expo2` and cosh (f64), as bits.
+fn exp_inputs() -> Vec<u64> {
+    let mut bits: Vec<u64> = vec![
+        0x0000_0000_0000_0000,
+        0x8000_0000_0000_0000,
+        0x0000_0000_0000_0001,
+        0x8000_0000_0000_0001,
+        0x000f_ffff_ffff_ffff,
+        0x0010_0000_0000_0000,
+        0x7fef_ffff_ffff_ffff,
+        0xffef_ffff_ffff_ffff,
+        0x7ff0_0000_0000_0000,
+        0xfff0_0000_0000_0000,
+        0x7ff8_0000_0000_0000,
+        0xfff8_0000_0000_0001,
+        0x3ff0_0000_0000_0000,
+        0xbff0_0000_0000_0000,
+        // 709.782712893383973096, -708.39641853226410622, -745.13321910194110842 and neighbours
+        0x4086_2e42_fefa_39ef,
+        0x4086_2e42_fefa_39ee,
+        0x4086_2e42_fefa_39f0,
+        0xc086_232b_dd7a_bcd2,
+        0xc086_232b_dd7a_bcd1,
+        0xc086_232b_dd7a_bcd3,
+        0xc087_4910_d52d_3051,
+        0xc087_4910_d52d_3052,
+        0xc087_4910_d52d_3050,
+    ];
+    for high in [
+        0x4086_232bu64,
+        0x3fd6_2e42,
+        0x3ff0_a2b2,
+        0x3e30_0000,
+        0x4043_687a,
+        0x3c90_0000,
+        0x3fe6_2e42,
+        0x4086_2e42,
+        0x0010_0000,
+        0x7ff0_0000,
+    ] {
+        for word in [high - 1, high, high + 1] {
+            for low in [0u64, 1, 0xffff_ffff] {
+                let value = (word << 32) | low;
+                bits.push(value);
+                bits.push(value | (1 << 63));
+            }
+        }
+    }
+    let mut state: u64 = 0x5851_f42d_4c95_7f2d;
+    for k in 0..2400u64 {
+        let r = lcg(&mut state);
+        let exponent = if k % 8 == 7 {
+            (r >> 40) & 0x7ff
+        } else {
+            0x3c0 + ((r >> 40) & 0x7ff) % 0x50
+        };
+        bits.push((r & 0x800f_ffff_ffff_ffff) | (exponent << 52));
+    }
+    bits
+}
+
+/// Plain-source reference of the private `expo2` and `k_expo2` of libm: exp(x - 2043 ln2) * 2^1021 * 2^1021.
+fn expo2_reference(x: f64) -> f64 {
+    let kln2 = f64::from_bits(0x4096_2066_151a_dd8b);
+    let scale = f64::from_bits(0x7fc0_0000_0000_0000);
+    libm::exp(x - kln2) * scale * scale
+}
+
+fn exp_table(out: &mut impl Write) -> io::Result<()> {
+    for bits in exp_inputs() {
+        let x = f64::from_bits(bits);
+        for (name, value) in [
+            ("exp", libm::exp(x)),
+            ("expm1", libm::expm1(x)),
+            ("cosh", libm::cosh(x)),
+            ("expo2", expo2_reference(x)),
+            ("k_expo2", expo2_reference(x)),
+        ] {
+            writeln!(out, "{name}\t{bits:016x}\t{:016x}", value.to_bits())?;
+        }
+    }
+    Ok(())
+}
+
 fn main() -> io::Result<()> {
     let mut out = io::stdout().lock();
     // The argument `trig` selects the trigonometric table; the default table is unchanged.
@@ -467,6 +552,8 @@ fn main() -> io::Result<()> {
         trig_table(&mut out)
     } else if argument.as_deref() == Some("atanlog") {
         atanlog_table(&mut out)
+    } else if argument.as_deref() == Some("exp") {
+        exp_table(&mut out)
     } else {
         table(&mut out)
     }

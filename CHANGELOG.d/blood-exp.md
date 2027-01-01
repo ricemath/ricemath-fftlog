@@ -1,0 +1,1 @@
+- Port the libm exp, expm1, expo2, k_expo2 and cosh to private Blood modules, with a bit-exact replay of libm exp, expm1 and cosh in the Blood gate.

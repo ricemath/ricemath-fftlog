@@ -1,0 +1,93 @@
+// origin: FreeBSD /usr/src/lib/msun/src/e_exp.c
+//
+// ====================================================
+// Copyright (C) 2004 by Sun Microsystems, Inc. All rights reserved.
+//
+// Permission to use, copy, modify, and distribute this
+// software is freely granted, provided that this notice
+// is preserved.
+// ====================================================
+//
+// Ported to Blood from libm 0.2.16 (MIT licence; see NOTICE and PROVENANCE.d/).
+// libm is Copyright (c) 2018 Jorge Aparicio and contributors.
+//
+// Port notes: plain path only; the inexact/underflow side effects are not reproduced.
+// The private scalbn is the libm generic scalbn for f64 (three-step prescaling).
+
+namespace ricemath_fftlog
+
+
+
+priv const EXP_LN2HI: f64 = 6.93147180369123816490e-01 // 3fe62e42 fee00000
+priv const EXP_LN2LO: f64 = 1.90821492927058770002e-10 // 3dea39ef 35793c76
+priv const EXP_INVLN2: f64 = 1.44269504088896338700e+00 // 3ff71547 652b82fe
+priv const EXP_P1: f64 = 1.66666666666666019037e-01 // 3FC55555 5555553E
+priv const EXP_P2: f64 = -2.77777777770155933842e-03 // BF66C16C 16BEBD93
+priv const EXP_P3: f64 = 6.61375632143793436117e-05 // 3F11566A AF25DE2C
+priv const EXP_P4: f64 = -1.65339022054652515390e-06 // BEBBBD41 C5D26BF1
+priv const EXP_P5: f64 = 4.13813679705723846039e-08 // 3E663769 72BEA4D0
+
+/// scalbn(x, n) for f64, libm operation order.
+priv fn exp_scalbn(x0: f64, n0: i32) -> f64 {
+    let x = x0
+    let n = n0
+    let f_exp_max = std.f64.from_bits(0x7fe0000000000000) // 2^1023
+    let mul = std.f64.from_bits(0x0360000000000000) // 2^-969
+    if n > 1023 {
+        x = x * f_exp_max
+        n = n - 1023
+        if n > 1023 {
+            x = x * f_exp_max
+            n = n - 1023
+            if n > 1023 { n = 1023 }
+        }
+    } else if n < -1022 {
+        x = x * mul
+        n = n + 969
+        if n < -1022 {
+            x = x * mul
+            n = n + 969
+            if n < -1022 { n = -1022 }
+        }
+    }
+    let scale = std.f64.from_bits((1023 + n).to_u64() << 52)
+    x * scale
+}
+
+/// exp(x) for f64, libm operation order.
+priv fn exp_f64(x0: f64) -> f64 {
+    let x = x0
+    let hx = (x.to_bits() >> 32).to_u32()
+    let sign = (hx >> 31).to_i32()
+    hx = hx & 0x7fffffff
+    if hx >= 0x4086232b {
+        if x != x { return x }
+        if x > 709.782712893383973096 {
+            return x * std.f64.from_bits(0x7fe0000000000000)
+        }
+        if x < -708.39641853226410622 {
+            if x < -745.13321910194110842 { return 0.0 }
+        }
+    }
+    let k: i32 = 0
+    let hi: f64 = 0.0
+    let lo: f64 = 0.0
+    if hx > 0x3fd62e42 {
+        if hx >= 0x3ff0a2b2 {
+            k = (EXP_INVLN2 * x + (if sign != 0 { -0.5 } else { 0.5 })).to_i32()
+        } else {
+            k = 1 - sign - sign
+        }
+        hi = x - k.to_f64() * EXP_LN2HI
+        lo = k.to_f64() * EXP_LN2LO
+        x = hi - lo
+    } else if hx > 0x3e300000 {
+        hi = x
+    } else {
+        return 1.0 + x
+    }
+    let xx = x * x
+    let c = x - xx * (EXP_P1 + xx * (EXP_P2 + xx * (EXP_P3 + xx * (EXP_P4 + xx * EXP_P5))))
+    let y = 1.0 + (x * c / (2.0 - c) - lo + hi)
+    if k == 0 { y } else { exp_scalbn(y, k) }
+}

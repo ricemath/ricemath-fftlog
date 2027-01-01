@@ -1,0 +1,24 @@
+// Ported to Blood from libm 0.2.16 (MIT licence; see NOTICE and PROVENANCE.d/).
+// libm is Copyright (c) 2018 Jorge Aparicio and contributors.
+// The libm source has no Sun Microsystems notice.
+//
+// Port notes: plain path only; the inexact side effect of force_eval is not reproduced.
+
+namespace ricemath_fftlog
+
+/// cosh(x) for f64, libm operation order.
+priv fn cosh_f64(x0: f64) -> f64 {
+    let ix = x0.to_bits() & 0x7fffffffffffffff
+    let x = std.f64.from_bits(ix)
+    let w = (ix >> 32).to_u32()
+    if w < 0x3fe62e42 {
+        if w < 0x3ff00000 - (26 << 20) { return 1.0 }
+        let t = expm1_f64(x)
+        return 1.0 + t * t / (2.0 * (1.0 + t))
+    }
+    if w < 0x40862e42 {
+        let t = exp_f64(x)
+        return 0.5 * (t + 1.0 / t)
+    }
+    k_expo2_f64(x)
+}
