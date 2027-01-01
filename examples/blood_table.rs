@@ -546,13 +546,33 @@ fn exp_table(out: &mut impl Write) -> io::Result<()> {
 
 /// All Bessel branch thresholds from libm 0.2.16 j0.rs and j1.rs.
 fn bessel_inputs() -> Vec<u64> {
-    let mut bits = vec![0, 1 << 63, 1, (1 << 63) | 1, 0x000f_ffff_ffff_ffff,
-        0x0010_0000_0000_0000, 0x7fef_ffff_ffff_ffff, 0xffef_ffff_ffff_ffff,
-        0x7ff0_0000_0000_0000, 0xfff0_0000_0000_0000,
-        0x7ff8_0000_0000_0000, 0xfff8_0000_0000_0001];
-    for high in [0x3800_0000u64, 0x3f20_0000, 0x4000_0000, 0x4800_0000,
-        0x7fe0_0000, 0x7ff0_0000, 0x3e40_0000, 0x3c90_0000,
-        0x4020_0000, 0x4012_2e8b, 0x4006_db6d] {
+    let mut bits = vec![
+        0,
+        1 << 63,
+        1,
+        (1 << 63) | 1,
+        0x000f_ffff_ffff_ffff,
+        0x0010_0000_0000_0000,
+        0x7fef_ffff_ffff_ffff,
+        0xffef_ffff_ffff_ffff,
+        0x7ff0_0000_0000_0000,
+        0xfff0_0000_0000_0000,
+        0x7ff8_0000_0000_0000,
+        0xfff8_0000_0000_0001,
+    ];
+    for high in [
+        0x3800_0000u64,
+        0x3f20_0000,
+        0x4000_0000,
+        0x4800_0000,
+        0x7fe0_0000,
+        0x7ff0_0000,
+        0x3e40_0000,
+        0x3c90_0000,
+        0x4020_0000,
+        0x4012_2e8b,
+        0x4006_db6d,
+    ] {
         for word in [high - 1, high, high + 1] {
             for low in [0u64, 1, 0xffff_ffff] {
                 let value = (word << 32) | low;
@@ -564,8 +584,11 @@ fn bessel_inputs() -> Vec<u64> {
     let mut state = 0x1234_5678_9abc_def1;
     for k in 0..2400u64 {
         let r = lcg(&mut state);
-        let exponent = if k % 2 == 0 { (r >> 40) % 0x7ff }
-            else { 0x3f0 + (r >> 40) % 0x30 };
+        let exponent = if k % 2 == 0 {
+            (r >> 40) % 0x7ff
+        } else {
+            0x3f0 + (r >> 40) % 0x30
+        };
         bits.push((r & 0x800f_ffff_ffff_ffff) | (exponent << 52));
     }
     bits
@@ -574,8 +597,12 @@ fn bessel_inputs() -> Vec<u64> {
 fn bessel_table(out: &mut impl Write) -> io::Result<()> {
     for bits in bessel_inputs() {
         let x = f64::from_bits(bits);
-        for (name, value) in [("j0", libm::j0(x)), ("y0", libm::y0(x)),
-            ("j1", libm::j1(x)), ("y1", libm::y1(x))] {
+        for (name, value) in [
+            ("j0", libm::j0(x)),
+            ("y0", libm::y0(x)),
+            ("j1", libm::j1(x)),
+            ("y1", libm::y1(x)),
+        ] {
             writeln!(out, "{name}\t{bits:016x}\t{:016x}", value.to_bits())?;
         }
     }

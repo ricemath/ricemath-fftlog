@@ -1,0 +1,31 @@
+namespace check
+
+// The check member rejects unknown table names and malformed Rust text records.
+priv fn bessel_records(text: str) -> bool {
+    let counts: [u64; 4] = [0, 0, 0, 0]
+    for row in text.lines() {
+        let fields = row.split("\t")
+        if fields.len() != 3 || fields[1].len() != 16 || fields[2].len() != 16 { return false }
+        if digits(fields[1], 16).is_none() || digits(fields[2], 16).is_none() { return false }
+        let index: u64 = match fields[0] { "j0" => 0, "y0" => 1, "j1" => 2, "y1" => 3, _ => { return false }, }
+        counts[index] = counts[index] + 1
+    }
+    counts[0] >= 2000 && counts[0] == counts[1] && counts[0] == counts[2] && counts[0] == counts[3]
+}
+
+@timeout(ms: 30000)
+test "check reads the external Bessel table with all four function records" {
+    provide { std.sys.Host } {
+        let .Some(path) = std.sys.Env.var("BLOOD_BESSEL_TABLE") else { assert false; return }
+        let result: Option<str> = try std.sys.Fs.read_text(path)
+        assert result is .Some(text) && bessel_records(text)
+    }
+}
+
+@timeout(ms: 1000)
+test "check rejects incomplete or malformed Bessel tables" {
+    assert !bessel_records("")
+    assert !bessel_records("j0\t0\t0")
+    assert !bessel_records("other\t0000000000000000\t0000000000000000")
+    assert !bessel_records("j0\t000000000000000g\t0000000000000000")
+}

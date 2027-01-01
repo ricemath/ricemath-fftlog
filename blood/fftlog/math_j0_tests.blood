@@ -1,0 +1,91 @@
+namespace ricemath_fftlog
+
+// Expected bits are read from the Rust table. No numeric result is stored here.
+priv fn bessel_hex(bits: u64) -> str {
+    let alphabet = "0123456789abcdef"
+    let text = ""
+    for i in 0..16 {
+        let digit = (bits >> ((15 - i) * 4)) & 15
+        text.push(alphabet[digit..digit + 1])
+    }
+    text
+}
+
+priv fn bessel_unhex(text: str) -> Option<u64> {
+    if text.len() != 16 { return .None }
+    let value: u64 = 0
+    for byte in text.chars() {
+        let digit: u64 = if byte >= 48 && byte <= 57 { (byte - 48).to_u64() }
+            else if byte >= 97 && byte <= 102 { (byte - 87).to_u64() }
+            else { return .None }
+        value = value * 16 + digit
+    }
+    .Some(value)
+}
+
+priv fn bessel_table_text() -> str needs { std.sys.Env, std.sys.Fs } {
+    let .Some(path) = std.sys.Env.var("BLOOD_BESSEL_TABLE") else { return "" }
+    let result: Option<str> = try std.sys.Fs.read_text(path)
+    result ?? ""
+}
+
+// Return the first difference, including input and both full result bit patterns.
+priv fn bessel_replay(text: str, name: str) -> str {
+    let seen = Set.new<str>()
+    let count: u64 = 0
+    for row in text.lines() {
+        let fields = row.split("\t")
+        if fields.len() != 3 { return "malformed row $row" }
+        if fields[0] != name { continue }
+        let .Some(input) = bessel_unhex(fields[1]) else { return "malformed input $row" }
+        let .Some(want) = bessel_unhex(fields[2]) else { return "malformed result $row" }
+        let x = std.f64.from_bits(input)
+        let actual = match name {
+            "j0" => j0_f64(x).to_bits(),
+            "y0" => y0_f64(x).to_bits(),
+            "j1" => j1_f64(x).to_bits(),
+            "y1" => y1_f64(x).to_bits(),
+            _ => { return "unknown function $name" },
+        }
+        if actual != want { return "first difference $name x=${fields[1]} blood=${bessel_hex(actual)} libm=${fields[2]}" }
+        seen.insert(fields[1].clone())
+        count = count + 1
+    }
+    if count < 2000 || seen.len() < 2000 { return "fewer than 2000 distinct inputs for $name" }
+    let special: [u64; 12] = [0, 0x8000000000000000, 1, 0x8000000000000001,
+        0x000fffffffffffff, 0x0010000000000000, 0x7fefffffffffffff, 0xffefffffffffffff,
+        0x7ff0000000000000, 0xfff0000000000000, 0x7ff8000000000000, 0xfff8000000000001]
+    for bits in special {
+        if !seen.contains(bessel_hex(bits)) { return "missing special input ${bessel_hex(bits)} for $name" }
+    }
+    let thresholds: [u64; 11] = [0x38000000, 0x3f200000, 0x40000000, 0x48000000,
+        0x7fe00000, 0x7ff00000, 0x3e400000, 0x3c900000, 0x40200000, 0x40122e8b, 0x4006db6d]
+    for high in thresholds {
+        for word in [high - 1, high, high + 1] {
+            for low in [0u64, 1u64, 0xffffffffu64] {
+                for sign in [0u64, 0x8000000000000000u64] {
+                    let bits = (word << 32) | low | sign
+                    if !seen.contains(bessel_hex(bits)) { return "missing threshold input ${bessel_hex(bits)} for $name" }
+                }
+            }
+        }
+    }
+    ""
+}
+
+@timeout(ms: 30000)
+test "j0 exact bits for special values, thresholds and fixed range inputs" {
+    provide { std.sys.Host } { assert bessel_replay(bessel_table_text(), "j0") == "" }
+}
+
+@timeout(ms: 30000)
+test "y0 exact bits for special values, thresholds and fixed range inputs" {
+    provide { std.sys.Host } { assert bessel_replay(bessel_table_text(), "y0") == "" }
+}
+
+@timeout(ms: 1000)
+test "Bessel replay rejects malformed, truncated and wrong-bit tables" {
+    assert bessel_replay("", "j0") != ""
+    assert bessel_replay("j0\t0\t0", "j0") == "malformed input j0\t0\t0"
+    assert bessel_replay("j0\t0000000000000000\t0000000000000000", "j0") == "first difference j0 x=0000000000000000 blood=3ff0000000000000 libm=0000000000000000"
+}
