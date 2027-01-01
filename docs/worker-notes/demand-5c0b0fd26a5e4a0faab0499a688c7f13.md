@@ -4,3 +4,4 @@ t1: read libm srcs + blood guide; next write blood/fftlog/math_*.blood via gener
 t2: writing blood/fftlog/math_*.blood (names trig_*); ipio2 table generated from libm src by script
 t3: six math_*.blood written, blood check ok, committed. next: table rows in examples/blood_table.rs, math_trig_tests.blood, provenance/NOTICE/changelog, gate.sh
 t4: tests pass 17/17 incl 5090 libm-bit rows; gate.sh wired. next: NOTICE/PROVENANCE/CHANGELOG, lint, node tests
+t5: blood/gate.sh green; NOTICE edit reverted (go/NOTICE mirror test). done; final report

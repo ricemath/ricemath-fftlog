@@ -1,0 +1,1 @@
+- Port the libm argument reduction, kernels, sin and cos to private Blood modules, with a bit-exact replay of libm sin and cos in the Blood gate.
