@@ -1,0 +1,1 @@
+- Verify the complete six-source Blood math port from j0, j1, jn, logf, sinh and tanh against libm bit for bit, and keep the native-only Blood gate and its missing-blood failure.
