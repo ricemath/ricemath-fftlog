@@ -18,6 +18,8 @@ test('private Bessel ports retain source notices and exact native replay', { tim
       assert.ok(read(`fftlog/math_${module}_tests.blood`).includes(`"${name}"`));
     }
   }
+  assert.match(read('../PROVENANCE.d/bessel-base.libm2018.md'), /libm 0.2.16.*j0.rs.*j1.rs/);
+  assert.match(read('../NOTICE'), /private Blood Bessel functions/);
   const gate = read('gate.sh');
   assert.ok(gate.includes('blood_table bessel | cmp -'));
   assert.ok(gate.includes('BLOOD_BESSEL_TABLE='));
