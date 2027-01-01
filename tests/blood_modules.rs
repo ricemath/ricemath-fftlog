@@ -122,9 +122,9 @@ fn keep_library_native_and_capability_free() {
             let text = fs::read_to_string(&path).expect("source");
             let is_manifest = path.file_name().is_some_and(|name| name == "package.blood");
             if !is_manifest && folder == "blood/fftlog" {
-                let first_code = text.lines().find(|line| {
-                    !line.trim().is_empty() && !line.trim_start().starts_with("//")
-                });
+                let first_code = text
+                    .lines()
+                    .find(|line| !line.trim().is_empty() && !line.trim_start().starts_with("//"));
                 assert_eq!(
                     first_code,
                     Some("namespace ricemath_fftlog"),
