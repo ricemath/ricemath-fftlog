@@ -1,0 +1,182 @@
+namespace ricemath_fftlog
+
+// Reference values: bits of libm 0.2.16 atan, atanf, atan2, atan2f, hypot, hypotf and log, written by
+// examples/blood_table.rs (argument `atanlog`) and read here as text. The path is in the variable
+// BLOOD_ATANLOG_TABLE, set by blood/gate.sh. Bits are compared exactly, at native width.
+
+priv fn atl_hex(bits: u64, width: u64) -> str {
+    let alphabet = "0123456789abcdef"
+    let text = ""
+    for i in 0..width {
+        let digit = (bits >> ((width - 1 - i) * 4)) & 15
+        text.push(alphabet[digit..digit + 1])
+    }
+    text
+}
+
+priv fn atl_unhex(text: str, width: u64) -> Option<u64> {
+    if text.len() != width { return .None }
+    let value: u64 = 0
+    for byte in text.chars() {
+        let digit: u64 = if byte >= 48 && byte <= 57 { (byte - 48).to_u64() }
+            else if byte >= 97 && byte <= 102 { (byte - 87).to_u64() }
+            else { return .None }
+        value = value * 16 + digit
+    }
+    .Some(value)
+}
+
+/// Return "" when every row matches, else the first differing input and both results.
+/// The counts are per function, in the order atan, atanf, atan2, atan2f, hypot, hypotf, log.
+priv fn atl_replay(text: str) -> (str, Vec<u64>) {
+    let counts: Vec<u64> = [0, 0, 0, 0, 0, 0, 0]
+    let seen = Set.new<str>()
+    for row in text.lines() {
+        let fields = row.split("\t")
+        let name = fields[0]
+        let single = name == "atan" || name == "atanf" || name == "log"
+        let width: u64 = if name == "atanf" || name == "atan2f" || name == "hypotf" { 8 } else { 16 }
+        let expected: u64 = if single { 3 } else { 4 }
+        if fields.len() != expected { return ("malformed row $row", counts) }
+        let .Some(a) = atl_unhex(fields[1], width) else { return ("malformed input $row", counts) }
+        let .Some(want) = atl_unhex(fields[fields.len() - 1], width) else { return ("malformed result $row", counts) }
+        let second = if single { "" } else { fields[2] }
+        let b: u64 = if single { 0 } else {
+            let .Some(v) = atl_unhex(second, width) else { return ("malformed input $row", counts) }
+            v
+        }
+        let got: u64 = if name == "atan" { counts[0] = counts[0] + 1; atan_f64(std.f64.from_bits(a)).to_bits() }
+            else if name == "atanf" { counts[1] = counts[1] + 1; atan_f32(std.f32.from_bits(a.to_u32())).to_bits().to_u64() }
+            else if name == "atan2" { counts[2] = counts[2] + 1; atan2_f64(std.f64.from_bits(a), std.f64.from_bits(b)).to_bits() }
+            else if name == "atan2f" { counts[3] = counts[3] + 1; atan2_f32(std.f32.from_bits(a.to_u32()), std.f32.from_bits(b.to_u32())).to_bits().to_u64() }
+            else if name == "hypot" { counts[4] = counts[4] + 1; hypot_f64(std.f64.from_bits(a), std.f64.from_bits(b)).to_bits() }
+            else if name == "hypotf" { counts[5] = counts[5] + 1; hypot_f32(std.f32.from_bits(a.to_u32()), std.f32.from_bits(b.to_u32())).to_bits().to_u64() }
+            else if name == "log" { counts[6] = counts[6] + 1; log_f64(std.f64.from_bits(a)).to_bits() }
+            else { return ("unknown function $row", counts) }
+        seen.insert("$name ${fields[1]} $second")
+        if got != want {
+            return ("first difference $name input=${fields[1]} $second blood=${atl_hex(got, width)} libm=${fields[fields.len() - 1]}", counts)
+        }
+    }
+    // Required single inputs: signed zeros, smallest subnormal, largest finite, infinities, NaN, 1.
+    let req64: [u64; 9] = [0, 0x8000000000000000, 1, 0x7fefffffffffffff, 0x7ff0000000000000,
+        0xfff0000000000000, 0x7ff8000000000000, 0x3ff0000000000000, 0x0010000000000000]
+    for r in req64 {
+        for name in ["atan", "log"] {
+            if !seen.contains("$name ${atl_hex(r, 16)} ") { return ("missing input ${atl_hex(r, 16)} for $name", counts) }
+        }
+    }
+    let req32: [u64; 9] = [0, 0x80000000, 1, 0x7f7fffff, 0x7f800000, 0xff800000, 0x7fc00000, 0x3f800000, 0x00800000]
+    for r in req32 {
+        if !seen.contains("atanf ${atl_hex(r, 8)} ") { return ("missing input ${atl_hex(r, 8)} for atanf", counts) }
+    }
+    // Required thresholds of atan and log.
+    let thr64: [u64; 5] = [0x4410000000000000, 0x3fdc000000000000, 0x3e40000000000000, 0x3fe6a09e00000000, 0x3ff3000000000000]
+    for r in thr64 {
+        for name in ["atan", "log"] {
+            if !seen.contains("$name ${atl_hex(r, 16)} ") { return ("missing threshold ${atl_hex(r, 16)} for $name", counts) }
+        }
+    }
+    // Required pairs: every special pair of the two-argument functions.
+    let sp64: [u64; 6] = [0, 0x8000000000000000, 0x7ff0000000000000, 0xfff0000000000000, 0x7ff8000000000000, 0x3ff0000000000000]
+    for y in sp64 {
+        for x in sp64 {
+            for name in ["atan2", "hypot"] {
+                if !seen.contains("$name ${atl_hex(y, 16)} ${atl_hex(x, 16)}") { return ("missing pair for $name", counts) }
+            }
+        }
+    }
+    let sp32: [u64; 6] = [0, 0x80000000, 0x7f800000, 0xff800000, 0x7fc00000, 0x3f800000]
+    for y in sp32 {
+        for x in sp32 {
+            for name in ["atan2f", "hypotf"] {
+                if !seen.contains("$name ${atl_hex(y, 8)} ${atl_hex(x, 8)}") { return ("missing pair for $name", counts) }
+            }
+        }
+    }
+    ("", counts)
+}
+
+priv fn atl_table_text() -> str needs { std.sys.Env, std.sys.Fs } {
+    let .Some(path) = std.sys.Env.var("BLOOD_ATANLOG_TABLE") else { return "" }
+    let result: Option<str> = try std.sys.Fs.read_text(path)
+    result ?? ""
+}
+
+@timeout(ms: 30000)
+test "atan, hypot and log replay of the libm bits: at least 2000 inputs or pairs each" {
+    provide { std.sys.Host } {
+        let text = atl_table_text()
+        assert text.len() > 0
+        let (report, counts) = atl_replay(text)
+        assert report == ""
+        for c in counts { assert c >= 2000 }
+    }
+}
+
+@timeout(ms: 1000)
+test "atan and atanf special values and thresholds" {
+    assert atan_f64(0.0).to_bits() == 0
+    assert atan_f64(-0.0).to_bits() == 0x8000000000000000
+    assert atan_f64(std.f64.INFINITY).to_bits() == 0x3ff921fb54442d18
+    assert atan_f64(-std.f64.INFINITY).to_bits() == 0xbff921fb54442d18
+    assert atan_f64(std.f64.NAN) != atan_f64(std.f64.NAN)
+    assert atan_f64(1.0).to_bits() == 0x3fe921fb54442d18
+    assert atan_f64(std.f64.from_bits(1)).to_bits() == 1
+    assert atan_f32(0.0).to_bits() == 0
+    assert atan_f32(-0.0).to_bits() == 0x80000000
+    assert atan_f32(std.f32.INFINITY).to_bits() == 0x3fc90fda
+    assert atan_f32(-std.f32.INFINITY).to_bits() == 0xbfc90fda
+    assert atan_f32(std.f32.NAN) != atan_f32(std.f32.NAN)
+    assert atan_f32(std.f32.from_bits(1)).to_bits() == 1
+}
+
+@timeout(ms: 1000)
+test "atan2 and atan2f quadrants and extreme magnitude differences" {
+    let pi = std.f64.from_bits(0x400921fb54442d18)
+    assert atan2_f64(0.0, 1.0).to_bits() == 0
+    assert atan2_f64(-0.0, 1.0).to_bits() == 0x8000000000000000
+    assert atan2_f64(0.0, -1.0) == pi
+    assert atan2_f64(-0.0, -1.0) == -pi
+    assert atan2_f64(1.0, 0.0) == pi / 2.0
+    assert atan2_f64(-1.0, -0.0) == -pi / 2.0
+    assert atan2_f64(std.f64.INFINITY, std.f64.INFINITY) == pi / 4.0
+    assert atan2_f64(-std.f64.INFINITY, -std.f64.INFINITY) == -3.0 * pi / 4.0
+    assert atan2_f64(1.0e300, 1.0e-300) == pi / 2.0
+    assert atan2_f64(1.0, std.f64.INFINITY).to_bits() == 0
+    let pif = std.f32.from_bits(0x40490fdb)
+    assert atan2_f32(0.0, -1.0) == pif
+    assert atan2_f32(-0.0, -1.0) == -pif
+    assert atan2_f32(1.0, 0.0) == pif / 2.0
+    assert atan2_f32(1.0e30, 1.0e-30) == pif / 2.0
+    assert atan2_f32(-1.0, std.f32.INFINITY).to_bits() == 0x80000000
+}
+
+@timeout(ms: 1000)
+test "hypot and hypotf special values, scaling and extreme magnitude differences" {
+    assert hypot_f64(3.0, 4.0) == 5.0
+    assert hypot_f64(-3.0, -4.0) == 5.0
+    assert hypot_f64(std.f64.INFINITY, std.f64.NAN) == std.f64.INFINITY
+    assert hypot_f64(std.f64.NAN, -std.f64.INFINITY) == std.f64.INFINITY
+    assert hypot_f64(0.0, -0.0).to_bits() == 0
+    assert hypot_f64(1.0e300, 1.0e300) == 1.4142135623730951e300
+    assert hypot_f64(1.0e-300, 1.0e-300) == 1.4142135623730951e-300
+    assert hypot_f64(1.0, 1.0e-30) == 1.0
+    assert hypot_f32(3.0, 4.0) == 5.0
+    assert hypot_f32(std.f32.INFINITY, std.f32.NAN) == std.f32.INFINITY
+    assert hypot_f32(0.0, -0.0).to_bits() == 0
+    assert hypot_f32(1.0e30, 1.0e30) == 1.4142135e30
+    assert hypot_f32(1.0, 1.0e-20) == 1.0
+}
+
+@timeout(ms: 1000)
+test "log special values, subnormal scaling and the domain" {
+    assert log_f64(1.0).to_bits() == 0
+    assert log_f64(0.0) == -std.f64.INFINITY
+    assert log_f64(-0.0) == -std.f64.INFINITY
+    assert log_f64(-1.0) != log_f64(-1.0)
+    assert log_f64(-std.f64.INFINITY) != log_f64(-std.f64.INFINITY)
+    assert log_f64(std.f64.INFINITY) == std.f64.INFINITY
+    assert log_f64(std.f64.NAN) != log_f64(std.f64.NAN)
+    assert log_f64(2.718281828459045) == 1.0
+}

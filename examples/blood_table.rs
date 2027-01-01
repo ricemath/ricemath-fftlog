@@ -213,11 +213,260 @@ fn trig_table(out: &mut impl Write) -> io::Result<()> {
     Ok(())
 }
 
+/// Low 32 bits of a word.
+fn low32(r: u64) -> u32 {
+    u32::try_from(r & 0xffff_ffff).unwrap_or(0)
+}
+
+/// Next value of the fixed linear congruential sequence of the replay tables.
+fn lcg(state: &mut u64) -> u64 {
+    *state = state
+        .wrapping_mul(6_364_136_223_846_793_005)
+        .wrapping_add(1_442_695_040_888_963_407);
+    *state
+}
+
+/// Special values and thresholds of atan, atan2, hypot and log (f64), as bits.
+fn atanlog_inputs64() -> Vec<u64> {
+    let mut bits: Vec<u64> = vec![
+        0x0000_0000_0000_0000,
+        0x8000_0000_0000_0000,
+        0x0000_0000_0000_0001,
+        0x8000_0000_0000_0001,
+        0x000f_ffff_ffff_ffff,
+        0x0010_0000_0000_0000,
+        0x7fef_ffff_ffff_ffff,
+        0xffef_ffff_ffff_ffff,
+        0x7ff0_0000_0000_0000,
+        0xfff0_0000_0000_0000,
+        0x7ff8_0000_0000_0000,
+        0xfff8_0000_0000_0001,
+        0x3ff0_0000_0000_0000,
+        0xbff0_0000_0000_0000,
+        0x3fe0_0000_0000_0000,
+        0x4000_0000_0000_0000,
+        0x3ff8_0000_0000_0000,
+    ];
+    for high in [
+        0x4410_0000u64,
+        0x3fdc_0000,
+        0x3e40_0000,
+        0x3fe6_0000,
+        0x3ff3_0000,
+        0x4003_8000,
+        0x0010_0000,
+        0x3fe6_a09e,
+        0x3ff0_0000,
+        0x7ff0_0000,
+        0x6bb0_0000,
+        0x1430_0000,
+    ] {
+        for word in [high - 1, high, high + 1] {
+            for low in [0u64, 1, 0xffff_ffff] {
+                let value = (word << 32) | low;
+                bits.push(value);
+                bits.push(value | (1 << 63));
+            }
+        }
+    }
+    let mut state: u64 = 0x1234_5678_9abc_def1;
+    for k in 0..2400u64 {
+        let r = lcg(&mut state);
+        let exponent = if k % 4 == 3 {
+            (r >> 40) & 0x7ff
+        } else {
+            0x380 + ((r >> 40) & 0x7ff) % 0x100
+        };
+        bits.push((r & 0x800f_ffff_ffff_ffff) | (exponent << 52));
+    }
+    bits
+}
+
+/// Special values and thresholds of atanf, atan2f and hypotf (f32), as bits.
+fn atanlog_inputs32() -> Vec<u32> {
+    let mut bits: Vec<u32> = vec![
+        0,
+        0x8000_0000,
+        1,
+        0x8000_0001,
+        0x007f_ffff,
+        0x0080_0000,
+        0x7f7f_ffff,
+        0xff7f_ffff,
+        0x7f80_0000,
+        0xff80_0000,
+        0x7fc0_0000,
+        0xffc0_0001,
+        0x3f80_0000,
+        0xbf80_0000,
+        0x3f00_0000,
+        0x4000_0000,
+        0x3fc0_0000,
+    ];
+    for word in [
+        0x4c80_0000u32,
+        0x3ee0_0000,
+        0x3980_0000,
+        0x0080_0000,
+        0x3f30_0000,
+        0x3f98_0000,
+        0x401c_0000,
+        0x5f80_0000,
+        0x2080_0000,
+        0x6c80_0000,
+        0x1280_0000,
+    ] {
+        for delta in [-1i64, 0, 1] {
+            let value = u32::try_from(i64::from(word) + delta).unwrap_or(0);
+            bits.push(value);
+            bits.push(value | 0x8000_0000);
+        }
+    }
+    let mut state: u64 = 0x0fed_cba9_8765_4321;
+    for k in 0..2400u32 {
+        let r = lcg(&mut state);
+        let exponent = if k % 4 == 3 {
+            ((r >> 40) & 0xff) as u32
+        } else {
+            0x60 + (((r >> 40) & 0xff) as u32) % 0x40
+        };
+        bits.push((low32(r >> 8) & 0x807f_ffff) | (exponent << 23));
+    }
+    bits
+}
+
+/// Pairs (y, x) of f64 bits: all special pairs, then unequal magnitudes and scaling boundaries.
+fn atanlog_pairs64() -> Vec<(u64, u64)> {
+    let all = atanlog_inputs64();
+    let specials = all.get(..17).unwrap_or(&[]);
+    let mut pairs = Vec::new();
+    for &y in specials {
+        for &x in specials {
+            pairs.push((y, x));
+        }
+    }
+    let mut state: u64 = 0x7654_3210_fedc_ba98;
+    for _ in 0..2400u32 {
+        let r = lcg(&mut state);
+        let ex = 0x300 + ((r >> 40) & 0x7ff) % 0x200;
+        let delta = i64::from(u8::try_from((r >> 20) & 0xff).unwrap_or(0)) - 128;
+        let ey =
+            u64::try_from((i64::try_from(ex).unwrap_or(0) + delta).clamp(0, 0x7fe)).unwrap_or(0);
+        let mx = r & 0x000f_ffff_ffff_ffff;
+        let my = lcg(&mut state) & 0x000f_ffff_ffff_ffff;
+        let sx = (r >> 63) << 63;
+        let sy = (r >> 62 & 1) << 63;
+        pairs.push(((my | (ey << 52) | sy), (mx | (ex << 52) | sx)));
+    }
+    // Scaling boundaries: exponents around 0x3ff + 510 and 0x3ff - 450, and the 64-step gap.
+    for ex in [
+        0x3ffu64 + 509,
+        0x3ff + 510,
+        0x3ff + 511,
+        0x3ff - 451,
+        0x3ff - 450,
+        0x3ff - 449,
+        0x7fe,
+        1,
+    ] {
+        for gap in [0u64, 1, 63, 64, 65] {
+            let ey = ex.saturating_sub(gap);
+            pairs.push((
+                ey << 52 | 0x0008_0000_0000_0001,
+                ex << 52 | 0x000f_0000_0000_0003,
+            ));
+        }
+    }
+    pairs
+}
+
+/// Pairs (y, x) of f32 bits, as for f64.
+fn atanlog_pairs32() -> Vec<(u32, u32)> {
+    let all = atanlog_inputs32();
+    let specials = all.get(..17).unwrap_or(&[]);
+    let mut pairs = Vec::new();
+    for &y in specials {
+        for &x in specials {
+            pairs.push((y, x));
+        }
+    }
+    let mut state: u64 = 0x3141_5926_5358_9793;
+    for _ in 0..2400u32 {
+        let r = lcg(&mut state);
+        let ex = 0x30 + (((r >> 40) & 0xff) as u32) % 0x90;
+        let delta = i64::from(u8::try_from((r >> 20) & 0x3f).unwrap_or(0)) - 32;
+        let ey = u32::try_from((i64::from(ex) + delta).clamp(0, 0xfe)).unwrap_or(0);
+        let mx = low32(r) & 0x007f_ffff;
+        let my = ((r >> 32) as u32) & 0x007f_ffff;
+        let sx = ((r >> 63) as u32) << 31;
+        let sy = (((r >> 62) & 1) as u32) << 31;
+        pairs.push((my | (ey << 23) | sy, mx | (ex << 23) | sx));
+    }
+    for ex in [
+        0x7fu32 + 59,
+        0x7f + 60,
+        0x7f + 61,
+        0x7f - 61,
+        0x7f - 60,
+        0x7f - 59,
+        0xfe,
+        1,
+    ] {
+        for gap in [0u32, 1, 24, 25, 26, 27] {
+            let ey = ex.saturating_sub(gap);
+            pairs.push((ey << 23 | 0x0040_0001, ex << 23 | 0x0078_0003));
+        }
+    }
+    pairs
+}
+
+fn atanlog_table(out: &mut impl Write) -> io::Result<()> {
+    for bits in atanlog_inputs64() {
+        let x = f64::from_bits(bits);
+        writeln!(out, "atan\t{bits:016x}\t{:016x}", libm::atan(x).to_bits())?;
+        writeln!(out, "log\t{bits:016x}\t{:016x}", libm::log(x).to_bits())?;
+    }
+    for bits in atanlog_inputs32() {
+        let x = f32::from_bits(bits);
+        writeln!(out, "atanf\t{bits:08x}\t{:08x}", libm::atanf(x).to_bits())?;
+    }
+    for (yb, xb) in atanlog_pairs64() {
+        let (y, x) = (f64::from_bits(yb), f64::from_bits(xb));
+        writeln!(
+            out,
+            "atan2\t{yb:016x}\t{xb:016x}\t{:016x}",
+            libm::atan2(y, x).to_bits()
+        )?;
+        writeln!(
+            out,
+            "hypot\t{yb:016x}\t{xb:016x}\t{:016x}",
+            libm::hypot(y, x).to_bits()
+        )?;
+    }
+    for (yb, xb) in atanlog_pairs32() {
+        let (y, x) = (f32::from_bits(yb), f32::from_bits(xb));
+        writeln!(
+            out,
+            "atan2f\t{yb:08x}\t{xb:08x}\t{:08x}",
+            libm::atan2f(y, x).to_bits()
+        )?;
+        writeln!(
+            out,
+            "hypotf\t{yb:08x}\t{xb:08x}\t{:08x}",
+            libm::hypotf(y, x).to_bits()
+        )?;
+    }
+    Ok(())
+}
+
 fn main() -> io::Result<()> {
     let mut out = io::stdout().lock();
     // The argument `trig` selects the trigonometric table; the default table is unchanged.
-    if std::env::args().nth(1).as_deref() == Some("trig") {
+    let argument = std::env::args().nth(1);
+    if argument.as_deref() == Some("trig") {
         trig_table(&mut out)
+    } else if argument.as_deref() == Some("atanlog") {
+        atanlog_table(&mut out)
     } else {
         table(&mut out)
     }

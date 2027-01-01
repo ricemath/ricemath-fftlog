@@ -1,0 +1,1 @@
+- Port the libm atan, atanf, atan2, atan2f, hypot, hypotf and log routines to private Blood modules, with a bit-exact replay of libm in the Blood gate.
