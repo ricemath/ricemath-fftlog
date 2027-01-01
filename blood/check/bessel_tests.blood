@@ -14,7 +14,7 @@ priv fn bessel_records(text: str) -> bool {
 }
 
 @timeout(ms: 30000)
-test "check reads the external Bessel table with all four function records" {
+test "check reads the Rust Bessel table with all four function records" {
     provide { std.sys.Host } {
         let .Some(path) = std.sys.Env.var("BLOOD_BESSEL_TABLE") else { assert false; return }
         let result: Option<str> = try std.sys.Fs.read_text(path)
