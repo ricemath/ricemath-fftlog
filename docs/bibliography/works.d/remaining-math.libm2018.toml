@@ -1,0 +1,7 @@
+[libm2018]
+kind = "code"
+authors = ["Aparicio, Jorge", "Sun Microsystems, Inc."]
+title = "libm 0.2.16: jn.rs, logf.rs, sinh.rs and tanh.rs"
+year = 2018
+url = "https://crates.io/crates/libm/0.2.16"
+checked = "Locked local libm 0.2.16 source and LICENSE.txt, 2027-01-01; MIT"

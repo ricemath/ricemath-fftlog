@@ -609,11 +609,162 @@ fn bessel_table(out: &mut impl Write) -> io::Result<()> {
     Ok(())
 }
 
+/// Remaining ports: explicit special values, adjacent threshold words and a fixed sequence.
+fn remaining_inputs64() -> Vec<u64> {
+    let mut bits = vec![
+        0,
+        1 << 63,
+        1,
+        (1 << 63) | 1,
+        0x000f_ffff_ffff_ffff,
+        0x800f_ffff_ffff_ffff,
+        0x0010_0000_0000_0000,
+        0x7fef_ffff_ffff_ffff,
+        0xffef_ffff_ffff_ffff,
+        0x7ff0_0000_0000_0000,
+        0xfff0_0000_0000_0000,
+        0x7ff8_0000_0000_0000,
+        0xfff8_0000_0000_0001,
+    ];
+    for high in [
+        0x3e10_0000u64,
+        0x52d0_0000,
+        0x4086_2e42,
+        0x3ff0_0000,
+        0x3e50_0000,
+        0x3fe1_93ea,
+        0x4034_0000,
+        0x3fd0_58ae,
+        0x0010_0000,
+    ] {
+        for word in [high - 1, high, high + 1] {
+            for low in [0u64, 1, 0xffff_ffff] {
+                for sign in [0, 1 << 63] {
+                    bits.push((word << 32) | low | sign);
+                }
+            }
+        }
+    }
+    let mut state = 0x72a4_159b_24ef_3601;
+    for k in 0..2400 {
+        let r = lcg(&mut state);
+        let exponent = if k % 4 == 3 {
+            (r >> 40) & 0x7ff
+        } else {
+            0x3d0 + ((r >> 40) & 0x7ff) % 0x40
+        };
+        bits.push((r & 0x800f_ffff_ffff_ffff) | (exponent << 52));
+    }
+    bits
+}
+
+fn remaining_inputs32() -> Vec<u32> {
+    let mut bits = vec![
+        0,
+        0x8000_0000,
+        1,
+        0x8000_0001,
+        0x007f_ffff,
+        0x807f_ffff,
+        0x0080_0000,
+        0x7f7f_ffff,
+        0xff7f_ffff,
+        0x7f80_0000,
+        0xff80_0000,
+        0x7fc0_0000,
+        0xffc0_0001,
+    ];
+    for word in [0x0080_0000u32, 0x7f80_0000, 0x3f80_0000, 0x3f35_04f3] {
+        for value in [word - 1, word, word + 1] {
+            bits.push(value);
+            bits.push(value | 0x8000_0000);
+        }
+    }
+    let mut state = 0x1b42_839a_f65c_7201;
+    for _ in 0..2400 {
+        bits.push(low32(lcg(&mut state)));
+    }
+    bits
+}
+
+fn remaining_table(out: &mut impl Write) -> io::Result<()> {
+    for bits in remaining_inputs64() {
+        let x = f64::from_bits(bits);
+        for (name, value) in [("sinh", libm::sinh(x)), ("tanh", libm::tanh(x))] {
+            writeln!(out, "{name}\t0\t{bits:016x}\t{:016x}", value.to_bits())?;
+        }
+        // Cycle signed orders independently of exponent. Each pair is deterministic.
+        let n = i32::try_from(bits % 129).unwrap_or(0) - 64;
+        writeln!(
+            out,
+            "jn\t{n}\t{bits:016x}\t{:016x}",
+            libm::jn(n, x).to_bits()
+        )?;
+    }
+    // Forward and backward recurrence at n-1, n and n+1, both normalizations,
+    // rescaling, Taylor underflow, signed order symmetry and all four asymptotic phases.
+    for n in [
+        -1000i32, -256, -150, -34, -33, -32, -3, -2, -1, 0, 1, 2, 3, 4, 5, 32, 33, 34, 150, 256,
+        1000,
+    ] {
+        for x in [
+            0.0,
+            -0.0,
+            f64::from_bits(1),
+            -f64::from_bits(1),
+            f64::from_bits(0x3e10_0000_0000_0000),
+            0.5,
+            1.0,
+            2.5,
+            f64::from(n.abs()) - 1.0,
+            f64::from(n.abs()),
+            f64::from(n.abs()) + 1.0,
+            f64::from_bits(0x52d0_0000_0000_0000),
+        ] {
+            for x in [x, -x] {
+                let bits = x.to_bits();
+                writeln!(
+                    out,
+                    "jn\t{n}\t{bits:016x}\t{:016x}",
+                    libm::jn(n, x).to_bits()
+                )?;
+            }
+        }
+    }
+    for n in [i32::MIN, i32::MAX] {
+        for bits in [
+            0u64,
+            1,
+            1 << 63,
+            (1 << 63) | 1,
+            0x7ff0_0000_0000_0000,
+            0x7ff8_0000_0000_0000,
+            0x7fef_ffff_ffff_ffff,
+        ] {
+            writeln!(
+                out,
+                "jn\t{n}\t{bits:016x}\t{:016x}",
+                libm::jn(n, f64::from_bits(bits)).to_bits()
+            )?;
+        }
+    }
+    for bits in remaining_inputs32() {
+        writeln!(
+            out,
+            "logf\t0\t{bits:08x}\t{:08x}",
+            libm::logf(f32::from_bits(bits)).to_bits()
+        )?;
+    }
+    Ok(())
+}
+
 fn main() -> io::Result<()> {
     let mut out = io::stdout().lock();
     // The argument `trig` selects the trigonometric table; the default table is unchanged.
     let argument = std::env::args().nth(1);
-    if argument.as_deref() == Some("bessel") {
+    if argument.as_deref() == Some("remaining") {
+        remaining_table(&mut out)
+    } else if argument.as_deref() == Some("bessel") {
         bessel_table(&mut out)
     } else if argument.as_deref() == Some("trig") {
         trig_table(&mut out)

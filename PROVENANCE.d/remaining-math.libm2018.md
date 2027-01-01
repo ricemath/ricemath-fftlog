@@ -1,0 +1,1 @@
+| libm 0.2.16, `src/math/jn.rs`, `src/math/logf.rs`, `src/math/sinh.rs` and `src/math/tanh.rs`, located by offline Cargo metadata | MIT; source permission notices retained | Private Blood remaining math ports and Rust reference table |

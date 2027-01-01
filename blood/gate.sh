@@ -42,10 +42,12 @@ cargo run --offline --locked --quiet --example blood_table exp > target/blood/ex
 cargo run --offline --locked --quiet --example blood_table exp | cmp - target/blood/exp.tsv
 cargo run --offline --locked --quiet --example blood_table bessel > target/blood/bessel.tsv
 cargo run --offline --locked --quiet --example blood_table bessel | cmp - target/blood/bessel.tsv
+cargo run --offline --locked --quiet --example blood_table remaining > target/blood/remaining.tsv
+cargo run --offline --locked --quiet --example blood_table remaining | cmp - target/blood/remaining.tsv
 (
   cd "$BLOOD_WORK"
   ulimit -v 8388608
-  export BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 BLOOD_TRIG_TABLE="$BLOOD_OUTPUT/trig.tsv" BLOOD_ATANLOG_TABLE="$BLOOD_OUTPUT/atanlog.tsv" BLOOD_EXP_TABLE="$BLOOD_OUTPUT/exp.tsv" BLOOD_BESSEL_TABLE="$BLOOD_OUTPUT/bessel.tsv"
+  export BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 BLOOD_TRIG_TABLE="$BLOOD_OUTPUT/trig.tsv" BLOOD_ATANLOG_TABLE="$BLOOD_OUTPUT/atanlog.tsv" BLOOD_EXP_TABLE="$BLOOD_OUTPUT/exp.tsv" BLOOD_BESSEL_TABLE="$BLOOD_OUTPUT/bessel.tsv" BLOOD_REMAINING_TABLE="$BLOOD_OUTPUT/remaining.tsv"
   nice -n 10 blood --version
   nice -n 10 blood check
   BLOOD_RESULT=$(nice -n 10 blood test --engine native)
@@ -58,3 +60,4 @@ cargo run --offline --locked --quiet --example blood_table bessel | cmp - target
 node blood/replay_tests.mjs "$BLOOD_OUTPUT/check-main" "$BLOOD_OUTPUT/table.tsv" "$BLOOD_OUTPUT"
 node --test blood/gate_tests.mjs
 node --test blood/bessel_tests.mjs
+node --test blood/remaining_math_tests.mjs
