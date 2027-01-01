@@ -52,7 +52,15 @@ def examples(row: dict[str, str], params: list[tuple[str, str]]) -> list[str]:
             continue
         key = next((key for key in values if camel(key) == name), inputs[index].name)
         arg = values[key]
-        if arg.startswith("&["):
+        if arg.startswith("|"):
+            # A closure: only `exp` of an arithmetic expression is in the table so far.
+            param_name, _, body = arg[1:].partition("|")
+            call = re.fullmatch(r"\((.*)\)\.exp\(\)", body.strip())
+            if call is None:
+                msg = f"unsupported closure example: {row['function']}"
+                raise SystemExit(msg)
+            out.append(f"({param_name.strip()}) => Math.exp({call[1]})")
+        elif arg.startswith("&["):
             if "Complex::new" in arg:
                 pair = re.search(r"Complex::new\((.*)\); (\d+)", arg)
                 if pair is None:
@@ -140,8 +148,6 @@ def generate() -> dict[Path, str]:
     names = []
     for row in rows:
         name = camel(row["function"])
-        if "C ABI has no callback support" in row["reason"]:
-            continue
         if all(row[form] == "-" for form in ("f32", "ratio")):
             continue
         if name not in signatures:
