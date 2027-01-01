@@ -1,0 +1,141 @@
+namespace ricemath_fftlog
+
+// Reference values: bits of libm 0.2.16 exp, expm1 and cosh, and of the plain-source reference of the
+// private expo2 and k_expo2, written by examples/blood_table.rs (argument `exp`) and read here as
+// text. The path is in the variable BLOOD_EXP_TABLE, set by blood/gate.sh. Bits are compared exactly.
+
+priv fn exq_hex(bits: u64) -> str {
+    let alphabet = "0123456789abcdef"
+    let text = ""
+    for i in 0..16 {
+        let digit = (bits >> ((15 - i) * 4)) & 15
+        text.push(alphabet[digit..digit + 1])
+    }
+    text
+}
+
+priv fn exq_unhex(text: str) -> Option<u64> {
+    if text.len() != 16 { return .None }
+    let value: u64 = 0
+    for byte in text.chars() {
+        let digit: u64 = if byte >= 48 && byte <= 57 { (byte - 48).to_u64() }
+            else if byte >= 97 && byte <= 102 { (byte - 87).to_u64() }
+            else { return .None }
+        value = value * 16 + digit
+    }
+    .Some(value)
+}
+
+/// Return "" when every row matches, else the first differing input and both results.
+/// The counts are per function, in the order exp, expm1, cosh, expo2, k_expo2.
+priv fn exq_replay(text: str) -> (str, Vec<u64>) {
+    let counts: Vec<u64> = [0, 0, 0, 0, 0]
+    let seen = Set.new<str>()
+    for row in text.lines() {
+        let fields = row.split("\t")
+        if fields.len() != 3 { return ("malformed row $row", counts) }
+        let .Some(xb) = exq_unhex(fields[1]) else { return ("malformed input $row", counts) }
+        let .Some(want) = exq_unhex(fields[2]) else { return ("malformed result $row", counts) }
+        let x = std.f64.from_bits(xb)
+        let name = fields[0]
+        let got: u64 = if name == "exp" { counts[0] = counts[0] + 1; exp_f64(x).to_bits() }
+            else if name == "expm1" { counts[1] = counts[1] + 1; expm1_f64(x).to_bits() }
+            else if name == "cosh" { counts[2] = counts[2] + 1; cosh_f64(x).to_bits() }
+            else if name == "expo2" { counts[3] = counts[3] + 1; expo2_f64(x).to_bits() }
+            else if name == "k_expo2" { counts[4] = counts[4] + 1; k_expo2_f64(x).to_bits() }
+            else { return ("unknown function $row", counts) }
+        seen.insert("$name ${fields[1]}")
+        if got != want {
+            return ("first difference $name x=${fields[1]} blood=${exq_hex(got)} libm=${fields[2]}", counts)
+        }
+    }
+    // Required inputs: signed zeros, smallest subnormal, largest finite, infinities, NaN, 1, each
+    // threshold word and the overflow and underflow boundaries.
+    let required: [u64; 13] = [0, 0x8000000000000000, 1, 0x7fefffffffffffff, 0xffefffffffffffff,
+        0x7ff0000000000000, 0xfff0000000000000, 0x7ff8000000000000, 0x3ff0000000000000,
+        0x40862e42fefa39ef, 0xc086232bdd7abcd2, 0xc0874910d52d3051, 0x0010000000000000]
+    for r in required {
+        for name in ["exp", "expm1", "cosh", "expo2", "k_expo2"] {
+            if !seen.contains("$name ${exq_hex(r)}") { return ("missing input ${exq_hex(r)} for $name", counts) }
+        }
+    }
+    let words: [u64; 10] = [0x4086232b, 0x3fd62e42, 0x3ff0a2b2, 0x3e300000, 0x4043687a, 0x3c900000,
+        0x3fe62e42, 0x40862e42, 0x00100000, 0x7ff00000]
+    for w in words {
+        for name in ["exp", "expm1", "cosh"] {
+            if !seen.contains("$name ${exq_hex(w << 32)}") { return ("missing threshold ${exq_hex(w << 32)} for $name", counts) }
+        }
+    }
+    ("", counts)
+}
+
+priv fn exq_table_text() -> str needs { std.sys.Env, std.sys.Fs } {
+    let .Some(path) = std.sys.Env.var("BLOOD_EXP_TABLE") else { return "" }
+    let result: Option<str> = try std.sys.Fs.read_text(path)
+    result ?? ""
+}
+
+@timeout(ms: 30000)
+test "exp, expm1, cosh, expo2 and k_expo2 replay of the libm bits: at least 2000 inputs each" {
+    provide { std.sys.Host } {
+        let text = exq_table_text()
+        assert text.len() > 0
+        let (report, counts) = exq_replay(text)
+        assert report == ""
+        for c in counts { assert c >= 2000 }
+    }
+}
+
+@timeout(ms: 1000)
+test "replay reports the first differing input and both results" {
+    let (report, counts) = exq_replay("exp\t3ff0000000000000\t0000000000000000\n")
+    assert report == "first difference exp x=3ff0000000000000 blood=4005bf0a8b145769 libm=0000000000000000"
+    assert counts[0] == 1
+    let (r2, c2) = exq_replay("nope\t0000000000000000\t0000000000000000\n")
+    assert r2 != ""
+    let (r3, c3) = exq_replay("exp\t0000000000000000\n")
+    assert r3 != ""
+    let (r4, c4) = exq_replay("exp\t0000000000000000\t3ff0000000000000\n")
+    assert r4 != ""
+}
+
+@timeout(ms: 1000)
+test "exp special values and boundaries" {
+    assert exp_f64(0.0).to_bits() == 0x3ff0000000000000
+    assert exp_f64(-0.0).to_bits() == 0x3ff0000000000000
+    assert exp_f64(std.f64.INFINITY) == std.f64.INFINITY
+    assert exp_f64(-std.f64.INFINITY).to_bits() == 0
+    assert exp_f64(std.f64.NAN) != exp_f64(std.f64.NAN)
+    assert exp_f64(709.782712893383973096) == std.f64.from_bits(0x7fefffffffffffff)
+    assert exp_f64(709.79) == std.f64.INFINITY
+    assert exp_f64(-745.13321910194110842).to_bits() == 1
+    assert exp_f64(-745.14).to_bits() == 0
+    assert exp_f64(1.0).to_bits() == 0x4005bf0a8b145769
+    assert exp_f64(std.f64.from_bits(1)).to_bits() == 0x3ff0000000000000
+}
+
+@timeout(ms: 1000)
+test "expm1 special values and boundaries" {
+    assert expm1_f64(0.0).to_bits() == 0
+    assert expm1_f64(-0.0).to_bits() == 0x8000000000000000
+    assert expm1_f64(std.f64.INFINITY) == std.f64.INFINITY
+    assert expm1_f64(-std.f64.INFINITY) == -1.0
+    assert expm1_f64(std.f64.NAN) != expm1_f64(std.f64.NAN)
+    assert expm1_f64(-100.0) == -1.0
+    assert expm1_f64(710.0) == std.f64.INFINITY
+    assert expm1_f64(std.f64.from_bits(1)).to_bits() == 1
+    assert expm1_f64(1.1) == 2.0041660239464334
+}
+
+@timeout(ms: 1000)
+test "cosh, expo2 and k_expo2 special values and boundaries" {
+    assert cosh_f64(0.0).to_bits() == 0x3ff0000000000000
+    assert cosh_f64(-0.0).to_bits() == 0x3ff0000000000000
+    assert cosh_f64(std.f64.INFINITY) == std.f64.INFINITY
+    assert cosh_f64(-std.f64.INFINITY) == std.f64.INFINITY
+    assert cosh_f64(std.f64.NAN) != cosh_f64(std.f64.NAN)
+    assert cosh_f64(1.0e-10) == 1.0
+    assert cosh_f64(710.0) == std.f64.INFINITY || cosh_f64(710.0) > 1.0e308
+    assert cosh_f64(-710.0) == cosh_f64(710.0)
+    assert k_expo2_f64(710.0).to_bits() == expo2_f64(710.0).to_bits()
+}

@@ -37,10 +37,13 @@ cargo run --offline --locked --quiet --example blood_table trig | cmp - target/b
 # The inverse tangent, hypotenuse and logarithm table: two runs must be identical.
 cargo run --offline --locked --quiet --example blood_table atanlog > target/blood/atanlog.tsv
 cargo run --offline --locked --quiet --example blood_table atanlog | cmp - target/blood/atanlog.tsv
+# The exponential table: two runs must be identical.
+cargo run --offline --locked --quiet --example blood_table exp > target/blood/exp.tsv
+cargo run --offline --locked --quiet --example blood_table exp | cmp - target/blood/exp.tsv
 (
   cd "$BLOOD_WORK"
   ulimit -v 8388608
-  export BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 BLOOD_TRIG_TABLE="$BLOOD_OUTPUT/trig.tsv" BLOOD_ATANLOG_TABLE="$BLOOD_OUTPUT/atanlog.tsv"
+  export BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 BLOOD_TRIG_TABLE="$BLOOD_OUTPUT/trig.tsv" BLOOD_ATANLOG_TABLE="$BLOOD_OUTPUT/atanlog.tsv" BLOOD_EXP_TABLE="$BLOOD_OUTPUT/exp.tsv"
   nice -n 10 blood --version
   nice -n 10 blood check
   BLOOD_RESULT=$(nice -n 10 blood test --engine native)
