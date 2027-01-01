@@ -1,0 +1,2 @@
+start: inspect blood/fftlog state, port exp files if missing
+plan: write 5 blood exp files, tests, table 'exp' mode in example, gate.sh; then NOTICE/PROVENANCE/CHANGELOG
