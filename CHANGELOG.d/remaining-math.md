@@ -1,1 +1,2 @@
 - Add private Blood jn, logf, sinh and tanh ports from locked libm. Replay exact Rust bits for special values, thresholds and fixed range inputs.
+- Keep the companion yn omitted because its y0 and y1 dependencies are omitted for a NaN-sign mismatch.

@@ -1,3 +1,4 @@
+// Not ported: yn: required y0 and y1 dependencies are omitted for the recorded NaN-sign mismatch.
 // origin: FreeBSD /usr/src/lib/msun/src/e_jn.c
 //
 // ====================================================

@@ -43,7 +43,10 @@ test('remaining math omissions retain the recorded dependency decisions', { time
     assert.match(source, /input=8000000000000001 Blood=fff8000000000000 libm=7ff8000000000000/);
     assert.ok(!source.includes(`fn ${omitted}_f64(`));
   }
-  for (const name of ['jn', 'logf', 'sinh', 'tanh']) {
+  const jn = read('fftlog/math_jn.blood');
+  assert.ok(jn.startsWith('// Not ported: yn: required y0 and y1 dependencies are omitted'));
+  assert.ok(!jn.includes('fn yn_f64('));
+  for (const name of ['logf', 'sinh', 'tanh']) {
     assert.doesNotMatch(read(`fftlog/math_${name}.blood`), /Not ported:/);
   }
 });
