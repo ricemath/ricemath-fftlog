@@ -33,3 +33,50 @@ replay(changed, false, 'changed-bit');
 replay([...rows, 'unknown\t0\t0'], false, 'unknown');
 const first = rows[0].split('\t')[0];
 replay(rows.filter(row => row.split('\t')[0] !== first), false, 'absent');
+// Given the generated table, when decoded, then widths and case coverage agree.
+const counts = new Map();
+const identities = new Set();
+for (const row of rows) {
+  const fields = row.split('\t');
+  const name = fields[0];
+  counts.set(name, (counts.get(name) ?? 0) + 1);
+  const identity = fields.slice(0, -1).join('\t');
+  assert.ok(!identities.has(identity), identity);
+  identities.add(identity);
+  if (name.startsWith('complex_')) {
+    const width = name.endsWith('_f32') ? 8 : 16;
+    const pattern = new RegExp(`^[0-9a-f]{${width}},[0-9a-f]{${width}}$`);
+    assert.equal(fields.length, name.startsWith('complex_new') ? 3 : 4);
+    for (const value of fields.slice(1)) assert.match(value, pattern);
+  } else if (name === 'error_Length') {
+    assert.equal(fields.length, 5);
+    for (const value of fields.slice(2, 4)) assert.match(value, /^(0|[1-9][0-9]*)$/);
+  } else {
+    assert.ok(['error_InvalidInput', 'error_Overflow', 'error_Write'].includes(name));
+    assert.equal(fields.length, name === 'error_InvalidInput' ? 4 : name === 'error_Write' ? 2 : 3);
+  }
+}
+for (const suffix of ['', '_f32']) {
+  for (const operation of ['new', 'add', 'sub', 'mul']) {
+    assert.equal(counts.get(`complex_${operation}${suffix}`), suffix ? 147 : 145);
+  }
+}
+for (const name of ['InvalidInput', 'Length', 'Overflow']) assert.equal(counts.get(`error_${name}`), 3);
+assert.equal(counts.get('error_Write'), 1);
+assert.equal(counts.size, 12);
+console.log('PASS: encoding-and-coverage');
+// Given other valid rows for every name, when an individual case is lost or repeated,
+// then function presence and a total count alone cannot conceal the damage.
+for (const name of counts.keys()) {
+  const index = rows.findIndex(row => row.split('\t')[0] === name);
+  replay(rows.filter((_, offset) => offset !== index), false, `removed-${name}`);
+  replay([...rows, rows[index]], false, `duplicate-${name}`);
+}
+replay([...rows].reverse(), true, 'reordered');
+replay([], false, 'empty');
+replay([...rows, ''], false, 'blank-row');
+const changedInput = [...rows];
+const inputFields = changedInput[0].split('\t');
+inputFields[1] = '0000000000000002,0000000000000003';
+changedInput[0] = inputFields.join('\t');
+replay(changedInput, false, 'changed-input');

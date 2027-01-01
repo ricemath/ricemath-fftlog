@@ -52,7 +52,10 @@ fn table(out: &mut impl Write) -> io::Result<()> {
     cases64(out, Complex::new(2.0, 3.0), Complex::new(4.0, 5.0))?;
     for (a, b) in [
         (Complex::new(2.0, 3.0), Complex::new(4.0, 5.0)),
-        (Complex::new(16777216.0, 16777216.0), Complex::new(1.0, 1.0)),
+        (
+            Complex::new(16_777_216.0, 16_777_216.0),
+            Complex::new(1.0, 1.0),
+        ),
         (Complex::new(4097.0, 4096.0), Complex::new(4097.0, 4096.0)),
     ] {
         cases32(out, a, b)?;
