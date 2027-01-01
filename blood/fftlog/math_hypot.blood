@@ -1,13 +1,4 @@
-// origin: musl src/math/hypot.c (libm hypot.rs); FreeBSD lib/msun/src/e_hypot.c
-//
-// ====================================================
-// Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
-//
-// Developed at SunPro, a Sun Microsystems, Inc. business.
-// Permission to use, copy, modify, and distribute this
-// software is freely granted, provided that this notice
-// is preserved.
-// ====================================================
+// origin: libm 0.2.16 src/math/hypot.rs (after musl src/math/hypot.c)
 //
 //
 // Ported to Blood from libm 0.2.16 (MIT licence; see NOTICE and PROVENANCE.d/).

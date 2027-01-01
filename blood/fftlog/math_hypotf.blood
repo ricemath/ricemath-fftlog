@@ -1,13 +1,4 @@
-// origin: musl src/math/hypotf.c (libm hypotf.rs)
-//
-// ====================================================
-// Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
-//
-// Developed at SunPro, a Sun Microsystems, Inc. business.
-// Permission to use, copy, modify, and distribute this
-// software is freely granted, provided that this notice
-// is preserved.
-// ====================================================
+// origin: libm 0.2.16 src/math/hypotf.rs (after musl src/math/hypotf.c)
 //
 //
 // Ported to Blood from libm 0.2.16 (MIT licence; see NOTICE and PROVENANCE.d/).
