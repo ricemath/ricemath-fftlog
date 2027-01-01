@@ -59,8 +59,8 @@ priv fn jn_f64(n: i32, x0: f64) -> f64 {
     sign = (ix >> 31) != 0
     ix &= 0x7fffffff
 
-    // -lx == !lx + 1
-    if ix | ((if lx != 0 { 1u32 } else { 0u32 })) > 0x7ff00000 {
+    // -lx == !lx + 1; the helper retains the wrapping source operation.
+    if ix | jn_low_nonzero(lx) > 0x7ff00000 {
         // nan
         return x
     }
@@ -252,3 +252,6 @@ priv fn jn_f64(n: i32, x0: f64) -> f64 {
     if sign { -b } else { b }
 }
 
+
+@overflow(wrap)
+priv fn jn_low_nonzero(lx: u32) -> u32 { (lx | (!lx + 1)) >> 31 }
