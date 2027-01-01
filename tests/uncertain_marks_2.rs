@@ -25,7 +25,12 @@ fn no_function_of_this_task_says_to_do_for_uncertain() {
             .find(|l| l.split('\t').next() == Some(name))
             .unwrap_or_else(|| panic!("{module}::{name}: line is absent"));
         let reason = line.split('\t').nth(8).unwrap_or("");
-        let uncertain = reason.split(';').any(|p| p.trim().starts_with("uncertain: to do"));
-        assert!(!uncertain, "{module}::{name}: the reason has `uncertain: to do`");
+        let uncertain = reason
+            .split(';')
+            .any(|p| p.trim().starts_with("uncertain: to do"));
+        assert!(
+            !uncertain,
+            "{module}::{name}: the reason has `uncertain: to do`"
+        );
     }
 }
