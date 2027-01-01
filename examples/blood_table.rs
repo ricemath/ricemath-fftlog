@@ -154,9 +154,8 @@ fn trig_inputs() -> Vec<u64> {
         0x7ff0_0000,
         0x0010_0000,
     ] {
-        for delta in [-1i64, 0, 1] {
+        for word in [high - 1, high, high + 1] {
             for low in [0u64, 1, 0xffff_ffff] {
-                let word = (high as i64 + delta) as u64;
                 let value = (word << 32) | low;
                 bits.push(value);
                 bits.push(value | (1 << 63));
@@ -164,8 +163,16 @@ fn trig_inputs() -> Vec<u64> {
         }
     }
     // Neighbours of multiples of pi/2, small and large.
-    for k in (1..=240u64).chain([1_000, 65_536, 1_000_000, 1 << 30, 1 << 40, 1 << 52]) {
-        let base = (k as f64 * core::f64::consts::FRAC_PI_2).to_bits();
+    let large = [
+        1_000.0,
+        65_536.0,
+        1_000_000.0,
+        1_073_741_824.0,
+        1_099_511_627_776.0,
+        4_503_599_627_370_496.0,
+    ];
+    for k in (1..=240u32).map(f64::from).chain(large) {
+        let base = (k * core::f64::consts::FRAC_PI_2).to_bits();
         for step in 0..5u64 {
             let value = base + step - 2;
             bits.push(value);
@@ -192,8 +199,16 @@ fn trig_inputs() -> Vec<u64> {
 fn trig_table(out: &mut impl Write) -> io::Result<()> {
     for bits in trig_inputs() {
         let x = f64::from_bits(bits);
-        writeln!(out, "trig_sin\t{bits:016x}\t{:016x}", libm::sin(x).to_bits())?;
-        writeln!(out, "trig_cos\t{bits:016x}\t{:016x}", libm::cos(x).to_bits())?;
+        writeln!(
+            out,
+            "trig_sin\t{bits:016x}\t{:016x}",
+            libm::sin(x).to_bits()
+        )?;
+        writeln!(
+            out,
+            "trig_cos\t{bits:016x}\t{:016x}",
+            libm::cos(x).to_bits()
+        )?;
     }
     Ok(())
 }
