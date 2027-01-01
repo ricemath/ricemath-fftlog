@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 
-const [program, table, output] = process.argv.slice(2).map(resolve);
+const [program, table, output] = process.argv.slice(2).map(path => resolve(path));
 const rows = readFileSync(table, 'utf8').trimEnd().split('\n');
 const prefix = 'ERROR: the Blood functions and the table';
 function replay(lines, valid, name) {
