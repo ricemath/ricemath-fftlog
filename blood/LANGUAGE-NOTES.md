@@ -126,3 +126,43 @@ nice -n 10 blood build nan_sign.main -o ./nan-sign
 ```
 
 The result is exit status zero. Using `0x7ff8000000000000` gives exit status one.
+
+## Integer complement and wrapping
+
+Blood 0.0.25 uses `!` for Boolean negation.
+The integer expression `!x` is refused with `invalid_operator: found u32`.
+Use XOR with the all-one word for the integer complement.
+The jn port keeps the source wrapping addition in a private helper.
+A possible language enhancement is an integer complement operator.
+
+This complete case returns zero:
+
+```blood
+namespace complement
+@overflow(wrap)
+priv fn low_nonzero(x: u32) -> u32 { (x | ((x ^ 0xffffffff) + 1)) >> 31 }
+pub fn main() -> u8 {
+    if low_nonzero(0) == 0 && low_nonzero(1) == 1 && low_nonzero(0xffffffff) == 1 {
+        0
+    } else { 1 }
+}
+```
+
+Use this `package.blood`:
+
+```blood
+Package { name: "complement", entry: "complement.main", caps: [] }
+```
+
+Run in the same folder:
+
+```sh
+ulimit -v 8388608
+export BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1
+nice -n 10 blood build complement.main -o ./complement
+./complement
+```
+
+The result is exit status zero.
+Replacing `(x ^ 0xffffffff)` with `!x` gives the rejection above.
+This is a language limit. No compiler fault was found in the remaining ports.

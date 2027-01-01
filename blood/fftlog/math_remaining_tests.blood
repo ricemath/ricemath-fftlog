@@ -45,6 +45,7 @@ priv fn remaining_table_text() -> str needs { std.sys.Env, std.sys.Fs } {
 // Every row is validated, and each selected function is compared without tolerance.
 priv fn remaining_replay(text: str, name: str) -> str {
     let seen = Set.new<str>()
+    let orders = Set.new<str>()
     let width: u64 = if name == "logf" { 8 } else { 16 }
     for row in text.lines() {
         let fields = row.split("\t")
@@ -65,6 +66,7 @@ priv fn remaining_replay(text: str, name: str) -> str {
         }
         if actual != want { return "first difference $name n=${fields[1]} x=${fields[2]} blood=${remaining_hex(actual, width)} libm=${fields[3]}" }
         seen.insert(fields[2].clone())
+        orders.insert("${fields[1]} ${fields[2]}")
     }
     if seen.len() < 2000 { return "fewer than 2000 distinct inputs for $name" }
     let special: Vec<u64> = if name == "logf" {
@@ -96,6 +98,22 @@ priv fn remaining_replay(text: str, name: str) -> str {
                         if !seen.contains(remaining_hex((word << 32) | low | sign, width)) { return "missing $name threshold" }
                     }
                 }
+            }
+        }
+    }
+    if name == "jn" {
+        // Require all asymptotic phases, signed orders, Taylor bounds and scaled recurrence.
+        for n in ["-1000", "-256", "-150", "-34", "-33", "-32", "-3", "-2", "-1", "0", "1", "2", "3", "4", "5", "32", "33", "34", "150", "256", "1000"] {
+            for bits in [0u64, 0x8000000000000000u64, 1u64, 0x8000000000000001u64,
+                0x3fe0000000000000u64, 0x3ff0000000000000u64, 0x4004000000000000u64,
+                0x52d0000000000000u64, 0x3e10000000000000u64] {
+                if !orders.contains("$n ${remaining_hex(bits, 16)}") { return "missing jn order $n input ${remaining_hex(bits, 16)}" }
+            }
+        }
+        for n in ["-2147483648", "2147483647"] {
+            for bits in [0u64, 1u64, 0x8000000000000000u64, 0x8000000000000001u64,
+                0x7ff0000000000000u64, 0x7ff8000000000000u64, 0x7fefffffffffffffu64] {
+                if !orders.contains("$n ${remaining_hex(bits, 16)}") { return "missing extreme jn order $n" }
             }
         }
     }

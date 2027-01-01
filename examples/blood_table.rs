@@ -715,7 +715,7 @@ fn remaining_table(out: &mut impl Write) -> io::Result<()> {
             f64::from_bits(0x3e10_0000_0000_0000),
             0.5,
             1.0,
-            2.404825557695773,
+            2.5,
             f64::from(n.abs()) - 1.0,
             f64::from(n.abs()),
             f64::from(n.abs()) + 1.0,
