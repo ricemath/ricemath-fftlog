@@ -110,6 +110,12 @@ fn grid_text<T>(result: Result<T, Error>, show: impl Fn(T) -> String) -> String 
 
 /// The grid cases: the inputs only; Rust gives the results.
 fn grid_table(out: &mut impl Write) -> io::Result<()> {
+    grid_table_f64(out)?;
+    grid_table_f32(out)?;
+    grid_table_reciprocal32(out)
+}
+
+fn grid_table_f64(out: &mut impl Write) -> io::Result<()> {
     let nan = f64::NAN;
     let inf = f64::INFINITY;
     let cases64: [(f64, f64, usize); 17] = [
@@ -143,6 +149,12 @@ fn grid_table(out: &mut impl Write) -> io::Result<()> {
             dln.to_bits()
         )?;
     }
+    Ok(())
+}
+
+fn grid_table_f32(out: &mut impl Write) -> io::Result<()> {
+    let nan = f64::NAN;
+    let inf = f64::INFINITY;
     let cases32: [(f32, f32, usize); 11] = [
         (2.0, 0.5, 3),
         (1.0, 0.1, 8),
@@ -191,6 +203,10 @@ fn grid_table(out: &mut impl Write) -> io::Result<()> {
             offset.to_bits()
         )?;
     }
+    Ok(())
+}
+
+fn grid_table_reciprocal32(out: &mut impl Write) -> io::Result<()> {
     let pairs32: [(f32, f32); 8] = [
         (2.0, 0.0),
         (1.0, 1.0),
