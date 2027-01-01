@@ -49,7 +49,7 @@ priv fn remaining_replay(text: str, name: str) -> str {
     for row in text.lines() {
         let fields = row.split("\t")
         if fields.len() != 4 { return "malformed row $row" }
-        if !["jn", "logf", "sinh", "tanh"].contains(fields[0]) { return "unknown function $row" }
+        if fields[0] != "jn" && fields[0] != "logf" && fields[0] != "sinh" && fields[0] != "tanh" { return "unknown function $row" }
         if fields[0] != name { continue }
         let .Some(order) = remaining_order(fields[1]) else { return "malformed order $row" }
         if name != "jn" && order != 0 { return "unexpected order $row" }
