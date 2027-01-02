@@ -1309,7 +1309,7 @@ fn batch_table(out: &mut impl Write) -> io::Result<()> {
     for (re, im, len_re, len_im) in ln_gamma_cases {
         let mut out_re = vec![0.0; len_re];
         let mut out_im = vec![0.0; len_im];
-        let shown = match ricemath_fftlog::ln_gamma_batch(re, im, &mut out_re, &mut out_im) {
+        let shown = match ricemath_fftlog::batch::ln_gamma_batch(re, im, &mut out_re, &mut out_im) {
             Ok(fault) => format!("{};{};{}", list64(&out_re), list64(&out_im), fault_text(&fault)),
             Err(error) => format!("error {error}"),
         };
@@ -1329,7 +1329,7 @@ fn batch_table(out: &mut impl Write) -> io::Result<()> {
     ];
     for (center, offset, len) in center_cases {
         let mut buffer = vec![0.0; len];
-        let shown = match ricemath_fftlog::reciprocal_center_batch(center, offset, &mut buffer) {
+        let shown = match ricemath_fftlog::batch::reciprocal_center_batch(center, offset, &mut buffer) {
             Ok(fault) => format!("{};{}", list64(&buffer), fault_text(&fault)),
             Err(error) => format!("error {error}"),
         };
@@ -1341,7 +1341,7 @@ fn batch_table(out: &mut impl Write) -> io::Result<()> {
         )?;
     }
     type OffsetCase<'a> = (&'a [f64], &'a [f64], &'a [f64], &'a [f64], usize);
-    let offset_cases: [OffsetCase; 6] = [
+    let offset_cases: [OffsetCase<'_>; 6] = [
         (&[0.0, 0.5], &[0.0, 0.25], &[0.25, 0.25], &[0.0, 0.0], 2),
         (&[2.0], &[-0.25], &[0.125], &[0.3], 1),
         (&[0.0, f64::NAN, 0.0], &[0.0, 0.0, 1.0], &[0.25, 0.25, 0.25], &[0.0, 0.0, 0.0], 3),
@@ -1351,7 +1351,7 @@ fn batch_table(out: &mut impl Write) -> io::Result<()> {
     ];
     for (mu, bias, dln, initial, len) in offset_cases {
         let mut buffer = vec![0.0; len];
-        let shown = match ricemath_fftlog::low_ringing_offset_batch(mu, bias, dln, initial, &mut buffer) {
+        let shown = match ricemath_fftlog::batch::low_ringing_offset_batch(mu, bias, dln, initial, &mut buffer) {
             Ok(fault) => format!("{};{}", list64(&buffer), fault_text(&fault)),
             Err(error) => format!("error {error}"),
         };
