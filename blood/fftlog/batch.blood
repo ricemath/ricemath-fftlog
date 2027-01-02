@@ -1,0 +1,116 @@
+namespace ricemath_fftlog
+
+// Port notes: the output slices of Rust become the lengths out_re_len, out_im_len and out_len, so that the
+// Length errors stay the same; the result holds new Vecs of n values. The Rust type RowFault
+// (Option<(usize, Error)>) is the struct RowFault, given in the field fault as an Option.
+// The function note is private here and is batch_note.
+
+/// The first row that failed: its index and its error.
+pub struct RowFault { pub index: u64, pub error: Error }
+
+/// The result of ln_gamma_batch: two output lists and the first fault.
+pub struct LnGammaBatch { pub out_re: Vec<f64>, pub out_im: Vec<f64>, pub fault: Option<RowFault> }
+
+/// The result of reciprocal_center_batch and low_ringing_offset_batch.
+pub struct ValueBatch { pub out: Vec<f64>, pub fault: Option<RowFault> }
+
+priv fn batch_same_len(name: str, expected: u64, found: u64) fails { Error } {
+    if expected != found { fail .Length { name: name.clone(), expected: expected, found: found } }
+}
+
+/// Run ln_gamma on each row. Fails with Error.Length when a length differs.
+pub fn ln_gamma_batch(re: Vec<f64>, im: Vec<f64>, out_re_len: u64, out_im_len: u64) -> LnGammaBatch fails { Error } {
+    batch_same_len("im", re.len(), im.len())?
+    batch_same_len("out_re", re.len(), out_re_len)?
+    batch_same_len("out_im", re.len(), out_im_len)?
+    let out_re: Vec<f64> = []
+    let out_im: Vec<f64> = []
+    let fault: Option<RowFault> = .None
+    for i in 0..re.len() {
+        let z = Complex.new(re[i], im[i])
+        let v = ln_gamma(z) catch {
+            Error.InvalidInput { name, reason } => {
+                if fault is .None { fault = .Some(RowFault { index: i, error: Error.InvalidInput { name, reason } }) }
+                Complex.new(std.f64.NAN, std.f64.NAN)
+            }
+            Error.Length { name, expected, found } => {
+                if fault is .None { fault = .Some(RowFault { index: i, error: Error.Length { name, expected, found } }) }
+                Complex.new(std.f64.NAN, std.f64.NAN)
+            }
+            Error.Overflow { function } => {
+                if fault is .None { fault = .Some(RowFault { index: i, error: Error.Overflow { function } }) }
+                Complex.new(std.f64.NAN, std.f64.NAN)
+            }
+            Error.Write => {
+                if fault is .None { fault = .Some(RowFault { index: i, error: Error.Write }) }
+                Complex.new(std.f64.NAN, std.f64.NAN)
+            }
+        }
+        out_re.push(v.re)
+        out_im.push(v.im)
+    }
+    LnGammaBatch { out_re, out_im, fault }
+}
+
+/// Run reciprocal_center on each row. Fails with Error.Length when a length differs.
+pub fn reciprocal_center_batch(center: Vec<f64>, offset: Vec<f64>, out_len: u64) -> ValueBatch fails { Error } {
+    batch_same_len("offset", center.len(), offset.len())?
+    batch_same_len("out", center.len(), out_len)?
+    let out: Vec<f64> = []
+    let fault: Option<RowFault> = .None
+    for i in 0..center.len() {
+        let v = reciprocal_center(center[i], offset[i]) catch {
+            Error.InvalidInput { name, reason } => {
+                if fault is .None { fault = .Some(RowFault { index: i, error: Error.InvalidInput { name, reason } }) }
+                std.f64.NAN
+            }
+            Error.Length { name, expected, found } => {
+                if fault is .None { fault = .Some(RowFault { index: i, error: Error.Length { name, expected, found } }) }
+                std.f64.NAN
+            }
+            Error.Overflow { function } => {
+                if fault is .None { fault = .Some(RowFault { index: i, error: Error.Overflow { function } }) }
+                std.f64.NAN
+            }
+            Error.Write => {
+                if fault is .None { fault = .Some(RowFault { index: i, error: Error.Write }) }
+                std.f64.NAN
+            }
+        }
+        out.push(v)
+    }
+    ValueBatch { out, fault }
+}
+
+/// Run low_ringing_offset on each row. Fails with Error.Length when a length differs.
+pub fn low_ringing_offset_batch(mu: Vec<f64>, bias: Vec<f64>, dln: Vec<f64>, initial: Vec<f64>, out_len: u64) -> ValueBatch fails { Error } {
+    let n = mu.len()
+    batch_same_len("bias", n, bias.len())?
+    batch_same_len("dln", n, dln.len())?
+    batch_same_len("initial", n, initial.len())?
+    batch_same_len("out", n, out_len)?
+    let out: Vec<f64> = []
+    let fault: Option<RowFault> = .None
+    for i in 0..n {
+        let v = low_ringing_offset(mu[i], bias[i], dln[i], initial[i]) catch {
+            Error.InvalidInput { name, reason } => {
+                if fault is .None { fault = .Some(RowFault { index: i, error: Error.InvalidInput { name, reason } }) }
+                std.f64.NAN
+            }
+            Error.Length { name, expected, found } => {
+                if fault is .None { fault = .Some(RowFault { index: i, error: Error.Length { name, expected, found } }) }
+                std.f64.NAN
+            }
+            Error.Overflow { function } => {
+                if fault is .None { fault = .Some(RowFault { index: i, error: Error.Overflow { function } }) }
+                std.f64.NAN
+            }
+            Error.Write => {
+                if fault is .None { fault = .Some(RowFault { index: i, error: Error.Write }) }
+                std.f64.NAN
+            }
+        }
+        out.push(v)
+    }
+    ValueBatch { out, fault }
+}

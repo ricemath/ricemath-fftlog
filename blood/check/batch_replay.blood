@@ -1,0 +1,101 @@
+namespace check
+
+// Replay of the batch table lines. Rust supplies the expected result text; only inputs are kept here.
+
+priv fn batch_keys() -> Vec<str> {
+    let keys: Vec<str> = ["ln_gamma_batch\t3ff0000000000000,4014000000000000,3fd0000000000000\t0000000000000000,0000000000000000,3fc0000000000000\t3\t3",
+     "ln_gamma_batch\t4006000000000000,4023000000000000\t3ff0000000000000,0000000000000000\t2\t2",
+     "ln_gamma_batch\t3ff0000000000000,0000000000000000,4018000000000000,bff0000000000000\t3fe0000000000000,3ff0000000000000,4049000000000000,0000000000000000\t4\t4",
+     "ln_gamma_batch\t3ff0000000000000,4000000000000000\t0000000000000000\t2\t2",
+     "ln_gamma_batch\t3ff0000000000000,4000000000000000\t0000000000000000,0000000000000000\t1\t2",
+     "ln_gamma_batch\t3ff0000000000000,4000000000000000\t0000000000000000,0000000000000000\t2\t3",
+     "reciprocal_center_batch\t3ff0000000000000,4000000000000000,3fe0000000000000\t0000000000000000,3fe0000000000000,bff0000000000000\t3",
+     "reciprocal_center_batch\t3ff0000000000000,bff0000000000000,4000000000000000\t0000000000000000,0000000000000000,7ff8000000000000\t3",
+     "reciprocal_center_batch\t4010000000000000\t4089000000000000\t1",
+     "reciprocal_center_batch\t3ff0000000000000,4000000000000000\t0000000000000000\t2",
+     "reciprocal_center_batch\t3ff0000000000000,4000000000000000\t0000000000000000,0000000000000000\t3",
+     "low_ringing_offset_batch\t0000000000000000,3fe0000000000000\t0000000000000000,3fd0000000000000\t3fd0000000000000,3fd0000000000000\t0000000000000000,0000000000000000\t2",
+     "low_ringing_offset_batch\t4000000000000000\tbfd0000000000000\t3fc0000000000000\t3fd3333333333333\t1",
+     "low_ringing_offset_batch\t0000000000000000,7ff8000000000000,0000000000000000\t0000000000000000,0000000000000000,3ff0000000000000\t3fd0000000000000,3fd0000000000000,3fd0000000000000\t0000000000000000,0000000000000000,0000000000000000\t3",
+     "low_ringing_offset_batch\t0000000000000000,0000000000000000\t0000000000000000\t3fd0000000000000,3fd0000000000000\t0000000000000000,0000000000000000\t2",
+     "low_ringing_offset_batch\t0000000000000000,0000000000000000\t0000000000000000,0000000000000000\t3fd0000000000000\t0000000000000000,0000000000000000\t2",
+     "low_ringing_offset_batch\t0000000000000000,0000000000000000\t0000000000000000,0000000000000000\t3fd0000000000000,3fd0000000000000\t0000000000000000,0000000000000000\t1"]
+    keys
+}
+
+priv fn batch_error_text(error: ricemath_fftlog.Error) -> str {
+    "error ${error.message()}"
+}
+
+/// The list of f64 of a text of 16-digit hexadecimal numbers separated by commas; empty text is an empty list.
+priv fn batch_parse(text: str) -> Option<Vec<f64>> {
+    let out: Vec<f64> = []
+    if text.is_empty() { return .Some(out) }
+    for part in text.split(",") {
+        if part.len() != 16 { return .None }
+        let .Some(bits) = digits(part, 16) else { return .None }
+        out.push(std.f64.from_bits(bits))
+    }
+    .Some(out)
+}
+
+priv fn batch_list(values: Vec<f64>) -> str {
+    let parts: Vec<str> = []
+    for v in values { parts.push(hex(v.to_bits(), 16)) }
+    std.text.join(parts, ",")
+}
+
+priv fn batch_fault(fault: Option<ricemath_fftlog.RowFault>) -> str {
+    match fault {
+        .None => "none",
+        .Some(f) => "${f.index}:${f.error.message()}",
+    }
+}
+
+/// The result text of one batch line, or None when the line does not parse.
+priv fn batch_evaluate(fields: Vec<str>) -> Option<str> {
+    let name = fields[0]
+    if name == "ln_gamma_batch" {
+        if fields.len() != 6 { return .None }
+        let .Some(re) = batch_parse(fields[1]) else { return .None }
+        let .Some(im) = batch_parse(fields[2]) else { return .None }
+        let .Some(out_re) = digits(fields[3], 10) else { return .None }
+        let .Some(out_im) = digits(fields[4], 10) else { return .None }
+        let r = ricemath_fftlog.ln_gamma_batch(re, im, out_re, out_im) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return .Some(batch_error_text(ricemath_fftlog.Error.InvalidInput { name, reason }))
+            ricemath_fftlog.Error.Length { name, expected, found } => return .Some(batch_error_text(ricemath_fftlog.Error.Length { name, expected, found }))
+            ricemath_fftlog.Error.Overflow { function } => return .Some(batch_error_text(ricemath_fftlog.Error.Overflow { function }))
+            ricemath_fftlog.Error.Write => return .Some(batch_error_text(ricemath_fftlog.Error.Write))
+        }
+        return .Some("${batch_list(r.out_re)};${batch_list(r.out_im)};${batch_fault(r.fault)}")
+    }
+    if name == "reciprocal_center_batch" {
+        if fields.len() != 5 { return .None }
+        let .Some(center) = batch_parse(fields[1]) else { return .None }
+        let .Some(offset) = batch_parse(fields[2]) else { return .None }
+        let .Some(out_len) = digits(fields[3], 10) else { return .None }
+        let r = ricemath_fftlog.reciprocal_center_batch(center, offset, out_len) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return .Some(batch_error_text(ricemath_fftlog.Error.InvalidInput { name, reason }))
+            ricemath_fftlog.Error.Length { name, expected, found } => return .Some(batch_error_text(ricemath_fftlog.Error.Length { name, expected, found }))
+            ricemath_fftlog.Error.Overflow { function } => return .Some(batch_error_text(ricemath_fftlog.Error.Overflow { function }))
+            ricemath_fftlog.Error.Write => return .Some(batch_error_text(ricemath_fftlog.Error.Write))
+        }
+        return .Some("${batch_list(r.out)};${batch_fault(r.fault)}")
+    }
+    if name == "low_ringing_offset_batch" {
+        if fields.len() != 7 { return .None }
+        let .Some(mu) = batch_parse(fields[1]) else { return .None }
+        let .Some(bias) = batch_parse(fields[2]) else { return .None }
+        let .Some(dln) = batch_parse(fields[3]) else { return .None }
+        let .Some(initial) = batch_parse(fields[4]) else { return .None }
+        let .Some(out_len) = digits(fields[5], 10) else { return .None }
+        let r = ricemath_fftlog.low_ringing_offset_batch(mu, bias, dln, initial, out_len) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return .Some(batch_error_text(ricemath_fftlog.Error.InvalidInput { name, reason }))
+            ricemath_fftlog.Error.Length { name, expected, found } => return .Some(batch_error_text(ricemath_fftlog.Error.Length { name, expected, found }))
+            ricemath_fftlog.Error.Overflow { function } => return .Some(batch_error_text(ricemath_fftlog.Error.Overflow { function }))
+            ricemath_fftlog.Error.Write => return .Some(batch_error_text(ricemath_fftlog.Error.Write))
+        }
+        return .Some("${batch_list(r.out)};${batch_fault(r.fault)}")
+    }
+    .None
+}

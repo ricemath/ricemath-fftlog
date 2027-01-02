@@ -1,0 +1,352 @@
+namespace ricemath_fftlog
+
+// Not ported: low_ringing_offset_ratio: a generated form for exact numbers; it needs the exact number traits.
+//
+// Port notes: the Rust type parameter T becomes NAME (f64) and NAME_f32 (f32). Both compute in f64; the
+// f32 form rounds each result once to f32. The output slice of coefficients becomes the length out_len,
+// so that the Length error stays the same; the result is a new Vec of n / 2 + 1 values.
+// The two-part helpers of src/gamma.rs (dd_*, ln_gamma_split) are private here with the prefix cf_.
+// Rust uses libm::exp, libm::cos, libm::sin, libm::log, libm::hypot and libm::atan2: the private
+// functions exp_f64, trig_cos, trig_sin, log_f64, hypot_f64 and atan2_f64 of the math files.
+// libm::fma is written with the product error of grid.blood (grid_product_error); libm::round and
+// libm::remainder are written below (fft_remainder is in fft.blood).
+
+/// |x| with the operations of fabs.
+priv fn cf_abs(x: f64) -> f64 {
+    std.f64.from_bits(x.to_bits() & 0x7fffffffffffffff)
+}
+
+/// libm::round: the nearest integer, ties away from 0, for f64.
+priv fn cf_round(x: f64) -> f64 {
+    let ax = cf_abs(x)
+    let sign = x.to_bits() & 0x8000000000000000
+    if !(ax < 4503599627370496.0) { return x }
+    let half = 0.5 - 0.25 * 2.220446049250313e-16
+    let r = (ax + half).to_i64().to_f64()
+    std.f64.from_bits(r.to_bits() | sign)
+}
+
+/// True when the f64 has an exponent that is not all ones.
+priv fn cf_finite(x: f64) -> bool {
+    (x.to_bits() & 0x7ff0000000000000) != 0x7ff0000000000000
+}
+
+/// The value of a length as f64, with the byte steps of the Rust function.
+priv fn cf_size_float(n: u64) -> f64 {
+    let value = 0.0
+    for i in 0..8 {
+        let byte = (n >> ((7 - i) * 8)) & 255
+        value = value * 256.0 + byte.to_f64()
+    }
+    value
+}
+
+priv fn cf_two_sum(a: f64, b: f64) -> (f64, f64) {
+    let s = a + b
+    let bb = s - a
+    (s, (a - (s - bb)) + (b - bb))
+}
+
+priv fn cf_quick(a: f64, b: f64) -> (f64, f64) {
+    let s = a + b
+    (s, b - (s - a))
+}
+
+priv fn cf_two_prod(a: f64, b: f64) -> (f64, f64) {
+    let p = a * b
+    (p, grid_product_error(a, b, p))
+}
+
+priv fn cf_neg(a: (f64, f64)) -> (f64, f64) { (-a.0, -a.1) }
+
+priv fn cf_add(a: (f64, f64), b: (f64, f64)) -> (f64, f64) {
+    let (s, e) = cf_two_sum(a.0, b.0)
+    let (t, f) = cf_two_sum(a.1, b.1)
+    let (s2, e2) = cf_quick(s, e + t)
+    cf_quick(s2, e2 + f)
+}
+
+priv fn cf_sub(a: (f64, f64), b: (f64, f64)) -> (f64, f64) { cf_add(a, cf_neg(b)) }
+
+priv fn cf_mul(a: (f64, f64), b: (f64, f64)) -> (f64, f64) {
+    let (p, e) = cf_two_prod(a.0, b.0)
+    cf_quick(p, e + (a.0 * b.1 + a.1 * b.0))
+}
+
+priv fn cf_mulf(a: (f64, f64), b: f64) -> (f64, f64) {
+    let (p, e) = cf_two_prod(a.0, b)
+    cf_quick(p, e + a.1 * b)
+}
+
+priv fn cf_divf(a: (f64, f64), b: f64) -> (f64, f64) {
+    let q1 = a.0 / b
+    let r = cf_sub(a, cf_two_prod(q1, b))
+    cf_quick(q1, r.0 / b)
+}
+
+priv fn cf_div(a: (f64, f64), b: (f64, f64)) -> (f64, f64) {
+    let q1 = a.0 / b.0
+    let r = cf_sub(a, cf_mulf(b, q1))
+    let q2 = r.0 / b.0
+    let r2 = cf_sub(r, cf_mulf(b, q2))
+    let q3 = r2.0 / b.0
+    let (s, e) = cf_quick(q1, q2)
+    cf_quick(s, e + q3)
+}
+
+priv fn cf_ln2() -> (f64, f64) { (0.6931471805599453, 2.3190468138462996e-17) }
+priv fn cf_two_pi() -> (f64, f64) { (6.283185307179586, 2.4492935982947064e-16) }
+priv fn cf_half_ln_2pi() -> (f64, f64) { (0.9189385332046728, -3.878294158067241e-17) }
+
+/// exp(t) as two parts, for t of at most 700 in size.
+priv fn cf_exp(t: f64) -> (f64, f64) {
+    let k = cf_round(t / cf_ln2().0)
+    let r = cf_sub((t, 0.0), cf_mulf(cf_ln2(), k))
+    let sum: (f64, f64) = (1.0, 0.0)
+    let term: (f64, f64) = (1.0, 0.0)
+    let n: f64 = 1.0
+    while n < 60.0 {
+        term = cf_divf(cf_mul(term, r), n)
+        sum = cf_add(sum, term)
+        if cf_abs(term.0) < 1e-36 { break }
+        n = n + 1.0
+    }
+    while k > 0.5 {
+        sum = (sum.0 * 2.0, sum.1 * 2.0)
+        k = k - 1.0
+    }
+    while k < -0.5 {
+        sum = (sum.0 * 0.5, sum.1 * 0.5)
+        k = k + 1.0
+    }
+    sum
+}
+
+/// Sine and cosine of an f64 of at most 4 in size, each as two parts.
+priv fn cf_sincos(t: f64) -> ((f64, f64), (f64, f64)) {
+    let sin: (f64, f64) = (0.0, 0.0)
+    let cos: (f64, f64) = (0.0, 0.0)
+    let term: (f64, f64) = (1.0, 0.0)
+    let n: f64 = 0.0
+    let k: u64 = 0
+    while n < 80.0 {
+        let phase = k % 4
+        if phase == 0 {
+            cos = cf_add(cos, term)
+        } else if phase == 1 {
+            sin = cf_add(sin, term)
+        } else if phase == 2 {
+            cos = cf_sub(cos, term)
+        } else {
+            sin = cf_sub(sin, term)
+        }
+        n = n + 1.0
+        k = k + 1
+        term = cf_divf(cf_mulf(term, t), n)
+        if cf_abs(term.0) < 1e-36 && n > 2.0 { break }
+    }
+    (sin, cos)
+}
+
+priv fn cf_arg(x: (f64, f64), y: (f64, f64)) -> (f64, f64) {
+    let t = atan2_f64(y.0, x.0)
+    let (s, c) = cf_sincos(t)
+    let a = cf_add(cf_mul(x, c), cf_mul(y, s))
+    let b = cf_sub(cf_mul(y, c), cf_mul(x, s))
+    cf_add((t, 0.0), cf_div(b, a))
+}
+
+priv fn cf_ln_abs(x: (f64, f64), y: (f64, f64)) -> (f64, f64) {
+    let s = cf_add(cf_mul(x, x), cf_mul(y, y))
+    let l0 = 0.5 * log_f64(s.0)
+    let e = cf_exp(l0)
+    let e2 = cf_mul(e, e)
+    let rest = cf_sub(s, e2)
+    let delta = rest.0 / e2.0
+    cf_two_sum(l0, 0.5 * delta)
+}
+
+priv fn cf_series_over() -> [f64; 7] { [1.0, -1.0, 1.0, -1.0, 1.0, -691.0, 1.0] }
+priv fn cf_series_under() -> [f64; 7] { [12.0, 360.0, 1260.0, 1680.0, 1188.0, 360360.0, 156.0] }
+
+/// The logarithm of the gamma function with parts as two f64 (ln_gamma_split of src/gamma.rs).
+priv fn cf_ln_gamma_split(x: (f64, f64), y: (f64, f64)) -> ((f64, f64), (f64, f64)) fails { Error } {
+    let _check = ln_gamma(Complex.new(x.0, y.0))?
+    let zx = x
+    let zy = y
+    let pr: (f64, f64) = (1.0, 0.0)
+    let pi: (f64, f64) = (0.0, 0.0)
+    let guess = 0.0
+    let steps = false
+    while hypot_f64(zx.0, zy.0) < 14.0 {
+        let npr = cf_sub(cf_mul(pr, zx), cf_mul(pi, zy))
+        let npi = cf_add(cf_mul(pr, zy), cf_mul(pi, zx))
+        pr = npr
+        pi = npi
+        guess = guess + atan2_f64(zy.0, zx.0)
+        zx = cf_add(zx, (1.0, 0.0))
+        steps = true
+    }
+    let shift_re: (f64, f64) = (0.0, 0.0)
+    let shift: (f64, f64) = (0.0, 0.0)
+    if steps {
+        let arg = cf_arg(pr, pi)
+        let turns = cf_round((guess - arg.0) / cf_two_pi().0)
+        shift_re = cf_ln_abs(pr, pi)
+        shift = cf_add(arg, cf_mulf(cf_two_pi(), turns))
+    }
+    let theta = cf_arg(zx, zy)
+    let l = cf_ln_abs(zx, zy)
+    let xh = cf_sub(zx, (0.5, 0.0))
+    let main = cf_sub(cf_add(cf_mul(xh, theta), cf_mul(zy, l)), zy)
+    let main_re = cf_sub(cf_sub(cf_mul(xh, l), cf_mul(zy, theta)), zx)
+    let hx = zx.0
+    let hy = zy.0
+    let square = hx * hx + hy * hy
+    let ire = hx / square
+    let iim = -hy / square
+    let sre = ire * ire - iim * iim
+    let sim = 2.0 * ire * iim
+    let pre = ire
+    let pim = iim
+    let series = 0.0
+    let series_re = 0.0
+    let over = cf_series_over()
+    let under = cf_series_under()
+    for k in 0..7 {
+        series = series + pim * (over[k] / under[k])
+        series_re = series_re + pre * (over[k] / under[k])
+        let next_re = pre * sre - pim * sim
+        let next_im = pre * sim + pim * sre
+        pre = next_re
+        pim = next_im
+    }
+    let re = cf_sub(cf_add(cf_add(main_re, (series_re, 0.0)), cf_half_ln_2pi()), shift_re)
+    (re, cf_sub(cf_add(main, (series, 0.0)), shift))
+}
+
+/// Check the real parts of both gamma arguments.
+priv fn cf_real_parts(mu: f64, bias: f64) fails { Error } {
+    if !cf_finite(mu) { fail .InvalidInput { name: "mu", reason: "must be finite" } }
+    let up = (mu + 1.0 + bias) / 2.0
+    let down = (mu + 1.0 - bias) / 2.0
+    if !(cf_finite(bias) && up > 0.0 && down > 0.0 && up <= 1e6 && down <= 1e6) {
+        fail .InvalidInput {
+            name: "bias",
+            reason: "must be finite and give gamma real parts above 0 and at most 1e6",
+        }
+    }
+}
+
+/// Check the grid spacing.
+priv fn cf_spacing(dln: f64) fails { Error } {
+    if !(cf_finite(dln) && dln > 0.0) {
+        fail .InvalidInput { name: "dln", reason: "must be finite and above 0" }
+    }
+}
+
+/// The gamma real parts (mu + 1 +- bias) / 2 as two parts.
+priv fn cf_parts(mu: f64, bias: f64) -> ((f64, f64), (f64, f64)) {
+    let one = cf_add((mu, 0.0), (1.0, 0.0))
+    let up = cf_add(one, (bias, 0.0))
+    let down = cf_sub(one, (bias, 0.0))
+    ((up.0 * 0.5, up.1 * 0.5), (down.0 * 0.5, down.1 * 0.5))
+}
+
+/// The continuous logarithm of U(bias + i y), with the parts as two parts.
+priv fn cf_log_u(up: (f64, f64), down: (f64, f64), bias: f64, y: (f64, f64)) -> ((f64, f64), (f64, f64)) fails { Error } {
+    let half = (y.0 * 0.5, y.1 * 0.5)
+    let (nre, nim) = cf_ln_gamma_split(up, half)?
+    let (dre, dim) = cf_ln_gamma_split(down, cf_neg(half))?
+    (cf_add(cf_mulf(cf_ln2(), bias), cf_sub(nre, dre)),
+     cf_add(cf_mul(y, cf_ln2()), cf_sub(nim, dim)))
+}
+
+/// The coefficients, computed in f64; single is true when each part rounds once to f32.
+priv fn cf_coefficients(mu: f64, bias: f64, n: u64, dln: f64, offset0: f64, out_len: u64, single: bool) -> Vec<Complex> fails { Error } {
+    cf_real_parts(mu, bias)?
+    cf_spacing(dln)?
+    if n == 0 { fail .InvalidInput { name: "n", reason: "must be above 0" } }
+    let required = n / 2 + 1
+    if out_len < required { fail .Length { name: "out", expected: required, found: out_len } }
+    let size = cf_size_float(n)
+    let frequency = 6.283185307179586 / dln
+    let max_y = (cf_size_float(n / 2) / size) * frequency
+    if !cf_finite(max_y) || max_y / 2.0 > 1e6 {
+        fail .InvalidInput { name: "dln", reason: "must give gamma imaginary parts of at most 1e6" }
+    }
+    let offset = offset0
+    if !cf_finite(offset) || !cf_finite(max_y * offset) {
+        fail .InvalidInput { name: "offset", reason: "must be finite and give a finite phase product" }
+    }
+    let (up_dd, down_dd) = cf_parts(mu, bias)
+    let step = cf_div(cf_two_pi(), cf_two_prod(size, dln))
+    let out: Vec<Complex> = []
+    let m = 0.0
+    for i in 0..required {
+        let y = cf_mulf(step, m)
+        let (log_re, log_im) = cf_log_u(up_dd, down_dd, bias, y)?
+        let amplitude = exp_f64(log_re.0 + log_re.1)
+        let full = cf_sub(log_im, cf_mulf(y, offset))
+        let turns = cf_round(full.0 / 6.283185307179586)
+        let reduced = cf_sub(full, cf_mulf(cf_two_pi(), turns))
+        let phase = reduced.0
+        let cos = trig_cos(phase) - reduced.1 * trig_sin(phase)
+        let sin = trig_sin(phase) + reduced.1 * trig_cos(phase)
+        let re = amplitude * cos
+        let im = amplitude * sin
+        if single {
+            re = re.to_f32().to_f64()
+            im = im.to_f32().to_f64()
+        }
+        if !cf_finite(re) || !cf_finite(im) { fail .Overflow { function: "coefficients" } }
+        out.push(Complex.new(re, im))
+        m = m + 1.0
+    }
+    out
+}
+
+/// The FFTLog coefficients for f64: the first n / 2 + 1 items. out_len is the length of the Rust
+/// output slice. Fails with Error as the Rust function, in the same order of checks.
+pub fn coefficients(mu: f64, bias: f64, n: u64, dln: f64, offset: f64, out_len: u64) -> Vec<Complex> fails { Error } {
+    cf_coefficients(mu, bias, n, dln, offset, out_len, false)?
+}
+
+/// The FFTLog coefficients for f32: computed in f64 and rounded once to f32.
+pub fn coefficients_f32(mu: f32, bias: f32, n: u64, dln: f32, offset: f32, out_len: u64) -> Vec<Complex_f32> fails { Error } {
+    let wide = cf_coefficients(mu.to_f64(), bias.to_f64(), n, dln.to_f64(), offset.to_f64(), out_len, true)?
+    let out: Vec<Complex_f32> = []
+    for z in wide { out.push(Complex_f32.new_f32(z.re.to_f32(), z.im.to_f32())) }
+    out
+}
+
+/// The low-ringing offset nearest to initial, computed in f64.
+priv fn cf_low_ringing(mu: f64, bias: f64, dln: f64, initial: f64, single: bool) -> f64 fails { Error } {
+    cf_real_parts(mu, bias)?
+    cf_spacing(dln)?
+    let y = 3.141592653589793 / dln
+    if !cf_finite(y) || y / 2.0 > 1e6 {
+        fail .InvalidInput { name: "dln", reason: "must give gamma imaginary parts of at most 1e6" }
+    }
+    if !cf_finite(initial) || !cf_finite(initial / dln) {
+        fail .InvalidInput { name: "initial", reason: "must be finite and give a finite initial / dln" }
+    }
+    let (up_dd, down_dd) = cf_parts(mu, bias)
+    let y_dd = cf_div((3.141592653589793, 1.2246467991473532e-16), (dln, 0.0))
+    let (_re, phase) = cf_log_u(up_dd, down_dd, bias, y_dd)?
+    let base = cf_div(phase, y_dd).0
+    let result = initial + fft_remainder(base - initial, dln)
+    if single { result = result.to_f32().to_f64() }
+    if !cf_finite(result) { fail .Overflow { function: "low_ringing_offset" } }
+    result
+}
+
+/// The low-ringing offset nearest to initial, for f64.
+pub fn low_ringing_offset(mu: f64, bias: f64, dln: f64, initial: f64) -> f64 fails { Error } {
+    cf_low_ringing(mu, bias, dln, initial, false)?
+}
+
+/// The low-ringing offset nearest to initial, for f32: computed in f64 and rounded once to f32.
+pub fn low_ringing_offset_f32(mu: f32, bias: f32, dln: f32, initial: f32) -> f32 fails { Error } {
+    cf_low_ringing(mu.to_f64(), bias.to_f64(), dln.to_f64(), initial.to_f64(), true)?.to_f32()
+}

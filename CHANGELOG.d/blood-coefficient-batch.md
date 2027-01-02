@@ -1,0 +1,1 @@
+- Port the modules coefficient and batch to native Blood, with tests, table lines and replay of the Rust bits.
