@@ -26,8 +26,8 @@ def blood_names() -> set[str]:
     """Return the public function names of blood/fftlog/, without the f32 ending."""
     names: set[str] = set()
     for path in (ROOT / "blood/fftlog").glob("*.blood"):
-        for name in re.findall(r"^pub fn (?:\w+\.)?(\w+)", path.read_text(encoding="utf-8"), re.MULTILINE):
-            names.add(name.removesuffix("_f32"))
+        found = re.findall(r"^pub fn (?:\w+\.)?(\w+)", path.read_text(encoding="utf-8"), re.MULTILINE)
+        names.update(name.removesuffix("_f32") for name in found)
     return names
 
 
