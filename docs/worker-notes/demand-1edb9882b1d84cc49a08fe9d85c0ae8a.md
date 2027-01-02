@@ -16,3 +16,5 @@
 - Reverted `@inline` hints (no gain above tool noise at `-O3`, slightly higher `low_ringing_offset` variance); kept stack `[Complex_ZERO; 64]` twiddle array and trig CSE in `cf_coefficients`.
 - Running final `blood bench --save after`, second `blood bench`, `blood profile bench.main --alloc --no-checksum`, and `blood/gate.sh`.
 - 2027-01-02T07:59:37Z launcher: no commit for 61 s; 580 s elapsed. Files changed so far: blood/PERFORMANCE.md, blood/fftlog/batch.blood, blood/fftlog/coefficient.blood, blood/fftlog/fft.blood, blood/fftlog/grid.blood, blood/fftlog/mellin.blood, blood/fftlog/uncertainty.blood, docs/worker-notes/demand-1edb9882b1d84cc49a08fe9d85c0ae8a.md.
+- Updated `blood/PERFORMANCE.md` with same-machine before/after bench and alloc numbers, retained changes, and reverted `@inline` trial.
+- Verified `blood/gate.sh` (98/98 Blood tests, 0 lint, 1459/1459 bit-identical replay lines, example output match, 0 foreign, 29/29 names), `cargo test --workspace --offline -j 2 --no-fail-fast`, `tools/parts.py --write`, `tools/bibliography.py --check`, `tools/check_exact_numbers.py`, and all `tools/gen_*.py --check` green. Done.
