@@ -281,7 +281,7 @@ priv fn cf_coefficients(mu: f64, bias: f64, n: u64, dln: f64, offset0: f64, out_
     }
     let (up_dd, down_dd) = cf_parts(mu, bias)
     let step = cf_div(cf_two_pi(), cf_two_prod(size, dln))
-    let out: Vec<Complex> = []
+    let out: Vec<Complex> = Vec.with_capacity(required)
     let m = 0.0
     for i in 0..required {
         let y = cf_mulf(step, m)
@@ -315,7 +315,7 @@ pub fn coefficients(mu: f64, bias: f64, n: u64, dln: f64, offset: f64, out_len: 
 /// The FFTLog coefficients for f32: computed in f64 and rounded once to f32.
 pub fn coefficients_f32(mu: f32, bias: f32, n: u64, dln: f32, offset: f32, out_len: u64) -> Vec<Complex_f32> fails { Error } {
     let wide = cf_coefficients(mu.to_f64(), bias.to_f64(), n, dln.to_f64(), offset.to_f64(), out_len, true)?
-    let out: Vec<Complex_f32> = []
+    let out: Vec<Complex_f32> = Vec.with_capacity(wide.len())
     for z in wide { out.push(Complex_f32.new_f32(z.re.to_f32(), z.im.to_f32())) }
     out
 }

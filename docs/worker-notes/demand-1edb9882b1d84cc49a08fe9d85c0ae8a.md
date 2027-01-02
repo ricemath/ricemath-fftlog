@@ -8,3 +8,5 @@
 - Restored `blood/fftlog/fft.blood` to base commit, verified `blood/gate.sh` green (98 tests, 1459 compared lines), saved `before` bench baseline, and captured alloc profile (30.0K allocs, 3.6MiB, 2.0K buf-copies).
 - Kind 1 edit: simplified `catch` arms in `blood/fftlog/batch.blood` to idiomatic single-arm `e =>` binding with `move e`. Testing with `blood/gate.sh`.
 - 2027-01-02T07:53:29Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: blood/fftlog/batch.blood, blood/fftlog/fft.blood, docs/worker-notes/demand-1edb9882b1d84cc49a08fe9d85c0ae8a.md.
+- Kind 1 (`batch.blood` `catch { e => ... }`) passed `blood/gate.sh` (98 tests, 1459 lines, 0 lint).
+- Kind 2 edit: ownership & zero-copy in-place FFT (`fft_radix_in_place`, `fft_bluestein_in_place`, `fft_transform_in_place` + `_f32`), reused `twiddle` capped at `min(n/2, 64)`, in-place `mellin` rotation, pre-allocated `Vec.with_capacity` across `fft`, `mellin`, `uncertainty`, `grid`, `batch`, `coefficient`. Running `blood/gate.sh`, alloc profile, and bench.
