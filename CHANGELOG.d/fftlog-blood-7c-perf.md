@@ -1,0 +1,1 @@
+- Blood: optimized `blood/fftlog/` (`batch`, `coefficient`, `fft`, `grid`, `mellin`, `uncertainty`) with in-place FFT and rotation, stack twiddle arrays, `Vec.with_capacity`, single-arm `catch`, and trig CSE (92 % fewer library allocations and 0 buffer copies in `mellin`), and published before-and-after measurements in `blood/PERFORMANCE.md`; no public signature changed.
