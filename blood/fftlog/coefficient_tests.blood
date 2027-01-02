@@ -1,0 +1,199 @@
+namespace ricemath_fftlog
+
+// Tests of coefficient.blood. The replay against the Rust bits is in blood/check/coefficient_replay.blood.
+
+/// The text of a failure of coefficients: name and reason, or "length ..." or "overflow", or "ok".
+priv fn cft_text(mu: f64, bias: f64, n: u64, dln: f64, offset: f64, out_len: u64) -> str {
+    let _r = coefficients(mu, bias, n, dln, offset, out_len) catch {
+        Error.InvalidInput { name, reason } => return "$name: $reason"
+        Error.Length { name, expected, found } => return "$name: length $found, expected $expected"
+        Error.Overflow { function } => return "$function: overflow"
+        Error.Write => return "write"
+    }
+    "ok"
+}
+
+priv fn cft_text32(mu: f32, bias: f32, n: u64, dln: f32, offset: f32, out_len: u64) -> str {
+    let _r = coefficients_f32(mu, bias, n, dln, offset, out_len) catch {
+        Error.InvalidInput { name, reason } => return "$name: $reason"
+        Error.Length { name, expected, found } => return "$name: length $found, expected $expected"
+        Error.Overflow { function } => return "$function: overflow"
+        Error.Write => return "write"
+    }
+    "ok"
+}
+
+priv fn cft_offset_text(mu: f64, bias: f64, dln: f64, initial: f64) -> str {
+    let _r = low_ringing_offset(mu, bias, dln, initial) catch {
+        Error.InvalidInput { name, reason } => return "$name: $reason"
+        Error.Length { name, expected, found } => return "length"
+        Error.Overflow { function } => return "$function: overflow"
+        Error.Write => return "write"
+    }
+    "ok"
+}
+
+priv fn cft_offset_text32(mu: f32, bias: f32, dln: f32, initial: f32) -> str {
+    let _r = low_ringing_offset_f32(mu, bias, dln, initial) catch {
+        Error.InvalidInput { name, reason } => return "$name: $reason"
+        Error.Length { name, expected, found } => return "length"
+        Error.Overflow { function } => return "$function: overflow"
+        Error.Write => return "write"
+    }
+    "ok"
+}
+
+priv fn cft_values(mu: f64, bias: f64, n: u64, dln: f64, offset: f64) -> Vec<Complex> {
+    coefficients(mu, bias, n, dln, offset, n / 2 + 1) catch {
+        Error.InvalidInput { name, reason } => return []
+        Error.Length { name, expected, found } => return []
+        Error.Overflow { function } => return []
+        Error.Write => return []
+    }
+}
+
+priv fn cft_offset(mu: f64, bias: f64, dln: f64, initial: f64) -> f64 {
+    low_ringing_offset(mu, bias, dln, initial) catch {
+        Error.InvalidInput { name, reason } => return std.f64.NAN
+        Error.Length { name, expected, found } => return std.f64.NAN
+        Error.Overflow { function } => return std.f64.NAN
+        Error.Write => return std.f64.NAN
+    }
+}
+
+priv fn cft_near(a: f64, b: f64, limit: f64) -> bool {
+    let d = a - b
+    d < limit && d > -limit
+}
+
+@timeout(ms: 20000)
+test "coefficients at mu 0 bias 0 start at 1 and have size 1" {
+    let out = cft_values(0.0, 0.0, 8, 0.25, 0.0)
+    assert out.len() == 5
+    assert out[0].re == 1.0 && out[0].im == 0.0
+    assert cft_near(hypot_f64(out[1].re, out[1].im), 1.0, 1e-14)
+}
+
+@timeout(ms: 20000)
+test "coefficients match the fixture row with offset 0.5" {
+    let out = cft_values(0.0, 0.0, 8, 0.25, 0.5)
+    assert cft_near(out[1].re, 0.48750361668310704, 1e-12)
+    assert cft_near(out[1].im, -0.8731209674042253, 1e-12)
+}
+
+@timeout(ms: 20000)
+test "coefficients with a bias have the amplitude of the fixture" {
+    let out = cft_values(0.0, 0.25, 8, 0.25, 0.0)
+    assert cft_near(out[0].re, 0.7196734643057495, 1e-12)
+    assert out[0].im == 0.0
+}
+
+@timeout(ms: 20000)
+test "coefficients with an odd length fill n / 2 + 1 items" {
+    let out = cft_values(0.0, 0.0, 9, 0.125, 0.0)
+    assert out.len() == 5
+    assert cft_near(out[1].re, -0.6135514461205211, 1e-12)
+    let single = cft_values(1.0, 0.0, 1, 0.25, 0.0)
+    assert single.len() == 1 && single[0].re == 1.0
+}
+
+@timeout(ms: 20000)
+test "coefficients f32 round the f64 result once" {
+    let wide = cft_values(0.0, 0.0, 8, 0.25, 0.0)
+    let narrow = coefficients_f32(0.0, 0.0, 8, 0.25, 0.0, 5) catch {
+        Error.InvalidInput { name, reason } => return assert false
+        Error.Length { name, expected, found } => return assert false
+        Error.Overflow { function } => return assert false
+        Error.Write => return assert false
+    }
+    assert narrow.len() == 5
+    assert narrow[1].re == wide[1].re.to_f32()
+    assert narrow[1].im == wide[1].im.to_f32()
+}
+
+@timeout(ms: 20000)
+test "coefficients reject mu and bias that break the rule" {
+    let mu = "mu: must be finite"
+    let bias = "bias: must be finite and give gamma real parts above 0 and at most 1e6"
+    assert cft_text(std.f64.NAN, 0.0, 8, 0.2, 0.0, 5) == mu
+    assert cft_text(std.f64.INFINITY, 0.0, 8, 0.2, 0.0, 5) == mu
+    assert cft_text(0.0, std.f64.NAN, 8, 0.2, 0.0, 5) == bias
+    assert cft_text(0.0, 1.0, 8, 0.2, 0.0, 5) == bias
+    assert cft_text(0.0, -1.0, 8, 0.2, 0.0, 5) == bias
+    assert cft_text(-1.0, 0.0, 8, 0.2, 0.0, 5) == bias
+    assert cft_text32(std.f32.NAN, 0.0, 8, 0.2, 0.0, 5) == mu
+    assert cft_text32(0.0, 1.0, 8, 0.2, 0.0, 5) == bias
+}
+
+@timeout(ms: 20000)
+test "coefficients reject n dln and offset that break the rule" {
+    let dln = "dln: must be finite and above 0"
+    assert cft_text(0.0, 0.0, 0, 0.2, 0.0, 5) == "n: must be above 0"
+    assert cft_text(0.0, 0.0, 8, 0.0, 0.0, 5) == dln
+    assert cft_text(0.0, 0.0, 8, -0.2, 0.0, 5) == dln
+    assert cft_text(0.0, 0.0, 8, std.f64.NAN, 0.0, 5) == dln
+    assert cft_text(0.0, 0.0, 8, std.f64.INFINITY, 0.0, 5) == dln
+    assert cft_text(0.0, 0.0, 8, std.f64.from_bits(0x0010000000000000), 0.0, 5) == "dln: must give gamma imaginary parts of at most 1e6"
+    let offset = "offset: must be finite and give a finite phase product"
+    assert cft_text(0.0, 0.0, 8, 0.2, std.f64.NAN, 5) == offset
+    assert cft_text(0.0, 0.0, 8, 0.2, std.f64.from_bits(0x7fefffffffffffff), 5) == offset
+    assert cft_text32(0.0, 0.0, 0, 0.2, 0.0, 5) == "n: must be above 0"
+    assert cft_text32(0.0, 0.0, 8, 0.0, 0.0, 5) == dln
+    assert cft_text32(0.0, 0.0, 8, 0.2, std.f32.NAN, 5) == offset
+}
+
+@timeout(ms: 20000)
+test "coefficients reject a short output and a result that does not fit" {
+    assert cft_text(0.0, 0.0, 8, 0.2, 0.0, 4) == "out: length 4, expected 5"
+    assert cft_text(0.0, 0.0, 18446744073709551615, 0.2, 0.0, 0) == "out: length 0, expected 9223372036854775808"
+    assert cft_text32(0.0, 0.0, 8, 0.2, 0.0, 4) == "out: length 4, expected 5"
+    assert cft_text(1000.0, 900.0, 1, 0.25, 0.0, 1) == "coefficients: overflow"
+    assert cft_text32(100.0, 50.0, 1, 0.25, 0.0, 1) == "coefficients: overflow"
+}
+
+@timeout(ms: 20000)
+test "low_ringing_offset matches the fixture rows" {
+    assert cft_near(cft_offset(0.0, 0.0, 0.25, 0.0), 0.0320812482162669, 1e-12)
+    assert cft_near(cft_offset(0.0, 0.0, 0.125, 0.0), -0.025564617556584235, 1e-12)
+    assert cft_near(cft_offset(0.5, 0.25, 0.25, 0.0), 0.09359021737641893, 1e-12)
+    assert cft_near(cft_offset(2.0, -0.25, 0.125, 0.0), -0.028778421544355837, 1e-12)
+}
+
+@timeout(ms: 20000)
+test "low_ringing_offset is within half a step of initial and makes the last coefficient real" {
+    let offset = cft_offset(0.0, 0.0, 0.25, 0.0)
+    assert offset < 0.125 && offset > -0.125
+    let out = cft_values(0.0, 0.0, 8, 0.25, offset)
+    assert cft_near(out[4].im, 0.0, 1e-13)
+}
+
+@timeout(ms: 20000)
+test "low_ringing_offset f32 gives the f64 result rounded once" {
+    let wide = cft_offset(0.5, 0.25, 0.25, 0.0)
+    let narrow = low_ringing_offset_f32(0.5, 0.25, 0.25, 0.0) catch {
+        Error.InvalidInput { name, reason } => return assert false
+        Error.Length { name, expected, found } => return assert false
+        Error.Overflow { function } => return assert false
+        Error.Write => return assert false
+    }
+    assert cft_near(narrow.to_f64(), wide, 1e-6)
+}
+
+@timeout(ms: 20000)
+test "low_ringing_offset rejects each argument that breaks the rule" {
+    let bias = "bias: must be finite and give gamma real parts above 0 and at most 1e6"
+    let dln = "dln: must be finite and above 0"
+    let initial = "initial: must be finite and give a finite initial / dln"
+    assert cft_offset_text(std.f64.NAN, 0.0, 0.2, 0.0) == "mu: must be finite"
+    assert cft_offset_text(0.0, 1.0, 0.2, 0.0) == bias
+    assert cft_offset_text(-1.0, 0.0, 0.2, 0.0) == bias
+    assert cft_offset_text(0.0, 0.0, 0.0, 0.0) == dln
+    assert cft_offset_text(0.0, 0.0, std.f64.NAN, 0.0) == dln
+    assert cft_offset_text(0.0, 0.0, std.f64.from_bits(0x0010000000000000), 0.0) == "dln: must give gamma imaginary parts of at most 1e6"
+    assert cft_offset_text(0.0, 0.0, 0.2, std.f64.NAN) == initial
+    assert cft_offset_text(0.0, 0.0, 0.2, std.f64.from_bits(0x7fefffffffffffff)) == initial
+    assert cft_offset_text32(std.f32.NAN, 0.0, 0.2, 0.0) == "mu: must be finite"
+    assert cft_offset_text32(0.0, 1.0, 0.2, 0.0) == bias
+    assert cft_offset_text32(0.0, 0.0, 0.0, 0.0) == dln
+    assert cft_offset_text32(0.0, 0.0, 0.2, std.f32.NAN) == initial
+}
