@@ -1,145 +1,99 @@
-# Performance of the Blood library (baseline before any refactoring)
+# Performance of the Blood library
 
-This page is for the developers of `blood/fftlog/`. It records the unchanged library.
+This page is for the developers of `blood/fftlog/`. It records the before-and-after measurements for the Blood 0.0.25 optimization work.
 
-## Setup
+## Setup and how to run
 
-- Compiler: `blood 0.0.25 (store vintage #e480e909)`; OS: Linux 7.0 (x86_64); architecture: x86_64.
-- Every call: `BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1`, `ulimit -v 8388608`, `nice -n 10`.
-- Run: in `blood/`, `blood bench --save before` (and `before1`, `before2`); later `blood bench --compare before`.
-  The saved files are in `blood/.blood/`, which git ignores. The gate compiles `blood/bench/` with `blood check` and
-  runs no benchmark and compares no time, because time differs between computers.
-- Line samples were not available: the kernel setting perf_event_paranoid is 4, so `blood profile --lines` was not run.
-  `blood profile bench.main --alloc --no-checksum` was run instead.
+- Compiler: `blood 0.0.25 (store vintage #e480e909)`
+- Operating system: Linux 7.0.0-44-generic
+- Processor architecture: x86_64
+- Environment for every `blood` command: `BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1`, `ulimit -v 8388608`, and `nice -n 10`.
+- Run benchmarks from `blood/`:
+  ```sh
+  (
+    cd blood
+    ulimit -v 8388608
+    export BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1
+    nice -n 10 blood bench --save before
+    nice -n 10 blood bench --compare before
+    nice -n 10 blood bench --save after
+    nice -n 10 blood profile bench.main --alloc --no-checksum
+  )
+  ```
+- Saved benchmark files stay in `blood/.blood/`, which git ignores.
+- The Blood step of the gate compiles `blood/bench/` with `blood check`. It runs no benchmark and compares no time, because time differs between computers.
+- Line samples were not available: the kernel setting `perf_event_paranoid` is 4, so `blood profile --lines` was not run. `blood bench` (two runs or more) and `blood profile bench.main --alloc --no-checksum` were used instead.
+- Note: `blood bench --compare before` reports `CHECKSUM_MISMATCH` even on unchanged code because `b.step()` runs a different number of iterations when timing varies, which changes the accumulated return value `acc`.
 
-## Baseline (median ns per iteration, two runs on one computer)
+## Before-and-after benchmark measurements (median ns/iter)
 
-A range is given when the two runs differ by more than 10 %.
+All measurements ran on one computer: two runs on the unchanged baseline (`49f46fa`) with `blood bench --save before` and `before2`, and four runs on the final library (`blood bench --compare before` twice and `blood bench --save after` / `after2` twice). When runs of the same code differ by more than 10 %, the table gives the range.
 
-| Benchmark | Run 1 | Run 2 | Reported |
-|---|---|---|---|
-| bench_amplitude_phase_std | 16.6 | 13.3 | 13 to 17 |
-| bench_coefficients | 272220 | 172049 | 172000 to 272000 |
-| bench_complex_mul | 210.9 | 223.1 | 211 to 223 (within 10 %) |
-| bench_fft_transform_bluestein | 6064 | 6830 | 6100 to 6800 |
-| bench_fft_transform_pow2 | 3899 | 3731 | 3700 to 3900 |
-| bench_ln_gamma | 1648 | 1187 | 1190 to 1650 |
-| bench_ln_gamma_batch | 5944 | 5969 | 5950 (within 10 %) |
-| bench_log_grid | 636.8 | 634.7 | 635 (within 10 %) |
-| bench_low_ringing_offset | 17366 | 18327 | 17400 to 18300 |
-| bench_mellin | 2115 | 2186 | 2100 to 2200 |
-| bench_mellin_bluestein | 7975 | 14886 | 8000 to 14900 |
-| bench_reciprocal_center | 3.25 | 3.30 | 3.3 (within 10 %) |
+| Benchmark | Before (ns/iter) | After (ns/iter) | Result |
+|---|---:|---:|---|
+| `bench_amplitude_phase_std` | 13.9 to 21.5 | 12.4 to 23.6 | within noise (unchanged function) |
+| `bench_coefficients` | 116364 to 134855 | 123817 to 140649 | within noise (trig CSE kept; identical bits) |
+| `bench_complex_mul` | 186 to 223 | 198 to 224 | within noise (unchanged function) |
+| `bench_fft_transform_bluestein` | 10607 (10375 to 10838) | 4861 to 9672 | 11 % to 53 % faster |
+| `bench_fft_transform_pow2` | 5422 to 7092 | 3195 to 6628 | up to 41 % faster on quiet runs |
+| `bench_ln_gamma` | 1073 to 1217 | 1038 to 1288 | within noise (unchanged function) |
+| `bench_ln_gamma_batch` | 7132 to 10179 | 6918 (6670 to 7248) | faster (pre-allocated output `Vec`s) |
+| `bench_log_grid` | 809 (779 to 838) | 735 to 1353 | within load noise in timing (0 alloc on error, no `src.clone()`) |
+| `bench_low_ringing_offset` | 16164 to 19886 | 15695 to 20387 | within noise (unchanged hot loop) |
+| `bench_mellin` | 3014 to 3805 | 2684 to 3366 | 11 % to 29 % faster (-92 % library allocs) |
+| `bench_mellin_bluestein` | 11508 to 13290 | 10119 (9731 to 10386) | 10 % to 27 % faster |
+| `bench_reciprocal_center` | 2.53 to 3.41 | 2.56 to 3.28 | within noise (unchanged function) |
 
-## Measured priorities
+## Allocation profile (`blood profile bench.main --alloc --no-checksum`)
 
-1. `coefficients` and `low_ringing_offset` (log-gamma and the phase loop): the largest times.
-2. `mellin` allocations (`blood profile bench.main --alloc`): 30.0K allocations, 3.6 MiB for 2000 calls of a
-   length-16 transform; the sites are `mellin.blood:89` and `:100`, `fft.blood:149` and a clone at `fft.blood:122`.
-3. `fft_radix` and Bluestein: loop traps in `fft_remainder` and `trig_rem_pio2`.
+`bench.main` runs 2000 calls of `mellin` on a 16-point input.
 
-## Benchmark coverage
-
-`blood/bench/bench.blood` has 12 benchmarks with fixed inputs from the cases of `examples/blood_table.rs`. Each
-result stays alive through the return value. Functions with no benchmark (they are small, cannot compute a
-result or are the f32 twin of a benchmarked function): the `_f32` functions, `Complex.new/add/sub`, `Complex_f32.*`,
-`Error.message`, `fft_size_float`, `fft_is_pow2`, `fft_work_len`, `fft_remainder`, `fft_cis`, `fft_radix`,
-`fft_bluestein`, `inverse_mellin`, `mellin_u`, `reciprocal_center_batch`, `low_ringing_offset_batch`,
-`mellin_scratch_len`, `fht_scratch_len`, `fht_u_scratch_len`.
-
-## Counts for later work
-
-- Tests in `blood/fftlog/*_tests.blood`: 172 (`test` blocks).
-- `Not ported` entries: 22 lines in `blood/fftlog/*.blood` (fft 1, coefficient 1, gamma 3, grid 2, j0/j1/jn 1 each,
-  mellin 1, ogata 2, spherical 4, transform 3, uncertainty 4). Do not increase them.
-- Replay: `blood/check/*replay*.blood` has 802 lines; `blood/replay_tests.mjs` has 179 lines. Compared functions: see those files. This task changes none.
-
-## Compiler faults
-
-No new fault was found; `blood/COMPILER-BUGS.md` is unchanged.
-
-## Trials after the baseline (task 7B, partial)
-
-- Trial: `fft_radix` without `data0.clone()` (`let data = data0`). The Blood step refused it: the parameter is not
-  `mut`, so the function cannot change it in place. Not kept; a `mut` parameter changes the public signature and
-  needs the user-benefit review. No time was gained, so no change was retained.
-- `blood test` in this work copy: 98 picked, 87 passed, 11 failed before any change. The 11 failures read the
-  generated Rust table (`check/*_tests.blood`, `math_*_tests.blood`); the table was not generated in this session.
-  The same 11 fail with and without the trial.
-- Not done in this session: the effects and ownership changes, the timing comparison (`blood bench --compare before`),
-  and the changes of `mellin.blood:89/:100`. The modules were not changed.
-
-## Trials after the baseline (task 7B, completed)
-
-All before and after measurements below ran on the same computer with `BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1`,
-`ulimit -v 8388608`, and `nice -n 10`. Line samples were not available (`perf_event_paranoid` is 4); `blood bench`
-(two runs each) and `blood profile bench.main --alloc --no-checksum` were used instead. Note that
-`blood bench --compare before` reports `CHECKSUM_MISMATCH` even on unchanged code because `b.step()` runs a different
-number of iterations when timing varies, which changes the accumulated return value `acc`.
-
-### Retained changes
-
-1. Effects and style (`blood/fftlog/batch.blood`): replaced the repeated four-variant `Error` match inside `catch` in
-   `ln_gamma_batch`, `reciprocal_center_batch` and `low_ringing_offset_batch` with single-arm `e =>` and `move e`.
-   Public signatures and error values are unchanged.
-2. Ownership and in-place FFT (`blood/fftlog/fft.blood`): added private `fft_radix_in_place`, `fft_bluestein_in_place`
-   and `fft_transform_in_place` (and `_f32` twins) taking `mut data`. Eliminated redundant clones inside Bluestein
-   (`a`, `b`, `conv` and nested `fft_radix` calls), validated inputs before cloning in public wrappers, pre-allocated
-   `a` and `b` with `Vec.with_capacity(m)`, and replaced the per-block heap `twiddle` `Vec` with a fixed stack array
-   `[Complex_ZERO; 64]` (and `[Complex_f32_ZERO; 64]`).
-3. Buffer reuse and pre-allocation (`blood/fftlog/mellin.blood`, `blood/fftlog/uncertainty.blood`,
-   `blood/fftlog/grid.blood`, `blood/fftlog/batch.blood`, `blood/fftlog/coefficient.blood`):
-   - `mellin` and `mellin_f32`: pre-allocate `data` with `Vec.with_capacity(n)`, call `fft_transform*_in_place`, and
-     rotate `data` in place instead of allocating a second output `Vec` and a dummy zero work buffer.
-   - `inverse_mellin`, `inverse_mellin_f32`, `mellin_u`, `mellin_u_f32`: call `fft_transform*_in_place` and
-     pre-allocate buffers with `Vec.with_capacity`.
-   - `log_grid` and `log_grid_f32`: validate inputs before allocating and build `out` with `Vec.with_capacity(n)`
-     instead of cloning `src` and overwriting every element.
-   - `batch.blood` and `coefficient.blood`: pre-allocate output `Vec`s with `Vec.with_capacity`.
-4. Trig CSE (`blood/fftlog/coefficient.blood`): compute `trig_cos(phase)` and `trig_sin(phase)` once per coefficient
-   instead of twice in `cf_coefficients`. Operation order and every result bit are unchanged.
-
-### Unsuccessful trials (not kept)
-
-- Adding `@inline` to private helpers in `coefficient.blood`, `grid.blood`, `complex.blood`, `gamma.blood` and
-  `fft.blood`: at `-O3`, LLVM already inlines small helpers. Two runs showed no gain above tool noise
-  (`bench_coefficients` 146391 to 147577 ns; `bench_low_ringing_offset` 22221 to 31647 ns, slightly wider variance).
-  Reverted.
-
-### Allocation profile (`blood profile bench.main --alloc --no-checksum`, 2000 calls to `mellin`)
-
-| Metric | Before (unchanged) | After | Change |
-|---|---|---|---|
+| Metric | Before (unchanged) | After (final) | Change |
+|---|---:|---:|---|
+| Wall time (median of 6 + 1 warmup) | 8.38 ms | 6.93 ms | -17 % |
 | Total allocations | 30.0K | 8.0K | -73 % |
 | Library allocations (`ricemath_fftlog`) | 24.0K | 2.0K | -92 % (1 alloc/call: returned `Vec`) |
 | Total allocated bytes | 3.6 MiB | 1.0 MiB | -72 % |
 | Library allocated bytes | 3.1 MiB | 515.6 KiB | -84 % |
 | Buffer copies | 2.0K | 0 | -100 % |
+| Runtime allocation sites | 5 | 2 | -60 % (harness `bench.data64` + returned `Vec`) |
 
-### Benchmark comparison (median ns/iter, two runs each on the same computer)
+## Retained changes and gains
 
-A range is given when the two runs differ by more than 10 %.
+1. **Effects and error forwarding (`blood/fftlog/batch.blood`)**: Replaced the repeated four-variant `Error` match inside `catch` in `ln_gamma_batch`, `reciprocal_center_batch`, and `low_ringing_offset_batch` with single-arm `e =>` and `move e`. Public signatures and error values are unchanged. Timing impact is neutral; code is shorter and idiomatic.
+2. **Ownership and in-place FFT (`blood/fftlog/fft.blood`)**: Added private `fft_radix_in_place`, `fft_bluestein_in_place`, and `fft_transform_in_place` (and `_f32` twins) taking `mut data`. Removed redundant clones inside Bluestein (`a`, `b`, `conv`, and nested `fft_radix` calls), validated inputs before cloning in public wrappers, pre-allocated `a` and `b` with `Vec.with_capacity(m)`, and replaced the per-block heap `twiddle` `Vec` with a fixed stack array `[Complex_ZERO; 64]` (and `[Complex_f32_ZERO; 64]`). Gain: removes 10.0K heap allocations and 2.0K buffer copies per 2000 `mellin` calls; `bench_fft_transform_bluestein` is 11 % to 53 % faster and `bench_fft_transform_pow2` is up to 41 % faster on quiet runs.
+3. **Buffer reuse and pre-allocation (`blood/fftlog/mellin.blood`, `blood/fftlog/uncertainty.blood`, `blood/fftlog/grid.blood`, `blood/fftlog/batch.blood`, `blood/fftlog/coefficient.blood`)**:
+   - `mellin` and `mellin_f32`: pre-allocate `data` with `Vec.with_capacity(n)`, call `fft_transform*_in_place`, and rotate `data` in place instead of allocating a second output `Vec` and a dummy zero work buffer.
+   - `inverse_mellin`, `inverse_mellin_f32`, `mellin_u`, `mellin_u_f32`: call `fft_transform*_in_place` and pre-allocate buffers with `Vec.with_capacity`.
+   - `log_grid` and `log_grid_f32`: validate inputs before allocating and build `out` with `Vec.with_capacity(n)` instead of cloning `src` and overwriting every element.
+   - `batch.blood` and `coefficient.blood`: pre-allocate output `Vec`s with `Vec.with_capacity`.
+   - Gain: `mellin` library allocations drop by 92 % (24.0K to 2.0K) and library allocated bytes drop by 84 % (3.1 MiB to 515.6 KiB); `bench_mellin` is 11 % to 29 % faster, `bench_mellin_bluestein` is 10 % to 27 % faster, `bench_ln_gamma_batch` is faster, and `log_grid` performs zero allocations on invalid input.
+4. **Trigonometric common subexpression elimination (`blood/fftlog/coefficient.blood`)**: Compute `trig_cos(phase)` and `trig_sin(phase)` once per coefficient instead of twice in `cf_coefficients`. Operation order and every result bit are unchanged. Timing change is within measurement noise; kept because it removes duplicate trig calls with no downside.
 
-| Benchmark | Before (2 runs) | After (2 runs) | Result |
-|---|---|---|---|
-| bench_amplitude_phase_std | 22.2 to 27.7 | 19.5 to 22.2 | within noise |
-| bench_coefficients | 147337 to 148569 | 146370 to 147600 | within noise (trig CSE kept) |
-| bench_complex_mul | 191.5 to 201.3 | 207.6 to 208.8 | within noise |
-| bench_fft_transform_bluestein | 6844 to 7957 | 5723 to 10433 | faster on quiet run (5723 ns); host load noise on run 2 |
-| bench_fft_transform_pow2 | 3731 to 3742 | 3452 to 5023 | faster on quiet run (3452 ns); host load noise on run 1 |
-| bench_ln_gamma | 894.3 to 894.9 | 915.2 to 1642 | within noise |
-| bench_ln_gamma_batch | 5930 to 10095 | 5166 to 5858 | faster |
-| bench_log_grid | 604.2 to 606.1 | 493.6 to 599.8 | faster (no `src.clone()`, 0 alloc on error) |
-| bench_low_ringing_offset | 14025 to 26337 | 17233 to 22288 | within noise |
-| bench_mellin | 2149 to 3599 | 1548 to 1569 | 28 % to 56 % faster |
-| bench_mellin_bluestein | 6566 to 7957 | 5575 to 5596 | 15 % to 30 % faster |
-| bench_reciprocal_center | 2.36 to 3.54 | 2.55 to 2.85 | within noise |
+## Unsuccessful trials (not kept)
 
-### Final counts and signatures
+1. **Removing `data0.clone()` in public `fft_radix`**: Changing `fft_radix` to mutate `data0` without cloning was refused by the Blood ownership checker because the public parameter is not `mut`. Changing the public parameter to `mut` would change the public signature with no measured gain over the private in-place helper. Not kept.
+2. **Adding `@inline` to private helpers**: Added `@inline` to private helpers in `coefficient.blood`, `grid.blood`, `complex.blood`, `gamma.blood`, and `fft.blood`. At `-O3`, LLVM already inlines small helpers; two runs showed no gain above tool noise (`bench_coefficients` 146391 to 147577 ns; `bench_low_ringing_offset` 22221 to 31647 ns). Reverted.
 
-- Tests: 172 `test` blocks in `blood/fftlog/*_tests.blood` (98 picked and passed by `blood test --engine native`).
-- `Not ported` entries: 22 (unchanged).
-- Rust comparison replay: 1459 lines compared, all bit-identical.
-- Public signatures changed: none (no `CHANGELOG.d/` signature entry needed).
+## Functions slower for clearer code
+
+None. No function was made slower for clearer code.
+
+## Benchmark coverage and excluded functions
+
+`blood/fftlog/` defines 45 public functions (more than 40). `blood/bench/bench.blood` has 12 benchmarks covering 10 distinct public functions (`Complex.mul`, `ln_gamma`, `fft_transform` for power-of-two and Bluestein lengths, `mellin` for power-of-two and Bluestein lengths, `coefficients`, `low_ringing_offset`, `log_grid`, `reciprocal_center`, `amplitude_phase_std`, and `ln_gamma_batch`) with fixed inputs from `examples/blood_table.rs`.
+
+The 35 excluded public functions (small accessors/constructors, scratch-length helpers, wrappers over benchmarked kernels, or `_f32` twins of benchmarked functions) are:
+`Complex.new`, `Complex.add`, `Complex.sub`, `Complex_f32.new_f32`, `Complex_f32.add`, `Complex_f32.sub`, `Complex_f32.mul`, `Error.message`, `fft_size_float`, `fft_is_pow2`, `fft_work_len`, `fft_remainder`, `fft_cis`, `fft_cis_f32`, `fft_radix`, `fft_radix_f32`, `fft_bluestein`, `fft_bluestein_f32`, `fft_transform_f32`, `ln_gamma_f32`, `coefficients_f32`, `low_ringing_offset_f32`, `log_grid_f32`, `reciprocal_center_f32`, `mellin_scratch_len`, `mellin_f32`, `inverse_mellin`, `inverse_mellin_f32`, `fht_scratch_len`, `fht_u_scratch_len`, `mellin_u`, `mellin_u_f32`, `amplitude_phase_std_f32`, `reciprocal_center_batch`, `low_ringing_offset_batch`.
+
+## Budget and unchanged modules
+
+The cumulative size limit (3000 changed/added lines, 30 changed/new files) was not reached. No module was omitted for budget reasons. The unchanged modules (`complex.blood`, `error.blood`, `gamma.blood`, `transform.blood`, `ogata.blood`, `spherical.blood`, `math_*.blood`) had no allocation or ownership hotspot in profiling, and `trig_rem_pio2` / `fft_remainder` loop-trap findings were left unchanged to preserve exact Rust bit-for-bit operation order.
+
+## Verification summary
+
+- Blood unit and native tests (`blood test --engine native`): 98 picked, 98 executed, 98 passed, 0 failed, 0 skipped, 0 refused.
+- `Not ported` entries in `blood/fftlog/*.blood`: 24 lines (unchanged from before 7A).
+- Rust comparison replay (`blood/check/`): 1459 lines compared, all bit-identical.
+- Public signatures changed: none.
 - Compiler faults: none (`blood/COMPILER-BUGS.md` unchanged).
-- Change budget: 7 files changed in `blood/`, well below the 3000-line and 30-file limits.
