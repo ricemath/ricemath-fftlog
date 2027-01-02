@@ -56,20 +56,6 @@ priv fn unc_weighted_f32(value: f32, exponent: f64) -> f32 fails { Error } {
     result
 }
 
-priv fn unc_work64(n: u64) -> Vec<Complex> {
-    let w: Vec<Complex> = Vec.new()
-    let len = fft_work_len(n) ?? 0
-    for i in 0..len { w.push(Complex_ZERO) }
-    w
-}
-
-priv fn unc_work32(n: u64) -> Vec<Complex_f32> {
-    let w: Vec<Complex_f32> = Vec.new()
-    let len = fft_work_len(n) ?? 0
-    for i in 0..len { w.push(Complex_f32_ZERO) }
-    w
-}
-
 priv fn unc_signed_index(m: u64, n: u64) -> f64 {
     if m > n / 2 { -fft_size_float(n - m) } else { fft_size_float(m) }
 }
@@ -95,7 +81,7 @@ pub fn mellin_u(a: Vec<f64>, std_dev: Vec<f64>, dln: f64, c: f64, out_len: u64, 
     let out = mellin(a, dln, c, out_len, scratch_len)?
     let size = fft_size_float(n)
     let center = (size - 1.0) / 2.0
-    let data: Vec<Complex> = Vec.new()
+    let data: Vec<Complex> = Vec.with_capacity(n)
     let index = 0.0
     for j in 0..n {
         let u = (index - center) * dln
@@ -103,13 +89,13 @@ pub fn mellin_u(a: Vec<f64>, std_dev: Vec<f64>, dln: f64, c: f64, out_len: u64, 
         data.push(Complex.new(unc_weighted(unc_square(std_dev, j), weight)?, 0.0))
         index = index + 1.0
     }
-    let .Some(v) = fft_transform(data, unc_work64(n), true) else { fail .Overflow { function: "fht/ifht" } }
-    let total = v[0].re * size
+    if !fft_transform_in_place(mut data, true) { fail .Overflow { function: "fht/ifht" } }
+    let total = data[0].re * size
     let half_square = 0.5 * dln * dln
-    let var: Vec<f64> = Vec.new()
+    let var: Vec<f64> = Vec.with_capacity(n * 3)
     for m in 0..n {
         let k = (2 * m) % n
-        let rotated = v[k].mul(fft_cis(unc_phase_angle(2.0 * unc_signed_index(m, n), size, -1.0)))
+        let rotated = data[k].mul(fft_cis(unc_phase_angle(2.0 * unc_signed_index(m, n), size, -1.0)))
         let re = rotated.re * size
         let im = rotated.im * size
         var.push(unc_max0(half_square * (total + re)))
@@ -125,14 +111,14 @@ pub fn mellin_u_f32(a: Vec<f32>, std_dev: Vec<f32>, dln: f32, c: f32, out_len: u
     let bad = n == 0
     for v in a { if !unc_finite(v.to_f64()) { bad = true } }
     if bad { fail .InvalidInput { name: "a", reason: "must be nonempty and contain finite values" } }
-    let sigma: Vec<f64> = Vec.new()
+    let sigma: Vec<f64> = Vec.with_capacity(std_dev.len())
     for s in std_dev { sigma.push(s.to_f64()) }
     unc_check_sigma(sigma, n)?
     unc_check_length("out_var", out_var_len, n)?
     let out = mellin_f32(a, dln, c, out_len, scratch_len)?
     let size = fft_size_float(n)
     let center = (size - 1.0) / 2.0
-    let data: Vec<Complex_f32> = Vec.new()
+    let data: Vec<Complex_f32> = Vec.with_capacity(n)
     let index = 0.0
     for j in 0..n {
         let u = (index - center) * dln.to_f64()
@@ -141,13 +127,13 @@ pub fn mellin_u_f32(a: Vec<f32>, std_dev: Vec<f32>, dln: f32, c: f32, out_len: u
         data.push(Complex_f32.new_f32(unc_weighted_f32(sq, weight)?, 0.0))
         index = index + 1.0
     }
-    let .Some(v) = fft_transform_f32(data, unc_work32(n), true) else { fail .Overflow { function: "fht/ifht" } }
-    let total = v[0].re.to_f64() * size
+    if !fft_transform_f32_in_place(mut data, true) { fail .Overflow { function: "fht/ifht" } }
+    let total = data[0].re.to_f64() * size
     let half_square = 0.5 * dln.to_f64() * dln.to_f64()
-    let var: Vec<f32> = Vec.new()
+    let var: Vec<f32> = Vec.with_capacity(n * 3)
     for m in 0..n {
         let k = (2 * m) % n
-        let rotated = v[k].mul(fft_cis_f32(unc_phase_angle(2.0 * unc_signed_index(m, n), size, -1.0)))
+        let rotated = data[k].mul(fft_cis_f32(unc_phase_angle(2.0 * unc_signed_index(m, n), size, -1.0)))
         let re = rotated.re.to_f64() * size
         let im = rotated.im.to_f64() * size
         var.push(unc_max0(half_square * (total + re)).to_f32())

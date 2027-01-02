@@ -58,20 +58,6 @@ priv fn mellin_prepare(samples: u64, dln: f64, c: f64, scratch_len: u64) fails {
     mellin_check_length("scratch", scratch_len, needed)?
 }
 
-priv fn mellin_work64(n: u64) -> Vec<Complex> {
-    let w: Vec<Complex> = Vec.new()
-    let len = fft_work_len(n) ?? 0
-    for i in 0..len { w.push(Complex_ZERO) }
-    w
-}
-
-priv fn mellin_work32(n: u64) -> Vec<Complex_f32> {
-    let w: Vec<Complex_f32> = Vec.new()
-    let len = fft_work_len(n) ?? 0
-    for i in 0..len { w.push(Complex_f32_ZERO) }
-    w
-}
-
 /// The Mellin transform on a logarithmic grid (f64).
 pub fn mellin(a: Vec<f64>, dln: f64, c: f64, out_len: u64, scratch_len: u64) -> Vec<Complex> fails { Error } {
     let n = a.len()
@@ -80,7 +66,7 @@ pub fn mellin(a: Vec<f64>, dln: f64, c: f64, out_len: u64, scratch_len: u64) -> 
     if bad { fail .InvalidInput { name: "a", reason: "must be nonempty and contain finite values" } }
     mellin_check_length("out", out_len, n)?
     mellin_prepare(n, dln, c, scratch_len)?
-    let data: Vec<Complex> = Vec.new()
+    let data: Vec<Complex> = Vec.with_capacity(n)
     let size = fft_size_float(n)
     let center = (size - 1.0) / 2.0
     let index = 0.0
@@ -89,17 +75,16 @@ pub fn mellin(a: Vec<f64>, dln: f64, c: f64, out_len: u64, scratch_len: u64) -> 
         data.push(Complex.new(mellin_weighted(input, c * u)?, 0.0))
         index = index + 1.0
     }
-    let .Some(spectrum) = fft_transform(data, mellin_work64(n), true) else { fail .Overflow { function: "fht/ifht" } }
+    if !fft_transform_in_place(mut data, true) { fail .Overflow { function: "fht/ifht" } }
     let scale = size * dln
-    let out: Vec<Complex> = Vec.new()
     for m in 0..n {
-        let rotated = spectrum[m].mul(fft_cis(mellin_phase_angle(mellin_signed_index(m, n), size, -1.0)))
+        let rotated = data[m].mul(fft_cis(mellin_phase_angle(mellin_signed_index(m, n), size, -1.0)))
         let re = rotated.re * scale
         let im = rotated.im * scale
         if !(mellin_finite(re) && mellin_finite(im)) { fail .Overflow { function: "fht/ifht" } }
-        out.push(Complex.new(re, im))
+        data[m] = Complex.new(re, im)
     }
-    out
+    data
 }
 
 /// The Mellin transform on a logarithmic grid (f32): the operations run in f64 or f32 as in Rust.
@@ -110,7 +95,7 @@ pub fn mellin_f32(a: Vec<f32>, dln: f32, c: f32, out_len: u64, scratch_len: u64)
     if bad { fail .InvalidInput { name: "a", reason: "must be nonempty and contain finite values" } }
     mellin_check_length("out", out_len, n)?
     mellin_prepare(n, dln.to_f64(), c.to_f64(), scratch_len)?
-    let data: Vec<Complex_f32> = Vec.new()
+    let data: Vec<Complex_f32> = Vec.with_capacity(n)
     let size = fft_size_float(n)
     let center = (size - 1.0) / 2.0
     let index = 0.0
@@ -119,17 +104,16 @@ pub fn mellin_f32(a: Vec<f32>, dln: f32, c: f32, out_len: u64, scratch_len: u64)
         data.push(Complex_f32.new_f32(mellin_weighted_f32(input, c.to_f64() * u)?, 0.0))
         index = index + 1.0
     }
-    let .Some(spectrum) = fft_transform_f32(data, mellin_work32(n), true) else { fail .Overflow { function: "fht/ifht" } }
+    if !fft_transform_f32_in_place(mut data, true) { fail .Overflow { function: "fht/ifht" } }
     let scale = size * dln.to_f64()
-    let out: Vec<Complex_f32> = Vec.new()
     for m in 0..n {
-        let rotated = spectrum[m].mul(fft_cis_f32(mellin_phase_angle(mellin_signed_index(m, n), size, -1.0)))
+        let rotated = data[m].mul(fft_cis_f32(mellin_phase_angle(mellin_signed_index(m, n), size, -1.0)))
         let re = (rotated.re.to_f64() * scale).to_f32()
         let im = (rotated.im.to_f64() * scale).to_f32()
         if !(mellin_finite(re.to_f64()) && mellin_finite(im.to_f64())) { fail .Overflow { function: "fht/ifht" } }
-        out.push(Complex_f32.new_f32(re, im))
+        data[m] = Complex_f32.new_f32(re, im)
     }
-    out
+    data
 }
 
 /// The inverse of mellin (f64): the samples from the transform values.
@@ -140,17 +124,17 @@ pub fn inverse_mellin(m: Vec<Complex>, dln: f64, c: f64, out_len: u64, scratch_l
     if bad { fail .InvalidInput { name: "m", reason: "must be nonempty and contain finite values" } }
     mellin_check_length("out", out_len, n)?
     mellin_prepare(n, dln, c, scratch_len)?
-    let data: Vec<Complex> = Vec.new()
+    let data: Vec<Complex> = Vec.with_capacity(n)
     let size = fft_size_float(n)
     let center = (size - 1.0) / 2.0
     for i in 0..n {
         data.push(m[i].mul(fft_cis(mellin_phase_angle(mellin_signed_index(i, n), size, 1.0))))
     }
-    let .Some(spectrum) = fft_transform(data, mellin_work64(n), false) else { fail .Overflow { function: "fht/ifht" } }
+    if !fft_transform_in_place(mut data, false) { fail .Overflow { function: "fht/ifht" } }
     let scale = 1.0 / (size * dln)
-    let out: Vec<f64> = Vec.new()
+    let out: Vec<f64> = Vec.with_capacity(n)
     let index = 0.0
-    for v in spectrum {
+    for v in data {
         let u = (index - center) * dln
         out.push(mellin_weighted(v.re * scale, -c * u)?)
         index = index + 1.0
@@ -166,17 +150,17 @@ pub fn inverse_mellin_f32(m: Vec<Complex_f32>, dln: f32, c: f32, out_len: u64, s
     if bad { fail .InvalidInput { name: "m", reason: "must be nonempty and contain finite values" } }
     mellin_check_length("out", out_len, n)?
     mellin_prepare(n, dln.to_f64(), c.to_f64(), scratch_len)?
-    let data: Vec<Complex_f32> = Vec.new()
+    let data: Vec<Complex_f32> = Vec.with_capacity(n)
     let size = fft_size_float(n)
     let center = (size - 1.0) / 2.0
     for i in 0..n {
         data.push(m[i].mul(fft_cis_f32(mellin_phase_angle(mellin_signed_index(i, n), size, 1.0))))
     }
-    let .Some(spectrum) = fft_transform_f32(data, mellin_work32(n), false) else { fail .Overflow { function: "fht/ifht" } }
+    if !fft_transform_f32_in_place(mut data, false) { fail .Overflow { function: "fht/ifht" } }
     let scale = 1.0 / (size * dln.to_f64())
-    let out: Vec<f32> = Vec.new()
+    let out: Vec<f32> = Vec.with_capacity(n)
     let index = 0.0
-    for v in spectrum {
+    for v in data {
         let u = (index - center) * dln.to_f64()
         let g = (v.re.to_f64() * scale).to_f32()
         out.push(mellin_weighted_f32(g, -c.to_f64() * u)?)

@@ -117,11 +117,9 @@ pub fn fft_cis(angle: f64) -> Complex {
     Complex.new(trig_cos(angle), trig_sin(angle))
 }
 
-/// In-place radix two with a normalized inverse. None when the length is not a power of two.
-pub fn fft_radix(data0: Vec<Complex>, inverse: bool) -> Option<Vec<Complex>> {
-    let data = data0.clone()
+/// In-place radix two with a normalized inverse (caller guarantees power-of-two length).
+priv fn fft_radix_in_place(mut data: Vec<Complex>, inverse: bool) {
     let n = data.len()
-    if !fft_is_pow2(n) { return .None }
     let j: u64 = 0
     for i in 1..n {
         let bit = n / 2
@@ -137,6 +135,7 @@ pub fn fft_radix(data0: Vec<Complex>, inverse: bool) -> Option<Vec<Complex>> {
             data[j] = a
         }
     }
+    let twiddle: [Complex; 64] = [Complex_ZERO; 64]
     let width: u64 = 2
     while width <= n {
         let half = width / 2
@@ -145,8 +144,7 @@ pub fn fft_radix(data0: Vec<Complex>, inverse: bool) -> Option<Vec<Complex>> {
         while first < half {
             let count = if half - first < 64 { half - first } else { 64 }
             let last = first + count
-            let twiddle: Vec<Complex> = Vec.new()
-            for k in 0..count { twiddle.push(fft_cis(step * fft_size_float(first + k))) }
+            for k in 0..count { twiddle[k] = fft_cis(step * fft_size_float(first + k)) }
             let start: u64 = 0
             while start < n {
                 for k in 0..count {
@@ -171,18 +169,23 @@ pub fn fft_radix(data0: Vec<Complex>, inverse: bool) -> Option<Vec<Complex>> {
             data[i] = Complex.new(v.re * scale, v.im * scale)
         }
     }
+}
+
+/// In-place radix two with a normalized inverse. None when the length is not a power of two.
+pub fn fft_radix(data0: Vec<Complex>, inverse: bool) -> Option<Vec<Complex>> {
+    if !fft_is_pow2(data0.len()) { return .None }
+    let data = data0.clone()
+    fft_radix_in_place(mut data, inverse)
     .Some(data)
 }
 
-/// Forward Bluestein transform through a power-of-two convolution. None when the work buffer is too short.
-pub fn fft_bluestein(data0: Vec<Complex>, work: Vec<Complex>) -> Option<Vec<Complex>> {
-    let data = data0.clone()
+/// Forward Bluestein transform in place through a power-of-two convolution.
+priv fn fft_bluestein_in_place(mut data: Vec<Complex>) -> bool {
     let n = data.len()
-    let .Some(needed) = fft_work_len(n) else { return .None }
-    if work.len() < needed { return .None }
+    let .Some(needed) = fft_work_len(n) else { return false }
     let m = needed / 2
-    let a: Vec<Complex> = Vec.new()
-    let b: Vec<Complex> = Vec.new()
+    let a: Vec<Complex> = Vec.with_capacity(m)
+    let b: Vec<Complex> = Vec.with_capacity(m)
     for i in 0..m {
         a.push(Complex_ZERO)
         b.push(Complex_ZERO)
@@ -197,36 +200,56 @@ pub fn fft_bluestein(data0: Vec<Complex>, work: Vec<Complex>) -> Option<Vec<Comp
         if j != 0 { b[m - j] = chirp }
         index = index + 1.0
     }
-    let .Some(fa) = fft_radix(a, false) else { return .None }
-    let .Some(fb) = fft_radix(b, false) else { return .None }
-    let conv = fa.clone()
-    for i in 0..m { conv[i] = fa[i].mul(fb[i]) }
-    let .Some(back) = fft_radix(conv, true) else { return .None }
+    fft_radix_in_place(mut a, false)
+    fft_radix_in_place(mut b, false)
+    for i in 0..m { a[i] = a[i].mul(b[i]) }
+    fft_radix_in_place(mut a, true)
     index = 0.0
     for j in 0..n {
         let angle = -3.141592653589793 * fft_remainder(index * index, 2.0 * size) / size
-        data[j] = back[j].mul(fft_cis(angle))
+        data[j] = a[j].mul(fft_cis(angle))
         index = index + 1.0
     }
+    true
+}
+
+/// Forward Bluestein transform through a power-of-two convolution. None when the work buffer is too short.
+pub fn fft_bluestein(data0: Vec<Complex>, work: Vec<Complex>) -> Option<Vec<Complex>> {
+    let .Some(needed) = fft_work_len(data0.len()) else { return .None }
+    if work.len() < needed { return .None }
+    let data = data0.clone()
+    if !fft_bluestein_in_place(mut data) { return .None }
     .Some(data)
+}
+
+/// Transform any nonzero length in place; an inverse includes division by the length.
+priv fn fft_transform_in_place(mut data: Vec<Complex>, inverse: bool) -> bool {
+    if fft_is_pow2(data.len()) {
+        fft_radix_in_place(mut data, inverse)
+        return true
+    }
+    if inverse {
+        for i in 0..data.len() { data[i] = Complex.new(data[i].re, -data[i].im) }
+    }
+    if !fft_bluestein_in_place(mut data) { return false }
+    if inverse {
+        let scale = (1.0 / fft_size_float(data.len()))
+        for i in 0..data.len() {
+            let v = data[i]
+            data[i] = Complex.new(v.re * scale, -v.im * scale)
+        }
+    }
+    true
 }
 
 /// Transform any nonzero length; an inverse includes division by the length.
 pub fn fft_transform(data0: Vec<Complex>, work: Vec<Complex>, inverse: bool) -> Option<Vec<Complex>> {
     if fft_is_pow2(data0.len()) { return fft_radix(data0, inverse) }
+    let .Some(needed) = fft_work_len(data0.len()) else { return .None }
+    if work.len() < needed { return .None }
     let data = data0.clone()
-    if inverse {
-        for i in 0..data.len() { data[i] = Complex.new(data[i].re, -data[i].im) }
-    }
-    let .Some(out) = fft_bluestein(data, work) else { return .None }
-    if inverse {
-        let scale = (1.0 / fft_size_float(out.len()))
-        for i in 0..out.len() {
-            let v = out[i]
-            out[i] = Complex.new(v.re * scale, -v.im * scale)
-        }
-    }
-    .Some(out)
+    if !fft_transform_in_place(mut data, inverse) { return .None }
+    .Some(data)
 }
 
 /// A unit complex number at the given angle (libm sin and cos in f64, rounded to the precision).
@@ -234,11 +257,9 @@ pub fn fft_cis_f32(angle: f64) -> Complex_f32 {
     Complex_f32.new_f32((trig_cos(angle).to_f32()), (trig_sin(angle).to_f32()))
 }
 
-/// In-place radix two with a normalized inverse. None when the length is not a power of two.
-pub fn fft_radix_f32(data0: Vec<Complex_f32>, inverse: bool) -> Option<Vec<Complex_f32>> {
-    let data = data0.clone()
+/// In-place radix two with a normalized inverse for f32 (caller guarantees power-of-two length).
+priv fn fft_radix_f32_in_place(mut data: Vec<Complex_f32>, inverse: bool) {
     let n = data.len()
-    if !fft_is_pow2(n) { return .None }
     let j: u64 = 0
     for i in 1..n {
         let bit = n / 2
@@ -254,6 +275,7 @@ pub fn fft_radix_f32(data0: Vec<Complex_f32>, inverse: bool) -> Option<Vec<Compl
             data[j] = a
         }
     }
+    let twiddle: [Complex_f32; 64] = [Complex_f32_ZERO; 64]
     let width: u64 = 2
     while width <= n {
         let half = width / 2
@@ -262,8 +284,7 @@ pub fn fft_radix_f32(data0: Vec<Complex_f32>, inverse: bool) -> Option<Vec<Compl
         while first < half {
             let count = if half - first < 64 { half - first } else { 64 }
             let last = first + count
-            let twiddle: Vec<Complex_f32> = Vec.new()
-            for k in 0..count { twiddle.push(fft_cis_f32(step * fft_size_float(first + k))) }
+            for k in 0..count { twiddle[k] = fft_cis_f32(step * fft_size_float(first + k)) }
             let start: u64 = 0
             while start < n {
                 for k in 0..count {
@@ -288,18 +309,23 @@ pub fn fft_radix_f32(data0: Vec<Complex_f32>, inverse: bool) -> Option<Vec<Compl
             data[i] = Complex_f32.new_f32(v.re * scale, v.im * scale)
         }
     }
+}
+
+/// In-place radix two with a normalized inverse. None when the length is not a power of two.
+pub fn fft_radix_f32(data0: Vec<Complex_f32>, inverse: bool) -> Option<Vec<Complex_f32>> {
+    if !fft_is_pow2(data0.len()) { return .None }
+    let data = data0.clone()
+    fft_radix_f32_in_place(mut data, inverse)
     .Some(data)
 }
 
-/// Forward Bluestein transform through a power-of-two convolution. None when the work buffer is too short.
-pub fn fft_bluestein_f32(data0: Vec<Complex_f32>, work: Vec<Complex_f32>) -> Option<Vec<Complex_f32>> {
-    let data = data0.clone()
+/// Forward Bluestein transform in place for f32 through a power-of-two convolution.
+priv fn fft_bluestein_f32_in_place(mut data: Vec<Complex_f32>) -> bool {
     let n = data.len()
-    let .Some(needed) = fft_work_len(n) else { return .None }
-    if work.len() < needed { return .None }
+    let .Some(needed) = fft_work_len(n) else { return false }
     let m = needed / 2
-    let a: Vec<Complex_f32> = Vec.new()
-    let b: Vec<Complex_f32> = Vec.new()
+    let a: Vec<Complex_f32> = Vec.with_capacity(m)
+    let b: Vec<Complex_f32> = Vec.with_capacity(m)
     for i in 0..m {
         a.push(Complex_f32_ZERO)
         b.push(Complex_f32_ZERO)
@@ -314,34 +340,54 @@ pub fn fft_bluestein_f32(data0: Vec<Complex_f32>, work: Vec<Complex_f32>) -> Opt
         if j != 0 { b[m - j] = chirp }
         index = index + 1.0
     }
-    let .Some(fa) = fft_radix_f32(a, false) else { return .None }
-    let .Some(fb) = fft_radix_f32(b, false) else { return .None }
-    let conv = fa.clone()
-    for i in 0..m { conv[i] = fa[i].mul(fb[i]) }
-    let .Some(back) = fft_radix_f32(conv, true) else { return .None }
+    fft_radix_f32_in_place(mut a, false)
+    fft_radix_f32_in_place(mut b, false)
+    for i in 0..m { a[i] = a[i].mul(b[i]) }
+    fft_radix_f32_in_place(mut a, true)
     index = 0.0
     for j in 0..n {
         let angle = -3.141592653589793 * fft_remainder(index * index, 2.0 * size) / size
-        data[j] = back[j].mul(fft_cis_f32(angle))
+        data[j] = a[j].mul(fft_cis_f32(angle))
         index = index + 1.0
     }
+    true
+}
+
+/// Forward Bluestein transform through a power-of-two convolution. None when the work buffer is too short.
+pub fn fft_bluestein_f32(data0: Vec<Complex_f32>, work: Vec<Complex_f32>) -> Option<Vec<Complex_f32>> {
+    let .Some(needed) = fft_work_len(data0.len()) else { return .None }
+    if work.len() < needed { return .None }
+    let data = data0.clone()
+    if !fft_bluestein_f32_in_place(mut data) { return .None }
     .Some(data)
+}
+
+/// Transform any nonzero length in place for f32; an inverse includes division by the length.
+priv fn fft_transform_f32_in_place(mut data: Vec<Complex_f32>, inverse: bool) -> bool {
+    if fft_is_pow2(data.len()) {
+        fft_radix_f32_in_place(mut data, inverse)
+        return true
+    }
+    if inverse {
+        for i in 0..data.len() { data[i] = Complex_f32.new_f32(data[i].re, -data[i].im) }
+    }
+    if !fft_bluestein_f32_in_place(mut data) { return false }
+    if inverse {
+        let scale = (1.0 / fft_size_float(data.len())).to_f32()
+        for i in 0..data.len() {
+            let v = data[i]
+            data[i] = Complex_f32.new_f32(v.re * scale, -v.im * scale)
+        }
+    }
+    true
 }
 
 /// Transform any nonzero length; an inverse includes division by the length.
 pub fn fft_transform_f32(data0: Vec<Complex_f32>, work: Vec<Complex_f32>, inverse: bool) -> Option<Vec<Complex_f32>> {
     if fft_is_pow2(data0.len()) { return fft_radix_f32(data0, inverse) }
+    let .Some(needed) = fft_work_len(data0.len()) else { return .None }
+    if work.len() < needed { return .None }
     let data = data0.clone()
-    if inverse {
-        for i in 0..data.len() { data[i] = Complex_f32.new_f32(data[i].re, -data[i].im) }
-    }
-    let .Some(out) = fft_bluestein_f32(data, work) else { return .None }
-    if inverse {
-        let scale = (1.0 / fft_size_float(out.len())).to_f32()
-        for i in 0..out.len() {
-            let v = out[i]
-            out[i] = Complex_f32.new_f32(v.re * scale, -v.im * scale)
-        }
-    }
-    .Some(out)
+    if !fft_transform_f32_in_place(mut data, inverse) { return .None }
+    .Some(data)
 }
