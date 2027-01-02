@@ -26,14 +26,16 @@ def blood_names() -> set[str]:
     """Return the public function names of blood/fftlog/, without the f32 ending."""
     names: set[str] = set()
     for path in (ROOT / "blood/fftlog").glob("*.blood"):
-        found = re.findall(r"^pub fn (?:\w+\.)?(\w+)", path.read_text(encoding="utf-8"), re.MULTILINE)
+        text = path.read_text(encoding="utf-8")
+        found = re.findall(r"^pub fn (?:\w+\.)?(\w+)", text, re.MULTILINE)
         names.update(name.removesuffix("_f32") for name in found)
     return names
 
 
 def named_on_page() -> set[str]:
     """Return the names on the line that starts with Not in this language:."""
-    match = re.search(r"^Not in this language: (.+)$", PAGE.read_text(encoding="utf-8"), re.MULTILINE)
+    text = PAGE.read_text(encoding="utf-8")
+    match = re.search(r"^Not in this language: (.+)$", text, re.MULTILINE)
     if not match:
         sys.exit("blood/README.md: no line that starts with Not in this language:")
     return {word.removesuffix("_f32") for word in re.findall(r"\w+", match.group(1))}
@@ -48,7 +50,10 @@ def names() -> None:
         if name not in have and name not in page and not name.endswith(FORM_ENDINGS)
     )
     if missing:
-        sys.exit("public names of src/ in neither blood/fftlog/ nor the line Not in this language: " + ", ".join(missing))
+        sys.exit(
+            "public names of src/ in neither blood/fftlog/ nor the line "
+            "Not in this language: " + ", ".join(missing)
+        )
     print(f"blood names: ok, {len(rust_names())} names of src/")
 
 
@@ -62,9 +67,12 @@ def foreign() -> None:
             bad.append(f"{path.relative_to(ROOT)}: extern")
         if path.name == "package.blood" and re.search(r"\b(ffi|allow_ffi|allow_callbacks)\b", code):
             bad.append(f"{path.relative_to(ROOT)}: ffi")
-    for path in (ROOT / "blood").rglob("*.sh"):
-        if re.search(r"\bcc\b|\bgcc\b|\bclang\b|LD_LIBRARY_PATH|cargo build|capi", path.read_text(encoding="utf-8")):
-            bad.append(f"{path.relative_to(ROOT)}: builds or links a library")
+    library = re.compile(r"\bcc\b|\bgcc\b|\bclang\b|LD_LIBRARY_PATH|cargo build|capi")
+    bad.extend(
+        f"{path.relative_to(ROOT)}: builds or links a library"
+        for path in (ROOT / "blood").rglob("*.sh")
+        if library.search(path.read_text(encoding="utf-8"))
+    )
     if bad:
         sys.exit("\n".join(bad))
     print("blood foreign code: none")
@@ -73,7 +81,8 @@ def foreign() -> None:
 def page(out: pathlib.Path) -> None:
     """Write the code and the output of the example of the page; fail when the code differs."""
     text = PAGE.read_text(encoding="utf-8")
-    match = re.search(r"\n## Example\n.*?```blood\n(.*?)\n```\n\nOutput:\n\n```text\n(.*?)\n```", text, re.DOTALL)
+    pattern = r"\n## Example\n.*?```blood\n(.*?)\n```\n\nOutput:\n\n```text\n(.*?)\n```"
+    match = re.search(pattern, text, re.DOTALL)
     if not match:
         sys.exit("blood/README.md: no example with its output")
     code, want = match.groups()
