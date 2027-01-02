@@ -74,6 +74,27 @@ for (const row of rows) {
     assert.equal(fields.length, 3);
     assert.match(fields[1], /^(0|[1-9][0-9]*)$/);
     assert.match(fields[2], /^(None|0|[1-9][0-9]*)$/);
+  } else if (name === 'fht_u_scratch_len') {
+    assert.equal(fields.length, 3);
+    assert.match(fields[1], /^(0|[1-9][0-9]*)$/);
+    assert.match(fields[2], /^(None|0|[1-9][0-9]*)$/);
+  } else if (/^amplitude_phase_std(_f32)?$/.test(name)) {
+    const width = name.endsWith('_f32') ? 8 : 16;
+    const hex = new RegExp(`^[0-9a-f]{${width}}$`);
+    assert.equal(fields.length, 7);
+    for (const value of fields.slice(1, 6)) assert.match(value, hex);
+    assert.ok(new RegExp(`^[0-9a-f]{${width}},[0-9a-f]{${width}}$`).test(fields[6]) || fields[6].startsWith('error '), fields[6]);
+  } else if (/^mellin_u(_f32)?$/.test(name)) {
+    const width = name.endsWith('_f32') ? 8 : 16;
+    const hex = new RegExp(`^[0-9a-f]{${width}}$`);
+    const list = new RegExp(`^([0-9a-f]{${width}}(,[0-9a-f]{${width}})*)?$`);
+    assert.equal(fields.length, 9);
+    assert.ok(list.test(fields[1]), fields[1]);
+    assert.ok(list.test(fields[2]), fields[2]);
+    for (const value of fields.slice(3, 5)) assert.match(value, hex);
+    for (const value of fields.slice(5, 8)) assert.match(value, /^(0|[1-9][0-9]*)$/);
+    const parts = fields[8].split(';');
+    assert.ok(fields[8].startsWith('error ') || (parts.length === 2 && list.test(parts[0]) && list.test(parts[1])), fields[8]);
   } else if (/^(inverse_)?mellin(_f32)?$/.test(name)) {
     const width = name.endsWith('_f32') ? 8 : 16;
     const hex = new RegExp(`^[0-9a-f]{${width}}$`);
@@ -115,7 +136,7 @@ for (const suffix of ['', '_f32']) {
 }
 for (const name of ['InvalidInput', 'Length', 'Overflow']) assert.equal(counts.get(`error_${name}`), 3);
 assert.equal(counts.get('error_Write'), 1);
-assert.equal(counts.size, 31);
+assert.equal(counts.size, 36);
 // Given the transform cases, fht_scratch_len has at least three cases and an error (None).
 assert.ok(counts.get('fht_scratch_len') >= 3);
 assert.ok(rows.some(row => row.startsWith('fht_scratch_len\t') && row.endsWith('\tNone')));
@@ -134,6 +155,11 @@ for (const name of ['coefficients', 'coefficients_f32', 'low_ringing_offset', 'l
   'ln_gamma_batch', 'reciprocal_center_batch', 'low_ringing_offset_batch']) {
   assert.ok(counts.get(name) >= 3, name);
   assert.ok(rows.some(row => row.startsWith(`${name}\t`) && row.split('\t').at(-1).startsWith('error ')), name);
+}
+// Given the uncertainty cases, each function has at least three cases, errors included.
+for (const name of ['amplitude_phase_std', 'amplitude_phase_std_f32', 'mellin_u', 'mellin_u_f32', 'fht_u_scratch_len']) {
+  assert.ok(counts.get(name) >= 3, name);
+  assert.ok(rows.some(row => row.startsWith(`${name}\t`) && (row.split('\t').at(-1).startsWith('error ') || row.endsWith('\tNone'))), name);
 }
 console.log('PASS: encoding-and-coverage');
 // Given other valid rows for every name, when an individual case is lost or repeated,

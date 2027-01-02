@@ -84,6 +84,7 @@ priv fn coverage() -> Set<str> {
     for key in coefficient_keys() { keys.insert(key.clone()) }
     for key in batch_keys() { keys.insert(key.clone()) }
     for key in mellin_keys() { keys.insert(key.clone()) }
+    for key in unc_keys() { keys.insert(key.clone()) }
     keys
 }
 
@@ -122,6 +123,7 @@ priv fn evaluate(fields: Vec<str>) -> Option<str> {
             .None => .Some("None"),
         }
     }
+    if name == "fht_u_scratch_len" || name.starts_with("amplitude_phase_std") || name.starts_with("mellin_u") { return unc_evaluate(fields) }
     if name.starts_with("mellin") || name.starts_with("inverse_mellin") { return mellin_evaluate(fields) }
     if name.ends_with("_batch") { return batch_evaluate(fields) }
     if name.starts_with("coefficients") || name.starts_with("low_ringing_offset") { return coefficient_evaluate(fields) }
