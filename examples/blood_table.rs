@@ -1113,11 +1113,21 @@ const GAMMA_CASES32: [(f32, f32); 12] = [
 fn gamma_table(out: &mut impl Write) -> io::Result<()> {
     for (re, im) in GAMMA_CASES {
         let text = grid_text(ricemath_fftlog::ln_gamma(Complex::new(re, im)), pair64);
-        writeln!(out, "ln_gamma\t{:016x}\t{:016x}\t{text}", re.to_bits(), im.to_bits())?;
+        writeln!(
+            out,
+            "ln_gamma\t{:016x}\t{:016x}\t{text}",
+            re.to_bits(),
+            im.to_bits()
+        )?;
     }
     for (re, im) in GAMMA_CASES32 {
         let text = grid_text(ricemath_fftlog::ln_gamma(Complex::new(re, im)), pair32);
-        writeln!(out, "ln_gamma_f32\t{:08x}\t{:08x}\t{text}", re.to_bits(), im.to_bits())?;
+        writeln!(
+            out,
+            "ln_gamma_f32\t{:08x}\t{:08x}\t{text}",
+            re.to_bits(),
+            im.to_bits()
+        )?;
     }
     Ok(())
 }
