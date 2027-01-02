@@ -119,7 +119,7 @@ test "fft bluestein length three f64" {
 
 @timeout(ms: 1000)
 test "fft transform round trip odd lengths and short work" {
-    for n in [3, 5, 6, 7, 12] {
+    for n in [3u64, 5, 6, 7, 12] {
         let data = ft_data64(n)
         let .Some(f) = fft_transform(data.clone(), ft_work64(n), false) else { assert false }
         let .Some(b) = fft_transform(f, ft_work64(n), true) else { assert false }
@@ -135,7 +135,7 @@ test "fft transform round trip odd lengths and short work" {
 
 @timeout(ms: 1000)
 test "fft transform round trip f32" {
-    for n in [3, 5, 8, 12] {
+    for n in [3u64, 5, 8, 12] {
         let data = ft_data32(n)
         let .Some(f) = fft_transform_f32(data.clone(), ft_work32(n), false) else { assert false }
         let .Some(b) = fft_transform_f32(f, ft_work32(n), true) else { assert false }
