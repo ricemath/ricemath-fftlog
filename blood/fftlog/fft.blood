@@ -137,7 +137,6 @@ pub fn fft_radix(data0: Vec<Complex>, inverse: bool) -> Option<Vec<Complex>> {
             data[j] = a
         }
     }
-    let twiddle: Vec<Complex> = Vec.with_capacity(64)
     let width: u64 = 2
     while width <= n {
         let half = width / 2
@@ -146,7 +145,7 @@ pub fn fft_radix(data0: Vec<Complex>, inverse: bool) -> Option<Vec<Complex>> {
         while first < half {
             let count = if half - first < 64 { half - first } else { 64 }
             let last = first + count
-            twiddle.clear()
+            let twiddle: Vec<Complex> = Vec.new()
             for k in 0..count { twiddle.push(fft_cis(step * fft_size_float(first + k))) }
             let start: u64 = 0
             while start < n {
