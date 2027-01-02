@@ -1,0 +1,129 @@
+namespace bench
+
+// Fixed inputs: the cases of examples/blood_table.rs. The result stays alive through the return value.
+
+priv fn data64(n: u64) -> Vec<f64> {
+    let v: Vec<f64> = Vec.new()
+    for i in 0..n { v.push(ricemath_fftlog.fft_size_float(i) * 0.5 + 1.0) }
+    v
+}
+
+priv fn cdata(n: u64) -> Vec<ricemath_fftlog.Complex> {
+    let v: Vec<ricemath_fftlog.Complex> = Vec.new()
+    for i in 0..n { v.push(ricemath_fftlog.Complex.new(ricemath_fftlog.fft_size_float(i) * 0.5 + 1.0, 0.25 - ricemath_fftlog.fft_size_float(i * i) * 0.125)) }
+    v
+}
+
+priv fn zeros(n: u64) -> Vec<ricemath_fftlog.Complex> {
+    let w: Vec<ricemath_fftlog.Complex> = Vec.new()
+    for i in 0..n { w.push(ricemath_fftlog.Complex_ZERO) }
+    w
+}
+
+pub fn bench_complex_mul(mut b: std.perf.Bencher) -> u64 {
+    let acc = ricemath_fftlog.Complex.new(1.0, 0.5)
+    let k = ricemath_fftlog.Complex.new(0.999, 0.01)
+    while b.step() { acc = ricemath_fftlog.Complex.mul(acc, k) }
+    acc.re.to_bits()
+}
+
+pub fn bench_ln_gamma(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r = ricemath_fftlog.ln_gamma(ricemath_fftlog.Complex.new(0.25, 0.125)) catch { e => return 0u64 }
+        acc = acc.wrapping_add(r.re.to_bits())
+    }
+    acc
+}
+
+pub fn bench_fft_transform_pow2(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r = ricemath_fftlog.fft_transform(cdata(64), zeros(64), false) ?? Vec.new()
+        acc = acc.wrapping_add(r.len())
+    }
+    acc
+}
+
+pub fn bench_fft_transform_bluestein(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r = ricemath_fftlog.fft_transform(cdata(15), zeros(ricemath_fftlog.fft_work_len(15) ?? 0), false) ?? Vec.new()
+        acc = acc.wrapping_add(r.len())
+    }
+    acc
+}
+
+pub fn bench_mellin(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    let scratch = ricemath_fftlog.mellin_scratch_len(16) ?? 0
+    while b.step() {
+        let r = ricemath_fftlog.mellin(data64(16), 0.25, 0.5, 16, scratch) catch { e => return 0u64 }
+        acc = acc.wrapping_add(r[0].re.to_bits())
+    }
+    acc
+}
+
+pub fn bench_mellin_bluestein(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    let scratch = ricemath_fftlog.mellin_scratch_len(15) ?? 0
+    while b.step() {
+        let r = ricemath_fftlog.mellin(data64(15), 0.25, 0.5, 15, scratch) catch { e => return 0u64 }
+        acc = acc.wrapping_add(r[0].re.to_bits())
+    }
+    acc
+}
+
+pub fn bench_coefficients(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r = ricemath_fftlog.coefficients(0.5, 0.0, 16, 0.25, 0.0, 9) catch { e => return 0u64 }
+        acc = acc.wrapping_add(r[1].re.to_bits())
+    }
+    acc
+}
+
+pub fn bench_low_ringing_offset(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r = ricemath_fftlog.low_ringing_offset(0.5, 0.0, 0.25, 0.0) catch { e => return 0u64 }
+        acc = acc.wrapping_add(r.to_bits())
+    }
+    acc
+}
+
+pub fn bench_log_grid(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r = ricemath_fftlog.log_grid(1.0, 0.25, data64(16)) catch { e => return 0u64 }
+        acc = acc.wrapping_add(r[0].to_bits())
+    }
+    acc
+}
+
+pub fn bench_reciprocal_center(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r = ricemath_fftlog.reciprocal_center(4.0, 0.5) catch { e => return 0u64 }
+        acc = acc.wrapping_add(r.to_bits())
+    }
+    acc
+}
+
+pub fn bench_amplitude_phase_std(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r = ricemath_fftlog.amplitude_phase_std(1.0, 2.0, 0.01, 0.02, 0.001) catch { e => return 0u64 }
+        acc = acc.wrapping_add(r[0].to_bits())
+    }
+    acc
+}
+
+pub fn bench_ln_gamma_batch(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r = ricemath_fftlog.ln_gamma_batch(data64(8), data64(8), 8, 8) catch { e => return 0u64 }
+        acc = acc.wrapping_add(r.out_re.len())
+    }
+    acc
+}
