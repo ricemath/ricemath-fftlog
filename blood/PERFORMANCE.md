@@ -57,3 +57,14 @@ result or are the f32 twin of a benchmarked function): the `_f32` functions, `Co
 ## Compiler faults
 
 No new fault was found; `blood/COMPILER-BUGS.md` is unchanged.
+
+## Trials after the baseline (task 7B, partial)
+
+- Trial: `fft_radix` without `data0.clone()` (`let data = data0`). The Blood step refused it: the parameter is not
+  `mut`, so the function cannot change it in place. Not kept; a `mut` parameter changes the public signature and
+  needs the user-benefit review. No time was gained, so no change was retained.
+- `blood test` in this work copy: 98 picked, 87 passed, 11 failed before any change. The 11 failures read the
+  generated Rust table (`check/*_tests.blood`, `math_*_tests.blood`); the table was not generated in this session.
+  The same 11 fail with and without the trial.
+- Not done in this session: the effects and ownership changes, the timing comparison (`blood bench --compare before`),
+  and the changes of `mellin.blood:89/:100`. The modules were not changed.
