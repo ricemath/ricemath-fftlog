@@ -93,7 +93,8 @@ pub fn ln_gamma_f32(z0: Complex_f32) -> Complex_f32 fails { Error } {
         power = power.mul(step)
     }
     let half: f32 = 0.5
-    let constant = (0.9189385332046728).to_f32()
+    let wide: f64 = 0.9189385332046728
+    let constant = wide.to_f32()
     let main = Complex_f32.new_f32(z.re - half, z.im).mul(gamma_ln_f32(z)).sub(z)
     main.add(series).add(Complex_f32.new_f32(constant, 0.0)).sub(shift)
 }
