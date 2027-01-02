@@ -1,0 +1,3 @@
+// Not ported: hankel_ogata: it needs libm::yn, which is Not ported in math_jn.blood (the y0 and y1 functions that yn needs are omitted for a recorded NaN-sign mismatch).
+// Not ported: next_zero, psi: private helpers of hankel_ogata; they are ported with it.
+namespace ricemath_fftlog

@@ -1,0 +1,111 @@
+namespace ricemath_fftlog
+
+priv fn mt_err(e: Error) -> str {
+    match e {
+        .InvalidInput { name, reason } => "$name: $reason",
+        .Length { name, expected, found } => "$name: $found of $expected",
+        .Overflow { function } => "$function: overflow",
+        .Write => "write",
+    }
+}
+
+priv fn mt_mellin(a: Vec<f64>, dln: f64, c: f64, out_len: u64, scratch_len: u64) -> str {
+    let _r = mellin(a, dln, c, out_len, scratch_len) catch { e => return mt_err(e) }
+    "ok"
+}
+
+priv fn mt_inverse(m: Vec<Complex>, dln: f64, c: f64, out_len: u64, scratch_len: u64) -> str {
+    let _r = inverse_mellin(m, dln, c, out_len, scratch_len) catch { e => return mt_err(e) }
+    "ok"
+}
+
+priv fn mt_mellin32(a: Vec<f32>, dln: f32, c: f32, out_len: u64, scratch_len: u64) -> str {
+    let _r = mellin_f32(a, dln, c, out_len, scratch_len) catch { e => return mt_err(e) }
+    "ok"
+}
+
+priv fn mt_inverse32(m: Vec<Complex_f32>, dln: f32, c: f32, out_len: u64, scratch_len: u64) -> str {
+    let _r = inverse_mellin_f32(m, dln, c, out_len, scratch_len) catch { e => return mt_err(e) }
+    "ok"
+}
+
+priv fn mt_abs(x: f64) -> f64 { if x < 0.0 { -x } else { x } }
+
+@timeout(ms: 1000)
+test "mellin_scratch_len normal and edge cases" {
+    assert mellin_scratch_len(0) is .None
+    assert mellin_scratch_len(1) == .Some(1)
+    assert mellin_scratch_len(4) == .Some(4)
+    assert mellin_scratch_len(3) == .Some(19)
+    assert mellin_scratch_len(5) == .Some(37)
+    assert mellin_scratch_len(0x8000000000000001) is .None
+    assert mellin_scratch_len(0xffffffffffffffff) is .None
+}
+
+@timeout(ms: 1000)
+test "mellin and inverse_mellin round trip for f64 on a power of two and on a Bluestein length" {
+    let a4: Vec<f64> = [1.0, 2.0, 3.0, 4.0]
+    let spectrum = mellin(a4, 0.25, 0.5, 4, 4) catch { e => { assert mt_err(e) == "ok"; return } }
+    assert spectrum.len() == 4
+    let back = inverse_mellin(spectrum, 0.25, 0.5, 4, 4) catch { e => { assert mt_err(e) == "ok"; return } }
+    for i in 0..4 { assert mt_abs(back[i] - a4[i]) < 1.0e-12 }
+    let a3: Vec<f64> = [1.0, 2.0, 3.0]
+    let s3 = mellin(a3, 0.5, 0.0, 3, 19) catch { e => { assert mt_err(e) == "ok"; return } }
+    let b3 = inverse_mellin(s3, 0.5, 0.0, 3, 19) catch { e => { assert mt_err(e) == "ok"; return } }
+    for i in 0..3 { assert mt_abs(b3[i] - a3[i]) < 1.0e-12 }
+}
+
+@timeout(ms: 1000)
+test "mellin_f32 and inverse_mellin_f32 round trip" {
+    let a: Vec<f32> = [1.0, 2.0, 3.0, 4.0]
+    let spectrum = mellin_f32(a, 0.25, 0.5, 4, 4) catch { e => { assert mt_err(e) == "ok"; return } }
+    let back = inverse_mellin_f32(spectrum, 0.25, 0.5, 4, 4) catch { e => { assert mt_err(e) == "ok"; return } }
+    for i in 0..4 { assert mt_abs(back[i].to_f64() - a[i].to_f64()) < 1.0e-4 }
+}
+
+@timeout(ms: 1000)
+test "mellin: errors in the order of the checks" {
+    let nan = std.f64.NAN
+    let ok: Vec<f64> = [1.0, 2.0, 3.0, 4.0]
+    assert mt_mellin([], 0.25, 0.5, 0, 0) == "a: must be nonempty and contain finite values"
+    assert mt_mellin([1.0, nan], 0.25, 0.5, 2, 2) == "a: must be nonempty and contain finite values"
+    assert mt_mellin(ok, 0.0, 0.5, 3, 4) == "out: 3 of 4"
+    assert mt_mellin(ok, 0.0, 0.5, 4, 4) == "dln: must be finite and positive"
+    assert mt_mellin(ok, nan, 0.5, 4, 4) == "dln: must be finite and positive"
+    assert mt_mellin(ok, 0.25, std.f64.INFINITY, 4, 4) == "c: must be finite"
+    assert mt_mellin(ok, 0.25, 0.5, 4, 3) == "scratch: 3 of 4"
+    assert mt_mellin(ok, 0.25, std.f64.from_bits(0x4630000000000000), 4, 4) == "bias: must give finite weights"
+    assert mt_mellin(ok, 0.25, 0.5, 4, 4) == "ok"
+}
+
+@timeout(ms: 1000)
+test "inverse_mellin: errors in the order of the checks" {
+    let nan = std.f64.NAN
+    let ok: Vec<Complex> = [Complex.new(1.0, 0.0), Complex.new(2.0, 1.0), Complex.new(3.0, 0.0), Complex.new(4.0, -1.0)]
+    assert mt_inverse([], 0.25, 0.5, 0, 0) == "m: must be nonempty and contain finite values"
+    assert mt_inverse([Complex.new(1.0, nan)], 0.25, 0.5, 1, 1) == "m: must be nonempty and contain finite values"
+    assert mt_inverse(ok, 0.25, 0.5, 3, 4) == "out: 3 of 4"
+    assert mt_inverse(ok, 0.0, 0.5, 4, 4) == "dln: must be finite and positive"
+    assert mt_inverse(ok, 0.25, nan, 4, 4) == "c: must be finite"
+    assert mt_inverse(ok, 0.25, 0.5, 4, 3) == "scratch: 3 of 4"
+    assert mt_inverse(ok, 0.25, std.f64.from_bits(0x4630000000000000), 4, 4) == "bias: must give finite weights"
+    assert mt_inverse(ok, 0.25, 0.5, 4, 4) == "ok"
+}
+
+@timeout(ms: 1000)
+test "mellin_f32 and inverse_mellin_f32: errors" {
+    let ok: Vec<f32> = [1.0, 2.0, 3.0, 4.0]
+    let okc: Vec<Complex_f32> = [Complex_f32.new_f32(1.0, 0.0), Complex_f32.new_f32(2.0, 1.0)]
+    assert mt_mellin32([], 0.25, 0.5, 0, 0) == "a: must be nonempty and contain finite values"
+    assert mt_mellin32(ok, 0.25, 0.5, 3, 4) == "out: 3 of 4"
+    assert mt_mellin32(ok, 0.0, 0.5, 4, 4) == "dln: must be finite and positive"
+    assert mt_mellin32(ok, 0.25, std.f32.INFINITY, 4, 4) == "c: must be finite"
+    assert mt_mellin32(ok, 0.25, 0.5, 4, 3) == "scratch: 3 of 4"
+    assert mt_mellin32(ok, 0.25, std.f32.from_bits(0x71800000), 4, 4) == "bias: must give finite weights"
+    assert mt_inverse32([], 0.25, 0.5, 0, 0) == "m: must be nonempty and contain finite values"
+    assert mt_inverse32(okc, 0.25, 0.5, 1, 2) == "out: 1 of 2"
+    assert mt_inverse32(okc, 0.0, 0.5, 2, 2) == "dln: must be finite and positive"
+    assert mt_inverse32(okc, 0.25, std.f32.NAN, 2, 2) == "c: must be finite"
+    assert mt_inverse32(okc, 0.25, 0.5, 2, 1) == "scratch: 1 of 2"
+    assert mt_inverse32(okc, 0.25, 0.5, 2, 2) == "ok"
+}

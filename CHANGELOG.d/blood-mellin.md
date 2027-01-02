@@ -1,0 +1,1 @@
+- Blood port: `mellin`, `inverse_mellin` (with `_f32` forms) and `mellin_scratch_len` in blood/fftlog/mellin.blood, replayed bit for bit against the Rust table; spherical and ogata are recorded as `Not ported` (they need `coefficients` and `yn`).

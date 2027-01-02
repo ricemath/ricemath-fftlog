@@ -64,6 +64,19 @@ for (const row of rows) {
     assert.equal(fields.length, 3);
     assert.match(fields[1], /^(0|[1-9][0-9]*)$/);
     assert.match(fields[2], /^(None|0|[1-9][0-9]*)$/);
+  } else if (name === 'mellin_scratch_len') {
+    assert.equal(fields.length, 3);
+    assert.match(fields[1], /^(0|[1-9][0-9]*)$/);
+    assert.match(fields[2], /^(None|0|[1-9][0-9]*)$/);
+  } else if (/^(inverse_)?mellin(_f32)?$/.test(name)) {
+    const width = name.endsWith('_f32') ? 8 : 16;
+    const hex = new RegExp(`^[0-9a-f]{${width}}$`);
+    const list = new RegExp(`^([0-9a-f]{${width}}(,[0-9a-f]{${width}})*)?$`);
+    assert.equal(fields.length, 7);
+    assert.ok(list.test(fields[1]), fields[1]);
+    for (const value of fields.slice(2, 4)) assert.match(value, hex);
+    for (const value of fields.slice(4, 6)) assert.match(value, /^(0|[1-9][0-9]*)$/);
+    assert.ok(list.test(fields[6]) || fields[6].startsWith('error '), fields[6]);
   } else {
     assert.ok(['error_InvalidInput', 'error_Overflow', 'error_Write'].includes(name));
     assert.equal(fields.length, name === 'error_InvalidInput' ? 4 : name === 'error_Write' ? 2 : 3);
@@ -76,7 +89,7 @@ for (const suffix of ['', '_f32']) {
 }
 for (const name of ['InvalidInput', 'Length', 'Overflow']) assert.equal(counts.get(`error_${name}`), 3);
 assert.equal(counts.get('error_Write'), 1);
-assert.equal(counts.size, 17);
+assert.equal(counts.size, 22);
 // Given the transform cases, fht_scratch_len has at least three cases and an error (None).
 assert.ok(counts.get('fht_scratch_len') >= 3);
 assert.ok(rows.some(row => row.startsWith('fht_scratch_len\t') && row.endsWith('\tNone')));

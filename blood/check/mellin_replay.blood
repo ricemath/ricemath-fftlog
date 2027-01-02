@@ -1,0 +1,180 @@
+namespace check
+
+// Replay of the mellin table lines. Rust supplies the expected result text; only inputs are kept here.
+
+priv struct MellinCase { a: Vec<f64>, dln: f64, c: f64, out_len: u64, scratch_len: u64 }
+
+priv fn mellin_big() -> f64 { std.f64.from_bits(0x4630000000000000) }
+
+priv fn mellin_cases() -> Vec<MellinCase> {
+    let nan = std.f64.NAN
+    [MellinCase { a: [1.0, 2.0, 3.0, 4.0], dln: 0.25, c: 0.5, out_len: 4, scratch_len: 4 },
+     MellinCase { a: [1.0, 2.0, 3.0], dln: 0.5, c: 0.0, out_len: 3, scratch_len: 19 },
+     MellinCase { a: [0.5, 1.0, 2.0, 4.0, 1.0], dln: 0.25, c: -0.5, out_len: 5, scratch_len: 37 },
+     MellinCase { a: [1.0, 2.0, 3.0, 4.0], dln: 0.25, c: 0.5, out_len: 6, scratch_len: 9 },
+     MellinCase { a: [], dln: 0.25, c: 0.5, out_len: 0, scratch_len: 0 },
+     MellinCase { a: [1.0, nan, 3.0, 4.0], dln: 0.25, c: 0.5, out_len: 4, scratch_len: 4 },
+     MellinCase { a: [1.0, 2.0, 3.0, 4.0], dln: 0.25, c: 0.5, out_len: 3, scratch_len: 4 },
+     MellinCase { a: [1.0, 2.0, 3.0, 4.0], dln: 0.0, c: 0.5, out_len: 4, scratch_len: 4 },
+     MellinCase { a: [1.0, 2.0, 3.0, 4.0], dln: 0.25, c: std.f64.INFINITY, out_len: 4, scratch_len: 4 },
+     MellinCase { a: [1.0, 2.0, 3.0, 4.0], dln: 0.25, c: 0.5, out_len: 4, scratch_len: 3 },
+     MellinCase { a: [1.0, 2.0, 3.0, 4.0], dln: 0.25, c: mellin_big(), out_len: 4, scratch_len: 4 },
+     MellinCase { a: [mellin_big(), 2.0, 3.0, 4.0], dln: 0.25, c: 0.5, out_len: 4, scratch_len: 4 }]
+}
+
+priv fn mellin_a32(a: Vec<f64>) -> Vec<f32> {
+    let r: Vec<f32> = []
+    for v in a { r.push(v.to_f32()) }
+    r
+}
+
+/// The complex inputs of the inverse: the samples are the real parts, the reverse the imaginary parts.
+priv fn mellin_m64(a: Vec<f64>) -> Vec<ricemath_fftlog.Complex> {
+    let m: Vec<ricemath_fftlog.Complex> = []
+    let n = a.len()
+    for i in 0..n { m.push(ricemath_fftlog.Complex.new(a[i], a[n - 1 - i])) }
+    m
+}
+
+priv fn mellin_m32(a: Vec<f64>) -> Vec<ricemath_fftlog.Complex_f32> {
+    let m: Vec<ricemath_fftlog.Complex_f32> = []
+    let n = a.len()
+    for i in 0..n { m.push(ricemath_fftlog.Complex_f32.new_f32(a[i].to_f32(), a[n - 1 - i].to_f32())) }
+    m
+}
+
+priv fn mellin_flat64(m: Vec<ricemath_fftlog.Complex>) -> str {
+    let parts: Vec<str> = []
+    for z in m { parts.push(hex(z.re.to_bits(), 16)); parts.push(hex(z.im.to_bits(), 16)) }
+    std.text.join(parts, ",")
+}
+
+priv fn mellin_flat32(m: Vec<ricemath_fftlog.Complex_f32>) -> str {
+    let parts: Vec<str> = []
+    for z in m { parts.push(hex(z.re.to_bits().to_u64(), 8)); parts.push(hex(z.im.to_bits().to_u64(), 8)) }
+    std.text.join(parts, ",")
+}
+
+priv fn mellin_tail64(k: MellinCase) -> str {
+    "${hex(k.dln.to_bits(), 16)}\t${hex(k.c.to_bits(), 16)}\t${k.out_len}\t${k.scratch_len}"
+}
+
+priv fn mellin_tail32(k: MellinCase) -> str {
+    "${hex(k.dln.to_f32().to_bits().to_u64(), 8)}\t${hex(k.c.to_f32().to_bits().to_u64(), 8)}\t${k.out_len}\t${k.scratch_len}"
+}
+
+priv fn mellin_keys() -> Vec<str> {
+    let keys: Vec<str> = []
+    for n in [0u64, 1, 2, 3, 4, 5, 6, 7, 0xffffffffffffffff] { keys.push("mellin_scratch_len\t${n}") }
+    for k in mellin_cases() {
+        keys.push("mellin\t${grid_list64(k.a)}\t${mellin_tail64(k)}")
+        keys.push("mellin_f32\t${grid_list32(mellin_a32(k.a))}\t${mellin_tail32(k)}")
+        keys.push("inverse_mellin\t${mellin_flat64(mellin_m64(k.a))}\t${mellin_tail64(k)}")
+        keys.push("inverse_mellin_f32\t${mellin_flat32(mellin_m32(k.a))}\t${mellin_tail32(k)}")
+    }
+    keys
+}
+
+priv fn mellin_words(text: str, width: u64) -> Option<Vec<u64>> {
+    let words: Vec<u64> = []
+    if text.is_empty() { return .Some(words) }
+    for part in text.split(",") {
+        if part.len() != width { return .None }
+        let .Some(bits) = digits(part, 16) else { return .None }
+        words.push(bits)
+    }
+    .Some(words)
+}
+
+priv fn mellin_out64(words: Vec<u64>) -> Vec<ricemath_fftlog.Complex> {
+    let m: Vec<ricemath_fftlog.Complex> = []
+    let i: u64 = 0
+    loop {
+        if i + 1 >= words.len() { break }
+        m.push(ricemath_fftlog.Complex.new(std.f64.from_bits(words[i]), std.f64.from_bits(words[i + 1])))
+        i = i + 2
+    }
+    m
+}
+
+priv fn mellin_out32(words: Vec<u64>) -> Vec<ricemath_fftlog.Complex_f32> {
+    let m: Vec<ricemath_fftlog.Complex_f32> = []
+    let i: u64 = 0
+    loop {
+        if i + 1 >= words.len() { break }
+        m.push(ricemath_fftlog.Complex_f32.new_f32(std.f32.from_bits(words[i].to_u32()), std.f32.from_bits(words[i + 1].to_u32())))
+        i = i + 2
+    }
+    m
+}
+
+priv fn mellin_list64(words: Vec<u64>) -> Vec<f64> {
+    let v: Vec<f64> = []
+    for w in words { v.push(std.f64.from_bits(w)) }
+    v
+}
+
+priv fn mellin_list32(words: Vec<u64>) -> Vec<f32> {
+    let v: Vec<f32> = []
+    for w in words { v.push(std.f32.from_bits(w.to_u32())) }
+    v
+}
+
+/// The result text of one mellin-module line, or None when the line does not parse.
+priv fn mellin_evaluate(fields: Vec<str>) -> Option<str> {
+    let name = fields[0]
+    if name == "mellin_scratch_len" {
+        if fields.len() != 3 { return .None }
+        let .Some(n) = digits(fields[1], 10) else { return .None }
+        return match ricemath_fftlog.mellin_scratch_len(n) {
+            .Some(v) => .Some("$v"),
+            .None => .Some("None"),
+        }
+    }
+    if fields.len() != 7 { return .None }
+    let wide = !name.ends_with("_f32")
+    let width: u64 = if wide { 16 } else { 8 }
+    let .Some(words) = mellin_words(fields[1], width) else { return .None }
+    let .Some(dln) = digits(fields[2], 16) else { return .None }
+    let .Some(c) = digits(fields[3], 16) else { return .None }
+    if fields[2].len() != width || fields[3].len() != width { return .None }
+    let .Some(out_len) = digits(fields[4], 10) else { return .None }
+    let .Some(scratch_len) = digits(fields[5], 10) else { return .None }
+    if name == "mellin" {
+        let r = ricemath_fftlog.mellin(mellin_list64(words), std.f64.from_bits(dln), std.f64.from_bits(c), out_len, scratch_len) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return .Some(grid_error_text(ricemath_fftlog.Error.InvalidInput { name, reason }))
+            ricemath_fftlog.Error.Length { name, expected, found } => return .Some(grid_error_text(ricemath_fftlog.Error.Length { name, expected, found }))
+            ricemath_fftlog.Error.Overflow { function } => return .Some(grid_error_text(ricemath_fftlog.Error.Overflow { function }))
+            ricemath_fftlog.Error.Write => return .Some(grid_error_text(ricemath_fftlog.Error.Write))
+        }
+        return .Some(mellin_flat64(r))
+    }
+    if name == "mellin_f32" {
+        let r = ricemath_fftlog.mellin_f32(mellin_list32(words), std.f32.from_bits(dln.to_u32()), std.f32.from_bits(c.to_u32()), out_len, scratch_len) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return .Some(grid_error_text(ricemath_fftlog.Error.InvalidInput { name, reason }))
+            ricemath_fftlog.Error.Length { name, expected, found } => return .Some(grid_error_text(ricemath_fftlog.Error.Length { name, expected, found }))
+            ricemath_fftlog.Error.Overflow { function } => return .Some(grid_error_text(ricemath_fftlog.Error.Overflow { function }))
+            ricemath_fftlog.Error.Write => return .Some(grid_error_text(ricemath_fftlog.Error.Write))
+        }
+        return .Some(mellin_flat32(r))
+    }
+    if name == "inverse_mellin" {
+        let r = ricemath_fftlog.inverse_mellin(mellin_out64(words), std.f64.from_bits(dln), std.f64.from_bits(c), out_len, scratch_len) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return .Some(grid_error_text(ricemath_fftlog.Error.InvalidInput { name, reason }))
+            ricemath_fftlog.Error.Length { name, expected, found } => return .Some(grid_error_text(ricemath_fftlog.Error.Length { name, expected, found }))
+            ricemath_fftlog.Error.Overflow { function } => return .Some(grid_error_text(ricemath_fftlog.Error.Overflow { function }))
+            ricemath_fftlog.Error.Write => return .Some(grid_error_text(ricemath_fftlog.Error.Write))
+        }
+        return .Some(grid_list64(r))
+    }
+    if name == "inverse_mellin_f32" {
+        let r = ricemath_fftlog.inverse_mellin_f32(mellin_out32(words), std.f32.from_bits(dln.to_u32()), std.f32.from_bits(c.to_u32()), out_len, scratch_len) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return .Some(grid_error_text(ricemath_fftlog.Error.InvalidInput { name, reason }))
+            ricemath_fftlog.Error.Length { name, expected, found } => return .Some(grid_error_text(ricemath_fftlog.Error.Length { name, expected, found }))
+            ricemath_fftlog.Error.Overflow { function } => return .Some(grid_error_text(ricemath_fftlog.Error.Overflow { function }))
+            ricemath_fftlog.Error.Write => return .Some(grid_error_text(ricemath_fftlog.Error.Write))
+        }
+        return .Some(grid_list32(r))
+    }
+    .None
+}

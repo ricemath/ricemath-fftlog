@@ -1,0 +1,1 @@
+- Blood port: modules transform, spherical and ogata are recorded as `Not ported` with reasons (they wait for `coefficients` and `libm::yn`); the replay table covers transform, grid and mellin cases.

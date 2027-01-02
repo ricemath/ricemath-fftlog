@@ -1,0 +1,5 @@
+// Not ported: spherical_bessel: it calls run of module transform, which needs coefficients of module coefficient (task FFTLOG-BLOOD-5-MODULES-FROM-GAMMA, not in blood/fftlog/ yet).
+// Not ported: ispherical_bessel: it calls run of module transform, which needs coefficients of module coefficient (task FFTLOG-BLOOD-5-MODULES-FROM-GAMMA, not in blood/fftlog/ yet).
+// Not ported: shape, order: private helpers of spherical_bessel and ispherical_bessel; they are ported with them.
+// Not ported: spherical_bessel_u, ispherical_bessel_u: forms with uncertainty.
+namespace ricemath_fftlog
