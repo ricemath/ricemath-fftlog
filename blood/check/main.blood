@@ -81,6 +81,7 @@ priv fn coverage() -> Set<str> {
     }
     for key in grid_keys() { keys.insert(key.clone()) }
     for key in gamma_keys() { keys.insert(key.clone()) }
+    for key in coefficient_keys() { keys.insert(key.clone()) }
     for key in mellin_keys() { keys.insert(key.clone()) }
     keys
 }
@@ -121,6 +122,7 @@ priv fn evaluate(fields: Vec<str>) -> Option<str> {
         }
     }
     if name.starts_with("mellin") || name.starts_with("inverse_mellin") { return mellin_evaluate(fields) }
+    if name.starts_with("coefficients") || name.starts_with("low_ringing_offset") { return coefficient_evaluate(fields) }
     if name.starts_with("ln_gamma") { return gamma_evaluate(fields) }
     if name.starts_with("log_grid") || name.starts_with("reciprocal_center") { return grid_evaluate(fields) }
     match name {
