@@ -1,1 +1,1 @@
-- Blood port: `log_grid`, `reciprocal_center` and their `_f32` twins in blood/fftlog/grid.blood, with tests and a bit-exact replay of the Rust table. The Mellin functions wait for the private FFT and are listed as `Not ported` in blood/fftlog/mellin.blood.
+- Blood port: `log_grid`, `reciprocal_center` and their `_f32` twins in blood/fftlog/grid.blood, with tests and a bit-exact replay of the Rust table.
