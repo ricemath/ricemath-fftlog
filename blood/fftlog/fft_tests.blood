@@ -84,7 +84,7 @@ test "fft radix known transforms f64" {
 test "fft radix round trip f64" {
     let n: u64 = 64
     let data = ft_data64(n)
-    let .Some(f) = fft_radix(data.clone(), false) else { assert false }
+    let .Some(f) = fft_radix(data, false) else { assert false }
     let .Some(b) = fft_radix(f, true) else { assert false }
     for i in 0..n {
         assert ft_near(b[i].re, data[i].re, 1e-11)
@@ -96,7 +96,7 @@ test "fft radix round trip f64" {
 test "fft radix round trip f32" {
     let n: u64 = 16
     let data = ft_data32(n)
-    let .Some(f) = fft_radix_f32(data.clone(), false) else { assert false }
+    let .Some(f) = fft_radix_f32(data, false) else { assert false }
     let .Some(b) = fft_radix_f32(f, true) else { assert false }
     for i in 0..n {
         assert ft_near(b[i].re.to_f64(), data[i].re.to_f64(), 1e-3)
@@ -121,7 +121,7 @@ test "fft bluestein length three f64" {
 test "fft transform round trip odd lengths and short work" {
     for n in [3u64, 5, 6, 7, 12] {
         let data = ft_data64(n)
-        let .Some(f) = fft_transform(data.clone(), ft_work64(n), false) else { assert false }
+        let .Some(f) = fft_transform(data, ft_work64(n), false) else { assert false }
         let .Some(b) = fft_transform(f, ft_work64(n), true) else { assert false }
         for i in 0..n {
             assert ft_near(b[i].re, data[i].re, 1e-10)
@@ -137,7 +137,7 @@ test "fft transform round trip odd lengths and short work" {
 test "fft transform round trip f32" {
     for n in [3u64, 5, 8, 12] {
         let data = ft_data32(n)
-        let .Some(f) = fft_transform_f32(data.clone(), ft_work32(n), false) else { assert false }
+        let .Some(f) = fft_transform_f32(data, ft_work32(n), false) else { assert false }
         let .Some(b) = fft_transform_f32(f, ft_work32(n), true) else { assert false }
         for i in 0..n {
             assert ft_near(b[i].re.to_f64(), data[i].re.to_f64(), 2e-2)
