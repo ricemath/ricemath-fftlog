@@ -45,21 +45,21 @@ test "mellin_scratch_len normal and edge cases" {
 @timeout(ms: 1000)
 test "mellin and inverse_mellin round trip for f64 on a power of two and on a Bluestein length" {
     let a4: Vec<f64> = [1.0, 2.0, 3.0, 4.0]
-    let spectrum = mellin(a4, 0.25, 0.5, 4, 4) catch { e => return }
+    let spectrum = mellin(a4, 0.25, 0.5, 4, 4) catch { e => { assert mt_err(e) == "ok"; return } }
     assert spectrum.len() == 4
-    let back = inverse_mellin(spectrum, 0.25, 0.5, 4, 4) catch { e => return }
+    let back = inverse_mellin(spectrum, 0.25, 0.5, 4, 4) catch { e => { assert mt_err(e) == "ok"; return } }
     for i in 0..4 { assert mt_abs(back[i] - a4[i]) < 1.0e-12 }
     let a3: Vec<f64> = [1.0, 2.0, 3.0]
-    let s3 = mellin(a3, 0.5, 0.0, 3, 19) catch { e => return }
-    let b3 = inverse_mellin(s3, 0.5, 0.0, 3, 19) catch { e => return }
+    let s3 = mellin(a3, 0.5, 0.0, 3, 19) catch { e => { assert mt_err(e) == "ok"; return } }
+    let b3 = inverse_mellin(s3, 0.5, 0.0, 3, 19) catch { e => { assert mt_err(e) == "ok"; return } }
     for i in 0..3 { assert mt_abs(b3[i] - a3[i]) < 1.0e-12 }
 }
 
 @timeout(ms: 1000)
 test "mellin_f32 and inverse_mellin_f32 round trip" {
     let a: Vec<f32> = [1.0, 2.0, 3.0, 4.0]
-    let spectrum = mellin_f32(a, 0.25, 0.5, 4, 4) catch { e => return }
-    let back = inverse_mellin_f32(spectrum, 0.25, 0.5, 4, 4) catch { e => return }
+    let spectrum = mellin_f32(a, 0.25, 0.5, 4, 4) catch { e => { assert mt_err(e) == "ok"; return } }
+    let back = inverse_mellin_f32(spectrum, 0.25, 0.5, 4, 4) catch { e => { assert mt_err(e) == "ok"; return } }
     for i in 0..4 { assert mt_abs(back[i].to_f64() - a[i].to_f64()) < 1.0e-4 }
 }
 
