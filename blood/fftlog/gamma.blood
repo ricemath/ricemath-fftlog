@@ -18,11 +18,13 @@ priv fn gamma_under() -> [f64; 7] {
 }
 
 /// The principal logarithm of z, which is not 0, for f64.
+@inline
 priv fn gamma_ln(z: Complex) -> Complex {
     Complex.new(log_f64(hypot_f64(z.re, z.im)), atan2_f64(z.im, z.re))
 }
 
 /// The principal logarithm of z, which is not 0, for f32.
+@inline
 priv fn gamma_ln_f32(z: Complex_f32) -> Complex_f32 {
     Complex_f32.new_f32(log_f32(hypot_f32(z.re, z.im)), atan2_f32(z.im, z.re))
 }

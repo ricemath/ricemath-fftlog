@@ -6,6 +6,7 @@
 namespace ricemath_fftlog
 
 /// The length as f64, from its bytes, as the Rust function size_float.
+@inline
 pub fn fft_size_float(n: u64) -> f64 {
     let hi = (n >> 32).to_f64()
     let lo = (n & 0xffffffff).to_f64()
@@ -13,6 +14,7 @@ pub fn fft_size_float(n: u64) -> f64 {
 }
 
 /// True when n is a power of two (n is not zero).
+@inline
 pub fn fft_is_pow2(n: u64) -> bool {
     n != 0 && (n & (n - 1)) == 0
 }
@@ -113,6 +115,7 @@ pub fn fft_remainder(x0: f64, y0: f64) -> f64 {
 }
 
 /// A unit complex number at the given angle (libm sin and cos in f64, rounded to the precision).
+@inline
 pub fn fft_cis(angle: f64) -> Complex {
     Complex.new(trig_cos(angle), trig_sin(angle))
 }
@@ -135,8 +138,7 @@ priv fn fft_radix_in_place(mut data: Vec<Complex>, inverse: bool) {
             data[j] = a
         }
     }
-    let twiddle_cap = if n / 2 < 64 { n / 2 } else { 64 }
-    let twiddle: Vec<Complex> = Vec.with_capacity(twiddle_cap)
+    let twiddle: [Complex; 64] = [Complex_ZERO; 64]
     let width: u64 = 2
     while width <= n {
         let half = width / 2
@@ -145,8 +147,7 @@ priv fn fft_radix_in_place(mut data: Vec<Complex>, inverse: bool) {
         while first < half {
             let count = if half - first < 64 { half - first } else { 64 }
             let last = first + count
-            twiddle.clear()
-            for k in 0..count { twiddle.push(fft_cis(step * fft_size_float(first + k))) }
+            for k in 0..count { twiddle[k] = fft_cis(step * fft_size_float(first + k)) }
             let start: u64 = 0
             while start < n {
                 for k in 0..count {
@@ -277,8 +278,7 @@ priv fn fft_radix_f32_in_place(mut data: Vec<Complex_f32>, inverse: bool) {
             data[j] = a
         }
     }
-    let twiddle_cap = if n / 2 < 64 { n / 2 } else { 64 }
-    let twiddle: Vec<Complex_f32> = Vec.with_capacity(twiddle_cap)
+    let twiddle: [Complex_f32; 64] = [Complex_f32_ZERO; 64]
     let width: u64 = 2
     while width <= n {
         let half = width / 2
@@ -287,8 +287,7 @@ priv fn fft_radix_f32_in_place(mut data: Vec<Complex_f32>, inverse: bool) {
         while first < half {
             let count = if half - first < 64 { half - first } else { 64 }
             let last = first + count
-            twiddle.clear()
-            for k in 0..count { twiddle.push(fft_cis_f32(step * fft_size_float(first + k))) }
+            for k in 0..count { twiddle[k] = fft_cis_f32(step * fft_size_float(first + k)) }
             let start: u64 = 0
             while start < n {
                 for k in 0..count {

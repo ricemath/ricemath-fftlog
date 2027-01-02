@@ -8,11 +8,13 @@ namespace ricemath_fftlog
 // bits for every use here: see its comment.
 
 /// True when the f64 has an exponent that is not all ones.
+@inline
 priv fn grid_finite(x: f64) -> bool {
     (x.to_bits() & 0x7ff0000000000000) != 0x7ff0000000000000
 }
 
 /// The split of Veltkamp: the high half of x with 26 bits.
+@inline
 priv fn grid_split_hi(x: f64) -> f64 {
     let c = 134217729.0 * x
     c - (c - x)
@@ -23,6 +25,7 @@ priv fn grid_split_hi(x: f64) -> f64 {
 /// below 2^-100, the error is below 2^-153 |hi|-scale and cannot change 1.0 + lo, so 0.0 is
 /// returned. When an input or |hi| is above 2^500, exp of the product is infinity or zero and
 /// the grid point is not finite and positive, so the result is an Overflow error in both forms.
+@inline
 priv fn grid_product_error(x: f64, y: f64, hi: f64) -> f64 {
     let ax = std.f64.from_bits(x.to_bits() & 0x7fffffffffffffff)
     let ay = std.f64.from_bits(y.to_bits() & 0x7fffffffffffffff)
@@ -38,6 +41,7 @@ priv fn grid_product_error(x: f64, y: f64, hi: f64) -> f64 {
 }
 
 /// The position to f64 of a length.
+@inline
 priv fn grid_size_float(n: u64) -> f64 {
     let hi = (n >> 32).to_f64()
     let lo = (n & 0xffffffff).to_f64()
@@ -45,6 +49,7 @@ priv fn grid_size_float(n: u64) -> f64 {
 }
 
 /// The grid point at position x in f64 before rounding, or an error when it is not finite and positive.
+@inline
 priv fn grid_point_f64(center: f64, step: f64, x: f64) -> f64 {
     let hi = x * step
     let lo = grid_product_error(x, step, hi)
