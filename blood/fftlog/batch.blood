@@ -29,20 +29,8 @@ pub fn ln_gamma_batch(re: Vec<f64>, im: Vec<f64>, out_re_len: u64, out_im_len: u
     for i in 0..re.len() {
         let z = Complex.new(re[i], im[i])
         let v = ln_gamma(z) catch {
-            Error.InvalidInput { name, reason } => {
-                if fault is .None { fault = .Some(RowFault { index: i, error: Error.InvalidInput { name, reason } }) }
-                Complex.new(std.f64.NAN, std.f64.NAN)
-            }
-            Error.Length { name, expected, found } => {
-                if fault is .None { fault = .Some(RowFault { index: i, error: Error.Length { name, expected, found } }) }
-                Complex.new(std.f64.NAN, std.f64.NAN)
-            }
-            Error.Overflow { function } => {
-                if fault is .None { fault = .Some(RowFault { index: i, error: Error.Overflow { function } }) }
-                Complex.new(std.f64.NAN, std.f64.NAN)
-            }
-            Error.Write => {
-                if fault is .None { fault = .Some(RowFault { index: i, error: Error.Write }) }
+            e => {
+                if fault is .None { fault = .Some(RowFault { index: i, error: move e }) }
                 Complex.new(std.f64.NAN, std.f64.NAN)
             }
         }
@@ -60,20 +48,8 @@ pub fn reciprocal_center_batch(center: Vec<f64>, offset: Vec<f64>, out_len: u64)
     let fault: Option<RowFault> = .None
     for i in 0..center.len() {
         let v = reciprocal_center(center[i], offset[i]) catch {
-            Error.InvalidInput { name, reason } => {
-                if fault is .None { fault = .Some(RowFault { index: i, error: Error.InvalidInput { name, reason } }) }
-                std.f64.NAN
-            }
-            Error.Length { name, expected, found } => {
-                if fault is .None { fault = .Some(RowFault { index: i, error: Error.Length { name, expected, found } }) }
-                std.f64.NAN
-            }
-            Error.Overflow { function } => {
-                if fault is .None { fault = .Some(RowFault { index: i, error: Error.Overflow { function } }) }
-                std.f64.NAN
-            }
-            Error.Write => {
-                if fault is .None { fault = .Some(RowFault { index: i, error: Error.Write }) }
+            e => {
+                if fault is .None { fault = .Some(RowFault { index: i, error: move e }) }
                 std.f64.NAN
             }
         }
@@ -93,20 +69,8 @@ pub fn low_ringing_offset_batch(mu: Vec<f64>, bias: Vec<f64>, dln: Vec<f64>, ini
     let fault: Option<RowFault> = .None
     for i in 0..n {
         let v = low_ringing_offset(mu[i], bias[i], dln[i], initial[i]) catch {
-            Error.InvalidInput { name, reason } => {
-                if fault is .None { fault = .Some(RowFault { index: i, error: Error.InvalidInput { name, reason } }) }
-                std.f64.NAN
-            }
-            Error.Length { name, expected, found } => {
-                if fault is .None { fault = .Some(RowFault { index: i, error: Error.Length { name, expected, found } }) }
-                std.f64.NAN
-            }
-            Error.Overflow { function } => {
-                if fault is .None { fault = .Some(RowFault { index: i, error: Error.Overflow { function } }) }
-                std.f64.NAN
-            }
-            Error.Write => {
-                if fault is .None { fault = .Some(RowFault { index: i, error: Error.Write }) }
+            e => {
+                if fault is .None { fault = .Some(RowFault { index: i, error: move e }) }
                 std.f64.NAN
             }
         }
