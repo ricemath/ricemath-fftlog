@@ -127,3 +127,14 @@ pub fn bench_ln_gamma_batch(mut b: std.perf.Bencher) -> u64 {
     }
     acc
 }
+
+/// Entry for `blood profile bench.main`: runs the Mellin transform 2000 times.
+pub fn main() -> u8 {
+    let acc: u64 = 0u64
+    let scratch = ricemath_fftlog.mellin_scratch_len(16) ?? 0
+    for i in 0..2000 {
+        let r = ricemath_fftlog.mellin(data64(16), 0.25, 0.5, 16, scratch) catch { e => return 1 }
+        acc = acc.wrapping_add(r[0].re.to_bits())
+    }
+    if acc == 0u64 { 1 } else { 0 }
+}
