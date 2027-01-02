@@ -76,6 +76,7 @@ priv fn coverage() -> Set<str> {
     for input in ["out\t8\t0", "\t0\t0", "scratch\t18446744073709551615\t1"] { keys.insert("error_Length\t$input") }
     for input in ["fht", "", "coefficients"] { keys.insert("error_Overflow\t$input") }
     keys.insert("error_Write")
+    for key in grid_keys() { keys.insert(key.clone()) }
     keys
 }
 
@@ -106,6 +107,7 @@ priv fn evaluate(fields: Vec<str>) -> Option<str> {
             _ => .None,
         }
     }
+    if name.starts_with("log_grid") || name.starts_with("reciprocal_center") { return grid_evaluate(fields) }
     match name {
         "error_InvalidInput" if fields.len() == 4 => .Some(ricemath_fftlog.Error.InvalidInput { name: fields[1].clone(), reason: fields[2].clone() }.message()),
         "error_Length" if fields.len() == 5 => {

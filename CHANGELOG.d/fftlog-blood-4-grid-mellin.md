@@ -1,0 +1,1 @@
+- Blood port: `log_grid`, `reciprocal_center` and their `_f32` twins in blood/fftlog/grid.blood, with tests and a bit-exact replay of the Rust table.

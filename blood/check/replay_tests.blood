@@ -24,7 +24,7 @@ test "decimal length parsing preserves integer bounds" {
 @timeout(ms: 1000)
 test "replay requires each input identity exactly once" {
     let required = coverage()
-    assert required.len() == 1178
+    assert required.len() == 1224
     assert required.contains("error_Write")
     assert required.contains("complex_new_f32\t80000000,00000001")
     assert compare("").is_none()

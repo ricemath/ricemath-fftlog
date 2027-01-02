@@ -1,0 +1,129 @@
+namespace ricemath_fftlog
+
+// Not ported: reciprocal_center_u: a form with uncertainty; it needs the measured types of the shared number crate.
+// Not ported: reciprocal_center_ratio: a generated form for exact ratios; it needs the exact number traits.
+//
+// The Rust private function `point` uses libm::fma(x, step, -hi) for the rounding error of x * step.
+// Blood 0.0.25 has no fma and no 128-bit integer. The private function grid_product_error gives the same
+// bits for every use here: see its comment.
+
+/// True when the f64 has an exponent that is not all ones.
+priv fn grid_finite(x: f64) -> bool {
+    (x.to_bits() & 0x7ff0000000000000) != 0x7ff0000000000000
+}
+
+/// The split of Veltkamp: the high half of x with 26 bits.
+priv fn grid_split_hi(x: f64) -> f64 {
+    let c = 134217729.0 * x
+    c - (c - x)
+}
+
+/// The exact rounding error of the product hi = x * y (Dekker), the value of fma(x, y, -hi).
+/// It is exact when no split or product overflows and the error is a normal number. When |hi| is
+/// below 2^-100, the error is below 2^-153 |hi|-scale and cannot change 1.0 + lo, so 0.0 is
+/// returned. When an input or |hi| is above 2^500, exp of the product is infinity or zero and
+/// the grid point is not finite and positive, so the result is an Overflow error in both forms.
+priv fn grid_product_error(x: f64, y: f64, hi: f64) -> f64 {
+    let ax = std.f64.from_bits(x.to_bits() & 0x7fffffffffffffff)
+    let ay = std.f64.from_bits(y.to_bits() & 0x7fffffffffffffff)
+    let ah = std.f64.from_bits(hi.to_bits() & 0x7fffffffffffffff)
+    let big = std.f64.from_bits(0x5f30000000000000) // 2^500
+    let small = std.f64.from_bits(0x39b0000000000000) // 2^-100
+    if !(ax < big && ay < big && ah < big) || ah < small { return 0.0 }
+    let xh = grid_split_hi(x)
+    let xl = x - xh
+    let yh = grid_split_hi(y)
+    let yl = y - yh
+    ((xh * yh - hi) + xh * yl + xl * yh) + xl * yl
+}
+
+/// The position to f64 of a length.
+priv fn grid_size_float(n: u64) -> f64 {
+    let hi = (n >> 32).to_f64()
+    let lo = (n & 0xffffffff).to_f64()
+    hi * 4294967296.0 + lo
+}
+
+/// The grid point at position x in f64 before rounding, or an error when it is not finite and positive.
+priv fn grid_point_f64(center: f64, step: f64, x: f64) -> f64 {
+    let hi = x * step
+    let lo = grid_product_error(x, step, hi)
+    center * exp_f64(hi) * (1.0 + lo)
+}
+
+/// log_grid for f64. Fails with Error as the Rust function, in the same order of checks.
+pub fn log_grid(center: f64, dln: f64, src: Vec<f64>) -> Vec<f64> fails { Error } {
+    let out = src.clone()
+    if !(grid_finite(center) && center > 0.0) {
+        fail .InvalidInput { name: "center", reason: "must be finite and positive" }
+    }
+    if !(grid_finite(dln) && dln > 0.0) {
+        fail .InvalidInput { name: "dln", reason: "must be finite and positive" }
+    }
+    if out.len() == 0 { fail .Length { name: "out", expected: 1, found: 0 } }
+    let half = (grid_size_float(out.len()) - 1.0) / 2.0
+    let first = grid_point_f64(center, dln, -half)
+    if !(grid_finite(first) && first > 0.0) { fail .Overflow { function: "log_grid" } }
+    let last = grid_point_f64(center, dln, half)
+    if !(grid_finite(last) && last > 0.0) { fail .Overflow { function: "log_grid" } }
+    let x = -half
+    for i in 0..out.len() {
+        let v = grid_point_f64(center, dln, x)
+        if !(grid_finite(v) && v > 0.0) { fail .Overflow { function: "log_grid" } }
+        out[i] = v
+        x = x + 1.0
+    }
+    out
+}
+
+/// log_grid for f32: the points are computed in f64 and rounded once to f32.
+pub fn log_grid_f32(center: f32, dln: f32, src: Vec<f32>) -> Vec<f32> fails { Error } {
+    let out = src.clone()
+    let c = center.to_f64()
+    let s = dln.to_f64()
+    if !(grid_finite(c) && c > 0.0) {
+        fail .InvalidInput { name: "center", reason: "must be finite and positive" }
+    }
+    if !(grid_finite(s) && s > 0.0) {
+        fail .InvalidInput { name: "dln", reason: "must be finite and positive" }
+    }
+    if out.len() == 0 { fail .Length { name: "out", expected: 1, found: 0 } }
+    let half = (grid_size_float(out.len()) - 1.0) / 2.0
+    let first = grid_point_f64(c, s, -half).to_f32()
+    if !(first.to_f64() > 0.0 && grid_finite(first.to_f64())) { fail .Overflow { function: "log_grid" } }
+    let last = grid_point_f64(c, s, half).to_f32()
+    if !(last.to_f64() > 0.0 && grid_finite(last.to_f64())) { fail .Overflow { function: "log_grid" } }
+    let x = -half
+    for i in 0..out.len() {
+        let v = grid_point_f64(c, s, x).to_f32()
+        if !(v.to_f64() > 0.0 && grid_finite(v.to_f64())) { fail .Overflow { function: "log_grid" } }
+        out[i] = v
+        x = x + 1.0
+    }
+    out
+}
+
+/// reciprocal_center for f64: exp(offset) / center.
+pub fn reciprocal_center(center: f64, offset: f64) -> f64 fails { Error } {
+    if !(grid_finite(center) && center > 0.0) {
+        fail .InvalidInput { name: "center", reason: "must be finite and positive" }
+    }
+    if !grid_finite(offset) { fail .InvalidInput { name: "offset", reason: "must be finite" } }
+    let v = exp_f64(offset) / center
+    if !(grid_finite(v) && v > 0.0) { fail .Overflow { function: "reciprocal_center" } }
+    v
+}
+
+/// reciprocal_center for f32: computed in f64 and rounded once to f32.
+pub fn reciprocal_center_f32(center: f32, offset: f32) -> f32 fails { Error } {
+    let c = center.to_f64()
+    let o = offset.to_f64()
+    if !(grid_finite(c) && c > 0.0) {
+        fail .InvalidInput { name: "center", reason: "must be finite and positive" }
+    }
+    if !grid_finite(o) { fail .InvalidInput { name: "offset", reason: "must be finite" } }
+    let v = (exp_f64(o) / c).to_f32()
+    let w = v.to_f64()
+    if !(grid_finite(w) && w > 0.0) { fail .Overflow { function: "reciprocal_center" } }
+    v
+}

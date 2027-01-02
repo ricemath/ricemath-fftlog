@@ -51,6 +51,15 @@ for (const row of rows) {
   } else if (name === 'error_Length') {
     assert.equal(fields.length, 5);
     for (const value of fields.slice(2, 4)) assert.match(value, /^(0|[1-9][0-9]*)$/);
+  } else if (name.startsWith('log_grid') || name.startsWith('reciprocal_center')) {
+    const width = name.endsWith('_f32') ? 8 : 16;
+    const hex = new RegExp(`^[0-9a-f]{${width}}$`);
+    const result = fields.at(-1);
+    assert.equal(fields.length, name.startsWith('log_grid') ? 5 : 4);
+    for (const value of fields.slice(1, 3)) assert.match(value, hex);
+    if (name.startsWith('log_grid')) assert.match(fields[3], /^(0|[1-9][0-9]*)$/);
+    const list = new RegExp(`^${name.startsWith('log_grid') ? `[0-9a-f]{${width}}(,[0-9a-f]{${width}})*` : `[0-9a-f]{${width}}`}$`);
+    assert.ok(list.test(result) || result.startsWith('error '), result);
   } else {
     assert.ok(['error_InvalidInput', 'error_Overflow', 'error_Write'].includes(name));
     assert.equal(fields.length, name === 'error_InvalidInput' ? 4 : name === 'error_Write' ? 2 : 3);
@@ -63,7 +72,12 @@ for (const suffix of ['', '_f32']) {
 }
 for (const name of ['InvalidInput', 'Length', 'Overflow']) assert.equal(counts.get(`error_${name}`), 3);
 assert.equal(counts.get('error_Write'), 1);
-assert.equal(counts.size, 12);
+assert.equal(counts.size, 16);
+// Given the grid cases, each function has at least three cases, errors included.
+for (const name of ['log_grid', 'log_grid_f32', 'reciprocal_center', 'reciprocal_center_f32']) {
+  assert.ok(counts.get(name) >= 3, name);
+  assert.ok(rows.some(row => row.startsWith(`${name}\t`) && row.split('\t').at(-1).startsWith('error ')), name);
+}
 console.log('PASS: encoding-and-coverage');
 // Given other valid rows for every name, when an individual case is lost or repeated,
 // then function presence and a total count alone cannot conceal the damage.
