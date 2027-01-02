@@ -30,6 +30,10 @@ shutil.copytree(source, work, ignore=shutil.ignore_patterns(".blood"))
 print(work)
 PY
 )
+# No foreign code, and every public name of src/ is in the package or on the page.
+python3 -I tools/check_blood.py foreign
+python3 -I tools/check_blood.py names
+python3 -I tools/check_blood.py page target/blood
 cargo run --offline --locked --quiet --example blood_table > target/blood/table.tsv
 # The trigonometric table: two runs must be identical. The Blood tests read it as text.
 cargo run --offline --locked --quiet --example blood_table trig > target/blood/trig.tsv
@@ -56,6 +60,13 @@ cargo run --offline --locked --quiet --example blood_table remaining | cmp - tar
   nice -n 10 blood lint
   nice -n 10 blood build check.main -o "$BLOOD_OUTPUT/check-main"
   "$BLOOD_OUTPUT/check-main" "$BLOOD_OUTPUT/table.tsv"
+  # The example of the page: build it, run it and compare its output with the page.
+  nice -n 10 blood build example.main -o "$BLOOD_OUTPUT/example-main"
+  "$BLOOD_OUTPUT/example-main" > "$BLOOD_OUTPUT/page-actual.txt"
+  if ! diff -u "$BLOOD_OUTPUT/page-expected.txt" "$BLOOD_OUTPUT/page-actual.txt"; then
+    echo "FAILED: the output of blood/example differs from blood/README.md" >&2
+    exit 1
+  fi
 )
 node blood/replay_tests.mjs "$BLOOD_OUTPUT/check-main" "$BLOOD_OUTPUT/table.tsv" "$BLOOD_OUTPUT"
 node --test blood/gate_tests.mjs
