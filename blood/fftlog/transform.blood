@@ -1,5 +1,5 @@
-// Not ported: fht: it needs coefficients of module coefficient (task FFTLOG-BLOOD-5-MODULES-FROM-GAMMA), which is not in blood/fftlog/ yet.
-// Not ported: ifht: it needs coefficients of module coefficient (task FFTLOG-BLOOD-5-MODULES-FROM-GAMMA), which is not in blood/fftlog/ yet.
+// Not ported: fht: not ported yet; it needs a port of run with the FFT and coefficients, which are in blood/fftlog/.
+// Not ported: ifht: not ported yet; it needs a port of run with the FFT and coefficients, which are in blood/fftlog/.
 // Not ported: run, weighted, invalid, overflow, length: private helpers of fht and ifht; they are ported with them.
 namespace ricemath_fftlog
 
