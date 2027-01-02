@@ -150,6 +150,9 @@ fn flat32(values: &[Complex<f32>]) -> String {
 /// A case is the samples, `dln`, `c`, the length of `out` and the length of `scratch`.
 type MellinCase = (&'static [f64], f64, f64, usize, usize);
 
+/// 2^100: finite in f32, and its weight `exp(c u)` is not finite.
+const BIG: f64 = f64::from_bits(0x4630_0000_0000_0000);
+
 const MELLIN_CASES: [MellinCase; 12] = [
     (&[1.0, 2.0, 3.0, 4.0], 0.25, 0.5, 4, 4),
     (&[1.0, 2.0, 3.0], 0.5, 0.0, 3, 19),
@@ -161,8 +164,8 @@ const MELLIN_CASES: [MellinCase; 12] = [
     (&[1.0, 2.0, 3.0, 4.0], 0.0, 0.5, 4, 4),
     (&[1.0, 2.0, 3.0, 4.0], 0.25, f64::INFINITY, 4, 4),
     (&[1.0, 2.0, 3.0, 4.0], 0.25, 0.5, 4, 3),
-    (&[1.0, 2.0, 3.0, 4.0], 0.25, 1.0e301, 4, 4),
-    (&[1.0e300, 2.0, 3.0, 4.0], 0.25, 0.5, 4, 4),
+    (&[1.0, 2.0, 3.0, 4.0], 0.25, BIG, 4, 4),
+    (&[BIG, 2.0, 3.0, 4.0], 0.25, 0.5, 4, 4),
 ];
 
 fn mellin_table(out: &mut impl Write) -> io::Result<()> {
