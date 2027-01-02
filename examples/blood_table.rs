@@ -82,6 +82,7 @@ fn table(out: &mut impl Write) -> io::Result<()> {
     }
     grid_table(out)?;
     transform_table(out)?;
+    mellin_table(out)?;
     writeln!(out, "error_Write\t{}", Error::Write)
 }
 
@@ -129,6 +130,105 @@ fn transform_table(out: &mut impl Write) -> io::Result<()> {
         let text = ricemath_fftlog::fht_scratch_len(n)
             .map_or_else(|| "None".to_owned(), |v| v.to_string());
         writeln!(out, "fht_scratch_len\t{n}\t{text}")?;
+    }
+    Ok(())
+}
+
+/// Flat list of the parts of complex f64 values: re, im, re, im.
+fn flat64(values: &[Complex<f64>]) -> String {
+    let parts: Vec<f64> = values.iter().flat_map(|z| [z.re, z.im]).collect();
+    list64(&parts)
+}
+
+/// Flat list of the parts of complex f32 values: re, im, re, im.
+fn flat32(values: &[Complex<f32>]) -> String {
+    let parts: Vec<f32> = values.iter().flat_map(|z| [z.re, z.im]).collect();
+    list32(&parts)
+}
+
+/// The cases of `mellin` and `inverse_mellin`: the inputs only; Rust gives the results.
+/// A case is the samples, `dln`, `c`, the length of `out` and the length of `scratch`.
+type MellinCase = (&'static [f64], f64, f64, usize, usize);
+
+const MELLIN_CASES: [MellinCase; 12] = [
+    (&[1.0, 2.0, 3.0, 4.0], 0.25, 0.5, 4, 4),
+    (&[1.0, 2.0, 3.0], 0.5, 0.0, 3, 19),
+    (&[0.5, 1.0, 2.0, 4.0, 1.0], 0.25, -0.5, 5, 37),
+    (&[1.0, 2.0, 3.0, 4.0], 0.25, 0.5, 6, 9),
+    (&[], 0.25, 0.5, 0, 0),
+    (&[1.0, f64::NAN, 3.0, 4.0], 0.25, 0.5, 4, 4),
+    (&[1.0, 2.0, 3.0, 4.0], 0.25, 0.5, 3, 4),
+    (&[1.0, 2.0, 3.0, 4.0], 0.0, 0.5, 4, 4),
+    (&[1.0, 2.0, 3.0, 4.0], 0.25, f64::INFINITY, 4, 4),
+    (&[1.0, 2.0, 3.0, 4.0], 0.25, 0.5, 4, 3),
+    (&[1.0, 2.0, 3.0, 4.0], 0.25, 1.0e301, 4, 4),
+    (&[1.0e300, 2.0, 3.0, 4.0], 0.25, 0.5, 4, 4),
+];
+
+fn mellin_table(out: &mut impl Write) -> io::Result<()> {
+    for n in [0_usize, 1, 2, 3, 4, 5, 6, 7, usize::MAX] {
+        let text = ricemath_fftlog::mellin_scratch_len(n)
+            .map_or_else(|| "None".to_owned(), |v| v.to_string());
+        writeln!(out, "mellin_scratch_len\t{n}\t{text}")?;
+    }
+    for (a, dln, c, out_len, scratch_len) in MELLIN_CASES {
+        let mut data = vec![Complex::<f64>::ZERO; out_len];
+        let mut work = vec![Complex::<f64>::ZERO; scratch_len];
+        let text = grid_text(
+            ricemath_fftlog::mellin(a, dln, c, &mut data, &mut work),
+            |()| flat64(&data[..a.len()]),
+        );
+        writeln!(
+            out,
+            "mellin\t{}\t{:016x}\t{:016x}\t{out_len}\t{scratch_len}\t{text}",
+            list64(a),
+            dln.to_bits(),
+            c.to_bits()
+        )?;
+        let a32: Vec<f32> = a.iter().map(|v| *v as f32).collect();
+        let (dln32, c32) = (dln as f32, c as f32);
+        let mut data = vec![Complex::<f32>::ZERO; out_len];
+        let mut work = vec![Complex::<f32>::ZERO; scratch_len];
+        let text = grid_text(
+            ricemath_fftlog::mellin(&a32, dln32, c32, &mut data, &mut work),
+            |()| flat32(&data[..a32.len()]),
+        );
+        writeln!(
+            out,
+            "mellin_f32\t{}\t{:08x}\t{:08x}\t{out_len}\t{scratch_len}\t{text}",
+            list32(&a32),
+            dln32.to_bits(),
+            c32.to_bits()
+        )?;
+        // The inverse takes the same shapes: the samples become the real parts and the reverse the imaginary parts.
+        let m: Vec<Complex<f64>> = a.iter().rev().zip(a).map(|(im, re)| Complex::new(*re, *im)).collect();
+        let mut back = vec![0.0_f64; out_len];
+        let mut work = vec![Complex::<f64>::ZERO; scratch_len];
+        let text = grid_text(
+            ricemath_fftlog::inverse_mellin(&m, dln, c, &mut back, &mut work),
+            |()| list64(&back[..m.len()]),
+        );
+        writeln!(
+            out,
+            "inverse_mellin\t{}\t{:016x}\t{:016x}\t{out_len}\t{scratch_len}\t{text}",
+            flat64(&m),
+            dln.to_bits(),
+            c.to_bits()
+        )?;
+        let m32: Vec<Complex<f32>> = m.iter().map(|z| Complex::new(z.re as f32, z.im as f32)).collect();
+        let mut back = vec![0.0_f32; out_len];
+        let mut work = vec![Complex::<f32>::ZERO; scratch_len];
+        let text = grid_text(
+            ricemath_fftlog::inverse_mellin(&m32, dln32, c32, &mut back, &mut work),
+            |()| list32(&back[..m32.len()]),
+        );
+        writeln!(
+            out,
+            "inverse_mellin_f32\t{}\t{:08x}\t{:08x}\t{out_len}\t{scratch_len}\t{text}",
+            flat32(&m32),
+            dln32.to_bits(),
+            c32.to_bits()
+        )?;
     }
     Ok(())
 }
