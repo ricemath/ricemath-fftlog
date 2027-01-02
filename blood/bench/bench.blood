@@ -30,7 +30,12 @@ pub fn bench_complex_mul(mut b: std.perf.Bencher) -> u64 {
 pub fn bench_ln_gamma(mut b: std.perf.Bencher) -> u64 {
     let acc: u64 = 0u64
     while b.step() {
-        let r = ricemath_fftlog.ln_gamma(ricemath_fftlog.Complex.new(0.25, 0.125)) catch { e => return 0u64 }
+        let r = ricemath_fftlog.ln_gamma(ricemath_fftlog.Complex.new(0.25, 0.125)) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return u64.MAX
+            ricemath_fftlog.Error.Length { name, expected, found } => return u64.MAX
+            ricemath_fftlog.Error.Overflow { function } => return u64.MAX
+            ricemath_fftlog.Error.Write => return u64.MAX
+        }
         acc = acc.wrapping_add(r.re.to_bits())
     }
     acc
@@ -58,7 +63,12 @@ pub fn bench_mellin(mut b: std.perf.Bencher) -> u64 {
     let acc: u64 = 0u64
     let scratch = ricemath_fftlog.mellin_scratch_len(16) ?? 0
     while b.step() {
-        let r = ricemath_fftlog.mellin(data64(16), 0.25, 0.5, 16, scratch) catch { e => return 0u64 }
+        let r = ricemath_fftlog.mellin(data64(16), 0.25, 0.5, 16, scratch) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return u64.MAX
+            ricemath_fftlog.Error.Length { name, expected, found } => return u64.MAX
+            ricemath_fftlog.Error.Overflow { function } => return u64.MAX
+            ricemath_fftlog.Error.Write => return u64.MAX
+        }
         acc = acc.wrapping_add(r[0].re.to_bits())
     }
     acc
@@ -68,7 +78,12 @@ pub fn bench_mellin_bluestein(mut b: std.perf.Bencher) -> u64 {
     let acc: u64 = 0u64
     let scratch = ricemath_fftlog.mellin_scratch_len(15) ?? 0
     while b.step() {
-        let r = ricemath_fftlog.mellin(data64(15), 0.25, 0.5, 15, scratch) catch { e => return 0u64 }
+        let r = ricemath_fftlog.mellin(data64(15), 0.25, 0.5, 15, scratch) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return u64.MAX
+            ricemath_fftlog.Error.Length { name, expected, found } => return u64.MAX
+            ricemath_fftlog.Error.Overflow { function } => return u64.MAX
+            ricemath_fftlog.Error.Write => return u64.MAX
+        }
         acc = acc.wrapping_add(r[0].re.to_bits())
     }
     acc
@@ -77,7 +92,12 @@ pub fn bench_mellin_bluestein(mut b: std.perf.Bencher) -> u64 {
 pub fn bench_coefficients(mut b: std.perf.Bencher) -> u64 {
     let acc: u64 = 0u64
     while b.step() {
-        let r = ricemath_fftlog.coefficients(0.5, 0.0, 16, 0.25, 0.0, 9) catch { e => return 0u64 }
+        let r = ricemath_fftlog.coefficients(0.5, 0.0, 16, 0.25, 0.0, 9) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return u64.MAX
+            ricemath_fftlog.Error.Length { name, expected, found } => return u64.MAX
+            ricemath_fftlog.Error.Overflow { function } => return u64.MAX
+            ricemath_fftlog.Error.Write => return u64.MAX
+        }
         acc = acc.wrapping_add(r[1].re.to_bits())
     }
     acc
@@ -86,7 +106,12 @@ pub fn bench_coefficients(mut b: std.perf.Bencher) -> u64 {
 pub fn bench_low_ringing_offset(mut b: std.perf.Bencher) -> u64 {
     let acc: u64 = 0u64
     while b.step() {
-        let r = ricemath_fftlog.low_ringing_offset(0.5, 0.0, 0.25, 0.0) catch { e => return 0u64 }
+        let r = ricemath_fftlog.low_ringing_offset(0.5, 0.0, 0.25, 0.0) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return u64.MAX
+            ricemath_fftlog.Error.Length { name, expected, found } => return u64.MAX
+            ricemath_fftlog.Error.Overflow { function } => return u64.MAX
+            ricemath_fftlog.Error.Write => return u64.MAX
+        }
         acc = acc.wrapping_add(r.to_bits())
     }
     acc
@@ -95,7 +120,12 @@ pub fn bench_low_ringing_offset(mut b: std.perf.Bencher) -> u64 {
 pub fn bench_log_grid(mut b: std.perf.Bencher) -> u64 {
     let acc: u64 = 0u64
     while b.step() {
-        let r = ricemath_fftlog.log_grid(1.0, 0.25, data64(16)) catch { e => return 0u64 }
+        let r = ricemath_fftlog.log_grid(1.0, 0.25, data64(16)) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return u64.MAX
+            ricemath_fftlog.Error.Length { name, expected, found } => return u64.MAX
+            ricemath_fftlog.Error.Overflow { function } => return u64.MAX
+            ricemath_fftlog.Error.Write => return u64.MAX
+        }
         acc = acc.wrapping_add(r[0].to_bits())
     }
     acc
@@ -104,7 +134,12 @@ pub fn bench_log_grid(mut b: std.perf.Bencher) -> u64 {
 pub fn bench_reciprocal_center(mut b: std.perf.Bencher) -> u64 {
     let acc: u64 = 0u64
     while b.step() {
-        let r = ricemath_fftlog.reciprocal_center(4.0, 0.5) catch { e => return 0u64 }
+        let r = ricemath_fftlog.reciprocal_center(4.0, 0.5) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return u64.MAX
+            ricemath_fftlog.Error.Length { name, expected, found } => return u64.MAX
+            ricemath_fftlog.Error.Overflow { function } => return u64.MAX
+            ricemath_fftlog.Error.Write => return u64.MAX
+        }
         acc = acc.wrapping_add(r.to_bits())
     }
     acc
@@ -113,7 +148,12 @@ pub fn bench_reciprocal_center(mut b: std.perf.Bencher) -> u64 {
 pub fn bench_amplitude_phase_std(mut b: std.perf.Bencher) -> u64 {
     let acc: u64 = 0u64
     while b.step() {
-        let r = ricemath_fftlog.amplitude_phase_std(1.0, 2.0, 0.01, 0.02, 0.001) catch { e => return 0u64 }
+        let r = ricemath_fftlog.amplitude_phase_std(1.0, 2.0, 0.01, 0.02, 0.001) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return u64.MAX
+            ricemath_fftlog.Error.Length { name, expected, found } => return u64.MAX
+            ricemath_fftlog.Error.Overflow { function } => return u64.MAX
+            ricemath_fftlog.Error.Write => return u64.MAX
+        }
         acc = acc.wrapping_add(r[0].to_bits())
     }
     acc
@@ -122,7 +162,12 @@ pub fn bench_amplitude_phase_std(mut b: std.perf.Bencher) -> u64 {
 pub fn bench_ln_gamma_batch(mut b: std.perf.Bencher) -> u64 {
     let acc: u64 = 0u64
     while b.step() {
-        let r = ricemath_fftlog.ln_gamma_batch(data64(8), data64(8), 8, 8) catch { e => return 0u64 }
+        let r = ricemath_fftlog.ln_gamma_batch(data64(8), data64(8), 8, 8) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return u64.MAX
+            ricemath_fftlog.Error.Length { name, expected, found } => return u64.MAX
+            ricemath_fftlog.Error.Overflow { function } => return u64.MAX
+            ricemath_fftlog.Error.Write => return u64.MAX
+        }
         acc = acc.wrapping_add(r.out_re.len())
     }
     acc
@@ -133,7 +178,12 @@ pub fn main() -> u8 {
     let acc: u64 = 0u64
     let scratch = ricemath_fftlog.mellin_scratch_len(16) ?? 0
     for i in 0..2000 {
-        let r = ricemath_fftlog.mellin(data64(16), 0.25, 0.5, 16, scratch) catch { e => return 1 }
+        let r = ricemath_fftlog.mellin(data64(16), 0.25, 0.5, 16, scratch) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return 1
+            ricemath_fftlog.Error.Length { name, expected, found } => return 1
+            ricemath_fftlog.Error.Overflow { function } => return 1
+            ricemath_fftlog.Error.Write => return 1
+        }
         acc = acc.wrapping_add(r[0].re.to_bits())
     }
     if acc == 0u64 { 1 } else { 0 }
