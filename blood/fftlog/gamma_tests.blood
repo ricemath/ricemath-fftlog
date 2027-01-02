@@ -1,0 +1,81 @@
+namespace ricemath_fftlog
+
+// Tests of gamma.blood. The replay against the Rust bits is in blood/check/gamma_replay.blood.
+
+priv fn gmt_text(z: Complex) -> str {
+    let _r = ln_gamma(z) catch {
+        Error.InvalidInput { name, reason } => return "$name: $reason"
+        Error.Length { name, expected, found } => return "length"
+        Error.Overflow { function } => return "overflow"
+        Error.Write => return "write"
+    }
+    "ok"
+}
+
+priv fn gmt_text32(z: Complex_f32) -> str {
+    let _r = ln_gamma_f32(z) catch {
+        Error.InvalidInput { name, reason } => return "$name: $reason"
+        Error.Length { name, expected, found } => return "length"
+        Error.Overflow { function } => return "overflow"
+        Error.Write => return "write"
+    }
+    "ok"
+}
+
+@timeout(ms: 5000)
+test "ln_gamma of 5 is ln 24 with zero imaginary part" {
+    let y = ln_gamma(Complex.new(5.0, 0.0)) catch { _ => return }
+    let d = y.re - 3.1780538303479458
+    assert d < 1e-14 && d > -1e-14
+    assert y.im == 0.0
+}
+
+@timeout(ms: 5000)
+test "ln_gamma of 1 and 2 are near zero" {
+    let a = ln_gamma(Complex.new(1.0, 0.0)) catch { _ => return }
+    let b = ln_gamma(Complex.new(2.0, 0.0)) catch { _ => return }
+    assert a.re < 1e-14 && a.re > -1e-14
+    assert b.re < 1e-14 && b.re > -1e-14
+}
+
+@timeout(ms: 5000)
+test "ln_gamma of a complex point has the fixture value" {
+    let y = ln_gamma(Complex.new(0.25, 0.125)) catch { _ => return }
+    let dr = y.re - 1.1671247454417144
+    let di = y.im + 0.4916492092037075
+    assert dr < 1e-13 && dr > -1e-13
+    assert di < 1e-13 && di > -1e-13
+}
+
+@timeout(ms: 5000)
+test "ln_gamma f32 of 5 is ln 24" {
+    let y = ln_gamma_f32(Complex_f32.new_f32(5.0, 0.0)) catch { _ => return }
+    let d = y.re - 3.1780539
+    assert d < 1e-5 && d > -1e-5
+    assert y.im == 0.0
+}
+
+@timeout(ms: 5000)
+test "ln_gamma rejects a real part that is not above 0" {
+    let reason = "z: must have a real part above 0 and parts of at most 1e6 in size"
+    assert gmt_text(Complex.new(0.0, 1.0)) == reason
+    assert gmt_text(Complex.new(-1.0, 0.0)) == reason
+    assert gmt_text32(Complex_f32.new_f32(0.0, 1.0)) == reason
+}
+
+@timeout(ms: 5000)
+test "ln_gamma rejects a part that is too large or not a number" {
+    let reason = "z: must have a real part above 0 and parts of at most 1e6 in size"
+    assert gmt_text(Complex.new(1000001.0, 0.0)) == reason
+    assert gmt_text(Complex.new(1.0, -1000001.0)) == reason
+    assert gmt_text(Complex.new(std.f64.NAN, 0.0)) == reason
+    assert gmt_text(Complex.new(1.0, std.f64.NAN)) == reason
+    assert gmt_text32(Complex_f32.new_f32(1.0, std.f32.INFINITY)) == reason
+}
+
+@timeout(ms: 5000)
+test "ln_gamma accepts the limits of the range" {
+    assert gmt_text(Complex.new(1000000.0, 1000000.0)) == "ok"
+    assert gmt_text(Complex.new(1e-300, -1000000.0)) == "ok"
+    assert gmt_text32(Complex_f32.new_f32(1000000.0, 1000000.0)) == "ok"
+}
