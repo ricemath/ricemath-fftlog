@@ -52,7 +52,7 @@ result or are the f32 twin of a benchmarked function): the `_f32` functions, `Co
 - Tests in `blood/fftlog/*_tests.blood`: 172 (`test` blocks).
 - `Not ported` entries: 22 lines in `blood/fftlog/*.blood` (fft 1, coefficient 1, gamma 3, grid 2, j0/j1/jn 1 each,
   mellin 1, ogata 2, spherical 4, transform 3, uncertainty 4). Do not increase them.
-- Replay and compared functions: see `blood/replay_tests.mjs` and `blood/check/`; this task changes none.
+- Replay: `blood/check/*replay*.blood` has 802 lines; `blood/replay_tests.mjs` has 179 lines. Compared functions: see those files. This task changes none.
 
 ## Compiler faults
 
