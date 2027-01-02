@@ -83,6 +83,7 @@ fn table(out: &mut impl Write) -> io::Result<()> {
     grid_table(out)?;
     gamma_table(out)?;
     coefficient_table(out)?;
+    batch_table(out)?;
     transform_table(out)?;
     mellin_table(out)?;
     writeln!(out, "error_Write\t{}", Error::Write)
@@ -1282,6 +1283,85 @@ fn coefficient_table(out: &mut impl Write) -> io::Result<()> {
             bias.to_bits(),
             dln.to_bits(),
             initial.to_bits()
+        )?;
+    }
+    Ok(())
+}
+
+/// The text of the first fault of a batch: `none`, or the row and the error.
+fn fault_text(fault: &ricemath_fftlog::batch::RowFault) -> String {
+    match fault {
+        None => "none".to_string(),
+        Some((index, error)) => format!("{index}:{error}"),
+    }
+}
+
+/// The lines of the batch functions. Each result is `first list;second list;fault`.
+fn batch_table(out: &mut impl Write) -> io::Result<()> {
+    let ln_gamma_cases: [(&[f64], &[f64], usize, usize); 6] = [
+        (&[1.0, 5.0, 0.25], &[0.0, 0.0, 0.125], 3, 3),
+        (&[2.75, 9.5], &[1.0, 0.0], 2, 2),
+        (&[1.0, 0.0, 6.0, -1.0], &[0.5, 1.0, 50.0, 0.0], 4, 4),
+        (&[1.0, 2.0], &[0.0], 2, 2),
+        (&[1.0, 2.0], &[0.0, 0.0], 1, 2),
+        (&[1.0, 2.0], &[0.0, 0.0], 2, 3),
+    ];
+    for (re, im, len_re, len_im) in ln_gamma_cases {
+        let mut out_re = vec![0.0; len_re];
+        let mut out_im = vec![0.0; len_im];
+        let shown = match ricemath_fftlog::ln_gamma_batch(re, im, &mut out_re, &mut out_im) {
+            Ok(fault) => format!("{};{};{}", list64(&out_re), list64(&out_im), fault_text(&fault)),
+            Err(error) => format!("error {error}"),
+        };
+        writeln!(
+            out,
+            "ln_gamma_batch\t{}\t{}\t{len_re}\t{len_im}\t{shown}",
+            list64(re),
+            list64(im)
+        )?;
+    }
+    let center_cases: [(&[f64], &[f64], usize); 5] = [
+        (&[1.0, 2.0, 0.5], &[0.0, 0.5, -1.0], 3),
+        (&[1.0, -1.0, 2.0], &[0.0, 0.0, f64::NAN], 3),
+        (&[4.0], &[800.0], 1),
+        (&[1.0, 2.0], &[0.0], 2),
+        (&[1.0, 2.0], &[0.0, 0.0], 3),
+    ];
+    for (center, offset, len) in center_cases {
+        let mut buffer = vec![0.0; len];
+        let shown = match ricemath_fftlog::reciprocal_center_batch(center, offset, &mut buffer) {
+            Ok(fault) => format!("{};{}", list64(&buffer), fault_text(&fault)),
+            Err(error) => format!("error {error}"),
+        };
+        writeln!(
+            out,
+            "reciprocal_center_batch\t{}\t{}\t{len}\t{shown}",
+            list64(center),
+            list64(offset)
+        )?;
+    }
+    type OffsetCase<'a> = (&'a [f64], &'a [f64], &'a [f64], &'a [f64], usize);
+    let offset_cases: [OffsetCase; 6] = [
+        (&[0.0, 0.5], &[0.0, 0.25], &[0.25, 0.25], &[0.0, 0.0], 2),
+        (&[2.0], &[-0.25], &[0.125], &[0.3], 1),
+        (&[0.0, f64::NAN, 0.0], &[0.0, 0.0, 1.0], &[0.25, 0.25, 0.25], &[0.0, 0.0, 0.0], 3),
+        (&[0.0, 0.0], &[0.0], &[0.25, 0.25], &[0.0, 0.0], 2),
+        (&[0.0, 0.0], &[0.0, 0.0], &[0.25], &[0.0, 0.0], 2),
+        (&[0.0, 0.0], &[0.0, 0.0], &[0.25, 0.25], &[0.0, 0.0], 1),
+    ];
+    for (mu, bias, dln, initial, len) in offset_cases {
+        let mut buffer = vec![0.0; len];
+        let shown = match ricemath_fftlog::low_ringing_offset_batch(mu, bias, dln, initial, &mut buffer) {
+            Ok(fault) => format!("{};{}", list64(&buffer), fault_text(&fault)),
+            Err(error) => format!("error {error}"),
+        };
+        writeln!(
+            out,
+            "low_ringing_offset_batch\t{}\t{}\t{}\t{}\t{len}\t{shown}",
+            list64(mu),
+            list64(bias),
+            list64(dln),
+            list64(initial)
         )?;
     }
     Ok(())
