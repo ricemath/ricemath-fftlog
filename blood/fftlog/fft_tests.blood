@@ -1,0 +1,150 @@
+namespace ricemath_fftlog
+
+priv fn ft_near(a: f64, b: f64, tol: f64) -> bool {
+    let d = a - b
+    (if d < 0.0 { -d } else { d }) <= tol
+}
+
+priv fn ft_data64(n: u64) -> Vec<Complex> {
+    let v: Vec<Complex> = Vec.new()
+    for i in 0..n { v.push(Complex.new(fft_size_float(i) * 0.5 + 1.0, 0.25 - fft_size_float(i * i) * 0.125)) }
+    v
+}
+
+priv fn ft_data32(n: u64) -> Vec<Complex_f32> {
+    let v: Vec<Complex_f32> = Vec.new()
+    for i in 0..n { v.push(Complex_f32.new_f32((fft_size_float(i) * 0.5 + 1.0).to_f32(), (0.25 - fft_size_float(i * i) * 0.125).to_f32())) }
+    v
+}
+
+priv fn ft_work64(n: u64) -> Vec<Complex> {
+    let w: Vec<Complex> = Vec.new()
+    let len = fft_work_len(n) ?? 0
+    for i in 0..len { w.push(Complex_ZERO) }
+    w
+}
+
+priv fn ft_work32(n: u64) -> Vec<Complex_f32> {
+    let w: Vec<Complex_f32> = Vec.new()
+    let len = fft_work_len(n) ?? 0
+    for i in 0..len { w.push(Complex_f32_ZERO) }
+    w
+}
+
+@timeout(ms: 1000)
+test "fft size_float and work_len" {
+    assert fft_size_float(0) == 0.0
+    assert fft_size_float(4294967296) == 4294967296.0
+    assert fft_size_float(0xffffffffffffffff) == 18446744073709551616.0
+    assert fft_work_len(0) is .None
+    assert fft_work_len(1) == .Some(0)
+    assert fft_work_len(8) == .Some(0)
+    assert fft_work_len(3) == .Some(16)
+    assert fft_work_len(5) == .Some(32)
+    assert fft_work_len(6) == .Some(32)
+    assert fft_work_len(0x8000000000000001) is .None
+    assert fft_work_len(0x4000000000000001) is .None
+}
+
+@timeout(ms: 1000)
+test "fft remainder normal and edge cases" {
+    assert fft_remainder(5.0, 3.0) == -1.0
+    assert fft_remainder(7.0, 2.0) == -1.0
+    assert fft_remainder(1.0, 2.0) == 1.0
+    assert fft_remainder(-1.0, 2.0) == -1.0
+    assert fft_remainder(3.0, 2.0) == -1.0
+    assert fft_remainder(0.5, 1.0) == 0.5
+    assert fft_remainder(0.0, 1.0).to_bits() == 0
+    assert fft_remainder(-0.0, 1.0).to_bits() == 0x8000000000000000
+    assert fft_remainder(1.0, 0.0) != fft_remainder(1.0, 0.0)
+    assert fft_remainder(std.f64.INFINITY, 1.0) != fft_remainder(std.f64.INFINITY, 1.0)
+    assert fft_remainder(1.0, std.f64.NAN) != fft_remainder(1.0, std.f64.NAN)
+    assert fft_remainder(1.0, std.f64.INFINITY) == 1.0
+    assert fft_remainder(100.0, 0.25) == 0.0
+    assert fft_remainder(std.f64.from_bits(3), std.f64.from_bits(2)) == -std.f64.from_bits(1)
+}
+
+@timeout(ms: 1000)
+test "fft radix known transforms f64" {
+    let impulse: Vec<Complex> = Vec.new()
+    impulse.push(Complex.new(1.0, 0.0))
+    for i in 1..4 { impulse.push(Complex_ZERO) }
+    let .Some(out) = fft_radix(impulse, false) else { assert false }
+    for i in 0..4 { assert out[i] == Complex.new(1.0, 0.0) }
+    let one: Vec<Complex> = Vec.new()
+    one.push(Complex.new(2.5, -1.0))
+    let .Some(same) = fft_radix(one, true) else { assert false }
+    assert same[0] == Complex.new(2.5, -1.0)
+    assert fft_radix(Vec.new(), false) is .None
+    let three = ft_data64(3)
+    assert fft_radix(three, false) is .None
+}
+
+@timeout(ms: 1000)
+test "fft radix round trip f64" {
+    let n: u64 = 64
+    let data = ft_data64(n)
+    let .Some(f) = fft_radix(data.clone(), false) else { assert false }
+    let .Some(b) = fft_radix(f, true) else { assert false }
+    for i in 0..n {
+        assert ft_near(b[i].re, data[i].re, 1e-11)
+        assert ft_near(b[i].im, data[i].im, 1e-11)
+    }
+}
+
+@timeout(ms: 1000)
+test "fft radix round trip f32" {
+    let n: u64 = 16
+    let data = ft_data32(n)
+    let .Some(f) = fft_radix_f32(data.clone(), false) else { assert false }
+    let .Some(b) = fft_radix_f32(f, true) else { assert false }
+    for i in 0..n {
+        assert ft_near(b[i].re.to_f64(), data[i].re.to_f64(), 1e-3)
+        assert ft_near(b[i].im.to_f64(), data[i].im.to_f64(), 1e-3)
+    }
+    assert fft_radix_f32(Vec.new(), false) is .None
+}
+
+@timeout(ms: 1000)
+test "fft bluestein length three f64" {
+    let v: Vec<Complex> = Vec.new()
+    for i in 0..3 { v.push(Complex.new(fft_size_float(i) + 1.0, 0.0)) }
+    let .Some(x) = fft_transform(v, ft_work64(3), false) else { assert false }
+    assert ft_near(x[0].re, 6.0, 1e-13)
+    assert ft_near(x[1].re, -1.5, 1e-13)
+    assert ft_near(x[1].im, 0.8660254037844386, 1e-13)
+    assert ft_near(x[2].re, -1.5, 1e-13)
+    assert ft_near(x[2].im, -0.8660254037844386, 1e-13)
+}
+
+@timeout(ms: 1000)
+test "fft transform round trip odd lengths and short work" {
+    for n in [3, 5, 6, 7, 12] {
+        let data = ft_data64(n)
+        let .Some(f) = fft_transform(data.clone(), ft_work64(n), false) else { assert false }
+        let .Some(b) = fft_transform(f, ft_work64(n), true) else { assert false }
+        for i in 0..n {
+            assert ft_near(b[i].re, data[i].re, 1e-10)
+            assert ft_near(b[i].im, data[i].im, 1e-10)
+        }
+    }
+    let short: Vec<Complex> = Vec.new()
+    assert fft_transform(ft_data64(3), short, false) is .None
+    assert fft_transform(Vec.new(), Vec.new(), false) is .None
+}
+
+@timeout(ms: 1000)
+test "fft transform round trip f32" {
+    for n in [3, 5, 8, 12] {
+        let data = ft_data32(n)
+        let .Some(f) = fft_transform_f32(data.clone(), ft_work32(n), false) else { assert false }
+        let .Some(b) = fft_transform_f32(f, ft_work32(n), true) else { assert false }
+        for i in 0..n {
+            assert ft_near(b[i].re.to_f64(), data[i].re.to_f64(), 2e-2)
+            assert ft_near(b[i].im.to_f64(), data[i].im.to_f64(), 2e-2)
+        }
+    }
+    let short: Vec<Complex_f32> = Vec.new()
+    assert fft_transform_f32(ft_data32(3), short, false) is .None
+    assert fft_bluestein_f32(ft_data32(3), short) is .None
+}
