@@ -1,0 +1,347 @@
+// Not ported: fft_u: no such function; the Rust module has no uncertainty form.
+// Port notes: the private Rust functions size_float, work_len, cis, radix, bluestein and transform are public
+// here so that the tests and the check can call them. The Rust type parameter T becomes two functions: NAME
+// (f64) and NAME_f32 (f32, with the same f64 angle and the same operations in f32).
+// libm::remainder is written below with the operations of remquo in libm 0.2.16, because Blood 0.0.25 has none.
+namespace ricemath_fftlog
+
+/// The length as f64, from its bytes, as the Rust function size_float.
+pub fn fft_size_float(n: u64) -> f64 {
+    let hi = (n >> 32).to_f64()
+    let lo = (n & 0xffffffff).to_f64()
+    hi * 4294967296.0 + lo
+}
+
+/// True when n is a power of two (n is not zero).
+pub fn fft_is_pow2(n: u64) -> bool {
+    n != 0 && (n & (n - 1)) == 0
+}
+
+/// The convolution length, or None for zero; zero for radix two. None when the size overflows.
+pub fn fft_work_len(n: u64) -> Option<u64> {
+    if n == 0 { return .None }
+    if fft_is_pow2(n) { return .Some(0) }
+    if n > 0x8000000000000000 { return .None }
+    let target = 2 * n - 1
+    let p: u64 = 1
+    while p < target {
+        if p >= 0x8000000000000000 { return .None }
+        p = p * 2
+    }
+    if p >= 0x8000000000000000 { return .None }
+    .Some(p * 2)
+}
+
+/// Subtraction that wraps, as u64::wrapping_sub.
+@overflow(wrap)
+priv fn fft_wsub(a: u64, b: u64) -> u64 {
+    a - b
+}
+
+/// libm::remainder (remquo without the quotient): x - n y with n the nearest integer to x / y, ties to even.
+pub fn fft_remainder(x0: f64, y0: f64) -> f64 {
+    let x = x0
+    let y = y0
+    let ux = x.to_bits()
+    let uy = y.to_bits()
+    let ex = ((ux >> 52) & 0x7ff).to_i64()
+    let ey = ((uy >> 52) & 0x7ff).to_i64()
+    let sx = (ux >> 63) != 0
+    let sy = (uy >> 63) != 0
+    if (uy << 1) == 0 || y != y || ex == 0x7ff { return (x * y) / (x * y) }
+    if (ux << 1) == 0 { return x }
+    let uxi = ux
+    let vy = uy
+    if ex == 0 {
+        let i = uxi << 12
+        while (i >> 63) == 0 {
+            ex = ex - 1
+            i = i << 1
+        }
+        uxi = uxi << (1 - ex).to_u64()
+    } else {
+        uxi = (uxi & 0x000fffffffffffff) | 0x0010000000000000
+    }
+    if ey == 0 {
+        let i = vy << 12
+        while (i >> 63) == 0 {
+            ey = ey - 1
+            i = i << 1
+        }
+        vy = vy << (1 - ey).to_u64()
+    } else {
+        vy = (vy & 0x000fffffffffffff) | 0x0010000000000000
+    }
+    let q: u64 = 0
+    if ex + 1 != ey {
+        if ex < ey { return x }
+        while ex > ey {
+            let i = fft_wsub(uxi, vy)
+            if (i >> 63) == 0 {
+                uxi = i
+                q = q + 1
+            }
+            uxi = uxi << 1
+            q = (q << 1) & 0xffffffff
+            ex = ex - 1
+        }
+        let i = fft_wsub(uxi, vy)
+        if (i >> 63) == 0 {
+            uxi = i
+            q = q + 1
+        }
+        if uxi == 0 {
+            ex = -60
+        } else {
+            while (uxi >> 52) == 0 {
+                uxi = uxi << 1
+                ex = ex - 1
+            }
+        }
+    }
+    if ex > 0 {
+        uxi = (uxi - 0x0010000000000000) | (ex.to_u64() << 52)
+    } else {
+        uxi = uxi >> (1 - ex).to_u64()
+    }
+    let r = std.f64.from_bits(uxi)
+    let ya = if sy { -y } else { y }
+    if ex == ey || (ex + 1 == ey && (2.0 * r > ya || (2.0 * r == ya && (q % 2) != 0))) {
+        r = r - ya
+    }
+    if sx { -r } else { r }
+}
+
+/// A unit complex number at the given angle (libm sin and cos in f64, rounded to the precision).
+pub fn fft_cis(angle: f64) -> Complex {
+    Complex.new(trig_cos(angle), trig_sin(angle))
+}
+
+/// In-place radix two with a normalized inverse. None when the length is not a power of two.
+pub fn fft_radix(data0: Vec<Complex>, inverse: bool) -> Option<Vec<Complex>> {
+    let data = data0.clone()
+    let n = data.len()
+    if !fft_is_pow2(n) { return .None }
+    let j: u64 = 0
+    for i in 1..n {
+        let bit = n / 2
+        while (j & bit) != 0 {
+            j = j ^ bit
+            bit = bit / 2
+        }
+        j = j ^ bit
+        if i < j {
+            let a = data[i]
+            let b = data[j]
+            data[i] = b
+            data[j] = a
+        }
+    }
+    let width: u64 = 2
+    while width <= n {
+        let half = width / 2
+        let step = (if inverse { 6.283185307179586 } else { -6.283185307179586 }) / fft_size_float(width)
+        let first: u64 = 0
+        while first < half {
+            let count = if half - first < 64 { half - first } else { 64 }
+            let last = first + count
+            let twiddle: Vec<Complex> = Vec.new()
+            for k in 0..count { twiddle.push(fft_cis(step * fft_size_float(first + k))) }
+            let start: u64 = 0
+            while start < n {
+                for k in 0..count {
+                    let ia = start + first + k
+                    let ib = ia + half
+                    let v = data[ib].mul(twiddle[k])
+                    let u = data[ia]
+                    data[ia] = u.add(v)
+                    data[ib] = u.sub(v)
+                }
+                start = start + width
+            }
+            first = last
+        }
+        if width == n { break }
+        width = width * 2
+    }
+    if inverse {
+        let scale = (1.0 / fft_size_float(n))
+        for i in 0..n {
+            let v = data[i]
+            data[i] = Complex.new(v.re * scale, v.im * scale)
+        }
+    }
+    .Some(data)
+}
+
+/// Forward Bluestein transform through a power-of-two convolution. None when the work buffer is too short.
+pub fn fft_bluestein(data0: Vec<Complex>, work: Vec<Complex>) -> Option<Vec<Complex>> {
+    let data = data0.clone()
+    let n = data.len()
+    let .Some(needed) = fft_work_len(n) else { return .None }
+    if work.len() < needed { return .None }
+    let m = needed / 2
+    let a: Vec<Complex> = Vec.new()
+    let b: Vec<Complex> = Vec.new()
+    for i in 0..m {
+        a.push(Complex_ZERO)
+        b.push(Complex_ZERO)
+    }
+    let size = fft_size_float(n)
+    let index = 0.0
+    for j in 0..n {
+        let angle = 3.141592653589793 * fft_remainder(index * index, 2.0 * size) / size
+        let chirp = fft_cis(angle)
+        a[j] = data[j].mul(Complex.new(chirp.re, -chirp.im))
+        b[j] = chirp
+        if j != 0 { b[m - j] = chirp }
+        index = index + 1.0
+    }
+    let .Some(fa) = fft_radix(a, false) else { return .None }
+    let .Some(fb) = fft_radix(b, false) else { return .None }
+    let conv = fa.clone()
+    for i in 0..m { conv[i] = fa[i].mul(fb[i]) }
+    let .Some(back) = fft_radix(conv, true) else { return .None }
+    index = 0.0
+    for j in 0..n {
+        let angle = -3.141592653589793 * fft_remainder(index * index, 2.0 * size) / size
+        data[j] = back[j].mul(fft_cis(angle))
+        index = index + 1.0
+    }
+    .Some(data)
+}
+
+/// Transform any nonzero length; an inverse includes division by the length.
+pub fn fft_transform(data0: Vec<Complex>, work: Vec<Complex>, inverse: bool) -> Option<Vec<Complex>> {
+    if fft_is_pow2(data0.len()) { return fft_radix(data0, inverse) }
+    let data = data0.clone()
+    if inverse {
+        for i in 0..data.len() { data[i] = Complex.new(data[i].re, -data[i].im) }
+    }
+    let .Some(out) = fft_bluestein(data, work) else { return .None }
+    if inverse {
+        let scale = (1.0 / fft_size_float(out.len()))
+        for i in 0..out.len() {
+            let v = out[i]
+            out[i] = Complex.new(v.re * scale, -v.im * scale)
+        }
+    }
+    .Some(out)
+}
+
+/// A unit complex number at the given angle (libm sin and cos in f64, rounded to the precision).
+pub fn fft_cis_f32(angle: f64) -> Complex_f32 {
+    Complex_f32.new_f32((trig_cos(angle).to_f32()), (trig_sin(angle).to_f32()))
+}
+
+/// In-place radix two with a normalized inverse. None when the length is not a power of two.
+pub fn fft_radix_f32(data0: Vec<Complex_f32>, inverse: bool) -> Option<Vec<Complex_f32>> {
+    let data = data0.clone()
+    let n = data.len()
+    if !fft_is_pow2(n) { return .None }
+    let j: u64 = 0
+    for i in 1..n {
+        let bit = n / 2
+        while (j & bit) != 0 {
+            j = j ^ bit
+            bit = bit / 2
+        }
+        j = j ^ bit
+        if i < j {
+            let a = data[i]
+            let b = data[j]
+            data[i] = b
+            data[j] = a
+        }
+    }
+    let width: u64 = 2
+    while width <= n {
+        let half = width / 2
+        let step = (if inverse { 6.283185307179586 } else { -6.283185307179586 }) / fft_size_float(width)
+        let first: u64 = 0
+        while first < half {
+            let count = if half - first < 64 { half - first } else { 64 }
+            let last = first + count
+            let twiddle: Vec<Complex_f32> = Vec.new()
+            for k in 0..count { twiddle.push(fft_cis_f32(step * fft_size_float(first + k))) }
+            let start: u64 = 0
+            while start < n {
+                for k in 0..count {
+                    let ia = start + first + k
+                    let ib = ia + half
+                    let v = data[ib].mul(twiddle[k])
+                    let u = data[ia]
+                    data[ia] = u.add(v)
+                    data[ib] = u.sub(v)
+                }
+                start = start + width
+            }
+            first = last
+        }
+        if width == n { break }
+        width = width * 2
+    }
+    if inverse {
+        let scale = (1.0 / fft_size_float(n)).to_f32()
+        for i in 0..n {
+            let v = data[i]
+            data[i] = Complex_f32.new_f32(v.re * scale, v.im * scale)
+        }
+    }
+    .Some(data)
+}
+
+/// Forward Bluestein transform through a power-of-two convolution. None when the work buffer is too short.
+pub fn fft_bluestein_f32(data0: Vec<Complex_f32>, work: Vec<Complex_f32>) -> Option<Vec<Complex_f32>> {
+    let data = data0.clone()
+    let n = data.len()
+    let .Some(needed) = fft_work_len(n) else { return .None }
+    if work.len() < needed { return .None }
+    let m = needed / 2
+    let a: Vec<Complex_f32> = Vec.new()
+    let b: Vec<Complex_f32> = Vec.new()
+    for i in 0..m {
+        a.push(Complex_f32_ZERO)
+        b.push(Complex_f32_ZERO)
+    }
+    let size = fft_size_float(n)
+    let index = 0.0
+    for j in 0..n {
+        let angle = 3.141592653589793 * fft_remainder(index * index, 2.0 * size) / size
+        let chirp = fft_cis_f32(angle)
+        a[j] = data[j].mul(Complex_f32.new_f32(chirp.re, -chirp.im))
+        b[j] = chirp
+        if j != 0 { b[m - j] = chirp }
+        index = index + 1.0
+    }
+    let .Some(fa) = fft_radix_f32(a, false) else { return .None }
+    let .Some(fb) = fft_radix_f32(b, false) else { return .None }
+    let conv = fa.clone()
+    for i in 0..m { conv[i] = fa[i].mul(fb[i]) }
+    let .Some(back) = fft_radix_f32(conv, true) else { return .None }
+    index = 0.0
+    for j in 0..n {
+        let angle = -3.141592653589793 * fft_remainder(index * index, 2.0 * size) / size
+        data[j] = back[j].mul(fft_cis_f32(angle))
+        index = index + 1.0
+    }
+    .Some(data)
+}
+
+/// Transform any nonzero length; an inverse includes division by the length.
+pub fn fft_transform_f32(data0: Vec<Complex_f32>, work: Vec<Complex_f32>, inverse: bool) -> Option<Vec<Complex_f32>> {
+    if fft_is_pow2(data0.len()) { return fft_radix_f32(data0, inverse) }
+    let data = data0.clone()
+    if inverse {
+        for i in 0..data.len() { data[i] = Complex_f32.new_f32(data[i].re, -data[i].im) }
+    }
+    let .Some(out) = fft_bluestein_f32(data, work) else { return .None }
+    if inverse {
+        let scale = (1.0 / fft_size_float(out.len())).to_f32()
+        for i in 0..out.len() {
+            let v = out[i]
+            out[i] = Complex_f32.new_f32(v.re * scale, -v.im * scale)
+        }
+    }
+    .Some(out)
+}
