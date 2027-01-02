@@ -80,6 +80,7 @@ priv fn coverage() -> Set<str> {
         keys.insert("fht_scratch_len\t${n}")
     }
     for key in grid_keys() { keys.insert(key.clone()) }
+    for key in gamma_keys() { keys.insert(key.clone()) }
     for key in mellin_keys() { keys.insert(key.clone()) }
     keys
 }
@@ -120,6 +121,7 @@ priv fn evaluate(fields: Vec<str>) -> Option<str> {
         }
     }
     if name.starts_with("mellin") || name.starts_with("inverse_mellin") { return mellin_evaluate(fields) }
+    if name.starts_with("ln_gamma") { return gamma_evaluate(fields) }
     if name.starts_with("log_grid") || name.starts_with("reciprocal_center") { return grid_evaluate(fields) }
     match name {
         "error_InvalidInput" if fields.len() == 4 => .Some(ricemath_fftlog.Error.InvalidInput { name: fields[1].clone(), reason: fields[2].clone() }.message()),

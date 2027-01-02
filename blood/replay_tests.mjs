@@ -60,6 +60,12 @@ for (const row of rows) {
     if (name.startsWith('log_grid')) assert.match(fields[3], /^(0|[1-9][0-9]*)$/);
     const list = new RegExp(`^${name.startsWith('log_grid') ? `[0-9a-f]{${width}}(,[0-9a-f]{${width}})*` : `[0-9a-f]{${width}}`}$`);
     assert.ok(list.test(result) || result.startsWith('error '), result);
+  } else if (name === 'ln_gamma' || name === 'ln_gamma_f32') {
+    const width = name.endsWith('_f32') ? 8 : 16;
+    const hex = new RegExp(`^[0-9a-f]{${width}}$`);
+    assert.equal(fields.length, 4);
+    for (const value of fields.slice(1, 3)) assert.match(value, hex);
+    assert.ok(new RegExp(`^[0-9a-f]{${width}},[0-9a-f]{${width}}$`).test(fields[3]) || fields[3].startsWith('error '), fields[3]);
   } else if (name === 'fht_scratch_len') {
     assert.equal(fields.length, 3);
     assert.match(fields[1], /^(0|[1-9][0-9]*)$/);
@@ -89,12 +95,17 @@ for (const suffix of ['', '_f32']) {
 }
 for (const name of ['InvalidInput', 'Length', 'Overflow']) assert.equal(counts.get(`error_${name}`), 3);
 assert.equal(counts.get('error_Write'), 1);
-assert.equal(counts.size, 22);
+assert.equal(counts.size, 24);
 // Given the transform cases, fht_scratch_len has at least three cases and an error (None).
 assert.ok(counts.get('fht_scratch_len') >= 3);
 assert.ok(rows.some(row => row.startsWith('fht_scratch_len\t') && row.endsWith('\tNone')));
 // Given the grid cases, each function has at least three cases, errors included.
 for (const name of ['log_grid', 'log_grid_f32', 'reciprocal_center', 'reciprocal_center_f32']) {
+  assert.ok(counts.get(name) >= 3, name);
+  assert.ok(rows.some(row => row.startsWith(`${name}\t`) && row.split('\t').at(-1).startsWith('error ')), name);
+}
+// Given the gamma cases, each function has at least three cases, errors included.
+for (const name of ['ln_gamma', 'ln_gamma_f32']) {
   assert.ok(counts.get(name) >= 3, name);
   assert.ok(rows.some(row => row.startsWith(`${name}\t`) && row.split('\t').at(-1).startsWith('error ')), name);
 }

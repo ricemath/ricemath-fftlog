@@ -1,0 +1,100 @@
+namespace ricemath_fftlog
+
+// Not ported: Dd, LN2_DD, TWO_PI_DD, dd_neg, dd_add, dd_sub, dd_mul, dd_mulf, dd_div, dd_arg, ln_gamma_split: crate-private two-part helpers; no public function of this port needs them.
+// Not ported: ln_gamma_u: a form with uncertainty; it needs the measured types of the shared number crate.
+// Not ported: ln_gamma_ratio: a generated form for exact ratios; it needs the exact number traits.
+//
+// Rust uses libm::hypot, libm::log and libm::atan2 for f64, and libm::hypotf, libm::logf and
+// libm::atan2f for f32: the private functions of the math files of this folder.
+
+/// The numerators of the coefficients of Stirling's series, B(2k) / (2k (2k - 1)), k = 1 to 7.
+priv fn gamma_over() -> [f64; 7] {
+    [1.0, -1.0, 1.0, -1.0, 1.0, -691.0, 1.0]
+}
+
+/// The denominators of the same coefficients.
+priv fn gamma_under() -> [f64; 7] {
+    [12.0, 360.0, 1260.0, 1680.0, 1188.0, 360360.0, 156.0]
+}
+
+/// The principal logarithm of z, which is not 0, for f64.
+priv fn gamma_ln(z: Complex) -> Complex {
+    Complex.new(log_f64(hypot_f64(z.re, z.im)), atan2_f64(z.im, z.re))
+}
+
+/// The principal logarithm of z, which is not 0, for f32.
+priv fn gamma_ln_f32(z: Complex_f32) -> Complex_f32 {
+    Complex_f32.new_f32(log_f32(hypot_f32(z.re, z.im)), atan2_f32(z.im, z.re))
+}
+
+/// Give the logarithm of the gamma function of a complex number, for f64.
+/// The method: the recurrence ln gamma(z) = ln gamma(z + 1) - ln z until the size of z is at
+/// least 10, then Stirling's series. Fails with Error.InvalidInput when the real part is not
+/// above 0, or a part is above 1e6 in size or is not a number.
+pub fn ln_gamma(z0: Complex) -> Complex fails { Error } {
+    let most = 1000000.0
+    if !(z0.re > 0.0 && z0.re <= most && z0.im >= -most && z0.im <= most) {
+        fail .InvalidInput {
+            name: "z",
+            reason: "must have a real part above 0 and parts of at most 1e6 in size",
+        }
+    }
+    let z = z0
+    let shift = Complex_ZERO
+    while hypot_f64(z.re, z.im) < 10.0 {
+        shift = shift.add(gamma_ln(z))
+        z.re = z.re + 1.0
+    }
+    let square = z.re * z.re + z.im * z.im
+    let inverse = Complex.new(z.re / square, -z.im / square)
+    let step = inverse.mul(inverse)
+    let power = inverse
+    let series = Complex_ZERO
+    let over = gamma_over()
+    let under = gamma_under()
+    for k in 0..7 {
+        let c = over[k] / under[k]
+        series = series.add(Complex.new(power.re * c, power.im * c))
+        power = power.mul(step)
+    }
+    let half = 0.5
+    let constant = 0.9189385332046728
+    let main = Complex.new(z.re - half, z.im).mul(gamma_ln(z)).sub(z)
+    main.add(series).add(Complex.new(constant, 0.0)).sub(shift)
+}
+
+/// Give the logarithm of the gamma function of a complex number, for f32 (computed in f32).
+/// The same rule, errors and order of checks as ln_gamma.
+pub fn ln_gamma_f32(z0: Complex_f32) -> Complex_f32 fails { Error } {
+    let most: f32 = 1000000.0
+    if !(z0.re > 0.0 && z0.re <= most && z0.im >= -most && z0.im <= most) {
+        fail .InvalidInput {
+            name: "z",
+            reason: "must have a real part above 0 and parts of at most 1e6 in size",
+        }
+    }
+    let z = z0
+    let shift = Complex_f32_ZERO
+    let ten: f32 = 10.0
+    while hypot_f32(z.re, z.im) < ten {
+        shift = shift.add(gamma_ln_f32(z))
+        z.re = z.re + 1.0
+    }
+    let square = z.re * z.re + z.im * z.im
+    let inverse = Complex_f32.new_f32(z.re / square, -z.im / square)
+    let step = inverse.mul(inverse)
+    let power = inverse
+    let series = Complex_f32_ZERO
+    let over = gamma_over()
+    let under = gamma_under()
+    for k in 0..7 {
+        let c = (over[k] / under[k]).to_f32()
+        series = series.add(Complex_f32.new_f32(power.re * c, power.im * c))
+        power = power.mul(step)
+    }
+    let half: f32 = 0.5
+    let wide: f64 = 0.9189385332046728
+    let constant = wide.to_f32()
+    let main = Complex_f32.new_f32(z.re - half, z.im).mul(gamma_ln_f32(z)).sub(z)
+    main.add(series).add(Complex_f32.new_f32(constant, 0.0)).sub(shift)
+}

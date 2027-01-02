@@ -81,6 +81,7 @@ fn table(out: &mut impl Write) -> io::Result<()> {
         writeln!(out, "error_Overflow\t{function}\t{error}")?;
     }
     grid_table(out)?;
+    gamma_table(out)?;
     transform_table(out)?;
     mellin_table(out)?;
     writeln!(out, "error_Write\t{}", Error::Write)
@@ -1066,4 +1067,67 @@ fn main() -> io::Result<()> {
     } else {
         table(&mut out)
     }
+}
+
+/// The inputs of `ln_gamma`: points of the fixture file, the edges of the range and each error case.
+const GAMMA_CASES: [(f64, f64); 20] = [
+    (0.25, 0.0),
+    (0.25, 0.125),
+    (0.5, -0.5),
+    (1.0, 0.0),
+    (1.0, 3.5),
+    (1.5, -12.0),
+    (2.75, 1.0),
+    (6.0, 50.0),
+    (9.5, 0.0),
+    (40.0, 0.125),
+    (1024.0, 700.0),
+    (5.0, 0.0),
+    (1.0e6, 1.0e6),
+    (1.0e-300, -1.0e6),
+    (0.0, 1.0),
+    (-1.0, 0.0),
+    (1.0e6 + 1.0, 0.0),
+    (1.0, -1.0e6 - 1.0),
+    (f64::NAN, 0.0),
+    (1.0, f64::INFINITY),
+];
+
+/// The inputs of `ln_gamma_f32`.
+const GAMMA_CASES32: [(f32, f32); 12] = [
+    (0.25, 0.0),
+    (0.5, -0.5),
+    (1.0, 3.5),
+    (2.75, 1.0),
+    (6.0, 50.0),
+    (40.0, 0.125),
+    (5.0, 0.0),
+    (1.0e6, 1.0e6),
+    (0.0, 1.0),
+    (-1.0, 0.0),
+    (f32::NAN, 0.0),
+    (1.0, f32::INFINITY),
+];
+
+/// The lines of the public functions `ln_gamma` and `ln_gamma_f32`.
+fn gamma_table(out: &mut impl Write) -> io::Result<()> {
+    for (re, im) in GAMMA_CASES {
+        let text = grid_text(ricemath_fftlog::ln_gamma(Complex::new(re, im)), pair64);
+        writeln!(
+            out,
+            "ln_gamma\t{:016x}\t{:016x}\t{text}",
+            re.to_bits(),
+            im.to_bits()
+        )?;
+    }
+    for (re, im) in GAMMA_CASES32 {
+        let text = grid_text(ricemath_fftlog::ln_gamma(Complex::new(re, im)), pair32);
+        writeln!(
+            out,
+            "ln_gamma_f32\t{:08x}\t{:08x}\t{text}",
+            re.to_bits(),
+            im.to_bits()
+        )?;
+    }
+    Ok(())
 }
