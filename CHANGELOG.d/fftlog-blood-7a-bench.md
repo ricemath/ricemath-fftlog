@@ -1,0 +1,1 @@
+- Blood: added `blood/bench/` (12 offline benchmarks) and `blood/PERFORMANCE.md` with the baseline of the unchanged library.

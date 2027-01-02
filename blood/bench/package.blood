@@ -1,0 +1,7 @@
+Package {
+    name: "bench"
+    version: "0.1.0"
+    entry: "bench.main"
+    deps: [Dep { name: "ricemath_fftlog" }]
+    caps: []
+}

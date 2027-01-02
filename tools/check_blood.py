@@ -61,6 +61,8 @@ def foreign() -> None:
     """Fail when Blood code or a package links foreign code."""
     bad = []
     for path in (ROOT / "blood").rglob("*.blood"):
+        if not path.is_file():
+            continue
         text = path.read_text(encoding="utf-8")
         code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("//"))
         if re.search(r"\bextern\b", code):
