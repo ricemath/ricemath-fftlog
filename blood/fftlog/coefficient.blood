@@ -12,13 +12,11 @@ namespace ricemath_fftlog
 // libm::remainder are written below (fft_remainder is in fft.blood).
 
 /// |x| with the operations of fabs.
-@inline
 priv fn cf_abs(x: f64) -> f64 {
     std.f64.from_bits(x.to_bits() & 0x7fffffffffffffff)
 }
 
 /// libm::round: the nearest integer, ties away from 0, for f64.
-@inline
 priv fn cf_round(x: f64) -> f64 {
     let ax = cf_abs(x)
     let sign = x.to_bits() & 0x8000000000000000
@@ -29,7 +27,6 @@ priv fn cf_round(x: f64) -> f64 {
 }
 
 /// True when the f64 has an exponent that is not all ones.
-@inline
 priv fn cf_finite(x: f64) -> bool {
     (x.to_bits() & 0x7ff0000000000000) != 0x7ff0000000000000
 }
@@ -44,29 +41,24 @@ priv fn cf_size_float(n: u64) -> f64 {
     value
 }
 
-@inline
 priv fn cf_two_sum(a: f64, b: f64) -> (f64, f64) {
     let s = a + b
     let bb = s - a
     (s, (a - (s - bb)) + (b - bb))
 }
 
-@inline
 priv fn cf_quick(a: f64, b: f64) -> (f64, f64) {
     let s = a + b
     (s, b - (s - a))
 }
 
-@inline
 priv fn cf_two_prod(a: f64, b: f64) -> (f64, f64) {
     let p = a * b
     (p, grid_product_error(a, b, p))
 }
 
-@inline
 priv fn cf_neg(a: (f64, f64)) -> (f64, f64) { (-a.0, -a.1) }
 
-@inline
 priv fn cf_add(a: (f64, f64), b: (f64, f64)) -> (f64, f64) {
     let (s, e) = cf_two_sum(a.0, b.0)
     let (t, f) = cf_two_sum(a.1, b.1)
@@ -74,29 +66,24 @@ priv fn cf_add(a: (f64, f64), b: (f64, f64)) -> (f64, f64) {
     cf_quick(s2, e2 + f)
 }
 
-@inline
 priv fn cf_sub(a: (f64, f64), b: (f64, f64)) -> (f64, f64) { cf_add(a, cf_neg(b)) }
 
-@inline
 priv fn cf_mul(a: (f64, f64), b: (f64, f64)) -> (f64, f64) {
     let (p, e) = cf_two_prod(a.0, b.0)
     cf_quick(p, e + (a.0 * b.1 + a.1 * b.0))
 }
 
-@inline
 priv fn cf_mulf(a: (f64, f64), b: f64) -> (f64, f64) {
     let (p, e) = cf_two_prod(a.0, b)
     cf_quick(p, e + a.1 * b)
 }
 
-@inline
 priv fn cf_divf(a: (f64, f64), b: f64) -> (f64, f64) {
     let q1 = a.0 / b
     let r = cf_sub(a, cf_two_prod(q1, b))
     cf_quick(q1, r.0 / b)
 }
 
-@inline
 priv fn cf_div(a: (f64, f64), b: (f64, f64)) -> (f64, f64) {
     let q1 = a.0 / b.0
     let r = cf_sub(a, cf_mulf(b, q1))
@@ -107,11 +94,8 @@ priv fn cf_div(a: (f64, f64), b: (f64, f64)) -> (f64, f64) {
     cf_quick(s, e + q3)
 }
 
-@inline
 priv fn cf_ln2() -> (f64, f64) { (0.6931471805599453, 2.3190468138462996e-17) }
-@inline
 priv fn cf_two_pi() -> (f64, f64) { (6.283185307179586, 2.4492935982947064e-16) }
-@inline
 priv fn cf_half_ln_2pi() -> (f64, f64) { (0.9189385332046728, -3.878294158067241e-17) }
 
 /// exp(t) as two parts, for t of at most 700 in size.

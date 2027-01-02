@@ -6,7 +6,6 @@
 namespace ricemath_fftlog
 
 /// The length as f64, from its bytes, as the Rust function size_float.
-@inline
 pub fn fft_size_float(n: u64) -> f64 {
     let hi = (n >> 32).to_f64()
     let lo = (n & 0xffffffff).to_f64()
@@ -14,7 +13,6 @@ pub fn fft_size_float(n: u64) -> f64 {
 }
 
 /// True when n is a power of two (n is not zero).
-@inline
 pub fn fft_is_pow2(n: u64) -> bool {
     n != 0 && (n & (n - 1)) == 0
 }
@@ -115,7 +113,6 @@ pub fn fft_remainder(x0: f64, y0: f64) -> f64 {
 }
 
 /// A unit complex number at the given angle (libm sin and cos in f64, rounded to the precision).
-@inline
 pub fn fft_cis(angle: f64) -> Complex {
     Complex.new(trig_cos(angle), trig_sin(angle))
 }
