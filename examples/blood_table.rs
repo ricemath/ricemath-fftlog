@@ -102,7 +102,7 @@ fn list32(values: &[f32]) -> String {
 }
 
 /// Result text of a grid call: the bits, or `error ` and the text of the error.
-/// The inputs of fht_scratch_len, as decimal numbers in the source; Rust gives the results.
+/// The inputs of `fht_scratch_len`, as decimal numbers in the source; Rust gives the results.
 const SCRATCH_INPUTS: [usize; 17] = [
     0,
     1,
@@ -123,10 +123,11 @@ const SCRATCH_INPUTS: [usize; 17] = [
     usize::MAX,
 ];
 
-/// The lines of the public function fht_scratch_len.
+/// The lines of the public function `fht_scratch_len`.
 fn transform_table(out: &mut impl Write) -> io::Result<()> {
     for n in SCRATCH_INPUTS {
-        let text = ricemath_fftlog::fht_scratch_len(n).map_or_else(|| "None".to_owned(), |v| v.to_string());
+        let text = ricemath_fftlog::fht_scratch_len(n)
+            .map_or_else(|| "None".to_owned(), |v| v.to_string());
         writeln!(out, "fht_scratch_len\t{n}\t{text}")?;
     }
     Ok(())
