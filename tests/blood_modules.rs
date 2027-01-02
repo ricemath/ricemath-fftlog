@@ -76,11 +76,24 @@ fn preserve_module_interfaces_and_error_behavior() {
     ] {
         assert!(complex.contains(item), "{item}");
     }
-    assert!(
-        !Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("blood/fftlog/batch.blood")
-            .exists()
-    );
+    // The modules coefficient and batch are ported: their public functions are there.
+    let coefficient = read("blood/fftlog/coefficient.blood");
+    for item in [
+        "pub fn coefficients(",
+        "pub fn coefficients_f32(",
+        "pub fn low_ringing_offset(",
+        "pub fn low_ringing_offset_f32(",
+    ] {
+        assert!(coefficient.contains(item), "{item}");
+    }
+    let batch = read("blood/fftlog/batch.blood");
+    for item in [
+        "pub fn ln_gamma_batch(",
+        "pub fn reciprocal_center_batch(",
+        "pub fn low_ringing_offset_batch(",
+    ] {
+        assert!(batch.contains(item), "{item}");
+    }
 }
 
 #[test]
