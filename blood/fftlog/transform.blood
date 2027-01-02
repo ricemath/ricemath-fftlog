@@ -1,0 +1,15 @@
+// Not ported: fht: it needs coefficients of module coefficient (task FFTLOG-BLOOD-5-MODULES-FROM-GAMMA), which is not in blood/fftlog/ yet.
+// Not ported: ifht: it needs coefficients of module coefficient (task FFTLOG-BLOOD-5-MODULES-FROM-GAMMA), which is not in blood/fftlog/ yet.
+// Not ported: run, weighted, invalid, overflow, length: private helpers of fht and ifht; they are ported with them.
+namespace ricemath_fftlog
+
+/// Tell how big the work buffer of fht must be for a transform of length n.
+/// None for zero or when the size calculation overflows (checked additions, as the Rust function).
+pub fn fht_scratch_len(n: u64) -> Option<u64> {
+    let half = n / 2 + 1
+    if n > std.u64.MAX - half { return .None }
+    let first = n + half
+    let .Some(work) = fft_work_len(n) else { return .None }
+    if first > std.u64.MAX - work { return .None }
+    .Some(first + work)
+}
