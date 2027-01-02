@@ -68,3 +68,17 @@ No new fault was found; `blood/COMPILER-BUGS.md` is unchanged.
   The same 11 fail with and without the trial.
 - Not done in this session: the effects and ownership changes, the timing comparison (`blood bench --compare before`),
   and the changes of `mellin.blood:89/:100`. The modules were not changed.
+
+## Trials after the baseline (task 7B, continuation)
+
+- With the generated Rust tables (`cargo run --example blood_table [trig|atanlog|exp|bessel|remaining]`), `blood test
+  --engine native` gives 98 picked, 98 passed, 0 failed on the unchanged code. The 11 failures noted above came from
+  the missing tables, not from the library.
+- Trial: one reused `twiddle` buffer in `fft_radix` (`Vec.with_capacity(64)` once, `clear()` per block) in place of a
+  new `Vec` per block. `blood test` and `blood check` passed (bits unchanged). `blood bench -k fft --compare before`,
+  two runs: `fft_transform_pow2` 1833 ns before, 1847 and 1837 ns after (noise); `fft_transform_bluestein` 3481 ns
+  before, 3408 and 3416 ns after (within noise of the tool, p95 4587 vs 3432 ns) and heap bytes rose from 9776 to
+  10184 B/iter (`BENCH_REGRESSION`). Not kept: no gain above noise, and more allocated bytes.
+- Not done, no time left in this session: effects (`try`/`catch`, `needs`/`provide`) and ownership changes, and the
+  changes at `mellin.blood:89/:100`. Modules changed by this task: none. Modules not changed: all of
+  `blood/fftlog/`. No public signature changed, so no change-log part was written. No new compiler fault was found.
