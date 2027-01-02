@@ -10,3 +10,5 @@
 - 2027-01-02T07:53:29Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: blood/fftlog/batch.blood, blood/fftlog/fft.blood, docs/worker-notes/demand-1edb9882b1d84cc49a08fe9d85c0ae8a.md.
 - Kind 1 (`batch.blood` `catch { e => ... }`) passed `blood/gate.sh` (98 tests, 1459 lines, 0 lint).
 - Kind 2 edit: ownership & zero-copy in-place FFT (`fft_radix_in_place`, `fft_bluestein_in_place`, `fft_transform_in_place` + `_f32`), reused `twiddle` capped at `min(n/2, 64)`, in-place `mellin` rotation, pre-allocated `Vec.with_capacity` across `fft`, `mellin`, `uncertainty`, `grid`, `batch`, `coefficient`. Running `blood/gate.sh`, alloc profile, and bench.
+- Kind 2 passed `blood/gate.sh` (98 tests, 1459 lines, 0 lint). Alloc profile: wall 8.38ms -> 5.08ms, allocs 30.0K -> 10.0K, bytes 3.6MiB -> 1.3MiB, buf-copies 2.0K -> 0.
+- Kind 3 edit: `@inline` hints on hot helpers (`coefficient`, `grid`, `complex`, `gamma`, `fft`), trig CSE in `cf_coefficients`, and stack array `[Complex_ZERO; 64]` for `twiddle` in `fft_radix_in_place`. Running `blood/gate.sh`, alloc profile, and 2 bench runs.
