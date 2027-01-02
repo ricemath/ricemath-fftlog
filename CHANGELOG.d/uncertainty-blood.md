@@ -1,0 +1,1 @@
+- Blood: the module uncertainty is ported (fht_u_scratch_len, mellin_u, amplitude_phase_std and their f32 forms) with tests and replay lines; fht_u and the spherical _u forms are recorded as Not ported.
