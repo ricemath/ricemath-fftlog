@@ -1,0 +1,158 @@
+namespace ricemath_fftlog
+
+// Tests of uncertainty.blood. The replay against the Rust bits is in blood/check/uncertainty_replay.blood.
+
+priv fn uct_amp(re: f64, im: f64, vr: f64, vi: f64, cov: f64) -> str {
+    let _r = amplitude_phase_std(re, im, vr, vi, cov) catch {
+        Error.InvalidInput { name, reason } => return "$name: $reason"
+        Error.Length { name, expected, found } => return "length"
+        Error.Overflow { function } => return "overflow"
+        Error.Write => return "write"
+    }
+    "ok"
+}
+
+priv fn uct_mellin(a: Vec<f64>, sigma: Vec<f64>, dln: f64, c: f64, out_len: u64, var_len: u64, scratch_len: u64) -> str {
+    let _r = mellin_u(a, sigma, dln, c, out_len, var_len, scratch_len) catch {
+        Error.InvalidInput { name, reason } => return "$name: $reason"
+        Error.Length { name, expected, found } => return "$name: length $found, expected $expected"
+        Error.Overflow { function } => return "overflow"
+        Error.Write => return "write"
+    }
+    "ok"
+}
+
+priv fn uct_mellin32(a: Vec<f32>, sigma: Vec<f32>, dln: f32, c: f32, out_len: u64, var_len: u64, scratch_len: u64) -> str {
+    let _r = mellin_u_f32(a, sigma, dln, c, out_len, var_len, scratch_len) catch {
+        Error.InvalidInput { name, reason } => return "$name: $reason"
+        Error.Length { name, expected, found } => return "$name: length $found, expected $expected"
+        Error.Overflow { function } => return "overflow"
+        Error.Write => return "write"
+    }
+    "ok"
+}
+
+priv fn uct_amp_values(re: f64, im: f64, vr: f64, vi: f64, cov: f64) -> Vec<f64> {
+    amplitude_phase_std(re, im, vr, vi, cov) catch {
+        Error.InvalidInput { name, reason } => return []
+        Error.Length { name, expected, found } => return []
+        Error.Overflow { function } => return []
+        Error.Write => return []
+    }
+}
+
+priv fn uct_amp_values32(re: f32, im: f32, vr: f32, vi: f32, cov: f32) -> Vec<f32> {
+    amplitude_phase_std_f32(re, im, vr, vi, cov) catch {
+        Error.InvalidInput { name, reason } => return []
+        Error.Length { name, expected, found } => return []
+        Error.Overflow { function } => return []
+        Error.Write => return []
+    }
+}
+
+priv fn uct_var(a: Vec<f64>, sigma: Vec<f64>) -> Vec<f64> {
+    let r = mellin_u(a, sigma, 0.25, 0.5, 4, 4, 4) catch {
+        Error.InvalidInput { name, reason } => return []
+        Error.Length { name, expected, found } => return []
+        Error.Overflow { function } => return []
+        Error.Write => return []
+    }
+    r.var
+}
+
+priv fn uct_out(a: Vec<f64>, sigma: Vec<f64>) -> Vec<Complex> {
+    let r = mellin_u(a, sigma, 0.25, 0.5, 4, 4, 4) catch {
+        Error.InvalidInput { name, reason } => return []
+        Error.Length { name, expected, found } => return []
+        Error.Overflow { function } => return []
+        Error.Write => return []
+    }
+    r.out
+}
+
+priv fn uct_mellin_out(a: Vec<f64>) -> Vec<Complex> {
+    mellin(a, 0.25, 0.5, 4, 4) catch {
+        Error.InvalidInput { name, reason } => return []
+        Error.Length { name, expected, found } => return []
+        Error.Overflow { function } => return []
+        Error.Write => return []
+    }
+}
+
+priv fn uct_near(a: f64, b: f64, limit: f64) -> bool {
+    let d = a - b
+    d < limit && d > -limit
+}
+
+@timeout(ms: 20000)
+test "fht_u_scratch_len is 2 n plus the FFT work length" {
+    assert fht_u_scratch_len(8) == .Some(16)
+    assert fht_u_scratch_len(1) == .Some(2)
+    assert fht_u_scratch_len(3) == .Some(22)
+}
+
+@timeout(ms: 20000)
+test "fht_u_scratch_len gives None for zero and on overflow" {
+    assert fht_u_scratch_len(0) == .None
+    assert fht_u_scratch_len(0xffffffffffffffff) == .None
+    assert fht_u_scratch_len(0x8000000000000000) == .None
+}
+
+@timeout(ms: 20000)
+test "amplitude_phase_std of a real value is the square root of the variances" {
+    let r = uct_amp_values(1.0, 0.0, 0.1, 0.1, 0.0)
+    assert r.len() == 2
+    assert uct_near(r[0], 0.31622776601683794, 1e-15)
+    assert uct_near(r[1], 0.31622776601683794, 1e-15)
+}
+
+@timeout(ms: 20000)
+test "amplitude_phase_std_f32 rounds the result once to f32" {
+    let r = uct_amp_values32(1.0, 0.0, 0.25, 0.25, 0.0)
+    assert r.len() == 2
+    assert r[0] == 0.5 && r[1] == 0.5
+}
+
+@timeout(ms: 20000)
+test "amplitude_phase_std names y for each error" {
+    assert uct_amp(0.0, 0.0, 0.1, 0.1, 0.0) == "y: is zero within its uncertainty"
+    assert uct_amp(std.f64.NAN, 1.0, 0.1, 0.1, 0.0) == "y: needs finite values and nonnegative variances"
+    assert uct_amp(1.0, 1.0, -0.1, 0.1, 0.0) == "y: needs finite values and nonnegative variances"
+    assert uct_amp(1.0, 1.0, 0.1, std.f64.INFINITY, 0.0) == "y: needs finite values and nonnegative variances"
+}
+
+@timeout(ms: 20000)
+test "mellin_u gives zero variance for zero uncertainty" {
+    let var = uct_var([1.0, 2.0, 3.0, 4.0], [0.0])
+    assert var.len() == 12
+    for v in var { assert v == 0.0 }
+}
+
+@timeout(ms: 20000)
+test "mellin_u has the out of mellin and positive variance for positive uncertainty" {
+    let out = uct_out([1.0, 2.0, 3.0, 4.0], [0.1])
+    let m = uct_mellin_out([1.0, 2.0, 3.0, 4.0])
+    assert out.len() == 4 && m.len() == 4
+    for i in 0..4 { assert out[i].re == m[i].re && out[i].im == m[i].im }
+    assert uct_var([1.0, 2.0, 3.0, 4.0], [0.1])[0] > 0.0
+}
+
+@timeout(ms: 20000)
+test "mellin_u names each error" {
+    let a: Vec<f64> = [1.0, 2.0, 3.0, 4.0]
+    assert uct_mellin(a, [-0.1], 0.25, 0.5, 4, 4, 4) == "std_dev: must be finite and not negative"
+    assert uct_mellin(a, [0.1, 0.2], 0.25, 0.5, 4, 4, 4) == "std_dev: length 2, expected 4"
+    assert uct_mellin([], [0.1], 0.25, 0.5, 0, 0, 0) == "a: must be nonempty and contain finite values"
+    assert uct_mellin(a, [0.1], 0.25, 0.5, 4, 3, 4) == "out_var: length 3, expected 4"
+    assert uct_mellin(a, [0.1], 0.25, 0.5, 3, 4, 4) == "out: length 3, expected 4"
+    assert uct_mellin(a, [0.1], 0.0, 0.5, 4, 4, 4) == "dln: must be finite and positive"
+    assert uct_mellin(a, [0.1], 0.25, 0.5, 4, 4, 3) == "scratch: length 3, expected 4"
+}
+
+@timeout(ms: 20000)
+test "mellin_u_f32 runs and names the std_dev error" {
+    let a: Vec<f32> = [1.0, 2.0, 3.0, 4.0]
+    assert uct_mellin32(a, [0.1], 0.25, 0.5, 4, 4, 4) == "ok"
+    assert uct_mellin32(a, [-0.1], 0.25, 0.5, 4, 4, 4) == "std_dev: must be finite and not negative"
+    assert uct_mellin32(a, [0.1, 0.2], 0.25, 0.5, 4, 4, 4) == "std_dev: length 2, expected 4"
+}

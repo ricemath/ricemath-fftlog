@@ -86,6 +86,7 @@ fn table(out: &mut impl Write) -> io::Result<()> {
     batch_table(out)?;
     transform_table(out)?;
     mellin_table(out)?;
+    uncertainty_table(out)?;
     writeln!(out, "error_Write\t{}", Error::Write)
 }
 
@@ -1387,6 +1388,150 @@ fn offset_batch_table(out: &mut impl Write) -> io::Result<()> {
             list64(bias),
             list64(dln),
             list64(initial)
+        )?;
+    }
+    Ok(())
+}
+
+/// A case of `mellin_u`: samples, `std_dev`, `dln`, `c`, and the lengths of `out`, `out_var` and `scratch`.
+type UncertaintyCase = (
+    &'static [f64],
+    &'static [f64],
+    f64,
+    f64,
+    usize,
+    usize,
+    usize,
+);
+
+const UNCERTAINTY_CASES: [UncertaintyCase; 12] = [
+    (&[1.0, 2.0, 3.0, 4.0], &[0.1], 0.25, 0.5, 4, 4, 4),
+    (&[1.0, 2.0, 3.0], &[0.1, 0.2, 0.3], 0.5, 0.0, 3, 3, 19),
+    (&[0.5, 1.0, 2.0, 4.0, 1.0], &[0.0], 0.25, -0.5, 5, 5, 37),
+    (&[1.0, 2.0, 3.0, 4.0], &[0.1, 0.2], 0.25, 0.5, 4, 4, 4),
+    (&[1.0, 2.0, 3.0, 4.0], &[-0.1], 0.25, 0.5, 4, 4, 4),
+    (&[1.0, 2.0, 3.0, 4.0], &[f64::NAN], 0.25, 0.5, 4, 4, 4),
+    (&[], &[0.1], 0.25, 0.5, 0, 0, 0),
+    (&[1.0, f64::NAN, 3.0, 4.0], &[0.1], 0.25, 0.5, 4, 4, 4),
+    (&[1.0, 2.0, 3.0, 4.0], &[0.1], 0.25, 0.5, 4, 3, 4),
+    (&[1.0, 2.0, 3.0, 4.0], &[0.1], 0.25, 0.5, 3, 4, 4),
+    (&[1.0, 2.0, 3.0, 4.0], &[0.1], 0.0, 0.5, 4, 4, 4),
+    (&[1.0, 2.0, 3.0, 4.0], &[0.1], 0.25, BIG, 4, 4, 4),
+];
+
+/// The cases of `amplitude_phase_std`: re, im, `var_re`, `var_im`, cov.
+const AMPLITUDE_CASES: [[f64; 5]; 9] = [
+    [3.0, 4.0, 0.01, 0.02, 0.005],
+    [1.0, 0.0, 0.1, 0.1, 0.0],
+    [-2.0, 1.5, 0.04, 0.09, -0.01],
+    [0.0, 0.0, 0.1, 0.1, 0.0],
+    [1.0, 1.0, 1.0, 1.0, 0.0],
+    [f64::NAN, 1.0, 0.1, 0.1, 0.0],
+    [1.0, 1.0, -0.1, 0.1, 0.0],
+    [1.0, 1.0, 0.1, f64::INFINITY, 0.0],
+    [1.0, 1.0, 0.1, 0.1, 5.0],
+];
+
+/// The lines of the public functions of the module `uncertainty`.
+fn uncertainty_table(out: &mut impl Write) -> io::Result<()> {
+    for n in [
+        0_usize,
+        1,
+        2,
+        3,
+        4,
+        5,
+        8,
+        100,
+        usize::MAX / 2,
+        usize::MAX / 2 + 1,
+        usize::MAX,
+    ] {
+        let text = ricemath_fftlog::fht_u_scratch_len(n)
+            .map_or_else(|| "None".to_owned(), |v| v.to_string());
+        writeln!(out, "fht_u_scratch_len\t{n}\t{text}")?;
+    }
+    for [re, im, vr, vi, cov] in AMPLITUDE_CASES {
+        let text = grid_text(
+            ricemath_fftlog::amplitude_phase_std(re, im, vr, vi, cov),
+            |(a, p)| list64(&[a, p]),
+        );
+        writeln!(
+            out,
+            "amplitude_phase_std\t{:016x}\t{:016x}\t{:016x}\t{:016x}\t{:016x}\t{text}",
+            re.to_bits(),
+            im.to_bits(),
+            vr.to_bits(),
+            vi.to_bits(),
+            cov.to_bits()
+        )?;
+        let [re, im, vr, vi, cov] = [re, im, vr, vi, cov].map(f32::from_f64);
+        let text = grid_text(
+            ricemath_fftlog::amplitude_phase_std(re, im, vr, vi, cov),
+            |(a, p)| list32(&[a, p]),
+        );
+        writeln!(
+            out,
+            "amplitude_phase_std_f32\t{:08x}\t{:08x}\t{:08x}\t{:08x}\t{:08x}\t{text}",
+            re.to_bits(),
+            im.to_bits(),
+            vr.to_bits(),
+            vi.to_bits(),
+            cov.to_bits()
+        )?;
+    }
+    mellin_u_table(out)
+}
+
+/// The lines of `mellin_u` and `mellin_u_f32`.
+fn mellin_u_table(out: &mut impl Write) -> io::Result<()> {
+    for (a, sigma, dln, c, out_len, var_len, scratch_len) in UNCERTAINTY_CASES {
+        let mut data = vec![Complex::<f64>::ZERO; out_len];
+        let mut var = vec![[0.0_f64; 3]; var_len];
+        let mut work = vec![Complex::<f64>::ZERO; scratch_len];
+        let text = grid_text(
+            ricemath_fftlog::mellin_u(a, sigma, dln, c, &mut data, &mut var, &mut work),
+            |()| {
+                let flat: Vec<f64> = var.iter().take(a.len()).flatten().copied().collect();
+                format!(
+                    "{};{}",
+                    flat64(data.get(..a.len()).unwrap_or(&[])),
+                    list64(&flat)
+                )
+            },
+        );
+        writeln!(
+            out,
+            "mellin_u\t{}\t{}\t{:016x}\t{:016x}\t{out_len}\t{var_len}\t{scratch_len}\t{text}",
+            list64(a),
+            list64(sigma),
+            dln.to_bits(),
+            c.to_bits()
+        )?;
+        let a32: Vec<f32> = a.iter().map(|v| f32::from_f64(*v)).collect();
+        let s32: Vec<f32> = sigma.iter().map(|v| f32::from_f64(*v)).collect();
+        let (dln32, c32) = (f32::from_f64(dln), f32::from_f64(c));
+        let mut data = vec![Complex::<f32>::ZERO; out_len];
+        let mut var = vec![[0.0_f32; 3]; var_len];
+        let mut work = vec![Complex::<f32>::ZERO; scratch_len];
+        let text = grid_text(
+            ricemath_fftlog::mellin_u(&a32, &s32, dln32, c32, &mut data, &mut var, &mut work),
+            |()| {
+                let flat: Vec<f32> = var.iter().take(a32.len()).flatten().copied().collect();
+                format!(
+                    "{};{}",
+                    flat32(data.get(..a32.len()).unwrap_or(&[])),
+                    list32(&flat)
+                )
+            },
+        );
+        writeln!(
+            out,
+            "mellin_u_f32\t{}\t{}\t{:08x}\t{:08x}\t{out_len}\t{var_len}\t{scratch_len}\t{text}",
+            list32(&a32),
+            list32(&s32),
+            dln32.to_bits(),
+            c32.to_bits()
         )?;
     }
     Ok(())

@@ -1,0 +1,125 @@
+namespace check
+
+// Replay of the uncertainty table lines. Rust supplies the expected result text; only inputs are kept here.
+
+priv struct UncCase { a: Vec<f64>, sigma: Vec<f64>, dln: f64, c: f64, out_len: u64, var_len: u64, scratch_len: u64 }
+
+priv fn unc_cases() -> Vec<UncCase> {
+    let nan = std.f64.NAN
+    [UncCase { a: [1.0, 2.0, 3.0, 4.0], sigma: [0.1], dln: 0.25, c: 0.5, out_len: 4, var_len: 4, scratch_len: 4 },
+     UncCase { a: [1.0, 2.0, 3.0], sigma: [0.1, 0.2, 0.3], dln: 0.5, c: 0.0, out_len: 3, var_len: 3, scratch_len: 19 },
+     UncCase { a: [0.5, 1.0, 2.0, 4.0, 1.0], sigma: [0.0], dln: 0.25, c: -0.5, out_len: 5, var_len: 5, scratch_len: 37 },
+     UncCase { a: [1.0, 2.0, 3.0, 4.0], sigma: [0.1, 0.2], dln: 0.25, c: 0.5, out_len: 4, var_len: 4, scratch_len: 4 },
+     UncCase { a: [1.0, 2.0, 3.0, 4.0], sigma: [-0.1], dln: 0.25, c: 0.5, out_len: 4, var_len: 4, scratch_len: 4 },
+     UncCase { a: [1.0, 2.0, 3.0, 4.0], sigma: [nan], dln: 0.25, c: 0.5, out_len: 4, var_len: 4, scratch_len: 4 },
+     UncCase { a: [], sigma: [0.1], dln: 0.25, c: 0.5, out_len: 0, var_len: 0, scratch_len: 0 },
+     UncCase { a: [1.0, nan, 3.0, 4.0], sigma: [0.1], dln: 0.25, c: 0.5, out_len: 4, var_len: 4, scratch_len: 4 },
+     UncCase { a: [1.0, 2.0, 3.0, 4.0], sigma: [0.1], dln: 0.25, c: 0.5, out_len: 4, var_len: 3, scratch_len: 4 },
+     UncCase { a: [1.0, 2.0, 3.0, 4.0], sigma: [0.1], dln: 0.25, c: 0.5, out_len: 3, var_len: 4, scratch_len: 4 },
+     UncCase { a: [1.0, 2.0, 3.0, 4.0], sigma: [0.1], dln: 0.0, c: 0.5, out_len: 4, var_len: 4, scratch_len: 4 },
+     UncCase { a: [1.0, 2.0, 3.0, 4.0], sigma: [0.1], dln: 0.25, c: mellin_big(), out_len: 4, var_len: 4, scratch_len: 4 }]
+}
+
+priv fn unc_amp_cases() -> Vec<Vec<f64>> {
+    let nan = std.f64.NAN
+    [[3.0, 4.0, 0.01, 0.02, 0.005], [1.0, 0.0, 0.1, 0.1, 0.0], [-2.0, 1.5, 0.04, 0.09, -0.01],
+     [0.0, 0.0, 0.1, 0.1, 0.0], [1.0, 1.0, 1.0, 1.0, 0.0], [nan, 1.0, 0.1, 0.1, 0.0],
+     [1.0, 1.0, -0.1, 0.1, 0.0], [1.0, 1.0, 0.1, std.f64.INFINITY, 0.0], [1.0, 1.0, 0.1, 0.1, 5.0]]
+}
+
+priv fn unc_hex_list64(v: Vec<f64>) -> str {
+    let parts: Vec<str> = []
+    for x in v { parts.push(hex(x.to_bits(), 16)) }
+    std.text.join(parts, "\t")
+}
+
+priv fn unc_hex_list32(v: Vec<f64>) -> str {
+    let parts: Vec<str> = []
+    for x in v { parts.push(hex(x.to_f32().to_bits().to_u64(), 8)) }
+    std.text.join(parts, "\t")
+}
+
+priv fn unc_keys() -> Vec<str> {
+    let keys: Vec<str> = []
+    for n in [0u64, 1, 2, 3, 4, 5, 8, 100, 0x7fffffffffffffff, 0x8000000000000000, 0xffffffffffffffff] {
+        keys.push("fht_u_scratch_len\t${n}")
+    }
+    for k in unc_amp_cases() {
+        keys.push("amplitude_phase_std\t${unc_hex_list64(k)}")
+        keys.push("amplitude_phase_std_f32\t${unc_hex_list32(k)}")
+    }
+    for k in unc_cases() {
+        keys.push("mellin_u\t${grid_list64(k.a)}\t${grid_list64(k.sigma)}\t${hex(k.dln.to_bits(), 16)}\t${hex(k.c.to_bits(), 16)}\t${k.out_len}\t${k.var_len}\t${k.scratch_len}")
+        keys.push("mellin_u_f32\t${grid_list32(mellin_a32(k.a))}\t${grid_list32(mellin_a32(k.sigma))}\t${hex(k.dln.to_f32().to_bits().to_u64(), 8)}\t${hex(k.c.to_f32().to_bits().to_u64(), 8)}\t${k.out_len}\t${k.var_len}\t${k.scratch_len}")
+    }
+    keys
+}
+
+priv fn unc_floats(fields: Vec<str>, first: u64, count: u64, width: u64) -> Option<Vec<u64>> {
+    let words: Vec<u64> = []
+    for i in 0..count {
+        if fields[first + i].len() != width { return .None }
+        let .Some(bits) = digits(fields[first + i], 16) else { return .None }
+        words.push(bits)
+    }
+    .Some(words)
+}
+
+/// The result text of one uncertainty-module line, or None when the line does not parse.
+priv fn unc_evaluate(fields: Vec<str>) -> Option<str> {
+    let name = fields[0]
+    if name == "fht_u_scratch_len" {
+        if fields.len() != 3 { return .None }
+        let .Some(n) = digits(fields[1], 10) else { return .None }
+        return match ricemath_fftlog.fht_u_scratch_len(n) {
+            .Some(v) => .Some("$v"),
+            .None => .Some("None"),
+        }
+    }
+    let wide = !name.ends_with("_f32")
+    let width: u64 = if wide { 16 } else { 8 }
+    if name.starts_with("amplitude_phase_std") {
+        if fields.len() != 7 { return .None }
+        let .Some(w) = unc_floats(fields, 1, 5, width) else { return .None }
+        if wide {
+            let r = ricemath_fftlog.amplitude_phase_std(std.f64.from_bits(w[0]), std.f64.from_bits(w[1]), std.f64.from_bits(w[2]), std.f64.from_bits(w[3]), std.f64.from_bits(w[4])) catch {
+                ricemath_fftlog.Error.InvalidInput { name, reason } => return .Some(grid_error_text(ricemath_fftlog.Error.InvalidInput { name, reason }))
+                ricemath_fftlog.Error.Length { name, expected, found } => return .Some(grid_error_text(ricemath_fftlog.Error.Length { name, expected, found }))
+                ricemath_fftlog.Error.Overflow { function } => return .Some(grid_error_text(ricemath_fftlog.Error.Overflow { function }))
+                ricemath_fftlog.Error.Write => return .Some(grid_error_text(ricemath_fftlog.Error.Write))
+            }
+            return .Some(grid_list64(r))
+        }
+        let r = ricemath_fftlog.amplitude_phase_std_f32(std.f32.from_bits(w[0].to_u32()), std.f32.from_bits(w[1].to_u32()), std.f32.from_bits(w[2].to_u32()), std.f32.from_bits(w[3].to_u32()), std.f32.from_bits(w[4].to_u32())) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return .Some(grid_error_text(ricemath_fftlog.Error.InvalidInput { name, reason }))
+            ricemath_fftlog.Error.Length { name, expected, found } => return .Some(grid_error_text(ricemath_fftlog.Error.Length { name, expected, found }))
+            ricemath_fftlog.Error.Overflow { function } => return .Some(grid_error_text(ricemath_fftlog.Error.Overflow { function }))
+            ricemath_fftlog.Error.Write => return .Some(grid_error_text(ricemath_fftlog.Error.Write))
+        }
+        return .Some(grid_list32(r))
+    }
+    if name != "mellin_u" && name != "mellin_u_f32" { return .None }
+    if fields.len() != 9 { return .None }
+    let .Some(a) = mellin_words(fields[1], width) else { return .None }
+    let .Some(s) = mellin_words(fields[2], width) else { return .None }
+    let .Some(dc) = unc_floats(fields, 3, 2, width) else { return .None }
+    let .Some(out_len) = digits(fields[5], 10) else { return .None }
+    let .Some(var_len) = digits(fields[6], 10) else { return .None }
+    let .Some(scratch_len) = digits(fields[7], 10) else { return .None }
+    if wide {
+        let r = ricemath_fftlog.mellin_u(mellin_list64(a), mellin_list64(s), std.f64.from_bits(dc[0]), std.f64.from_bits(dc[1]), out_len, var_len, scratch_len) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return .Some(grid_error_text(ricemath_fftlog.Error.InvalidInput { name, reason }))
+            ricemath_fftlog.Error.Length { name, expected, found } => return .Some(grid_error_text(ricemath_fftlog.Error.Length { name, expected, found }))
+            ricemath_fftlog.Error.Overflow { function } => return .Some(grid_error_text(ricemath_fftlog.Error.Overflow { function }))
+            ricemath_fftlog.Error.Write => return .Some(grid_error_text(ricemath_fftlog.Error.Write))
+        }
+        return .Some("${mellin_flat64(r.out)};${grid_list64(r.var)}")
+    }
+    let r = ricemath_fftlog.mellin_u_f32(mellin_list32(a), mellin_list32(s), std.f32.from_bits(dc[0].to_u32()), std.f32.from_bits(dc[1].to_u32()), out_len, var_len, scratch_len) catch {
+        ricemath_fftlog.Error.InvalidInput { name, reason } => return .Some(grid_error_text(ricemath_fftlog.Error.InvalidInput { name, reason }))
+        ricemath_fftlog.Error.Length { name, expected, found } => return .Some(grid_error_text(ricemath_fftlog.Error.Length { name, expected, found }))
+        ricemath_fftlog.Error.Overflow { function } => return .Some(grid_error_text(ricemath_fftlog.Error.Overflow { function }))
+        ricemath_fftlog.Error.Write => return .Some(grid_error_text(ricemath_fftlog.Error.Write))
+    }
+    .Some("${mellin_flat32(r.out)};${grid_list32(r.var)}")
+}
