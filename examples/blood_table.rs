@@ -1,5 +1,5 @@
 //! Emit native reference bits for the first Blood modules. Inputs only are stored.
-use ricemath_fftlog::{Complex, Error};
+use ricemath_fftlog::{Complex, Error, Float};
 use std::io::{self, Write};
 
 fn pair64(z: Complex<f64>) -> String {
@@ -179,7 +179,7 @@ fn mellin_table(out: &mut impl Write) -> io::Result<()> {
         let mut work = vec![Complex::<f64>::ZERO; scratch_len];
         let text = grid_text(
             ricemath_fftlog::mellin(a, dln, c, &mut data, &mut work),
-            |()| flat64(&data[..a.len()]),
+            |()| flat64(data.get(..a.len()).unwrap_or(&[])),
         );
         writeln!(
             out,
@@ -188,13 +188,13 @@ fn mellin_table(out: &mut impl Write) -> io::Result<()> {
             dln.to_bits(),
             c.to_bits()
         )?;
-        let a32: Vec<f32> = a.iter().map(|v| *v as f32).collect();
-        let (dln32, c32) = (dln as f32, c as f32);
+        let a32: Vec<f32> = a.iter().map(|v| f32::from_f64(*v)).collect();
+        let (dln32, c32) = (f32::from_f64(dln), f32::from_f64(c));
         let mut data = vec![Complex::<f32>::ZERO; out_len];
         let mut work = vec![Complex::<f32>::ZERO; scratch_len];
         let text = grid_text(
             ricemath_fftlog::mellin(&a32, dln32, c32, &mut data, &mut work),
-            |()| flat32(&data[..a32.len()]),
+            |()| flat32(data.get(..a32.len()).unwrap_or(&[])),
         );
         writeln!(
             out,
@@ -204,12 +204,17 @@ fn mellin_table(out: &mut impl Write) -> io::Result<()> {
             c32.to_bits()
         )?;
         // The inverse takes the same shapes: the samples become the real parts and the reverse the imaginary parts.
-        let m: Vec<Complex<f64>> = a.iter().rev().zip(a).map(|(im, re)| Complex::new(*re, *im)).collect();
+        let m: Vec<Complex<f64>> = a
+            .iter()
+            .rev()
+            .zip(a)
+            .map(|(im, re)| Complex::new(*re, *im))
+            .collect();
         let mut back = vec![0.0_f64; out_len];
         let mut work = vec![Complex::<f64>::ZERO; scratch_len];
         let text = grid_text(
             ricemath_fftlog::inverse_mellin(&m, dln, c, &mut back, &mut work),
-            |()| list64(&back[..m.len()]),
+            |()| list64(back.get(..m.len()).unwrap_or(&[])),
         );
         writeln!(
             out,
@@ -218,12 +223,15 @@ fn mellin_table(out: &mut impl Write) -> io::Result<()> {
             dln.to_bits(),
             c.to_bits()
         )?;
-        let m32: Vec<Complex<f32>> = m.iter().map(|z| Complex::new(z.re as f32, z.im as f32)).collect();
+        let m32: Vec<Complex<f32>> = m
+            .iter()
+            .map(|z| Complex::new(f32::from_f64(z.re), f32::from_f64(z.im)))
+            .collect();
         let mut back = vec![0.0_f32; out_len];
         let mut work = vec![Complex::<f32>::ZERO; scratch_len];
         let text = grid_text(
             ricemath_fftlog::inverse_mellin(&m32, dln32, c32, &mut back, &mut work),
-            |()| list32(&back[..m32.len()]),
+            |()| list32(back.get(..m32.len()).unwrap_or(&[])),
         );
         writeln!(
             out,
