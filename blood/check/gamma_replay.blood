@@ -1,0 +1,74 @@
+namespace check
+
+// Replay of the gamma table lines. Rust supplies the expected result text; only inputs are kept here.
+
+priv fn gamma_keys() -> Vec<str> {
+    let keys: Vec<str> = ["ln_gamma	3fd0000000000000	0000000000000000",
+     "ln_gamma	3fd0000000000000	3fc0000000000000",
+     "ln_gamma	3fe0000000000000	bfe0000000000000",
+     "ln_gamma	3ff0000000000000	0000000000000000",
+     "ln_gamma	3ff0000000000000	400c000000000000",
+     "ln_gamma	3ff8000000000000	c028000000000000",
+     "ln_gamma	4006000000000000	3ff0000000000000",
+     "ln_gamma	4018000000000000	4049000000000000",
+     "ln_gamma	4023000000000000	0000000000000000",
+     "ln_gamma	4044000000000000	3fc0000000000000",
+     "ln_gamma	4090000000000000	4085e00000000000",
+     "ln_gamma	4014000000000000	0000000000000000",
+     "ln_gamma	412e848000000000	412e848000000000",
+     "ln_gamma	01a56e1fc2f8f359	c12e848000000000",
+     "ln_gamma	0000000000000000	3ff0000000000000",
+     "ln_gamma	bff0000000000000	0000000000000000",
+     "ln_gamma	412e848200000000	0000000000000000",
+     "ln_gamma	3ff0000000000000	c12e848200000000",
+     "ln_gamma	7ff8000000000000	0000000000000000",
+     "ln_gamma	3ff0000000000000	7ff0000000000000",
+     "ln_gamma_f32	3e800000	00000000",
+     "ln_gamma_f32	3f000000	bf000000",
+     "ln_gamma_f32	3f800000	40600000",
+     "ln_gamma_f32	40300000	3f800000",
+     "ln_gamma_f32	40c00000	42480000",
+     "ln_gamma_f32	42200000	3e000000",
+     "ln_gamma_f32	40a00000	00000000",
+     "ln_gamma_f32	49742400	49742400",
+     "ln_gamma_f32	00000000	3f800000",
+     "ln_gamma_f32	bf800000	00000000",
+     "ln_gamma_f32	7fc00000	00000000",
+     "ln_gamma_f32	3f800000	7f800000"]
+    keys
+}
+
+priv fn gamma_error_text(error: ricemath_fftlog.Error) -> str {
+    "error ${error.message()}"
+}
+
+/// The result text of one gamma line, or None when the line does not parse.
+priv fn gamma_evaluate(fields: Vec<str>) -> Option<str> {
+    let name = fields[0]
+    if fields.len() != 4 { return .None }
+    if name == "ln_gamma" {
+        if fields[1].len() != 16 || fields[2].len() != 16 { return .None }
+        let .Some(a) = digits(fields[1], 16) else { return .None }
+        let .Some(b) = digits(fields[2], 16) else { return .None }
+        let r = ricemath_fftlog.ln_gamma(ricemath_fftlog.Complex.new(std.f64.from_bits(a), std.f64.from_bits(b))) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return .Some(gamma_error_text(ricemath_fftlog.Error.InvalidInput { name, reason }))
+            ricemath_fftlog.Error.Length { name, expected, found } => return .Some(gamma_error_text(ricemath_fftlog.Error.Length { name, expected, found }))
+            ricemath_fftlog.Error.Overflow { function } => return .Some(gamma_error_text(ricemath_fftlog.Error.Overflow { function }))
+            ricemath_fftlog.Error.Write => return .Some(gamma_error_text(ricemath_fftlog.Error.Write))
+        }
+        return .Some(pair64(r))
+    }
+    if name == "ln_gamma_f32" {
+        if fields[1].len() != 8 || fields[2].len() != 8 { return .None }
+        let .Some(a) = digits(fields[1], 16) else { return .None }
+        let .Some(b) = digits(fields[2], 16) else { return .None }
+        let r = ricemath_fftlog.ln_gamma_f32(ricemath_fftlog.Complex_f32.new_f32(std.f32.from_bits(a.to_u32()), std.f32.from_bits(b.to_u32()))) catch {
+            ricemath_fftlog.Error.InvalidInput { name, reason } => return .Some(gamma_error_text(ricemath_fftlog.Error.InvalidInput { name, reason }))
+            ricemath_fftlog.Error.Length { name, expected, found } => return .Some(gamma_error_text(ricemath_fftlog.Error.Length { name, expected, found }))
+            ricemath_fftlog.Error.Overflow { function } => return .Some(gamma_error_text(ricemath_fftlog.Error.Overflow { function }))
+            ricemath_fftlog.Error.Write => return .Some(gamma_error_text(ricemath_fftlog.Error.Write))
+        }
+        return .Some(pair32(r))
+    }
+    .None
+}
